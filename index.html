@@ -846,6 +846,8 @@ body.drvmode .langtop{display:none!important}
   font-size:var(--fs-sec); font-weight:700; color:var(--brand); white-space:nowrap }
 .ncta svg{ width:15px; height:15px }
 
+/* คำอธิบายที่ถูกตัดออกแล้ว (ข้อความว่าง) ไม่ต้องเหลือกล่อง/ช่องว่างไว้ */
+.hint:empty, .sub:empty, .nsec-s:empty{ display:none }
 /* ต้องดำเนินการ = ยังมีคนหรือของรออยู่ปลายทาง */
 .nrow.action{ background:var(--warn-bg); border-color:#F0DCBB }
 .nrow.action .ndotm{ background:var(--warn) }
@@ -2028,9 +2030,20 @@ const CFG = {
 
 /* เก็บ ?go=... ไว้ตั้งแต่ต้น เพราะเดี๋ยวจะล้าง query string ทิ้งหลัง LIFF ล็อกอิน
    ใช้ให้ปุ่ม Rich Menu พาไปหน้าที่ต้องการได้โดยตรง เช่น ?go=parcel-in */
+/* อ่านพารามิเตอร์จาก URL — เปิดลิงก์ liff.line.me ครั้งแรก LIFF จะห่อ ?go=…&id=… ไว้ใน liff.state
+   ต้องแกะออกมาด้วย ไม่งั้นเปิดครั้งแรกจะตกหน้าแรก (ครั้งที่สองถึงจะถูก) */
+function qp(name){
+  try{
+    const sp = new URLSearchParams(location.search);
+    if(sp.get(name)) return sp.get(name);
+    const st = sp.get('liff.state');
+    if(st){ const q = new URLSearchParams(st.replace(/^[?#]/, '').replace(/^\/?\??/, '')); if(q.get(name)) return q.get(name); }
+  }catch(e){}
+  return null;
+}
 const START_AT = (function(){
   try{
-    const g = new URLSearchParams(location.search).get('go');
+    const g = qp('go');
     return ['home','parcel-in','my-parcels','unidentified','calltree','profile',
             'news','reservation','admin','directory','activity','issues',
             'alert-board','issue-queue',
@@ -2045,19 +2058,19 @@ const START_AT = (function(){
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
 /* ?alert_id=ALT-xxx → เปิดตรงเหตุฉุกเฉินเรื่องนั้น (เปิดได้หลายเหตุพร้อมกัน ลิงก์ในไลน์ระบุเหตุให้) */
 const START_ALERT = (function(){
-  try{ return new URLSearchParams(location.search).get('alert_id') || null; }catch(e){ return null; }
+  try{ return qp('alert_id'); }catch(e){ return null; }
 })();
 /* ?id=N-xxxx → เปิดข่าวฉบับนั้นเลย (ลิงก์ในไลน์ที่ส่งตอนเผยแพร่) */
 const START_ID = (function(){
-  try{ return new URLSearchParams(location.search).get('id') || null; }catch(e){ return null; }
+  try{ return qp('id'); }catch(e){ return null; }
 })();
 const START_REC = (function(){
-  try{ return new URLSearchParams(location.search).get('rec') || null; }catch(e){ return null; }
+  try{ return qp('rec'); }catch(e){ return null; }
 })();
 /* ?tag=KEN-0001 → มาจากการสแกน QR ที่แปะไว้บนตัวอุปกรณ์
    ต้องอ่านไว้ตั้งแต่ต้นเหมือน ?go เพราะ query string จะโดนล้างทิ้งหลัง LIFF ล็อกอิน */
 const START_TAG = (function(){
-  try{ return new URLSearchParams(location.search).get('tag') || null; }catch(e){ return null; }
+  try{ return qp('tag'); }catch(e){ return null; }
 })();
 
 /* ── 2. STATE (ในหน่วยความจำ ไม่ใช้ localStorage) ─────────────── */
@@ -2135,8 +2148,8 @@ const T = {
     admDrvPhone:'เบอร์โทร', admDrvCompany:'สังกัด', admDrvCompanyPh:'เช่น Kenan / บริษัทรถเช่า ABC',
     admDrvNote:'หมายเหตุ', admDrvNotePh:'เช่น ขับรถตู้ได้ · มีใบขับขี่ ท.2',
     admDrvPhoto:'รูปคนขับ',
-    admDrvPhotoWhy:'มีรูปแล้วคนจองรู้ว่าจะเจอใครที่จุดนัด ไม่ต้องยืนถามกันหน้าตึก',
-    admDrvWhy:'แยกจากทำเนียบพนักงาน เพราะคนขับหลายคนเป็น outsource ไม่มีอีเมลองค์กรและเปลี่ยนตัวบ่อย · คนขับที่เป็นพนักงานคีนันให้ตั้งสิทธิ์ "คนขับ" ในหน้าจัดการสิทธิ์เพิ่มด้วย จะกดออก-กลับในแอปได้',
+    admDrvPhotoWhy:'',
+    admDrvWhy:'',
     admDrvEmpty:'ยังไม่มีคนขับในระบบ',
     admDrvEmptyBody:'เพิ่มคนขับก่อน แล้วจะเลือกเป็นคนขับประจำรถแต่ละคันได้',
     admRes2:'จัดการทรัพยากร', admRes2Sub:'ห้องประชุม · รถ · อุปกรณ์ · Zoom',
@@ -2241,7 +2254,7 @@ const T = {
     admResDriverHint:'ระบบจะกันเวลาให้ทั้งรถและคนขับพร้อมกัน คนขับคนเดียวรับสองเที่ยวซ้อนกันไม่ได้',
     admResNoDriverYet:'ยังไม่มีใครมีสิทธิ์ "คนขับ" — ไปตั้งได้ที่ เมนูผู้ดูแล → จัดการสิทธิ์',
     admStaff:'นำเข้ารายชื่อพนักงาน',
-    admStaffWhy:'นำเข้าล่วงหน้าแล้วพนักงานจะแค่ "ยืนยันตัวตน" กับแถวที่มีอยู่ ไม่ต้องพิมพ์ชื่อ-แผนกเอง (ซึ่งจะได้ชื่อสะกดต่างกันสิบแบบ) · คนที่นำเข้าจะขึ้นในทำเนียบทันทีในสถานะรอลงทะเบียน แต่ยังเข้าใช้ไม่ได้จนกว่าเขาจะผูก LINE เอง',
+    admStaffWhy:'',
     admStaffPaste:'วางรายชื่อจาก Excel',
     admStaffPh:'พิพัฒน์ สุริยสมบูรณ์\tpipats@kenan-asia.org\tSocial Impact\tAssociate Consultant\nสมชาย กิตติวงศ์\tsomchai@kenan-asia.org\tEducation\tProgram Officer',
     admStaffCols:'ลำดับคอลัมน์: ชื่อไทย · อีเมลองค์กร · แผนก · ตำแหน่ง · ชื่ออังกฤษ (ถ้ามี) · ชื่อเล่น (ถ้ามี) — ก๊อปจาก Excel มาวางได้เลย ไม่ต้องแก้อะไร',
@@ -2252,10 +2265,10 @@ const T = {
     admStaffDone:(a2,u)=>`เพิ่มใหม่ ${a2} คน · เติมข้อมูลให้คนเดิม ${u} คน`,
     admStaffSkipped:'ที่ข้ามไป:',
     dirPending:'รอลงทะเบียน',
-    prPhoto:'รูปโปรไฟล์', prPhotoWhy:'ขึ้นในทำเนียบบุคลากร ช่วยให้คนใหม่จำหน้ากันได้',
+    prPhoto:'รูปโปรไฟล์', prPhotoWhy:'',
     prBirthYear:'ปีเกิด (พ.ศ. หรือ ค.ศ.)', prShowBirthYear:'ให้เพื่อนร่วมงานเห็นปีเกิด',
     admProjPm:'PM ของโครงการ', admProjPmPick:'เลือก PM', admProjMemN:'คน',
-    admProjPmWhy:'จำเป็น เพราะเวลาไม่มีรถว่าง ระบบต้องรู้ว่าจะแจ้ง/ขออนุมัติจากใคร',
+    admProjPmWhy:'',
     admProjMembers:'สมาชิกโครงการ', admProjMemAdd:'＋ เพิ่มสมาชิก',
     admProjNoPm:'⚠ ยังไม่ได้ระบุ PM',
     admDrvLic:'เลขใบขับขี่', admDrvLicPh:'เช่น 12345678',
@@ -2264,10 +2277,10 @@ const T = {
     licExpired:'⚠ ใบขับขี่หมดอายุแล้ว', licSoon:d=>`⚠ ใบขับขี่หมดอายุในอีก ${d} วัน`,
     admNewsTags:'แท็ก', admNewsTagsHint:'กดเลือกได้หลายอัน หรือพิมพ์เพิ่มเอง',
     admNewsImages:'รูปประกอบ (ไม่เกิน 4 รูป)',
-    admNewsImagesWhy:'จำกัด 4 รูป เพราะแต่ละรูปคือการอ่านไฟล์หนึ่งครั้ง หน้าข่าวจะช้าลงตามจำนวนรูป · ถ้าต้องใช้รูปเยอะกว่านี้ ควรเป็นไฟล์แนบมากกว่าประกาศ',
+    admNewsImagesWhy:'',
     admNewsCta:'ปุ่มให้กด (ถ้ามี)', admNewsCtaLabel:'ข้อความบนปุ่ม',
     admNewsCtaLabelPh:'เช่น กรอกแบบฟอร์ม', admNewsCtaUrl:'ลิงก์',
-    admNewsDue:'หมดเขตเมื่อไหร่', admNewsDueWhy:'เลยกำหนดแล้วประกาศจะไม่ขึ้นหน้าแรกอีก แต่ยังอ่านย้อนหลังได้ในหน้าข่าวสาร',
+    admNewsDue:'หมดเขตเมื่อไหร่', admNewsDueWhy:'',
     admNewsPaste:'วางข้อความจากอีเมล', admNewsPasteBtn:'แยกหัวข้อ/เนื้อหาให้',
     admNewsPasteHint:'ก๊อปอีเมลทั้งฉบับมาวาง ระบบจะเอาบรรทัดแรกเป็นหัวข้อ ที่เหลือเป็นเนื้อหา',
     newsDue:d=>`หมดเขต ${d}`, newsExpired:'หมดเขตแล้ว', newsBy:w=>`โดย ${w}`,
@@ -2276,7 +2289,7 @@ const T = {
     admProjTypes:['Billable','Non-Billable','Cost Share','Back office'],
     admProjDept:'หน่วยงาน', admProjDeptPick:'เลือกหน่วยงาน',
     admProjDepts:['IT','F&A','Procurement','HR','GA'],
-    admProjTypeWhy:'เลือก Back office แล้วให้เลือกหน่วยงานต่อ จะได้แยกได้ว่าเป็นงานของฝ่ายไหน',
+    admProjTypeWhy:'',
     admProjCodePh:'50166', admProjName:'ชื่อโครงการ',
     admProjNamePh:'ESCAP - WE INSPIRE NEXT GENs',
     admProjType:'ประเภท', admProjTypePh:'เช่น Donor-funded / Core',
@@ -2285,7 +2298,7 @@ const T = {
     admProjLocked:'แก้รหัสของโครงการเดิมไม่ได้ เพราะเที่ยวรถที่บันทึกไว้อ้างรหัสนี้อยู่ — ถ้าเลิกใช้ให้กดปิดใช้งานแทน',
     admProjEmpty:'ยังไม่มีรหัสโครงการ',
     admProjEmptyBody:'ต้องมีอย่างน้อยหนึ่งโครงการ คนถึงจะจองรถได้ เพราะช่องโครงการเป็นช่องบังคับ',
-    admProjWhy:'รหัสโครงการทำให้ค่าใช้จ่ายที่เกิดจากการทำงานถูกบันทึกเข้าโครงการที่เป็นเจ้าของงานจริง ทั้งค่าเดินทาง ค่าใช้รถ และการใช้ทรัพยากรส่วนกลาง ช่วยให้รายงานต่อผู้ให้ทุนตรงกับงานที่เกิดขึ้นจริง และวางแผนงบของแต่ละโครงการได้แม่นขึ้น',
+    admProjWhy:'',
 
     rmTitle:'จองห้องประชุม', rmBook:'จองห้อง', rmFree:'ว่าง', rmToday:'วันนี้',
     rmNoBook:'ยังไม่มีใครจองห้องนี้', rmPick:'เลือกห้อง', rmWhen:'วันและเวลา',
@@ -2293,7 +2306,7 @@ const T = {
     rmFrom:'เริ่ม', rmTo:'ถึง', rmGo:'ยืนยันการจอง', rmOk:'จองเรียบร้อย · ส่งไฟล์ปฏิทินไปที่อีเมลแล้ว',
     rmClash:'ช่วงเวลานี้มีคนจองแล้ว', rmClashBy:(w,t)=>`${w} จองไว้ ${t}`,
     rmBadTime:'เวลาสิ้นสุดต้องหลังเวลาเริ่ม', rmCancel:'ยกเลิกการจอง', rmCancelled:'ยกเลิกแล้ว',
-    rmMine:'การจองของฉัน', rmIcsHint:'จองเสร็จจะได้ไฟล์ปฏิทินทางอีเมล เปิดแล้วกดเพิ่มลง Outlook แล้วเชิญคนได้เลย',
+    rmMine:'การจองของฉัน', rmIcsHint:'',
     eqTitle:'ยืม-คืนอุปกรณ์', eqAvail:'ว่าง', eqOut:'ถูกยืมอยู่', eqBy:w=>`อยู่กับ ${w}`,
     eqBorrow:'ยืมของชิ้นนี้', eqReturn:'คืนของ', eqMine:'ของที่ฉันยืม',
     eqPhotoBefore:'ถ่ายรูปสภาพของ ก่อนรับ', eqPhotoAfter:'ถ่ายรูปสภาพของ ตอนคืน',
@@ -2303,18 +2316,18 @@ const T = {
     eqBorrowed:'รับของแล้ว ระบบบันทึกเวลาและรูปไว้แล้ว', eqReturned:'คืนของเรียบร้อย',
     eqBusy:'ของชิ้นนี้ถูกยืมไปแล้ว', eqEmpty:'ยังไม่มีอุปกรณ์ในระบบ',
     eqEmptyBody:'ผู้ดูแลเพิ่มรายการได้ในแท็บ resources ของ Google Sheet',
-    eqSince:d=>`ยืมตั้งแต่ ${d}`, eqWhy:'ถ่ายรูปทุกครั้งเพื่อไม่ให้เถียงกันภายหลังว่าของเสียตอนไหน',
+    eqSince:d=>`ยืมตั้งแต่ ${d}`, eqWhy:'',
     carTitle:'จองรถ', carBook:'จองรถ', carMy:'เที่ยวของฉัน',
     carPickVeh:'เลือกรถ', carVehFree:'ว่างช่วงนี้', carVehBusy:'ไม่ว่างช่วงนี้',
     carDriver:'คนขับ', carNoDriver:'ยังไม่ระบุคนขับ',
-    carNoDriverHint:'ผู้ดูแลตั้งคนขับประจำรถได้ที่ เมนูผู้ดูแล → จัดการห้อง / อุปกรณ์',
+    carNoDriverHint:'',
     carDriverAuto:'ระบบจัดคนขับให้ตามรถที่เลือก',
     carOut:'ออกจากออฟฟิศ', carBack:'กลับถึงออฟฟิศ',
     carTimeHint:'จองให้ครอบคลุมทั้งไปและกลับ เวลาสิ้นสุดคือเวลาที่รถกลับถึงออฟฟิศ ไม่ใช่เวลาเลิกประชุม',
     carPurpose:'ไปทำอะไร', carPurposePh:'เช่น ตรวจสถานที่จัดอบรม',
     carProject:'โครงการที่ลงค่าใช้จ่าย', carProjectPh:'— เลือกโครงการ —',
     carNeedProject:'ต้องเลือกโครงการก่อน เพื่อให้ค่าน้ำมันลงถูกโครงการ',
-    carProjWhy:'ที่ผ่านมาค่ารถถูกหารเฉลี่ยลงทุกโครงการเท่ากัน ทั้งที่บางโครงการไม่ได้ใช้รถเลย',
+    carProjWhy:'',
     carStops:'จุดที่แวะ', carAddStop:'＋ เพิ่มจุด', carStopN:n=>`จุดที่ ${n}`,
     carStopPh:'เช่น โรงแรม A ถนนสุขุมวิท',
     carStopsHint:'ไปหลายที่ในวันเดียวใส่ให้ครบ ถ้าแต่ละจุดคนละโครงการ ระบบจะหารค่าใช้จ่ายให้ตามจำนวนจุด',
@@ -2326,18 +2339,18 @@ const T = {
     carClashBy:(w,x)=>`${w} จองไว้ ${x}`,
     carNoFree:'ไม่มีรถว่างในช่วงเวลานี้',
     carGrab:'บันทึกว่าไม่มีรถ แล้วไปใช้ Grab แทน',
-    carGrabHint:'บันทึกไว้เป็นข้อมูลเฉยๆ ไม่ได้แจ้งใคร ไว้ใช้ตอนขออนุมัติเพิ่มรถหรือเบิกค่าเดินทาง',
+    carGrabHint:'',
     carGrabOk:'บันทึกไว้แล้ว ขอบคุณครับ',
     carCancel:'ยกเลิกการจอง', carCancelled:'ยกเลิกแล้ว',
     carTapSlot:'แตะช่องว่างในตารางเพื่อจองรถคันนั้น',
     carUnbooked:'ไม่ได้จองล่วงหน้า', carLegMine:'ของฉัน',
     carOffice:'ออฟฟิศคีนัน (ถนนวิทยุ)',
     carMulti:'จองข้ามวัน (ค้างคืน / หลายวันติด)',
-    carMultiWhy:'เช่นไปต่างจังหวัด หรือจัดงานสองสามวันติดกัน',
+    carMultiWhy:'',
     carSpanDays:n=>`รวม ${n} วัน`, rmMulti:'จองข้ามวัน',
 
     carPaxAdd:'＋ เลือกผู้โดยสารจากรายชื่อ', carPaxOther:'ผู้โดยสารอื่นที่ไม่อยู่ในระบบ',
-    carPaxWhy:'เลือกจากรายชื่อแล้วระบบจะแจ้งเตือนเขาทาง LINE ให้ด้วย ว่ารถออกกี่โมง คนขับใคร เบอร์อะไร',
+    carPaxWhy:'',
     carAltLead:'ช่วงเวลานี้รถไม่ว่างทุกคัน เลือกได้ว่าจะแจ้ง PM แล้วเดินทางเลย หรือขออนุมัติก่อน',
     carAltNeedProj:'ต้องเลือกโครงการก่อน ระบบจะได้รู้ว่าต้องแจ้ง PM คนไหน',
     carAltNoPm:'โครงการนี้ยังไม่ได้ระบุ PM — บันทึกไว้ได้ แต่จะไม่มีใครได้รับแจ้ง (ผู้ดูแลใส่ PM ได้ที่จัดการรหัสโครงการ)',
@@ -2345,9 +2358,9 @@ const T = {
     carAltCost:'ประมาณการค่าใช้จ่าย (บาท)', carAltCostPh:'เช่น 400',
     carAltNote:'เหตุผล / รายละเอียด', carAltNotePh:'เช่น ต้องไปรับเอกสารด่วนก่อน 15:00',
     carAltNotify:'แจ้ง PM แล้วเดินทางเลย',
-    carAltNotifyWhy:'เหมาะกับของด่วนหน้างานที่รอไม่ได้ · PM ได้รับแจ้งทันทีเพื่อทราบ ไม่ต้องกดอะไร',
+    carAltNotifyWhy:'',
     carAltRequest:'ขออนุมัติ PM ก่อนเดินทาง',
-    carAltRequestWhy:'เหมาะกับเที่ยวที่วางแผนไว้และมีค่าใช้จ่ายสูง · ต้องรอ PM กดอนุมัติในแอป',
+    carAltRequestWhy:'',
     carAltAfterT:'บันทึกเรียบร้อย',
     carAltLogged:pm=>`บันทึกแล้ว${pm ? ' · แจ้ง ' + pm + ' เรียบร้อย' : ''}`,
     carAltSent:pm=>`ส่งคำขอแล้ว${pm ? ' · รอ ' + pm + ' อนุมัติ' : ''}`,
@@ -2400,9 +2413,9 @@ const T = {
     carS1:'เรื่องที่ต้องรู้', carS2:'รายละเอียด',
     carQWhen:'จะไปเมื่อไร', carQWhere:'จะไปที่ไหน',
     carQWhat:'ไปทำอะไร', carQWho:'ไปกี่คน',
-    carDestHint:'ใส่จุดหมายหลักก่อน จุดแวะระหว่างทางเพิ่มได้ในขั้นถัดไป',
+    carDestHint:'',
     carPeople:'คน', carNpeople:n => `${n} คน`,
-    carHcHint:'นับรวมตัวคุณเองด้วย ใช้ดูว่ารถคันไหนนั่งพอ',
+    carHcHint:'',
     carPlus:'เพิ่มจำนวนคน', carMinus:'ลดจำนวนคน',
     carNext:'ถัดไป →', carRecap:'สรุปที่กรอกไว้', carEdit:'แก้ไข',
     carNeedDest:'ยังไม่ได้ใส่ว่าจะไปที่ไหน',
@@ -2419,7 +2432,7 @@ const T = {
     lkEmptyAdmin:'เพิ่มลิงก์ระบบที่ทีมใช้อยู่ เช่น ระบบงานบุคคล Monday.com หรือระบบจองเรียนออนไลน์',
     lkFoot:'ลิงก์เหล่านี้พาออกไปนอก ' + APP_NAME + ' บางระบบอาจต้องเข้าสู่ระบบแยกอีกครั้ง',
     lkManage:'จัดการทางเข้าระบบอื่น', lkAdd:'เพิ่มลิงก์', lkEdit:'แก้ไขลิงก์',
-    lkWhy:'รวมประตูเข้าระบบอื่นของคีนันไว้ที่เดียว คนเข้าใหม่จะได้รู้ว่ามีระบบอะไรให้ใช้บ้าง โดยไม่ต้องไปไล่หาในอีเมลเก่า',
+    lkWhy:'',
     lkTitle:'ชื่อระบบ', lkTitlePh:'เช่น ระบบงานบุคคล · AI Champion Hub',
     lkTitleEn:'ชื่อภาษาอังกฤษ',
     lkUrl:'ลิงก์', lkUrlHint:'ต้องขึ้นต้นด้วย https:// เท่านั้น',
@@ -2445,13 +2458,13 @@ const T = {
     ebLocked:'ใบนี้เริ่มไปแล้วหรือปิดไปแล้ว แก้ย้อนหลังไม่ได้',
     ebVeh:'รถที่ใช้',
     ebNoDriver:'ยังไม่กำหนดคนขับ',
-    ebDriverWhy:'เปลี่ยนคนขับได้เฉพาะเจ้าหน้าที่ · ระบบจะแจ้งคนขับคนใหม่ให้เอง',
+    ebDriverWhy:'',
     ebWhoCan:'แก้ได้เฉพาะการจองของตัวเอง',
 
     djTitle:'ตารางงานของคนขับ', djPick:'เลือกคนขับจากรายการก่อน',
     djJobs:'ดูตารางงาน / แก้ไขงาน',
     djVeh:'รถที่ดูแล', djVehSave:'บันทึกรถที่ดูแล', djVehSaved:'บันทึกแล้ว',
-    djVehWhy:'รถที่เลือกไว้จะถูกกำหนดคนขับให้อัตโนมัติเมื่อมีคนจองรถคันนั้น',
+    djVehWhy:'',
     djVehTaken:n=>`รถคันนี้เป็นของ ${n} อยู่แล้ว`,
     djUpcoming:'งานที่ยังไม่จบ', djPast:'ประวัติงาน',
     djNoUpcoming:'ยังไม่มีงานที่รออยู่', djNoPast:'ยังไม่มีประวัติงาน',
@@ -2460,7 +2473,7 @@ const T = {
 
     carNoFreePick:'รถคันที่เลือกไม่ว่างช่วงนี้',
     carAltEntry:'ไม่มีรถที่ใช้ได้? กดดูทางเลือกอื่น',
-    carAltEntryWhy:'ใช้ Grab หรือรถรับจ้าง แล้วให้ระบบแจ้ง PM ของโครงการให้',
+    carAltEntryWhy:'',
     carGrabOpen:'เปิดแอป Grab',
     carGrabAfter:'บันทึกไว้แล้ว · กดปุ่มด้านล่างเพื่อเรียกรถได้เลย',
     abReadLong:'อ่านฉบับเต็ม',
@@ -2546,7 +2559,7 @@ const T = {
     fbNone:'ยังไม่มีใครส่งข้อความเข้ามา', fbNoneBody:'ข้อความจากหน้าเกี่ยวกับ ' + APP_NAME + ' จะมาโผล่ที่นี่',
 
     msgTitle:'ข้อความแจ้งเตือน',
-    msgWhy:'แก้ข้อความที่ระบบส่งเข้าไลน์ได้จากตรงนี้ ไม่ต้องแก้โค้ด ค่าเริ่มต้นยังอยู่ครบ กดกลับได้ทุกเมื่อ',
+    msgWhy:'',
     msgEdit:'แก้ข้อความ', msgHead:'หัวเรื่อง', msgBody:'เนื้อความ',
     msgVars:'ตัวแปรที่ใช้ได้', msgVarsHint:'แตะเพื่อแทรก · ระบบเติมค่าจริงให้ตอนส่ง · บรรทัดที่ตัวแปรไม่มีค่าจะหายไปทั้งบรรทัด',
     msgUrg:'ความสำคัญ',
@@ -2556,7 +2569,7 @@ const T = {
     msgTurnOff:'ปิดข้อความนี้',
     msgTurnOffSub:'ระบบจะข้ามไปเงียบๆ ไม่ส่งทั้งไลน์และอีเมล ใช้ตอนอยากประหยัดโควตา',
     msgPreview:'เห็นในไลน์แบบนี้',
-    msgPreviewHint:'ค่าในวงเล็บคือตัวอย่าง ของจริงจะเป็นชื่อคน เวลา และลิงก์',
+    msgPreviewHint:'',
     msgTest:'ทดสอบส่งหาตัวเอง',
     msgTestSent:'ส่งแล้ว เปิดไลน์ดูได้เลย',
     msgTestNoLine:'ยังไม่ได้ตั้งค่า LINE_TOKEN หรือบัญชีนี้ไม่ได้ผูกไลน์ไว้',
@@ -2585,11 +2598,11 @@ const T = {
     prcPerMonth:'พัสดุเข้าต่อเดือน',
     prcHowLong:'กว่าจะมารับใช้เวลาเท่าไร',
     prcMedian:'ค่ากลาง', prcMean:'ค่าเฉลี่ย',
-    prcMedianWhy:'ดูค่ากลางเป็นหลัก ค่าเฉลี่ยถูกดึงให้สูงด้วยของไม่กี่ชิ้นที่ค้างเป็นเดือน',
+    prcMedianWhy:'',
     prcAging:'ของที่ยังไม่มารับ ค้างมานานแค่ไหน',
     prcAg1:'ไม่เกิน 3 วัน', prcAg3:'3–7 วัน', prcAg7:'7–30 วัน', prcAg30:'เกิน 30 วัน',
     prcTopWho:'ได้รับพัสดุบ่อยที่สุด',
-    prcTopWhy:'ใช้ดูว่าใครควรได้รับการแจ้งเตือนเป็นพิเศษ ไม่ได้ใช้ประเมินผลงานใคร',
+    prcTopWhy:'',
     prcWho:'ผู้รับ', prcTracking:'เลขพัสดุ', prcLogged:'บันทึกเข้าระบบ',
     prcClaimed:'กดรับเมื่อ', prcTook:'ใช้เวลากว่าจะมารับ', prcWaitedSoFar:'รอมาแล้ว',
     prcId:'รหัสรายการ',
@@ -2643,13 +2656,13 @@ const T = {
     ],
 
     nfAction:'ต้องดำเนินการ',
-    nfActionSub:'ยังมีคนหรือของรออยู่ปลายทาง',
+    nfActionSub:'',
     nfUpdate:'อัปเดต', nfInfo:'ข้อมูล', nfOpen:'เปิดดู',
     /* ── มุมช่วยเหลือบนหน้าแรก · หน้าระบบอื่นๆ ── */
     /* ── รอบ g: โปรไฟล์ · ประกาศ · บุคลากร · เบอร์ฉุกเฉิน · ประโยคผู้พัฒนา ── */
     prSysId:'รหัสในระบบ ' + APP_NAME,
     prEmpCode:'รหัสพนักงาน (ถ้ามี)', prEmpCodePh:'เช่น 10245',
-    prEmpCodeWhy:'รหัสจากฝ่ายบุคคล คนละตัวกับรหัสในระบบด้านบน ยังไม่มีก็ข้ามไปก่อนได้ ใส่ทีหลังได้ตลอด',
+    prEmpCodeWhy:'',
     prPhotoSrc:'รูปในทำเนียบบุคลากร',
     prPhotoLine:'รูปจาก LINE', prPhotoOwn:'อัปโหลดเอง', prPhotoNone:'ไม่แสดงรูป',
     prBirthdayHint:'เลือกจากปฏิทิน · ระบบใช้แค่วันกับเดือน ปีเก็บต่อเมื่อคุณเปิดสวิตช์ด้านล่าง',
@@ -2665,23 +2678,23 @@ const T = {
     newsNPic:n=>`${n} รูป`,
 
     admPeople:'จัดการบุคลากร',
-    admPeopleWhy:'ทุกเรื่องที่เกี่ยวกับ "คน" อยู่ที่นี่ที่เดียว — รายชื่อ สิทธิ์ คนขับ และเบอร์ฉุกเฉิน',
+    admPeopleWhy:'',
     admStaffSub:'นำเข้ารายชื่อจากอีเมลองค์กร แล้วรอให้แต่ละคนผูก LINE เอง',
     admRolesSub:'ใครเป็นผู้ดูแล ใครเป็นเจ้าหน้าที่ ใครเห็นอะไรได้บ้าง',
     admDrvSub:'คนขับ outsource รหัสจับคู่ และใบขับขี่',
     admContacts:'เบอร์ฉุกเฉิน', admContactsSub:'เบอร์ที่ขึ้นในหน้าสายด่วน เพิ่ม แก้ หรือปิดได้ที่นี่',
 
     ctAdd:'เพิ่มเบอร์', ctGroup:'อยู่กลุ่มไหน',
-    ctGroupWhy:'หน่วยงานภายนอกจะขึ้นเป็นปุ่มสีแดงบนสุด เพราะเป็นเบอร์ที่ต้องหาให้เจอเร็วที่สุด',
+    ctGroupWhy:'',
     ctName:'ชื่อที่จะให้ขึ้น', ctNamePh:'เช่น การแพทย์ฉุกเฉิน', ctNameEn:'ชื่อภาษาอังกฤษ',
     ctPhone:'เบอร์โทร', ctOrder:'ลำดับ',
-    ctOrderWhy:'เลขน้อยขึ้นก่อน · เบอร์ที่ใช้บ่อยที่สุดควรได้เลขน้อยที่สุด',
+    ctOrderWhy:'',
     ctOff:'ปิดเบอร์นี้', ctOn:'เปิดใช้อีกครั้ง',
     ctNeedName:'ใส่ชื่อก่อน', ctNeedPhone:'เบอร์นี้กดแล้วโทรออกไม่ได้',
     ctEmpty:'ยังไม่มีเบอร์ในระบบ', ctEmptyBody:'กดเพิ่มเบอร์ด้านบน หรือระบบจะใช้เบอร์ฉุกเฉินสาธารณะให้ก่อน',
 
     dlTitle:'ประโยคของผู้พัฒนา',
-    dlWhy:'ประโยคพวกนี้ขึ้นที่มุมช่วยเหลือบนหน้าแรก เปลี่ยนไปตามวัน ทั้งออฟฟิศเห็นประโยคเดียวกันในวันเดียวกัน · แก้ได้เฉพาะผู้ดูแลสูงสุด',
+    dlWhy:'',
     dlPreview:'ตัวอย่างของวันนี้', dlLines:'ประโยคทั้งหมด', dlAdd:'เพิ่มประโยค',
     dlPhTh:'ภาษาไทย', dlPhEn:'English (ไม่ใส่ก็ได้ จะใช้ภาษาไทยแทน)',
     dlNeedOne:'ต้องเหลืออย่างน้อยหนึ่งประโยค', dlMax:'ใส่ได้มากสุด 30 ประโยค',
@@ -2703,10 +2716,11 @@ const T = {
 
     nfCtas:{ 'parcel.arrived':'ไปรับพัสดุ', 'parcel.identified':'ไปรับพัสดุ',
       'parcel.reminder':'ไปรับพัสดุ', 'issue.new':'รับเรื่อง', 'loan.reminder':'คืนของ',
-      'car.assigned':'เปิดงานขับรถ', 'car.nocar.req':'พิจารณาคำขอ', 'alert.help':'ดูกระดานเหตุ' },
+      'car.assigned':'เปิดงานขับรถ', 'car.nocar.req':'พิจารณาคำขอ', 'alert.help':'ดูกระดานเหตุ',
+      'news.draft':'ตรวจและอนุมัติ' },
 
     dirEmgShow:'ดูผู้ติดต่อกรณีฉุกเฉิน',
-    dirEmgWhy:'เปิดดูเมื่อจำเป็นจริงๆ เท่านั้น',
+    dirEmgWhy:'',
 
     sgHelp:'ช่วยเหลือ',
     lkWhy2:'ทางเข้าระบบอื่นที่คีนันใช้อยู่ กดแล้วจะออกไปนอก ' + APP_NAME + ' บางระบบอาจต้องเข้าสู่ระบบแยกอีกครั้ง',
@@ -2742,7 +2756,7 @@ const T = {
     drvDepart:'ล้อออกจากออฟฟิศ', drvReturn:'กลับถึงออฟฟิศแล้ว',
     drvOdo:'เลขไมล์ (ถ้าดูทัน)', drvOdoPh:'เช่น 84210',
     drvUnbooked:'บันทึกเที่ยวที่ไม่ได้จองล่วงหน้า',
-    drvUnbookedHint:'ใช้ตอนมีคนขอใช้รถหน้างานโดยไม่ได้จองในระบบ บันทึกไว้ให้ครบเฉยๆ ไม่ได้เป็นการร้องเรียนใคร',
+    drvUnbookedHint:'',
     drvWho:'ใครนั่งไป', drvPick:'เลือกผู้โดยสาร', drvPickNone:'ยังไม่ได้เลือก',
     drvDeparted:'บันทึกเวลาออกแล้ว', drvReturned:'บันทึกเวลากลับแล้ว',
     drvSave:'บันทึกเที่ยวนี้', drvSaved:'บันทึกแล้ว',
@@ -2759,12 +2773,12 @@ const T = {
     dpStops:'จุดแวะ', dpStopped:'ถึงแล้ว', dpPax:'ผู้โดยสาร', dpItems:'ของที่ต้องนำไป',
     dpMyVeh:'รถประจำของฉัน', dpNoVeh:'ยังไม่มีรถประจำ',
     dpMe:'ข้อมูลของฉัน', dpMePhone:'เบอร์โทรของฉัน',
-    dpMeWhy:'เบอร์นี้จะแสดงให้คนที่จองรถเห็น เพื่อให้โทรหาคุณได้ตอนหน้างาน',
+    dpMeWhy:'',
     dpLic:'เลขที่ใบขับขี่', dpLicExp:'วันหมดอายุ', dpLicPhoto:'รูปใบขับขี่',
     dpLicHave:'อัปโหลดไว้แล้ว · อัปโหลดใหม่เพื่อทับของเดิม',
     dpLicWhy:'รูปใบขับขี่เก็บเป็นไฟล์ส่วนตัวใน Google Drive ของมูลนิธิ ไม่ได้เปิดให้ใครดูได้ตามลิงก์ และไม่แสดงในแอปให้พนักงานคนอื่นเห็น',
     dpSave:'บันทึก', dpSaved:'บันทึกแล้ว',
-    dpReport:'แจ้งเรื่อง', dpReportWhy:'เรื่องที่แจ้งจะส่งถึงทีม GA ทันที และเก็บไว้เป็นบันทึก ไม่หายไปตอนเปลี่ยนเวร',
+    dpReport:'แจ้งเรื่อง', dpReportWhy:'',
     dpRepKind:'เรื่องอะไร',
     dpRepLeave:'แจ้งลา / ไม่สะดวกขับ', dpRepVeh:'รถมีปัญหา',
     dpRepInc:'เหตุการณ์ระหว่างเดินทาง', dpRepOther:'อื่นๆ',
@@ -2782,7 +2796,7 @@ const T = {
     dpReqSent:'ส่งคำขอให้ทีมงานแล้ว เมื่อทีมตรวจสอบ รหัสจะส่งมาที่แชต LINE นี้ แล้วนำมากรอกด้านบน',
     dpReqSoon:'เพิ่งขอไป รออีกสักครู่ ทีมงานได้รับแจ้งแล้ว',
     admDrvReq:'คำขอรหัสคนขับ', admDrvReqSub:'คนขับกดขอรหัสจาก LINE รับเรื่อง ตรวจตัวตน แล้วส่งรหัสให้',
-    admDrvReqWhy:'คนขับที่ยังไม่ผูกบัญชีกดขอรหัสจากแอป ระบบแจ้งผู้ดูแล GA และ HR พร้อมกัน ให้คนแรกที่ตรวจสอบกด "รับเรื่อง" คนอื่นจะได้ไม่ออกรหัสซ้ำ',
+    admDrvReqWhy:'',
     drqEmpty:'ยังไม่มีคำขอรหัส', drqEmptyBody:'เมื่อคนขับกดขอรหัส จะขึ้นที่นี่และแจ้งเตือนใน LINE',
     drqWho:'ชื่อใน LINE', drqClaim:'รับเรื่อง', drqClaimed:'ผู้รับเรื่อง',
     drqPick:'เลือกคนขับที่ตรวจตัวตนแล้ว', drqVerify:'ฉันตรวจตัวตนแล้ว (โทรหรือเทียบชื่อกับคนขับ)',
@@ -2965,7 +2979,7 @@ const T = {
     itemNotFoundBody:'อาจเป็นป้ายของระบบเก่า หรือของถูกลบออกจากระบบแล้ว · แจ้งผู้ดูแลได้',
     itemSpec:'สเปค', itemSerial:'Serial No.', itemYear:'ปีที่ได้มา',
 
-    admLabels:'พิมพ์ป้าย QR', admLabelsWhy:'พิมพ์ลงสติกเกอร์แล้วแปะที่ตัวอุปกรณ์ · สแกนแล้วเปิดหน้ายืม-คืนของชิ้นนั้นได้ทันที',
+    admLabels:'พิมพ์ป้าย QR', admLabelsWhy:'',
     admLabelsPrint:'สั่งพิมพ์', admLabelsAll:'เลือกทั้งหมด', admLabelsClear:'ล้างที่เลือก',
     admLabelsSel:n=>`เลือกไว้ ${n} ชิ้น`,
     admLabelsNone:'ยังไม่มีอุปกรณ์ในระบบ',
@@ -2994,7 +3008,7 @@ const T = {
     admResGuideRoom:'ห้องประชุมจริงในออฟฟิศ · ใส่จำนวนที่นั่งให้ตรง เพราะคนเลือกห้องจากตัวเลขนี้',
     admResGuideCar:'รถของมูลนิธิหรือรถเช่าประจำ · ทะเบียนและสีช่วยให้คนที่จองหารถเจอที่จุดนัด',
     admResGuideZoom:'บัญชี Zoom หนึ่งบัญชี = หนึ่งรายการ · ห้ามใส่รหัสผ่านลงในระบบนี้เด็ดขาด',
-    admResPhotoWhy:'รูปช่วยให้คนหยิบถูกชิ้นและรู้ว่าของอยู่ตรงไหน · ถ่ายให้เห็นทั้งชิ้นในกรอบเดียว',
+    admResPhotoWhy:'',
     resvRoom:'ห้องประชุม', resvEq:'ยืมอุปกรณ์', resvCar:'จองรถ',
 
     dirAdmins:'ผู้ดูแลระบบ (ติดต่อได้เมื่อมีปัญหา)',
@@ -3026,16 +3040,17 @@ const T = {
     admRoles:'ตั้งสิทธิ์ผู้ใช้',
     nwDraftTitle:'ฉบับร่างจากอีเมล HR (รออนุมัติ)', nwDraftFrom:'จาก', nwDraftFiles:'{n} ไฟล์แนบ',
     nwDraftPage:'ตรวจฉบับร่าง', nwDraftGone:'ไม่พบฉบับร่างนี้ (อาจถูกเผยแพร่หรือลบไปแล้ว)',
-    nwDraftWhy:'ประกาศนี้มาจากอีเมล HR ยังไม่แสดงให้ใครเห็นจนกว่าคุณกดเผยแพร่ ตรวจเนื้อหาและไฟล์แนบก่อนว่าเหมาะกับทั้งองค์กร',
+    nwDraftWhy:'',
     nwMtEn:'ข้อความภาษาอังกฤษแปลโดย Google Translate — ตรวจและแก้ได้ก่อนเผยแพร่',
     nwMtTh:'ข้อความภาษาไทยแปลโดย Google Translate — ตรวจและแก้ได้ก่อนเผยแพร่',
     nwGt:'แปลโดย Google Translate', nwBodyEn:'รายละเอียด (อังกฤษ)',
     nwCover:'รูปปก (ขึ้นที่การ์ดข่าว)', nwNoCover:'ไม่ใช้รูปปก',
+    nwKeepFile:'แสดงไฟล์นี้ในประกาศ', nwReview:'ตรวจและอนุมัติ',
     nwAttach:'ไฟล์แนบ', nwAttachFail:'อัปโหลดไม่สำเร็จ — ดูไฟล์ในอีเมลต้นฉบับ', nwFileFail:'เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง',
     nwPush:'แจ้งพนักงานเมื่อเผยแพร่ (ไม่บังคับ)',
     nwPushLine:'ส่งไลน์ถึงทุกคน ({n} คน · โควตาเดือนนี้ใช้ไป {u}/{q})', nwPushLineNo:'ส่งไลน์ถึงทุกคน',
     nwPushMail:'ส่งอีเมลถึงทุกคน ({n} คน)', nwPushMailNo:'ส่งอีเมลถึงทุกคน',
-    nwPushMailHint:'อีเมล All-Employee ของ HR ส่งถึงทุกคนอยู่แล้ว ปกติไม่ต้องส่งซ้ำ',
+    nwPushMailHint:'',
     nwPushLineWarn:'โควตาไลน์ไม่พอ (ต้องใช้ {need} เหลือ {room}) ระบบจะไม่ส่งไลน์ให้ใครเลย ประกาศยังเผยแพร่ในแอป',
     nwPushedTo:'ส่งไลน์ {l} คน · อีเมล {e} คน',
     nwPublish:'เผยแพร่', nwPublished:'เผยแพร่แล้ว', nwDiscard:'ลบฉบับร่าง', nwDiscarded:'ลบฉบับร่างแล้ว',
@@ -3141,8 +3156,8 @@ const T = {
     admDrvPhone:'Phone', admDrvCompany:'Employer', admDrvCompanyPh:'e.g. Kenan / ABC car rental',
     admDrvNote:'Notes', admDrvNotePh:'e.g. can drive the van, holds a Type 2 licence',
     admDrvPhoto:'Driver photo',
-    admDrvPhotoWhy:'With a photo, whoever booked knows who to look for at the pickup point.',
-    admDrvWhy:'Kept separate from the staff directory because many drivers are outsourced — no work email, and they change often. For Kenan staff who drive, also give them the "driver" role so they can log departure and return.',
+    admDrvPhotoWhy:'',
+    admDrvWhy:'',
     admDrvEmpty:'No drivers yet',
     admDrvEmptyBody:'Add drivers first, then you can assign one to each vehicle.',
     admRes2:'Resources', admRes2Sub:'Rooms · vehicles · equipment · Zoom',
@@ -3247,7 +3262,7 @@ const T = {
     admResDriverHint:'Both the vehicle and the driver are held for the booked time — one driver cannot take two overlapping trips.',
     admResNoDriverYet:'Nobody has the "driver" role yet — set it under Admin → Roles.',
     admStaff:'Import staff list',
-    admStaffWhy:'Import first and staff only confirm who they are against an existing row, instead of typing their own name and department (which produces ten spellings of the same name). Imported people show in the directory straight away as "pending" but cannot sign in until they link LINE themselves.',
+    admStaffWhy:'',
     admStaffPaste:'Paste the list from Excel',
     admStaffPh:'Pipat S.\tpipats@kenan-asia.org\tSocial Impact\tAssociate Consultant\nSomchai K.\tsomchai@kenan-asia.org\tEducation\tProgram Officer',
     admStaffCols:'Column order: Thai name · work email · department · position · English name (optional) · nickname (optional) — paste straight from Excel, no editing needed.',
@@ -3258,10 +3273,10 @@ const T = {
     admStaffDone:(a2,u)=>`${a2} added · ${u} existing records filled in`,
     admStaffSkipped:'Skipped:',
     dirPending:'Pending',
-    prPhoto:'Profile photo', prPhotoWhy:'Shows in the staff directory — helps new joiners put names to faces.',
+    prPhoto:'Profile photo', prPhotoWhy:'',
     prBirthYear:'Birth year', prShowBirthYear:'Let colleagues see my birth year',
     admProjPm:'Project PM', admProjPmPick:'Choose a PM', admProjMemN:'members',
-    admProjPmWhy:'Required — when no vehicle is free, the system needs to know who to notify or ask.',
+    admProjPmWhy:'',
     admProjMembers:'Project members', admProjMemAdd:'＋ Add a member',
     admProjNoPm:'⚠ No PM set',
     admDrvLic:'Licence number', admDrvLicPh:'e.g. 12345678',
@@ -3270,10 +3285,10 @@ const T = {
     licExpired:'⚠ Licence has expired', licSoon:d=>`⚠ Licence expires in ${d} days`,
     admNewsTags:'Tags', admNewsTagsHint:'Pick any that apply, or type your own',
     admNewsImages:'Images (up to 4)',
-    admNewsImagesWhy:'Capped at 4 — each image is one file read, so the news page slows down with more. If you need more, an attachment suits better than an announcement.',
+    admNewsImagesWhy:'',
     admNewsCta:'Action button (optional)', admNewsCtaLabel:'Button text',
     admNewsCtaLabelPh:'e.g. Fill in the form', admNewsCtaUrl:'Link',
-    admNewsDue:'Deadline', admNewsDueWhy:'After the deadline it drops off the home page but stays readable in News.',
+    admNewsDue:'Deadline', admNewsDueWhy:'',
     admNewsPaste:'Paste text from an email', admNewsPasteBtn:'Split into title and body',
     admNewsPasteHint:'Paste the whole email — the first line becomes the title, the rest the body.',
     newsDue:d=>`Due ${d}`, newsExpired:'Deadline passed', newsBy:w=>`by ${w}`,
@@ -3282,7 +3297,7 @@ const T = {
     admProjTypes:['Billable','Non-Billable','Cost Share','Back office'],
     admProjDept:'Department', admProjDeptPick:'Pick a department',
     admProjDepts:['IT','F&A','Procurement','HR','GA'],
-    admProjTypeWhy:'Choosing Back office asks for a department too, so it is clear whose work it is.',
+    admProjTypeWhy:'',
     admProjCodePh:'50166', admProjName:'Project name',
     admProjNamePh:'ESCAP - WE INSPIRE NEXT GENs',
     admProjType:'Type', admProjTypePh:'e.g. Donor-funded / Core',
@@ -3291,7 +3306,7 @@ const T = {
     admProjLocked:'You cannot change an existing code — recorded trips point at it. Disable it instead.',
     admProjEmpty:'No project codes yet',
     admProjEmptyBody:'At least one project is needed before anyone can book a vehicle — the project field is required.',
-    admProjWhy:'This code is what puts fuel cost on the right project instead of splitting it evenly across all of them.',
+    admProjWhy:'',
 
     rmTitle:'Book a room', rmBook:'Book', rmFree:'Free', rmToday:'Today',
     rmNoBook:'No bookings for this room', rmPick:'Choose a room', rmWhen:'Date and time',
@@ -3299,7 +3314,7 @@ const T = {
     rmFrom:'From', rmTo:'To', rmGo:'Confirm booking', rmOk:'Booked — calendar file sent to your email',
     rmClash:'That time is already taken', rmClashBy:(w,t)=>`${w} booked it ${t}`,
     rmBadTime:'End time must be after start time', rmCancel:'Cancel booking', rmCancelled:'Cancelled',
-    rmMine:'My bookings', rmIcsHint:'You will get a calendar file by email — open it to add to Outlook and invite people.',
+    rmMine:'My bookings', rmIcsHint:'',
     eqTitle:'Equipment', eqAvail:'Available', eqOut:'On loan', eqBy:w=>`With ${w}`,
     eqBorrow:'Borrow this', eqReturn:'Return', eqMine:'On loan to me',
     eqPhotoBefore:'Photo of the item before you take it', eqPhotoAfter:'Photo of the item on return',
@@ -3309,16 +3324,16 @@ const T = {
     eqBorrowed:'Checked out — time and photo recorded', eqReturned:'Returned',
     eqBusy:'Someone already has this item', eqEmpty:'No equipment listed yet',
     eqEmptyBody:'An admin can add items in the resources tab of the Google Sheet.',
-    eqSince:d=>`Borrowed ${d}`, eqWhy:'Photos every time, so nobody has to argue later about when it broke',
+    eqSince:d=>`Borrowed ${d}`, eqWhy:'',
     carTitle:'Vehicles', carBook:'Book a vehicle', carMy:'My trips',
     carPickVeh:'Choose a vehicle', carVehFree:'Free at this time', carVehBusy:'Busy at this time',
-    carDriver:'Driver', carNoDriver:'No driver assigned yet', carNoDriverHint:'An admin can set one under Resources', carDriverAuto:'A driver is assigned with the vehicle',
+    carDriver:'Driver', carNoDriver:'No driver assigned yet', carNoDriverHint:'', carDriverAuto:'A driver is assigned with the vehicle',
     carOut:'Leaves office', carBack:'Back at office',
     carTimeHint:'Book the whole round trip. The end time is when the vehicle is back at the office, not when your meeting ends.',
     carPurpose:'Purpose', carPurposePh:'e.g. training venue inspection',
     carProject:'Charge to project', carProjectPh:'— choose a project —',
     carNeedProject:'Please choose a project so fuel costs land in the right place',
-    carProjWhy:'Until now vehicle costs were split evenly across every project, even ones that never used a car.',
+    carProjWhy:'',
     carStops:'Stops', carAddStop:'＋ Add a point', carStopN:n=>`Stop ${n}`,
     carStopPh:'e.g. Hotel A, Sukhumvit Rd',
     carStopsHint:'List every stop if you visit several places in one day. If stops belong to different projects, the cost is split between them.',
@@ -3330,18 +3345,18 @@ const T = {
     carClashBy:(w,x)=>`${w} booked it ${x}`,
     carNoFree:'No vehicle is free at that time',
     carGrab:'Log "no vehicle" and take a Grab instead',
-    carGrabHint:'Recorded as data only — nobody is notified. Useful when asking for another vehicle or claiming travel costs.',
+    carGrabHint:'',
     carGrabOk:'Recorded — thank you',
     carCancel:'Cancel booking', carCancelled:'Cancelled',
     carTapSlot:'Tap an empty slot to book that vehicle',
     carUnbooked:'Not booked in advance', carLegMine:'Mine',
     carOffice:'Kenan office (Wireless Rd)',
     carMulti:'Multi-day trip (overnight or several days)',
-    carMultiWhy:'For upcountry trips or events running several days',
+    carMultiWhy:'',
     carSpanDays:n=>`${n} days total`, rmMulti:'Spans more than one day',
 
     carPaxAdd:'＋ Pick passengers from the directory', carPaxOther:'Other passengers not in the system',
-    carPaxWhy:'Picking from the directory lets the system notify them on LINE — departure time, driver, phone number.',
+    carPaxWhy:'',
     carAltLead:'No vehicle is free at that time. Choose whether to tell the PM and go, or ask for approval first.',
     carAltNeedProj:'Choose a project first, so the system knows which PM to tell.',
     carAltNoPm:'This project has no PM set — it will be logged, but nobody gets notified. An admin can set the PM under Project codes.',
@@ -3349,9 +3364,9 @@ const T = {
     carAltCost:'Estimated cost (THB)', carAltCostPh:'e.g. 400',
     carAltNote:'Reason / details', carAltNotePh:'e.g. urgent document pickup before 15:00',
     carAltNotify:'Tell the PM and go',
-    carAltNotifyWhy:'For urgent situations that cannot wait. The PM is informed immediately, no action needed from them.',
+    carAltNotifyWhy:'',
     carAltRequest:'Ask the PM to approve first',
-    carAltRequestWhy:'For planned trips with a higher cost. You wait for the PM to approve in the app.',
+    carAltRequestWhy:'',
     carAltAfterT:'Recorded',
     carAltLogged:pm=>`Logged${pm ? ' · ' + pm + ' has been told' : ''}`,
     carAltSent:pm=>`Request sent${pm ? ' · waiting for ' + pm : ''}`,
@@ -3404,9 +3419,9 @@ const T = {
     carS1:'The essentials', carS2:'Details',
     carQWhen:'When are you going?', carQWhere:'Where to?',
     carQWhat:'What for?', carQWho:'How many people?',
-    carDestHint:'Main destination first — extra stops come in the next step',
+    carDestHint:'',
     carPeople:'people', carNpeople:n => `${n} ${n === 1 ? 'person' : 'people'}`,
-    carHcHint:'Include yourself. Used to check which vehicle has enough seats.',
+    carHcHint:'',
     carPlus:'Add a person', carMinus:'Remove a person',
     carNext:'Next →', carRecap:'What you entered', carEdit:'Edit',
     carNeedDest:'Destination is still empty',
@@ -3423,7 +3438,7 @@ const T = {
     lkEmptyAdmin:'Add the systems your team already uses — HR, Monday.com, the online course booking site',
     lkFoot:'These links lead outside ' + APP_NAME + '. Some systems may ask you to sign in again.',
     lkManage:'Manage links', lkAdd:'Add a link', lkEdit:'Edit link',
-    lkWhy:'One place for the doors into Kenan\'s other systems, so new joiners can see what exists without digging through old email.',
+    lkWhy:'',
     lkTitle:'System name', lkTitlePh:'e.g. HR system · AI Champion Hub',
     lkTitleEn:'English name',
     lkUrl:'Link', lkUrlHint:'Must start with https://',
@@ -3449,13 +3464,13 @@ const T = {
     ebLocked:'This one has already started or closed — it can no longer be changed.',
     ebVeh:'Vehicle',
     ebNoDriver:'No driver yet',
-    ebDriverWhy:'Only officers can change the driver. The new driver is notified automatically.',
+    ebDriverWhy:'',
     ebWhoCan:'You can only edit your own bookings',
 
     djTitle:'Driver schedule', djPick:'Pick a driver from the list first',
     djJobs:'Schedule and job history',
     djVeh:'Vehicles they drive', djVehSave:'Save vehicles', djVehSaved:'Saved',
-    djVehWhy:'Bookings for the selected vehicles are assigned to this driver automatically.',
+    djVehWhy:'',
     djVehTaken:n=>`Already assigned to ${n}`,
     djUpcoming:'Open jobs', djPast:'Job history',
     djNoUpcoming:'No open jobs', djNoPast:'No history yet',
@@ -3464,7 +3479,7 @@ const T = {
 
     carNoFreePick:'The vehicle you picked is busy then',
     carAltEntry:'No suitable vehicle? See the alternatives',
-    carAltEntryWhy:'Take a Grab or hired car, and let the system notify the project PM.',
+    carAltEntryWhy:'',
     carGrabOpen:'Open the Grab app',
     carGrabAfter:'Recorded — tap below to book a ride',
     abReadLong:'Read the full version',
@@ -3547,7 +3562,7 @@ const T = {
     fbNone:'No messages yet', fbNoneBody:'Messages sent from the About page will appear here',
 
     msgTitle:'Notification messages',
-    msgWhy:'Edit what the system sends to LINE, without touching code. The original wording is kept, so you can always go back.',
+    msgWhy:'',
     msgEdit:'Edit message', msgHead:'Heading', msgBody:'Body',
     msgVars:'Available placeholders', msgVarsHint:'Tap to insert · filled in when sent · a line whose placeholder has no value is dropped entirely',
     msgUrg:'Importance',
@@ -3557,7 +3572,7 @@ const T = {
     msgTurnOff:'Turn this message off',
     msgTurnOffSub:'The system skips it silently — no LINE, no email. Useful for saving quota.',
     msgPreview:'How it looks in LINE',
-    msgPreviewHint:'Values in brackets are samples — the real ones are names, times and links',
+    msgPreviewHint:'',
     msgTest:'Send a test to myself',
     msgTestSent:'Sent — check your LINE',
     msgTestNoLine:'LINE_TOKEN is not set, or this account is not linked to LINE',
@@ -3586,11 +3601,11 @@ const T = {
     prcPerMonth:'Parcels per month',
     prcHowLong:'How long until collection',
     prcMedian:'Median', prcMean:'Mean',
-    prcMedianWhy:'Read the median. The mean is pulled up by a handful of parcels that sat for months.',
+    prcMedianWhy:'',
     prcAging:'How long uncollected parcels have waited',
     prcAg1:'Under 3 days', prcAg3:'3–7 days', prcAg7:'7–30 days', prcAg30:'Over 30 days',
     prcTopWho:'Most frequent recipients',
-    prcTopWhy:'Useful for knowing who to remind. Not for evaluating anyone.',
+    prcTopWhy:'',
     prcWho:'Recipient', prcTracking:'Tracking number', prcLogged:'Logged',
     prcClaimed:'Collected at', prcTook:'Time to collection', prcWaitedSoFar:'Waiting so far',
     prcId:'Record ID',
@@ -3644,13 +3659,13 @@ const T = {
     ],
 
     nfAction:'Needs action',
-    nfActionSub:'Someone or something is still waiting at the other end',
+    nfActionSub:'',
     nfUpdate:'Updates', nfInfo:'For information', nfOpen:'Open',
     /* ── help corner on home · other systems page ── */
     /* ── build g: profile · news · people · emergency numbers · dev lines ── */
     prSysId:APP_NAME + ' ID',
     prEmpCode:'Employee ID (if you have one)', prEmpCodePh:'e.g. 10245',
-    prEmpCodeWhy:'Your HR employee number — different from the system ID above. Leave it blank for now if you do not know it; you can add it any time.',
+    prEmpCodeWhy:'',
     prPhotoSrc:'Photo in the staff directory',
     prPhotoLine:'Use LINE photo', prPhotoOwn:'Upload my own', prPhotoNone:'No photo',
     prBirthdayHint:'Pick from the calendar. Only the day and month are used — the year is kept only if you switch it on below.',
@@ -3666,23 +3681,23 @@ const T = {
     newsNPic:n=>`${n} image${n > 1 ? 's' : ''}`,
 
     admPeople:'People',
-    admPeopleWhy:'Everything about people in one place — the staff list, roles, drivers and emergency numbers.',
+    admPeopleWhy:'',
     admStaffSub:'Import names from work email, then each person links their own LINE.',
     admRolesSub:'Who is an admin, who is an officer, and what each of them can see.',
     admDrvSub:'Outsourced drivers, pairing codes and licences.',
     admContacts:'Emergency numbers', admContactsSub:'The numbers shown on the hotline page — add, edit or switch them off.',
 
     ctAdd:'Add a number', ctGroup:'Group',
-    ctGroupWhy:'Outside services appear as red buttons at the top, because those are the ones that must be found fastest.',
+    ctGroupWhy:'',
     ctName:'Name to show', ctNamePh:'e.g. Emergency Medical', ctNameEn:'Name in English',
     ctPhone:'Phone number', ctOrder:'Order',
-    ctOrderWhy:'Lower numbers come first — the most-used number deserves the lowest.',
+    ctOrderWhy:'',
     ctOff:'Switch this off', ctOn:'Switch back on',
     ctNeedName:'Add a name first', ctNeedPhone:'That number cannot be dialled',
     ctEmpty:'No numbers yet', ctEmptyBody:'Add one above, or the public Thai emergency numbers will be used for now.',
 
     dlTitle:'Developer notes',
-    dlWhy:'These lines show in the help corner on the home page and change day by day, so the whole office sees the same one on the same day. Only a super admin can edit them.',
+    dlWhy:'',
     dlPreview:'What shows today', dlLines:'All lines', dlAdd:'Add a line',
     dlPhTh:'Thai', dlPhEn:'English (optional — Thai is used if left blank)',
     dlNeedOne:'Keep at least one line', dlMax:'30 lines maximum',
@@ -3704,10 +3719,11 @@ const T = {
 
     nfCtas:{ 'parcel.arrived':'Collect it', 'parcel.identified':'Collect it',
       'parcel.reminder':'Collect it', 'issue.new':'Take it on', 'loan.reminder':'Return it',
-      'car.assigned':'Open the job', 'car.nocar.req':'Review request', 'alert.help':'Open board' },
+      'car.assigned':'Open the job', 'car.nocar.req':'Review request', 'alert.help':'Open board',
+      'news.draft':'Review & approve' },
 
     dirEmgShow:'Show emergency contact',
-    dirEmgWhy:'Open this only when it is genuinely needed.',
+    dirEmgWhy:'',
 
     sgHelp:'Help',
     lkWhy2:'Ways into the other systems Kenan uses. These lead outside ' + APP_NAME + ' and some may ask you to sign in again.',
@@ -3743,7 +3759,7 @@ const T = {
     drvDepart:'Leaving the office', drvReturn:'Back at the office',
     drvOdo:'Odometer (if you can see it)', drvOdoPh:'e.g. 84210',
     drvUnbooked:'Log a trip that was not booked',
-    drvUnbookedHint:'For when someone asks for the car on the spot without booking. It just keeps the record complete — it is not a complaint.',
+    drvUnbookedHint:'',
     drvWho:'Who travelled', drvPick:'Choose passenger', drvPickNone:'Not chosen',
     drvDeparted:'Departure time recorded', drvReturned:'Return time recorded',
     drvSave:'Save this trip', drvSaved:'Saved',
@@ -3760,12 +3776,12 @@ const T = {
     dpStops:'Stops', dpStopped:'Arrived', dpPax:'Passengers', dpItems:'Items to carry',
     dpMyVeh:'My assigned vehicle', dpNoVeh:'No vehicle assigned yet',
     dpMe:'My details', dpMePhone:'My phone number',
-    dpMeWhy:'This number is shown to whoever books the vehicle so they can reach you on the day.',
+    dpMeWhy:'',
     dpLic:'Licence number', dpLicExp:'Expiry date', dpLicPhoto:'Photo of your licence',
     dpLicHave:'Already uploaded · upload again to replace it',
     dpLicWhy:'The licence photo is stored as a private file in the Foundation Google Drive. It is not shared by link and is never shown to other staff in the app.',
     dpSave:'Save', dpSaved:'Saved',
-    dpReport:'Report something', dpReportWhy:'Reports go straight to the GA team and stay on record, so nothing gets lost at shift handover.',
+    dpReport:'Report something', dpReportWhy:'',
     dpRepKind:'What is it about',
     dpRepLeave:'Leave / unable to drive', dpRepVeh:'Problem with the vehicle',
     dpRepInc:'Incident on the road', dpRepOther:'Something else',
@@ -3783,7 +3799,7 @@ const T = {
     dpReqSent:'Request sent. Once the team has checked who you are, the code arrives in this LINE chat — enter it above.',
     dpReqSoon:'You just asked. Please wait a moment — the team has been notified.',
     admDrvReq:'Driver code requests', admDrvReqSub:'Drivers ask for a code from LINE. Claim it, check who they are, send the code.',
-    admDrvReqWhy:'A driver who is not linked yet asks for a code in the app. Admins, GA and HR are all notified. Whoever checks first taps "Claim" so nobody issues a second code.',
+    admDrvReqWhy:'',
     drqEmpty:'No code requests', drqEmptyBody:'When a driver asks for a code it shows up here and in LINE.',
     drqWho:'LINE name', drqClaim:'Claim', drqClaimed:'Claimed by',
     drqPick:'Pick the driver you have verified', drqVerify:'I have verified who this is (called them or matched the name)',
@@ -3966,7 +3982,7 @@ const T = {
     itemNotFoundBody:'It may be a label from the old system, or the item was removed. Let an admin know.',
     itemSpec:'Specification', itemSerial:'Serial No.', itemYear:'Year acquired',
 
-    admLabels:'Print QR labels', admLabelsWhy:'Print onto sticker paper and stick on the item. Scanning opens the borrow/return page for that exact item.',
+    admLabels:'Print QR labels', admLabelsWhy:'',
     admLabelsPrint:'Print', admLabelsAll:'Select all', admLabelsClear:'Clear selection',
     admLabelsSel:n=>`${n} selected`,
     admLabelsNone:'No equipment in the system yet',
@@ -3995,7 +4011,7 @@ const T = {
     admResGuideRoom:'A real meeting room in the office. Get the seat count right — people pick a room by that number.',
     admResGuideCar:'A Foundation vehicle or a regular rental. Plate and colour help whoever booked it find the car at the pickup point.',
     admResGuideZoom:'One Zoom account = one entry. Never put the password into this system.',
-    admResPhotoWhy:'A photo helps people pick up the right unit and find where it lives. Get the whole thing in one frame.',
+    admResPhotoWhy:'',
     resvRoom:'Meeting rooms', resvEq:'Equipment', resvCar:'Vehicles',
 
     dirAdmins:'System admins (contact for problems)',
@@ -4027,16 +4043,17 @@ const T = {
     admRoles:'Manage roles',
     nwDraftTitle:'Drafts from HR emails (awaiting approval)', nwDraftFrom:'From', nwDraftFiles:'{n} attachment(s)',
     nwDraftPage:'Review draft', nwDraftGone:'This draft was not found (it may already be published or deleted).',
-    nwDraftWhy:'This came from an HR email. Nobody sees it until you publish. Check the text and attachments are fine for everyone.',
+    nwDraftWhy:'',
     nwMtEn:'The English text was translated by Google Translate — check and edit it before publishing.',
     nwMtTh:'The Thai text was translated by Google Translate — check and edit it before publishing.',
     nwGt:'Translated by Google Translate', nwBodyEn:'Details (English)',
     nwCover:'Cover image (shown on the news card)', nwNoCover:'No cover image',
+    nwKeepFile:'Include this file in the announcement', nwReview:'Review & approve',
     nwAttach:'Attachments', nwAttachFail:'Upload failed — see the file in the original email', nwFileFail:'Could not open the file. Please try again.',
     nwPush:'Notify staff when published (optional)',
     nwPushLine:'Send a LINE message to everyone ({n} people · this month\'s quota used {u}/{q})', nwPushLineNo:'Send a LINE message to everyone',
     nwPushMail:'Send an email to everyone ({n} people)', nwPushMailNo:'Send an email to everyone',
-    nwPushMailHint:'HR\'s All-Employee email already reached everyone, so you usually do not need to send it again.',
+    nwPushMailHint:'',
     nwPushLineWarn:'Not enough LINE quota (need {need}, {room} left) — nobody will be messaged on LINE. The post is still published in the app.',
     nwPushedTo:'LINE sent to {l} · email sent to {e}',
     nwPublish:'Publish', nwPublished:'Published', nwDiscard:'Delete draft', nwDiscarded:'Draft deleted',
@@ -5916,7 +5933,8 @@ const EV = {
        'car.needdriver':'🚗 ต้องหาคนขับใหม่', 'alert.helping':'🆘 มีคนกำลังไปหาคุณ',
        'alert.helped':'✅ บันทึกว่าช่วยเหลือเรียบร้อยแล้ว', 'birthday.wish':'🎂 มีคนส่งคำอวยพรวันเกิดให้คุณ',
        'driver.codeRequest':'🚗 คนขับขอรหัสเข้าใช้งาน', 'driver.codeRemind':'⏰ ยังไม่มีใครรับเรื่องขอรหัสคนขับ',
-       'driver.paired':'✅ คนขับผูกบัญชีสำเร็จ', 'driver.pairAbuse':'⚠️ กรอกรหัสคนขับผิดหลายครั้ง' },
+       'driver.paired':'✅ คนขับผูกบัญชีสำเร็จ', 'driver.pairAbuse':'⚠️ กรอกรหัสคนขับผิดหลายครั้ง',
+       'news.draft':'📰 มีประกาศจากอีเมลรออนุมัติ' },
   en:{ 'parcel.arrived':'📦 A parcel arrived for you', 'parcel.reminder':'⏰ Parcel not picked up yet',
        'welcome':'👋 Registration complete', 'role.changed':'🔑 Your access was changed',
        'alert':'🚨 Emergency announcement', 'alert.help':'🆘 Someone needs help',
@@ -5934,7 +5952,8 @@ const EV = {
        'car.needdriver':'🚗 A new driver is needed', 'alert.helping':'🆘 Someone is on the way to you',
        'alert.helped':'✅ Marked as helped', 'birthday.wish':'🎂 Someone sent you a birthday wish',
        'driver.codeRequest':'🚗 A driver asked for a sign-in code', 'driver.codeRemind':'⏰ Nobody has picked up the driver code request',
-       'driver.paired':'✅ A driver is now linked', 'driver.pairAbuse':'⚠️ Wrong driver code entered many times' }
+       'driver.paired':'✅ A driver is now linked', 'driver.pairAbuse':'⚠️ Wrong driver code entered many times',
+       'news.draft':'📰 An email announcement is waiting for approval' }
 };
 /* หัวเรื่องแจ้งเตือน: ใช้ตารางตามภาษาที่เลือกก่อน — หัวเรื่องจากเซิร์ฟเวอร์เป็นภาษาไทยเสมอ
    ถ้าเอามาก่อน คนที่สลับเป็น EN จะเห็นแจ้งเตือนเป็นไทย (เจอในหน้าจริงแล้ว) */
@@ -6263,7 +6282,7 @@ ROUTES.home = async () => {
       try{ const s = new Set(JSON.parse(localStorage.getItem('kn_seen_att') || '[]'));
            s.add(b.dataset.key); localStorage.setItem('kn_seen_att', JSON.stringify([...s])); }catch(e){}
       const rec = b.dataset.rec;
-      go(b.dataset.att, rec ? { rec } : {});
+      go(b.dataset.att, rec ? (b.dataset.att === 'news-draft' ? { id:rec } : { rec }) : {});
     };
     b.onclick = open;
     b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } };
@@ -8105,7 +8124,8 @@ ROUTES.notifications = async () => {
   document.querySelectorAll('#list .nrow[data-go]').forEach(b => b.onclick = () => {
     const dest = b.dataset.go || 'my-parcels';
     const rec  = b.dataset.rec || '';
-    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec } : {});
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec }
+         : (rec && dest === 'news-draft') ? { id:rec } : {});
   });
   S.notifCount = 0; $x('#bellDot').hidden = true;
 };
@@ -9305,13 +9325,24 @@ function newsPushHtml(pre, pv, fromEmail){
       <input type="checkbox" id="${pre}Line" style="margin-top:3px"><span>💬 ${esc(line)}${
         short ? `<br><b style="color:var(--bad)">${esc(t('nwPushLineWarn').replace('{need}', pv.line).replace('{room}', Math.max(0, pv.quota - pv.reserve - pv.used)))}</b>` : ''}</span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px">
-      <input type="checkbox" id="${pre}Mail" style="margin-top:3px"><span>✉️ ${esc(mail)}${
-        fromEmail ? `<br><span style="color:var(--ink-3);font-size:var(--fs-meta)">${esc(t('nwPushMailHint'))}</span>` : ''}</span></label>`;
+      <input type="checkbox" id="${pre}Mail" style="margin-top:3px"><span>✉️ ${esc(mail)}</span></label>`;
 }
 const fmtBytes = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 /* ลิงก์ในเนื้อข่าวกดได้ — escape ก่อนเสมอ แล้วค่อยครอบเฉพาะ URL (กัน HTML แทรก) */
-const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g,
-  '<a href="$1" target="_blank" rel="noopener" style="word-break:break-all">$1</a>');
+/* เนื้อข่าวคงรูปแบบจากอีเมล: **ตัวหนา** · "- " หัวข้อย่อย · [ข้อความ](ลิงก์) · ลิงก์เปล่า — ทุกอย่างผ่าน esc() ก่อน */
+const linkify = s => {
+  const A = (u, txt) => `<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${txt}</a>`;
+  let out = '', prevBlock = true;
+  String(s || '').split('\n').forEach(l => {
+    const li = /^\s*[-•]\s+/.test(l);
+    const h = esc(li ? l.replace(/^\s*[-•]\s+/, '') : l).replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])|\*\*([^*\n]+)\*\*/g,
+      (m, lt, lu, bu, bd) => lt ? A(lu, lt) : bu ? A(bu, bu) : `<b>${bd}</b>`);
+    if(li){ out += `<span style="display:block;padding-left:1.2em;text-indent:-1.2em">• ${h}</span>`; prevBlock = true; }
+    else { out += (prevBlock ? '' : '\n') + h; prevBlock = false; }
+  });
+  return out;
+};
 /* เปิด/ดาวน์โหลดไฟล์แนบ: ขอลิงก์ชั่วคราวจากเซิร์ฟเวอร์ (ต้องล็อกอินแอป) แล้วเปิด */
 async function openNewsFile(annId, fileId, download){
   try{
@@ -9334,8 +9365,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
 
   const imgs = d.files.filter(f => f.kind === 'image' && f.ok);
   $x('#dr').innerHTML = `
-    <div class="note info">${IC.info}<div>${esc(t('nwDraftWhy'))}</div></div>
-    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:8px 2px 12px">${esc(t('nwDraftFrom'))} ${esc(d.from || '-')} · ${esc(fmtDate(d.at))}</div>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:2px 2px 12px">${esc(t('nwDraftFrom'))} ${esc(d.from || '-')} · ${esc(fmtDate(d.at))}</div>
     ${d.translated ? `<div class="note warn" style="margin-bottom:12px">🌐<div>${esc(d.translated === 'en' ? t('nwMtEn') : t('nwMtTh'))}</div></div>` : ''}
     <div class="card">
       <div class="field"><label>${esc(t('admTitleTh'))}<span class="req">*</span></label><input id="dT" value="${esc(d.title_th)}"></div>
@@ -9353,10 +9383,13 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
         ${imgs.map(f => `<button type="button" class="imgcell" data-cv="${esc(f.id)}" style="border:2px solid transparent;padding:0">
           <img data-nf="${esc(f.id)}" alt="${esc(f.name)}" style="width:100%;height:100%;object-fit:cover"></button>`).join('')}</div>` : ''}
     ${d.files.length ? `<div class="section-title">${esc(t('nwAttach'))} · ${d.files.length}</div>
-      <div class="rows">${d.files.map(f => `<button class="row" type="button" ${f.ok ? `data-of="${esc(f.id)}"` : 'disabled style="opacity:.55"'}>
-        <div class="body"><div class="t">📎 ${esc(f.name)}</div>
-          <div class="s">${esc(fmtBytes(f.size))}${f.ok ? '' : ' · ' + esc(t('nwAttachFail'))}</div></div>
-        ${f.ok ? `<span class="go">${IC.chev}</span>` : ''}</button>`).join('')}</div>` : ''}
+      <div class="rows">${d.files.map(f => `<div class="row" style="cursor:default;${f.ok ? '' : 'opacity:.55'}">
+        <input type="checkbox" data-keep="${esc(f.id)}" ${f.ok ? 'checked' : 'disabled'} aria-label="${esc(t('nwKeepFile'))}"
+          style="width:22px;height:22px;flex:0 0 auto;margin-right:2px">
+        <button type="button" class="body" style="text-align:left;background:none;border:0;padding:0;flex:1;min-width:0" ${f.ok ? `data-of="${esc(f.id)}"` : 'disabled'}>
+          <div class="t">📎 ${esc(f.name)}</div>
+          <div class="s">${esc(fmtBytes(f.size))}${f.ok ? '' : ' · ' + esc(t('nwAttachFail'))}</div></button>
+        ${f.ok ? `<span class="go">${IC.chev}</span>` : ''}</div>`).join('')}</div>` : ''}
     <div class="section-title">${esc(t('nwPush'))}</div>
     <div class="card" id="dPush">${newsPushHtml('d', pv, true)}</div>
     <div style="height:12px"></div>
@@ -9394,6 +9427,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
         tags:$('#dTag').value.split(',').map(x => x.trim()).filter(Boolean).join(','),
         cta_label:$('#dCL').value.trim(), cta_url:$('#dCU').value.trim(),
         due_at:$('#dDue').value ? $('#dDue').value + 'T23:59:00+07:00' : '', card,
+        keep_files:[...document.querySelectorAll('#dr [data-keep]:checked')].map(x => x.dataset.keep).join(','),
         push_line: $('#dLine')?.checked ? '1' : '', push_email: $('#dMail')?.checked ? '1' : ''
       }, 'POST');
       if(!r?.ok) throw 0;
@@ -9454,12 +9488,13 @@ ROUTES['admin-news'] = async () => {
   /* ฉบับร่างที่ระบบรับมาจากอีเมล HR รออนุมัติ */
   apiRetry('getNewsDrafts', {}, 'GET').then(r => {
     const items = r?.items || []; if(!items.length || !$('#drafts')) return;
-    $x('#drafts').innerHTML = `<div class="section-title" style="color:var(--warn)">📨 ${esc(t('nwDraftTitle'))} · ${items.length}</div>
-      <div class="rows">${items.map(d => `<button class="row" data-dr="${esc(d.id)}">
-        <div class="body"><div class="t">${esc(d.title_th || d.title_en)}</div>
-          <div class="s">${esc(t('nwDraftFrom'))} ${esc(String(d.from || '').replace(/<.*>/, '').trim() || d.from || '-')} · ${esc(fmtDate(d.at))}${
-            d.files.length ? ' · ' + esc(t('nwDraftFiles').replace('{n}', d.files.length)) : ''}</div></div>
-        <span class="go">${IC.chev}</span></button>`).join('')}</div>`;
+    $x('#drafts').innerHTML = `<div class="nsec-h" style="margin:2px 0 8px"><h3>📨 ${esc(t('nwDraftTitle'))}</h3><span class="hz-n">${items.length}</span></div>
+      <div class="nlist" style="margin-bottom:6px">${items.map(d => `<button class="nrow action" data-dr="${esc(d.id)}" style="border-width:2px;border-color:var(--warn)">
+        <span class="ndotm" aria-hidden="true"></span>
+        <span class="nbody"><span class="nt">${esc(d.title_th || d.title_en)}</span>
+          <span class="ns">${esc(String(d.from || '').replace(/<.*>/, '').trim() || d.from || '-')} · ${esc(fmtDate(d.at))}${
+            d.files.length ? ' · ' + esc(t('nwDraftFiles').replace('{n}', d.files.length)) : ''}</span></span>
+        <span class="ncta">${esc(t('nwReview'))} ${IC.chev}</span></button>`).join('')}</div>`;
     document.querySelectorAll('#drafts [data-dr]').forEach(b => b.onclick = () => go('news-draft', { id:b.dataset.dr }));
   }).catch(() => {});
 
@@ -14287,6 +14322,13 @@ async function boot(){
 /* หน้าแรกเสร็จแล้วค่อยเช็กว่าถึงรอบทวนข้อมูลติดต่อฉุกเฉินไหม — ไม่ให้การเช็กนี้หน่วงหน้าแรก (ทำแยก ถ้าช้าหรือพังก็เงียบ) */
 { const homeRoute = ROUTES.home;
   ROUTES.home = async (p) => { const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); }, 400); return r; }; }
+/* กล่องข้อความแนะนำ (.note) ที่ข้อความถูกตัดออกจนว่าง → เอากล่องออกด้วย (เหลือแต่ไอคอนเปล่าๆ ไม่เอา) */
+try{
+  const _m = document.getElementById('main');
+  if(_m) new MutationObserver(() => {
+    _m.querySelectorAll('.note').forEach(n => { if(!n.textContent.replace(/\s+/g, '')) n.remove(); });
+  }).observe(_m, { childList:true, subtree:true });
+}catch(e){}
 boot();
 </script>
 </body>
