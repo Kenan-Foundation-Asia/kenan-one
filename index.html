@@ -846,6 +846,12 @@ body.drvmode .langtop{display:none!important}
   font-size:var(--fs-sec); font-weight:700; color:var(--brand); white-space:nowrap }
 .ncta svg{ width:15px; height:15px }
 
+/* หน้าจองสามหน้า (ห้องประชุม · รถ · Zoom) หน้าตาโครงเดียวกัน เลยให้แต่ละหน้ามีสีประจำตัวจะได้ไม่งง
+   เขียวมิ้นต์ = ห้อง · ส้มอำพัน = รถ · ม่วง = Zoom (เปลี่ยนสีหลักเฉพาะในหน้านั้น) */
+body[data-acc="room"]{ --brand:#0F7A5A; --brand-700:#0A5A42; --brand-300:#9AD6C0; --brand-50:#E4F4EE; --primary:#0F7A5A; --primary-dark:#0A5A42; --secondary:#1B9170 }
+body[data-acc="car"] { --brand:#A85A00; --brand-700:#7F4300; --brand-300:#F2C58A; --brand-50:#FDF0DE; --primary:#A85A00; --primary-dark:#7F4300; --secondary:#C27010 }
+body[data-acc="zoom"]{ --brand:#6240B8; --brand-700:#48299A; --brand-300:#CBBDF0; --brand-50:#EFEAFB; --primary:#6240B8; --primary-dark:#48299A; --secondary:#7752CC }
+body[data-acc] #main{ border-top:5px solid var(--brand); background:linear-gradient(var(--brand-50), transparent 260px) }
 /* คำอธิบายที่ถูกตัดออกแล้ว (ข้อความว่าง) ไม่ต้องเหลือกล่อง/ช่องว่างไว้ */
 .hint:empty, .sub:empty, .nsec-s:empty{ display:none }
 /* ต้องดำเนินการ = ยังมีคนหรือของรออยู่ปลายทาง */
@@ -5660,19 +5666,38 @@ const SIDE_GROUPS = () => {
   ];
 };
 
+/* ตัวเลขแจ้งเตือนที่ค้าง = จำนวนรายการ "ต้องดำเนินการ" ที่ยังไม่จบ — โชว์ที่กระดิ่งและเมนูแจ้งเตือน จนกว่าจะเคลียร์ครบ */
+function paintNotifBadge(n){
+  S.notifCount = S.actionCount = Math.max(0, Number(n) || 0);
+  const d = $x('#bellDot');
+  if(d){ d.textContent = S.actionCount > 99 ? '99+' : S.actionCount; d.hidden = !S.actionCount; }
+  document.querySelectorAll('#sNav .slink[data-sgo="notifications"]').forEach(b => {
+    let sb = b.querySelector('.sb');
+    if(!S.actionCount){ if(sb) sb.remove(); return; }
+    if(!sb){ sb = document.createElement('span'); sb.className = 'sb'; b.appendChild(sb); }
+    sb.textContent = S.actionCount > 99 ? '99+' : S.actionCount;
+  });
+}
+async function refreshNotifBadge(){
+  try{
+    const r = await apiRetry('getNotifications', {}, 'GET');
+    paintNotifBadge((r?.items || []).filter(n => (n.bucket || 'update') === 'action').length);
+  }catch(e){}
+}
 function paintSide(active){
+  if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
   if(S.isOfficer || S.isAdmin){
     /* ผู้ดูแลแบ่งเป็น 3 ชุดตามที่ทำจริง: คนขับ · ทรัพยากร · จัดการข้อมูล */
     const th = S.lang === 'th';
     const admin = [{ go:'admin', ic:IC.homeIc, label:t('adminTitle') }];
-    const drv = [];
-    if(isDriverNow()) drv.push({ go:'driver', ic:IC.car, label:t('drvTitle') });
-    drv.push({ go:'admin-drvrep', ic:IC.tool, label:t('admDrvRep') });
-    admin.push({ sub: th ? 'คนขับ' : 'Drivers' }, ...drv);
+    /* คนขับ: ไม่มีกลุ่มของตัวเองแล้ว — "เรื่องที่คนขับแจ้ง" อยู่ในหน้าจัดการคนขับ (แท็บคู่กัน) */
+    if(!S.isAdmin) admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' }, { go:'admin-drv', ic:IC.car, label:t('admDrv') });
+    if(isDriverNow()) admin.push({ go:'driver', ic:IC.car, label:t('drvTitle') });
     if(S.isAdmin){
       admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' },
         { go:'admin-res', ic:IC.laptop, label:t('admRes') },
+        { go:'admin-drv', ic:IC.car,    label:t('admDrv') },
         { go:'labels',    ic:IC.box,    label:t('admLabels') });
       admin.push({ sub: th ? 'จัดการข้อมูล' : 'Manage data' },
         { go:'admin-people', ic:IC.user, label:t('admPeople') },
@@ -5853,6 +5878,7 @@ async function render(name, params){
     name = 'driver-portal'; params = {};
   }
   chrome(name); try{ __helpFor(name); }catch(e){}
+  document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car' })[name] || '';
   const fn = ROUTES[name] || ROUTES.home;
   $x('#main').innerHTML = `<div class="view"><p class="ld-note" role="status">${esc(t('loading'))}</p>${skeleton(2)}</div>`;
   /* โหลดนานเกิน 8 วินาที = ไม่ปล่อยให้นั่งมอง skeleton เฉยๆ ให้ปุ่มลองใหม่โผล่ขึ้นมา */
@@ -6777,12 +6803,14 @@ ROUTES.news = async ({ id } = {}) => {
         <div class="nwmeta">${esc(fmtDate(a.at))}${a.author ? ' · ' + esc(t('newsBy')(a.author)) : ''}</div>
         ${(a.tags || []).length ? `<div class="nwtags">${a.tags.map(x =>
           `<span class="ntag ${hot(x) ? 'hot' : ''}">${esc(x)}</span>`).join('')}</div>` : ''}
-        <h2>${esc(ttl(a))}</h2>
+        <h2 id="nwH">${esc(ttl(a))}</h2>
         ${a.due_at ? `<div class="nwdue2 ${a.expired ? 'off' : ''}">${
           esc(a.expired ? t('newsExpired') : t('newsDue')(fmtDate(a.due_at)))}</div>` : ''}
       </div>
-      <div class="nwbody">${linkify(body(a))}</div>
-      ${a.translated && a.translated === S.lang ? `<div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:8px">🌐 ${esc(t('nwGt'))}</div>` : ''}
+      <div class="nwbody" id="nwB">${linkify(body(a))}</div>
+      ${a.translated && a.translated === S.lang ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span id="nwGtTxt">🌐 ${esc(t('nwGt'))}</span>
+        <button type="button" id="nwOrig" class="mini">${esc(S.lang === 'th' ? 'ดูต้นฉบับ (English)' : 'View original (ภาษาไทย)')}</button></div>` : ''}
       ${(a.image_ids || []).length ? `<div class="imggrid nwpics">${
         a.image_ids.map(id2 => `<div class="imgcell"><img data-ph="${esc(id2)}" alt=""></div>`).join('')}</div>` : ''}
       ${(a.files || []).filter(f => f.kind === 'image').length ? `<div class="imggrid nwpics">${
@@ -6797,6 +6825,19 @@ ROUTES.news = async ({ id } = {}) => {
       /* หัวแผงใช้ชื่อหมวด ไม่ใช่ชื่อประกาศ — ไม่งั้นหัวเรื่องเดียวกันจะขึ้นซ้อนกันสองบรรทัด
          ตัวที่อยู่ในเนื้อหามีน้ำหนักถูกต้องกว่า และเป็นตัวที่คนอ่านจริง */
       t('news'));
+    /* ข้อความที่แปลด้วยเครื่อง: สลับไปอ่านต้นฉบับ (อีกภาษา) แล้วสลับกลับได้ */
+    if($('#nwOrig')){
+      let orig = false;
+      $('#nwOrig').onclick = () => {
+        orig = !orig;
+        const th = S.lang === 'th';
+        const tt = orig ? (th ? (a.title_en || a.title_th) : (a.title_th || a.title_en)) : ttl(a);
+        const bb = orig ? (th ? (a.body_en || a.body_th) : (a.body_th || a.body_en)) : body(a);
+        $('#nwH').textContent = tt; $('#nwB').innerHTML = linkify(bb || '');
+        $('#nwGtTxt').style.visibility = orig ? 'hidden' : 'visible';
+        $('#nwOrig').textContent = orig ? (th ? 'ดูฉบับแปลภาษาไทย' : 'View translation') : (th ? 'ดูต้นฉบับ (English)' : 'View original (ภาษาไทย)');
+      };
+    }
     paintPhotos($('#pnBody')).then(() => wireZoom($('#pnBody')));
     /* ไฟล์แนบจากอีเมลเก็บแบบส่วนตัว: ขอลิงก์ชั่วคราวตอนเปิดดูเท่านั้น */
     document.querySelectorAll('#pnBody img[data-nf]').forEach(async im => {
@@ -8085,7 +8126,7 @@ ROUTES.notifications = async () => {
 
   if(!items.length){
     $x('#list').innerHTML = emptyState(IC.bellBig, t('notifEmpty'), '');
-    S.notifCount = 0; $x('#bellDot').hidden = true;
+    paintNotifBadge(0);
     return;
   }
 
@@ -8142,7 +8183,7 @@ ROUTES.notifications = async () => {
     go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec }
          : (rec && dest === 'news-draft') ? { id:rec } : {});
   });
-  S.notifCount = 0; $x('#bellDot').hidden = true;
+  paintNotifBadge(items.filter(n => (n.bucket || 'update') === 'action').length);
 };
 
 /* ══════════════════════════════════════════════════════════════════
@@ -10904,13 +10945,26 @@ function declareSheet(){
    แยกจากทำเนียบพนักงาน เพราะคนขับจำนวนมากเป็น outsource
    ไม่มีอีเมลองค์กร ไม่มี LINE ในระบบ และเปลี่ยนตัวบ่อย
    ถ้าบังคับให้เป็นพนักงานก่อน ผู้ดูแลจะเพิ่มคนขับใหม่ไม่ได้เลย */
+/* สองแท็บของ "จัดการคนขับ": รายชื่อ · เรื่องที่คนขับแจ้ง */
+function drvTabs(cur){
+  const th = S.lang === 'th';
+  const tab = (go_, label) => `<button type="button" data-dtab="${go_}" class="${cur === go_ ? 'on' : ''}"
+    style="flex:1;padding:10px 6px;border-radius:10px;font-weight:700;font-size:var(--fs-sec);${cur === go_
+      ? 'background:var(--surface,#fff);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)' : 'color:var(--ink-2)'}">${esc(label)}</button>`;
+  return `<div id="drvTabs" style="display:flex;gap:4px;padding:4px;background:var(--neutral);border-radius:12px;margin-bottom:14px">
+    ${tab('admin-drv', th ? 'รายชื่อคนขับ' : 'Drivers')}${tab('admin-drvrep', t('admDrvRep'))}</div>`;
+}
+function wireDrvTabs(){
+  document.querySelectorAll('#drvTabs [data-dtab]').forEach(b => b.onclick = () => go(b.dataset.dtab, {}, true));
+}
 ROUTES['admin-drv'] = async () => {
   setTitle(t('admDrv'));
-  $x('#main').innerHTML = `<div class="view">
+  $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drv')}
     <div class="note info">${IC.info}<div>${esc(t('admDrvWhy'))}<br>${esc(t('djTapEdit'))}</div></div>
     <button class="btn primary" id="add" style="margin-top:12px">＋ ${esc(t('admDrvAdd'))}</button>
     <div id="dv" style="margin-top:14px">${skeleton(3)}</div></div>`;
   $('#add').onclick = () => drvEdit(null);
+  wireDrvTabs();
 
   let items = [];
   try{
@@ -13344,8 +13398,9 @@ ROUTES['driver-report'] = async () => {
 
 /** เรื่องที่คนขับแจ้ง — สำหรับ GA/เจ้าหน้าที่ */
 ROUTES['admin-drvrep'] = async () => {
-  setTitle(t('admDrvRep'));
-  $x('#main').innerHTML = `<div class="view"><div id="dr">${skeleton(3)}</div></div>`;
+  setTitle(t('admDrv'));
+  $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drvrep')}<div id="dr">${skeleton(3)}</div></div>`;
+  wireDrvTabs();
   let items = [];
   try{
     const r = await apiRetry('driverReports', {}, 'GET');
@@ -14326,6 +14381,7 @@ async function boot(){
   S.regStatus = auth?.registrationStatus || (S.me ? 'approved' : 'none');
   S.notifCount= auth?.notificationCount || 0;
   if(S.notifCount){ $x('#bellDot').textContent = S.notifCount; $x('#bellDot').hidden = false; }
+  setTimeout(refreshNotifBadge, 600);                    // นับเรื่องที่ค้างจริง (ต้องดำเนินการ) มาแทนตัวเลขเริ่มต้น
 
   S.stack = [];
   if(!S.me?.consent_at)               go('consent');
@@ -14342,7 +14398,7 @@ async function boot(){
 }
 /* หน้าแรกเสร็จแล้วค่อยเช็กว่าถึงรอบทวนข้อมูลติดต่อฉุกเฉินไหม — ไม่ให้การเช็กนี้หน่วงหน้าแรก (ทำแยก ถ้าช้าหรือพังก็เงียบ) */
 { const homeRoute = ROUTES.home;
-  ROUTES.home = async (p) => { const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); }, 400); return r; }; }
+  ROUTES.home = async (p) => { const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); refreshNotifBadge(); }, 400); return r; }; }
 /* กล่องข้อความแนะนำ (.note) ที่ข้อความถูกตัดออกจนว่าง → เอากล่องออกด้วย (เหลือแต่ไอคอนเปล่าๆ ไม่เอา) */
 try{
   const _m = document.getElementById('main');
