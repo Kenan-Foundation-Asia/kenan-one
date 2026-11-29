@@ -5226,6 +5226,21 @@ const MOCK = {
 
 /* ── 4. API — คุยกับ Apps Script เดิม (ไม่ต้องรื้อ backend) ───── */
 function __idt(){ try{ return (window.liff && liff.isLoggedIn()) ? (liff.getIDToken() || '') : ''; }catch(e){ return ''; } }
+/* เซสชันของแอป 36 ชม. (1.5 วัน): เซิร์ฟเวอร์ออกให้หลังล็อกอิน LINE สำเร็จ เก็บในเครื่องนี้
+   ไว้ใช้ตอนที่ LINE ให้ล็อกอินใหม่บ่อยเกินไป (เช่นเปิดจากเบราว์เซอร์คอม) — หมดอายุแล้วค่อยล็อกอิน LINE ใหม่ */
+const SESS_KEY = 'kn_sess';
+function __sess(){ try{ const j = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); return (j && j.st && j.exp > Date.now()) ? j : null; }catch(e){ return null; } }
+function __sessClear(){ try{ localStorage.removeItem(SESS_KEY); }catch(e){} }
+async function __sessEnsure(){
+  try{
+    if(!(window.liff && liff.isLoggedIn()) || !S.uid) return;
+    const cur = __sess();
+    if(cur && cur.uid === S.uid && cur.exp - Date.now() > 12 * 3600000) return;     // ยังเหลือเกิน 12 ชม. ไม่ต้องออกใหม่
+    const r = await apiRetry('issueSession', {}, 'POST');
+    if(r?.ok && r.st) localStorage.setItem(SESS_KEY, JSON.stringify({ uid:S.uid, st:r.st, exp:r.exp,
+      profile:{ userId:S.uid, displayName:S.profile?.displayName || '', pictureUrl:S.profile?.pictureUrl || '' } }));
+  }catch(e){}
+}
 function __friendBar(){
   try{
     if(document.getElementById('friendBar')) return;
@@ -5428,7 +5443,7 @@ async function apiRaw(action, payload = {}, method = 'GET'){
     res = await fetch(base, {
       method:'POST', redirect:'follow',
       headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, uid:S.uid, idt:__idt(), ...payload }),
+      body: JSON.stringify({ action, uid:S.uid, idt:__idt(), st:(__sess()?.uid === S.uid ? __sess().st : ''), ...payload }),
       signal: ac ? ac.signal : undefined
     });
   }
@@ -5436,7 +5451,7 @@ async function apiRaw(action, payload = {}, method = 'GET'){
   const text = await res.text();
   try {
     const j = JSON.parse(text);
-    if(j && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
+    if(j && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ __sessClear(); try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
     // เก็บเวลาไว้ 12 รายการหลังสุด เอาไว้ดูว่าช้าที่เครือข่าย ที่ Apps Script หรือที่ชีท
     S.timings.unshift({ a:action, net:Math.round(performance.now()-t0),
                         srv:j?.ms ?? null, db:j?.dbMs ?? null });
@@ -14258,10 +14273,15 @@ async function boot(){
     ]);
     if(r === 'ok'){
       S.liffReady = true;
-      if(!liff.isLoggedIn()){ liff.login(); return; }
-      S.profile = await liff.getProfile();
-      S.uid = S.profile.userId;
-      try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
+      if(!liff.isLoggedIn()){
+        const ss = __sess();                       // ยังอยู่ในเซสชัน 1.5 วันของแอป → ไม่ต้องล็อกอิน LINE ซ้ำ
+        if(ss){ S.profile = ss.profile || { userId:ss.uid }; S.uid = ss.uid; }
+        else { liff.login(); return; }
+      }else{
+        S.profile = await liff.getProfile();
+        S.uid = S.profile.userId;
+        try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
+      }
       // ล้าง ?code=&state=&liff... ที่ LIFF ต่อท้ายมาหลังล็อกอิน
       // ไม่ล้างแล้วกดรีเฟรชหรือย้อนกลับจะวนกลับเข้า flow ล็อกอินซ้ำ
       if(location.search) history.replaceState({}, '', location.pathname);
@@ -14280,6 +14300,7 @@ async function boot(){
     if(auth?.announcements) S.bootNews = auth.announcements;
     if(auth?.pre) S.pre = { key:auth.pre.key, v:auth.pre.v, at:Date.now() };
     if(auth?.today) S.today = auth.today;
+    __sessEnsure();                                  // ออก/ต่ออายุเซสชันของแอป (ทำเบื้องหลัง ไม่หน่วงหน้าแรก)
   }catch(e){
     if(e.message === 'NO_CONFIG'){ render('home'); return; }
     S.stack = []; render('offline', {}); return;   // ต่อเซิร์ฟเวอร์ไม่ได้ → อย่าพาไปกรอกฟอร์ม
