@@ -1684,6 +1684,10 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .qa-l{ font-size:var(--fs-meta); font-weight:600; color:var(--ink-2); text-align:center;
   line-height:1.35 }
 /* ทางลัดมีสีตามบริการ ชุดเดียวกับหน้าบริการ: ห้อง เขียว, รถ ส้ม, อุปกรณ์ ม่วง, ที่เหลือ น้ำเงิน */
+.dfmt{ position:relative; display:block } .dfmt[hidden]{ display:none }
+.dfmt > input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0 }
+.dfmt-v{ display:block; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface);
+  font-size:var(--fs-body); font-weight:600; min-height:44px; line-height:1.5 }
 .qa-b[data-tone="room"]{ background:#E4F4EE; border-color:#BFE3D4 } .qa-b[data-tone="room"] .qa-i{ color:#0F7A5A }
 .qa-b[data-tone="car"]{ background:#FDF0DE; border-color:#F3D9AE } .qa-b[data-tone="car"] .qa-i{ color:#A85A00 }
 .qa-b[data-tone="equip"]{ background:#EFEAFB; border-color:#D8CCF3 } .qa-b[data-tone="equip"] .qa-i{ color:#6240B8 }
@@ -4844,14 +4848,18 @@ const MOCK = {
     const j = J.find(x => x.record_id === q.record_id);
     if(!j) return { ok:false, error:'NOT_FOUND' };
     const now = new Date().toISOString();
-    if(q.act === 'depart'){ j.status = 'in_use'; j.started_at = now; j.odo_out = q.odo || ''; }
+    if(q.act === 'depart'){
+      if(J.some(x => x !== j && x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
+      j.status = 'in_use'; j.started_at = now; j.odo_out = q.odo || '';
+    }
+    else if(q.act === 'unstop'){ j.stop_log = (j.stop_log || []).filter(x => Number(x.i) !== Number(q.stop_index)); }
+    else if(q.act === 'undo'){ if(j.status === 'returned'){ j.status = 'in_use'; j.finished_at = ''; } }
     else if(q.act === 'return'){ j.status = 'returned'; j.finished_at = now; j.odo_in = q.odo || ''; }
     else if(q.act === 'stop'){
       j.stop_log = (j.stop_log || []).concat([{ i:Number(q.stop_index) || 0, at:now }]);
     }else if(q.act === 'cancel'){
-      const kill = q.reason === 'pax_cancel';
-      if(kill) j.status = 'cancelled'; else { j.status = 'requested'; j.driver_id = ''; }
-      return { ok:true, killed:kill };
+      j.cancel_req = { key:q.reason, at:now };
+      return { ok:true, pending:true };
     }
     return { ok:true };
   }),
@@ -5662,13 +5670,34 @@ addEventListener('keydown', e => {
   closeSheet();
 });
 
+const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+/* รูปแบบวันที่ทั้งแอป: DD/MMM/YYYY เช่น 01/JAN/2025 (ปี ค.ศ., เดือนอังกฤษตัวใหญ่ ทั้งสองภาษา) */
+function fmtDMY(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '/' + MON3[Number(m[2]) - 1] + '/' + m[1] : ''; }
 function fmtDate(v){
   if(!v) return '-';
   const d = new Date(v); if(isNaN(d)) return String(v);
-  return d.toLocaleString(S.lang === 'th' ? 'th-TH' : 'en-GB',
-    { timeZone:'Asia/Bangkok',
-      day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  const p = bkkParts(d);
+  return p.day + '/' + MON3[Number(p.month) - 1] + '/' + p.year + ' ' + p.hour + ':' + p.minute;
 }
+/* ช่องวันที่ของเบราว์เซอร์แสดงตามภาษาเครื่อง เปลี่ยนรูปแบบไม่ได้ จึงวางป้ายรูปแบบของเราทับ
+   ช่องจริงยังอยู่ (โปร่งใส) กดแล้วเปิดปฏิทินตามปกติ ค่าที่ส่งยังเป็นค่าเดิม */
+function dateFmtScan(){
+  document.querySelectorAll('input[type=date]').forEach(inp => {
+    if(inp.id === 'pBd') return;
+    if(!inp._dfm){
+      const w = document.createElement('span'); w.className = 'dfmt';
+      const v = document.createElement('span'); v.className = 'dfmt-v';
+      inp.parentNode.insertBefore(w, inp); w.appendChild(v); w.appendChild(inp);
+      w.addEventListener('click', () => { try{ inp.showPicker && inp.showPicker(); }catch(e){} });
+      inp._dfm = { w, v };
+    }
+    const { w, v } = inp._dfm;
+    const t = fmtDMY(inp.value) || '--/---/----';
+    if(v.textContent !== t) v.textContent = t;
+    if(w.hidden !== inp.hidden) w.hidden = inp.hidden;
+  });
+}
+setInterval(dateFmtScan, 300);
 function skeleton(n = 3){ return Array.from({length:n}, () => '<div class="sk sk-row"></div>').join(''); }
 function emptyState(icon, title, body){
   return `<div class="empty">${icon}<h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
@@ -6130,7 +6159,7 @@ const EV = {
        'parcel.identified':'📦 พบพัสดุที่เป็นของคุณ', 'issue.forwarded':'🛠 เรื่องของคุณถูกส่งต่อแล้ว',
        'book.changed':'📝 การจองของคุณถูกแก้ไข', 'car.changed':'🚗 งานขับรถมีการเปลี่ยนแปลง',
        'car.cancelled.pax':'❌ งานเดินทางถูกยกเลิกแล้ว', 'car.driver.off':'⚠️ คนขับไปงานนี้ไม่ได้',
-       'car.needdriver':'🚗 ต้องหาคนขับใหม่', 'alert.helping':'🆘 มีคนกำลังไปหาคุณ',
+       'car.needdriver':'🚗 ต้องหาคนขับใหม่', 'car.cancelreq':'🚗 คนขับขอยกเลิกงาน', 'car.cancelreq.ok':'✅ อนุมัติการยกเลิกงานแล้ว', 'car.cancelreq.no':'↩ ไม่อนุมัติการยกเลิก ให้ไปงานต่อ', 'alert.helping':'🆘 มีคนกำลังไปหาคุณ',
        'alert.helped':'✅ บันทึกว่าช่วยเหลือเรียบร้อยแล้ว', 'birthday.wish':'🎂 มีคนส่งคำอวยพรวันเกิดให้คุณ',
        'driver.codeRequest':'🚗 คนขับขอรหัสเข้าใช้งาน', 'driver.codeRemind':'⏰ ยังไม่มีใครรับเรื่องขอรหัสคนขับ',
        'driver.paired':'✅ คนขับผูกบัญชีสำเร็จ', 'driver.pairAbuse':'⚠️ กรอกรหัสคนขับผิดหลายครั้ง',
@@ -6149,7 +6178,7 @@ const EV = {
        'parcel.identified':'📦 We found a parcel that is yours', 'issue.forwarded':'🛠 Your report was passed on',
        'book.changed':'📝 Your booking was changed', 'car.changed':'🚗 A driving job changed',
        'car.cancelled.pax':'❌ The trip was cancelled', 'car.driver.off':'⚠️ The driver cannot take this job',
-       'car.needdriver':'🚗 A new driver is needed', 'alert.helping':'🆘 Someone is on the way to you',
+       'car.needdriver':'🚗 A new driver is needed', 'car.cancelreq':'🚗 Driver asked to cancel a job', 'car.cancelreq.ok':'✅ Job cancellation approved', 'car.cancelreq.no':'↩ Cancellation declined, please do the job', 'alert.helping':'🆘 Someone is on the way to you',
        'alert.helped':'✅ Marked as helped', 'birthday.wish':'🎂 Someone sent you a birthday wish',
        'driver.codeRequest':'🚗 A driver asked for a sign-in code', 'driver.codeRemind':'⏰ Nobody has picked up the driver code request',
        'driver.paired':'✅ A driver is now linked', 'driver.pairAbuse':'⚠️ Wrong driver code entered many times',
@@ -10557,6 +10586,19 @@ function bkkParts(d){
   return p;
 }
 const dayKey = d => { const p = bkkParts(d); return `${p.year}-${p.month}-${p.day}`; };
+/* เวลาจองตั้งต้น: เวลาปัจจุบัน ถึงอีก 1 ชั่วโมง (แก้เองได้) ถ้ากดมาจากช่องเวลาในตารางก็ใช้ชั่วโมงนั้น */
+function defSlot(hour){
+  let h1, h2;
+  if(hour){
+    h1 = String(hour).padStart(2, '0') + ':00';
+    h2 = String(Math.min(Number(hour) + 1, 23)).padStart(2, '0') + ':00';
+  }else{
+    const n = new Date(), p = bkkParts(n), e = bkkParts(new Date(n.getTime() + 3600000));
+    h1 = p.hour + ':' + p.minute; h2 = e.hour + ':' + e.minute;
+    if(h2 <= h1) h2 = '23:59';              // ข้ามเที่ยงคืน: ตัดที่สิ้นวัน ผู้ใช้เลือกหลายวันเองได้
+  }
+  return { h1, h2 };
+}
 const hhmm = iso => { try{ const p = bkkParts(iso); return `${p.hour}:${p.minute}`; }catch(e){ return ''; } };
 const H0 = 8, H1 = 18, HPX = 44;            // ตาราง 08:00-18:00 ช่องละ 44px
 const minsFrom8 = iso => { const p = bkkParts(iso);
@@ -10872,8 +10914,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
   const kind = k0 === 'zoom' ? 'zoom' : 'room';
   setTitle(kind === 'zoom' ? t('zoomTitle') : t('rmBook'));
   const day = date || dayKey(new Date());
-  const h1  = hour ? String(hour).padStart(2,'0') + ':00' : '09:00';
-  const h2  = hour ? String(Math.min(Number(hour)+1,18)).padStart(2,'0') + ':00' : '10:00';
+  const { h1, h2 } = defSlot(hour);
   let rooms = [];
   try{ const r = await apiRetry('getRoomDay', { date:day, kind }, 'GET'); rooms = r?.rooms || []; }catch(e){}
   const projs = await getProjectList();
@@ -11171,16 +11212,17 @@ const withProj = (txt, code) => (code ? `[${code}] ` : '') + (txt || '');
 
 async function reserveSheet(i){
   const d0 = dayKey(new Date());
+  const sl = defSlot();
   const projs = await getProjectList();
   sheet(`<h3>${esc(t('eqReserve'))}</h3><p class="sub">${esc(i.name_th)}</p>
     <div class="times">
       <div class="tbox"><div class="k">${esc(t('rmFrom'))}</div>
         <input type="date" id="rd1" value="${d0}" class="tin">
-        <input type="time" id="rt1" value="09:00" class="tin big"></div>
+        <input type="time" id="rt1" value="${sl.h1}" class="tin big"></div>
       <div class="arrow">→</div>
       <div class="tbox hl"><div class="k">${esc(t('eqDue'))}</div>
         <input type="date" id="rd2" value="${d0}" class="tin">
-        <input type="time" id="rt2" value="17:00" class="tin big"></div>
+        <input type="time" id="rt2" value="${sl.h2}" class="tin big"></div>
     </div>
     <div style="height:12px"></div>
     ${projSelect('rpj', projs)}
@@ -12348,8 +12390,7 @@ const TRIP_TYPES = () => [
 ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
   setTitle(t('carBook'));
   const day = date || dayKey(new Date());
-  const h1  = hour ? String(hour).padStart(2,'0') + ':00' : '09:00';
-  const h2  = hour ? String(Math.min(Number(hour)+3,18)).padStart(2,'0') + ':00' : '12:00';
+  const { h1, h2 } = defSlot(hour);
 
   let r = null;
   try{ r = await apiRetry('getCarDay', { date:day }, 'GET'); }catch(e){}
@@ -13379,7 +13420,15 @@ ROUTES['driver-jobs'] = async ({ id } = {}) => {
         esc(carStName(j.status))}</span>
     </button>`;
 
+  const reqs = [...r.upcoming, ...r.past].filter(j => j.cancel_req);
   $x('#dj').innerHTML = `
+    ${reqs.map(j => `<div class="note warn" style="display:block;margin-bottom:12px">
+      <b>คนขับขอยกเลิกงาน</b>
+      <p style="margin:6px 0 10px">${esc(hhmm(j.start_at))}, ${esc(j.title || '-')}<br>เหตุผล: ${esc(j.cancel_req.th || j.cancel_req.key || '')}${j.cancel_req.note ? ', ' + esc(j.cancel_req.note) : ''}</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn primary" data-dc="1" data-r="${esc(j.record_id)}" style="flex:1">อนุมัติ ยกเลิกงาน</button>
+        <button class="btn ghost" data-dc="0" data-r="${esc(j.record_id)}" style="flex:1">ไม่อนุมัติ</button>
+      </div></div>`).join('')}
     <div class="card">
       <div style="font-size:17px;font-weight:800">${esc(r.driver.name)}</div>
       <div style="font-size:var(--fs-sec);color:var(--ink-3)">${
@@ -13404,6 +13453,15 @@ ROUTES['driver-jobs'] = async ({ id } = {}) => {
     ${r.past.length ? `<div class="rows">${r.past.map(row).join('')}</div>`
       : `<div class="quiet">${esc(t('djNoPast'))}</div>`}`;
 
+  document.querySelectorAll('#dj [data-dc]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{
+      const x = await apiRetry('decideDriverCancel', { record_id:b.dataset.r, approve:b.dataset.dc === '1' }, 'POST');
+      if(x?.ok === false) throw 0;
+      clearCache(); toast(b.dataset.dc === '1' ? 'ยกเลิกงานแล้ว แจ้งคนขับและผู้จองแล้ว' : 'ไม่อนุมัติ แจ้งคนขับแล้ว', 'ok');
+      go('driver-jobs', { id }, true);
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  });
   /* ── จับคู่รถ ── */
   let picked = new Set(r.vehicles.filter(v => v.mine).map(v => String(v.resource_id)));
   const orig = [...picked].sort().join(',');
@@ -13457,12 +13515,15 @@ const drvAct = (j, live) => `
     data-r="${esc(j.record_id)}">
     <span class="dbtn-d"></span>${esc(live ? 'ถึงแล้ว, กลับถึงออฟฟิศ' : 'เริ่มออกเดินทาง')}</button>`;
 
-function drvHero(j){
+function drvHero(j, opt){
+  opt = opt || {};
   const live = j.status === 'in_use';
   const stops = Array.isArray(j.stops) ? j.stops : [];
   const from  = stops.length ? (stops[0].from || 'ออฟฟิศ') : 'ออฟฟิศ';
   const to    = stops.length ? (stops[stops.length - 1].to || stops[stops.length - 1].place || '') : '';
   const hit   = new Set((j.stop_log || []).map(x => Number(x.i)));
+  const nextStop = stops.find((sp, i) => !hit.has(i));
+  const navTo = nextStop ? (nextStop.to || nextStop.place || to) : to;
   const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
 
   return `<section class="dhero ${live ? 'live' : ''}">
@@ -13484,9 +13545,9 @@ function drvHero(j){
       <div class="dstop ${hit.has(i) ? 'hit' : ''}">
         <span class="dstop-n">${i + 1}</span>
         <span class="dstop-x">${esc(sp.to || sp.place || '-')}</span>
-        ${live && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}"
+        ${live && !opt.ro && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}"
           data-sj="${esc(j.record_id)}">ถึงจุดนี้</button>` : ''}
-        ${live && hit.has(i) ? `<span class="dstop-t">ถึง ${esc(hhmm(hitAt[i]))}</span>
+        ${live && !opt.ro && hit.has(i) ? `<span class="dstop-t">ถึง ${esc(hhmm(hitAt[i]))}</span>
           <button class="dstop-u" data-unstop="${i}" data-sj="${esc(j.record_id)}">ยังไม่ถึง</button>` : ''}
       </div>`).join('')}</div>` : ''}
 
@@ -13494,11 +13555,13 @@ function drvHero(j){
       ${j.requester_phone
         ? `<a class="dbtn call" href="tel:${esc(j.requester_phone)}">โทรผู้โดยสาร</a>`
         : ''}
-      ${to ? `<a class="dbtn map" target="_blank" rel="noopener"
-          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to)}">ดูเส้นทาง</a>` : ''}
+      ${navTo ? `<a class="dbtn map" target="_blank" rel="noopener"
+          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">ไป${nextStop ? 'จุดที่ ' + (stops.indexOf(nextStop) + 1) : 'ปลายทาง'}</a>` : ''}
     </div>
-    ${drvAct(j, live)}
-    ${live ? '' : `<button class="dlink" data-cancel="${esc(j.record_id)}">ไปงานนี้ไม่ได้</button>`}
+    ${opt.ro ? '<div class="dundo" style="margin-top:10px"><span>ต้องจบงานก่อนหน้าให้เรียบร้อยก่อน ถึงจะเริ่มงานนี้ได้</span></div>' : drvAct(j, live)}
+    ${opt.ro ? '' : j.cancel_req
+      ? '<div class="dundo" style="margin-top:10px"><span>ส่งคำขอยกเลิกแล้ว รอผู้ดูแลยืนยัน</span></div>'
+      : `<button class="dlink" data-cancel="${esc(j.record_id)}">ขอยกเลิกงานนี้</button>`}
   </section>`;
 }
 
@@ -13595,7 +13658,7 @@ ROUTES['driver-portal'] = async () => {
      ดีกว่าเปิดหน้าใหม่ เพราะคนขับไม่ต้องหาทางกดย้อนกลับ */
   document.querySelectorAll('#main [data-open]').forEach(b => b.onclick = () => {
     const j = jobs.find(x => x.record_id === b.dataset.open); if(!j) return;
-    sheet(drvHero(j) + `<button class="btn ghost" id="dcx">ปิด</button>`, { wide:true });
+    sheet(drvHero(j, { ro:true }) + `<button class="btn ghost" id="dcx">ปิด</button>`, { wide:true });
     $('#dcx').onclick = closeSheet;
     wireDrvActions();
   });
@@ -13663,10 +13726,14 @@ ROUTES['driver-portal'] = async () => {
     $('#okd').onclick = async () => {
       $('#okd').disabled = true;
       try{
-        await apiRetry('driverJobAct', { record_id:rec, act, odo:$('#od').value.trim() }, 'POST');
+        const r = await apiRetry('driverJobAct', { record_id:rec, act, odo:$('#od').value.trim() }, 'POST');
+        if(r?.ok === false) throw r;
         closeSheet(); toast(out ? 'บันทึกว่าออกเดินทางแล้ว' : 'บันทึกว่ากลับถึงแล้ว', 'ok');
         go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#okd').disabled = false; }
+      }catch(e){
+        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อนครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        $('#okd').disabled = false;
+      }
     };
   }
 
@@ -13674,14 +13741,14 @@ ROUTES['driver-portal'] = async () => {
      เหตุผลเป็นตัวเลือก ไม่ใช่ช่องพิมพ์ เพราะระบบต้องรู้ว่าใบนี้จบแล้ว
      หรือยังต้องหาคนขับใหม่ ซึ่งสองอย่างนี้แยกจากข้อความอิสระไม่ได้ */
   function cancelSheet(rec){
-    sheet(`<h3>ไปงานนี้ไม่ได้</h3>
-      <p class="sub">เลือกเหตุผลด้วยครับ ระบบจะแจ้งผู้จองกับผู้ดูแลให้เอง</p>
+    sheet(`<h3>ขอยกเลิกงานนี้</h3>
+      <p class="sub">เลือกเหตุผลด้วยครับ ระบบจะส่งคำขอให้ผู้ดูแล งานจะถูกยกเลิกเมื่อผู้ดูแลยืนยันเท่านั้น</p>
       <div class="dopts" id="dcr">${DRV_CANCEL_REASONS.map((x, i) => `
         <button class="dopt ${i === 0 ? 'on' : ''}" data-k="${esc(x.k)}">${esc(x.th)}</button>`).join('')}</div>
       <div class="field" style="margin-top:14px"><label>อยากบอกอะไรเพิ่ม (ไม่ใส่ก็ได้)</label>
         <input id="dcn" class="dbig" placeholder="เช่น รถเข้าอู่ถึงบ่าย"></div>
-      <button class="btn dbtn off" id="dcgo">ยืนยัน ยกเลิกงานนี้</button>
-      <button class="btn ghost" id="dcx2">ไม่ยกเลิก</button>`);
+      <button class="btn dbtn off" id="dcgo">ส่งคำขอยกเลิก</button>
+      <button class="btn ghost" id="dcx2">ไม่ส่ง</button>`);
     let reason = DRV_CANCEL_REASONS[0].k;
     document.querySelectorAll('#dcr .dopt').forEach(b => b.onclick = () => {
       reason = b.dataset.k;
@@ -13695,7 +13762,7 @@ ROUTES['driver-portal'] = async () => {
           { record_id:rec, act:'cancel', reason, note:$('#dcn').value.trim() }, 'POST');
         if(r?.ok === false) throw 0;
         closeSheet();
-        toast(r?.killed ? 'ยกเลิกงานเรียบร้อย' : 'แจ้งแล้ว ผู้ดูแลจะหาคนขับใหม่ให้', 'ok');
+        toast('ส่งคำขอแล้ว รอผู้ดูแลยืนยัน งานนี้ยังเป็นของคุณจนกว่าจะยืนยัน', 'ok');
         go('driver-portal', {}, true);
       }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#dcgo').disabled = false; }
     };
