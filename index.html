@@ -1899,6 +1899,8 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .sadm-c .slink.on{ background:#A3246B; color:#fff }
 .svadm .svi-i{ background:#FAEAF3; color:#A3246B }
 .svadm .svi{ border-left:3px solid #A3246B }
+#helpFab{ overflow:visible }
+#helpFab .fab-hat{ position:absolute; left:50%; top:-21px; transform:translateX(-62%) rotate(-12deg); pointer-events:none }
 .camov{ position:fixed; inset:0; z-index:10050; background:#000; display:flex; flex-direction:column }
 .camov video{ flex:1; width:100%; min-height:0; object-fit:cover }
 .camov-bar{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px calc(18px + env(safe-area-inset-bottom)); background:#000 }
@@ -1908,7 +1910,9 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .ctdh{ display:grid; grid-template-columns:repeat(2,5px); gap:3px; padding:12px 10px; margin-right:6px; touch-action:none; cursor:grab; align-content:center }
 .ctdh i{ width:5px; height:5px; border-radius:50%; background:var(--ink-3) }
 .ctno{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-right:8px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; font-weight:800 }
-#cl .row.dragging{ opacity:.7; box-shadow:0 6px 18px rgba(0,0,0,.2); position:relative; z-index:3 }
+#cl .row.dragging{ opacity:.85; box-shadow:0 8px 20px rgba(0,0,0,.22); position:relative; z-index:3; pointer-events:none; background:var(--surface) }
+#cl .row.dropbefore{ box-shadow:0 -3px 0 var(--brand) }
+#cl .row.dropafter{ box-shadow:0 3px 0 var(--brand) }
 .ctmv{ display:inline-flex; flex-direction:column; gap:2px; margin-right:6px }
 .ctmv span{ display:flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:7px; border:1px solid var(--line); font-size:11px; color:var(--ink-2); background:var(--surface) }
 /* การ์ดรถ/เรื่องที่แจ้ง: ช่องรูปใหญ่ขึ้น ไอคอนชัด ตัวหนังสือใหญ่ขึ้น (ยังไม่มีรูปรถจริงในระบบ จึงใช้รูปล้อรถแทน) */
@@ -5961,7 +5965,7 @@ const __HELP = {
 };
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
-function __mascot(sz){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS ? __hat() : '') + '</svg>'; }
+function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
 function __helpOpen(name){
   var h = __HELP[name]; if(!h) return;
   var th = (S.lang === 'th'); var c = th ? h.th : h.en;
@@ -5982,7 +5986,7 @@ function __helpFor(name){
   if(!fab){
     fab = document.createElement('button'); fab.id = 'helpFab'; fab.setAttribute('aria-label', 'Help');
     fab.style.cssText = 'position:fixed;right:14px;bottom:150px;z-index:9000;width:54px;height:54px;border-radius:50%;background:#fff;border:2px solid #0a7ab5;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0;display:grid;place-items:center';
-    fab.innerHTML = __mascot(40); document.body.appendChild(fab);
+    fab.innerHTML = __mascot(40, true) + (XMAS ? '<svg class="fab-hat" width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><path d="M5 25 Q8 2 28 1 Q25 9 35 22 Q20 17 5 25Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 26 Q20 17 37 24" fill="none" stroke="#b8d4e6" stroke-width="7" stroke-linecap="round"/><path d="M3 26 Q20 17 37 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="2" r="4.6" fill="#fff" stroke="#b8d4e6" stroke-width="1.2"/></svg>' : ''); document.body.appendChild(fab);
   }
   fab.style.display = 'grid'; fab.onclick = function(){ __helpOpen(name); };
   if(h.auto){
@@ -7273,26 +7277,34 @@ ROUTES['admin-contacts'] = async () => {
 
   document.querySelectorAll('#cl .row').forEach(b =>
     b.onclick = () => ctEdit(items.find(x => x.contact_id === b.dataset.id)));
-  /* ลากที่จุดด้านขวาเพื่อเรียงลำดับ: เบอร์บนสุด (หมายเลข 1) คือคนที่ควรโทรก่อน */
+  /* ลากที่จุดด้านขวาเพื่อเรียงลำดับ: เบอร์บนสุด (หมายเลข 1) คือคนที่ควรโทรก่อน
+     ระหว่างลากไม่ย้าย DOM (ย้ายแล้วเบราว์เซอร์จะทำให้การลากหลุด) แค่เลื่อนภาพตามนิ้ว แล้วค่อยจัดลำดับตอนปล่อย */
   document.querySelectorAll('#cl .rows').forEach(list => {
     list.querySelectorAll('.ctdh').forEach(h => h.addEventListener('pointerdown', ev => {
       ev.preventDefault(); ev.stopPropagation();
-      const row = h.closest('.row'); row.classList.add('dragging');
-      try{ h.setPointerCapture(ev.pointerId); }catch(e){}
-      const rowsNow = () => [...list.querySelectorAll('.row')];
+      const row = h.closest('.row'), startY = ev.clientY;
+      const others = [...list.querySelectorAll('.row')].filter(r => r !== row);
+      const rects = others.map(r => r.getBoundingClientRect());
+      let target = null;
+      row.classList.add('dragging');
+      const clearMarks = () => others.forEach(o => o.classList.remove('dropbefore', 'dropafter'));
       const move = e => {
-        const y = e.clientY; let placed = false;
-        for(const o of rowsNow().filter(r => r !== row)){
-          const bx = o.getBoundingClientRect();
-          if(y < bx.top + bx.height / 2){ list.insertBefore(row, o); placed = true; break; }
-        }
-        if(!placed) list.appendChild(row);
-        rowsNow().forEach((r, k) => { const n = r.querySelector('.ctno'); if(n) n.textContent = k + 1; });
+        row.style.transform = 'translateY(' + (e.clientY - startY) + 'px)';
+        target = null;
+        for(let k = 0; k < others.length; k++){ if(e.clientY < rects[k].top + rects[k].height / 2){ target = others[k]; break; } }
+        clearMarks();
+        if(target) target.classList.add('dropbefore'); else if(others.length) others[others.length - 1].classList.add('dropafter');
+        if(e.cancelable) e.preventDefault();
       };
       const up = async () => {
-        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-        row.classList.remove('dragging');
-        const ids = rowsNow().map(r => r.dataset.id);
+        document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+        const blk = e => { e.stopPropagation(); e.preventDefault(); };
+        document.addEventListener('click', blk, true); setTimeout(() => document.removeEventListener('click', blk, true), 80);
+        row.style.transform = ''; row.classList.remove('dragging'); clearMarks();
+        if(target) list.insertBefore(row, target); else list.appendChild(row);
+        const rowsNow = [...list.querySelectorAll('.row')];
+        rowsNow.forEach((r, k) => { const n = r.querySelector('.ctno'); if(n) n.textContent = k + 1; });
+        const ids = rowsNow.map(r => r.dataset.id);
         try{
           await Promise.all(ids.map((id, k) => {
             const x = items.find(z => z.contact_id === id);
@@ -7304,7 +7316,8 @@ ROUTES['admin-contacts'] = async () => {
           clearCache(); toast(S.lang === 'th' ? 'บันทึกลำดับแล้ว' : 'Order saved', 'ok');
         }catch(e){ toast(t('netErr'), 'bad'); }
       };
-      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+      document.addEventListener('pointermove', move, { passive:false });
+      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
     }));
   });
 
@@ -10121,6 +10134,31 @@ const issuePill = i => `<span class="pill ${
   : i.status === 'sent_to_building' ? 'new' : 'wait'}">${esc(issueStLabel(i.status, i.status_label))}</span>`;
 
 const IT_HELPDESK_URL = 'https://helpdesk.kenan-asia.org/';
+const QBOX_URL = 'https://form.jotform.com/230517798046059';
+function qboxRow(){
+  const th = S.lang === 'th';
+  return `<button class="row" id="qbox" type="button" style="margin-top:12px">
+    <div class="thumb" style="background:var(--brand-50);color:var(--brand);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto"><span style="display:block;width:24px;height:24px">${IC.chat}</span></div>
+    <div class="body"><div class="t">${esc(th ? 'QuestionBox: แบ่งปันความคิดเห็น' : 'QuestionBox: share your thoughts')}</div>
+      <div class="s">${esc(th ? 'ส่งความคิดเห็นหรือข้อเสนอแนะถึงมูลนิธิ' : 'Send your thoughts or suggestions to the Foundation')}</div></div>
+    <span class="go">${IC.ext}</span></button>`;
+}
+function qboxWire(){
+  const b = $('#qbox'); if(!b) return;
+  b.onclick = () => {
+    const th = S.lang === 'th';
+    sheet(`<h3>QuestionBox</h3>
+      <p class="sub">${esc(th ? 'แบ่งปันความคิดเห็นได้ 2 ทาง' : 'You can share your thoughts in two ways')}</p>
+      <ol style="margin:0 0 14px 20px;padding:0;line-height:1.6">
+        <li>${esc(th ? 'เปิดเมนูใน LINE ทางการของคีนัน (KenanFoundationAsia)' : "Open the menu in Kenan's official LINE (KenanFoundationAsia)")}</li>
+        <li>${esc(th ? 'หรือกดปุ่มด้านล่างเพื่อกรอกแบบฟอร์ม' : 'Or tap the button below to fill in the form')}</li>
+      </ol>
+      <button class="btn primary" id="qbGo" type="button">${esc(th ? 'เปิดแบบฟอร์ม QuestionBox' : 'Open the QuestionBox form')} ${IC.ext}</button>
+      <button class="btn ghost" id="qbX" type="button">${esc(t('close'))}</button>`);
+    $('#qbGo').onclick = () => { closeSheet(); openExternal(QBOX_URL); };
+    $('#qbX').onclick = closeSheet;
+  };
+}
 function itHelpdeskBox(show){
   const th = S.lang === 'th';
   return `<div id="itGo" class="note info" style="display:block;margin-top:13px" ${show ? '' : 'hidden'}>
@@ -10164,11 +10202,13 @@ ROUTES.issues = async (params = {}) => {
       </div>
     </div>
 
-    ${S.isOfficer ? `<button class="btn soft" id="q">${esc(t('isuQueue'))}</button>
+    ${qboxRow()}
+    ${S.isOfficer ? `<button class="btn soft" id="q" style="margin-top:12px">${esc(t('isuQueue'))}</button>
       <div style="height:6px"></div>` : ''}
     <div class="section-title">${esc(t('isuMine'))}</div>
     <div id="il">${skeleton(2)}</div></div>`;
 
+  qboxWire();
   let cat = ISSUE_DEPTS()[0].v; const img = { v:null };
   wirePhoto('ip2', img);
   /* เรื่อง IT ไปแจ้งที่ระบบ IT Helpdesk (ล็อกอินและติดตามเรื่องที่นั่น) ไม่ใช้ฟอร์มในแอปนี้ */
