@@ -152,7 +152,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
   box-shadow:0 3px 0 rgba(8,58,82,.28);
 }
 .fab:active{transform:scale(.97)}
-.fab{ background:#A3246B !important; color:#fff !important }
+
 .fab svg{width:22px;height:22px}
 
 /* ── Cards & layout ────────────────────────────────────────── */
@@ -5801,7 +5801,7 @@ async function refreshNotifBadge(){
   }catch(e){}
 }
 /* หน้าของผู้ดูแลทั้งหมดใช้สีเฉพาะ (ม่วงบานเย็น) แยกจากสีของหน้าบริการทั่วไป */
-const ADMIN_PAGES = /^(admin|labels|issue-queue|parcel-in|unidentified|safety-dash|msgs|alert-board)/;
+const ADMIN_PAGES = /^(admin|labels|issue-queue|unidentified|safety-dash|msgs|alert-board)/;
 function paintSide(active){
   if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
@@ -5898,8 +5898,7 @@ function chrome(name){
   // ปุ่มลอยโผล่เฉพาะหน้าที่เกี่ยวกับพัสดุและเมนูผู้ดูแลเท่านั้น
   // หน้าอื่น (โดยเฉพาะหน้าฉุกเฉิน) ห้ามมีอะไรมาบัง
   /* หน้า admin มีปุ่ม "บันทึกพัสดุเข้า" ใหญ่อยู่บนสุดอยู่แล้ว ปุ่มลอยซ้ำจึงเหลือแต่ไปบังรายการ */
-  $('#fab').hidden = !S.isOfficer ||
-                     !['my-parcels','unidentified'].includes(name);
+  $('#fab').hidden = !['my-parcels','unidentified'].includes(name);
   document.querySelectorAll('.nav button').forEach(b =>
     b.classList.toggle('on', b.dataset.go === name || (name === 'parcel-in' && b.dataset.go === 'my-parcels')));
 }
@@ -6002,7 +6001,7 @@ function __helpFor(name){
 }
 async function render(name, params){
   const seq = ++RENDER_SEQ;
-  if(name !== 'parcel-in') stopCam();
+  if(name !== 'parcel-in'){ stopCam(); __resumeClear(); }
   /* ลิงก์เก่าหรือปุ่มย้อนกลับพาคนขับไปหน้าพนักงานได้, พาเขากลับมาหน้าของเขา
      เซิร์ฟเวอร์ปฏิเสธอยู่แล้ว แต่หน้าจอ error ไม่ได้ช่วยให้เขาทำงานต่อได้ */
   /* 'calltree' เปิดให้คนขับด้วย, เหตุฉุกเฉินต้องนับคนขับ และเขาต้องกดตอบ "ปลอดภัย / ขอความช่วยเหลือ" ได้ */
@@ -6416,7 +6415,7 @@ ROUTES.home = async () => {
         <div class="wk-d">
           <div class="wk-dh">${esc(dayLabel(g.key))}</div>
           ${g.items.map(x => `
-            <button class="wk-i" data-bgo="${x.type === 'car' ? 'cars' : 'rooms'}">
+            <button class="wk-i" data-bgo="${x.type === 'car' ? 'cars' : 'rooms'}" data-bday="${esc(x.day || '')}">
               <span class="wk-t num">${esc(hhmm(x.start_at))}</span>
               <span class="wk-x">
                 <span class="wk-n">${esc(x.title || '-')}</span>
@@ -6460,7 +6459,7 @@ ROUTES.home = async () => {
     b.onclick = open;
     b.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } };
   });
-  document.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => go(b.dataset.bgo));
+  document.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => go(b.dataset.bgo, b.dataset.bday ? { date:b.dataset.bday } : {}));
   document.querySelectorAll('[data-go]').forEach(b => {
     if(b.dataset.go) b.onclick = () => go(b.dataset.go);
   });
@@ -6559,6 +6558,8 @@ function SERVICE_GROUPS(){
       { ic:IC.box,  label:t('mParcel'), sub:t('sv2Parcel'), go:'my-parcels',
         kw:'parcel พัสดุ ของ กล่อง ไปรษณีย์ flash kerry ems',
         badge: d.parcels ? String(d.parcels) : '' },
+      { ic:IC.cam,  label:t('inTitle'), sub:t('svLogS'), go:'parcel-in',
+        kw:'บันทึกพัสดุ ถ่ายรูป รับพัสดุแทน parcel log' },
       { ic:IC.qmark, label:t('sv2IssueT'), sub:t('sv2Issue'), go:'issue-new',
         kw:'issue ซ่อม เสีย แจ้ง ปัญหา it ga hr สอบถาม' }
     ]},
@@ -6575,7 +6576,6 @@ function SERVICE_GROUPS(){
     { ic:IC.car, label:t('drvTitle'), sub:t('svDriveS'), go:'driver', kw:'driver ขับรถ งานขับ' }]});
   if(off) G.push({ g:t('sgAdmin'), admin:true, items:[
     { ic:IC.user,   label:t('adminTitle'), sub:t('svAdminS'), go:'admin', kw:'admin ผู้ดูแล' },
-    { ic:IC.cam,    label:t('inTitle'),    sub:t('svLogS'),   go:'parcel-in', kw:'บันทึกพัสดุ ถ่ายรูป' },
     { ic:IC.chart,  label:t('prcTitle'),   sub:t('svPrcS'),   go:'admin-parcels', kw:'พัสดุทั้งหมด' },
     { ic:IC.tool,   label:t('isuQueue'),   sub:t('svQueueS'), go:'issue-queue', kw:'คิวงาน เรื่องแจ้ง' },
     ...(S.isAdmin ? [
@@ -9033,12 +9033,17 @@ ROUTES['my-parcels'] = async (params = {}) => {
 
 /* กล้องในหน้า: คืน File เมื่อถ่ายแล้ว, 'cancel' เมื่อผู้ใช้ยกเลิก, null เมื่อใช้กล้องในหน้าไม่ได้ */
 let __camStream = null;
+const __RES_KEY = 'kn_resume';
+function __resumeMark(){ try{ localStorage.setItem(__RES_KEY, 'parcel-in|' + Date.now()); }catch(e){} }
+function __resumeClear(){ try{ localStorage.removeItem(__RES_KEY); }catch(e){} }
+const __RESUME = (() => { try{ const v = (localStorage.getItem(__RES_KEY) || '').split('|'); return (v[0] === 'parcel-in' && Date.now() - Number(v[1]) < 3 * 60000) ? 'parcel-in' : null; }catch(e){ return null; } })();
 function stopCam(){ try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
 async function camCapture(){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
   let stream = __camStream;
   if(stream && !stream.getVideoTracks().some(x => x.readyState === 'live')){ stopCam(); stream = null; }
   if(!stream){
+    __resumeMark();
     try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
     catch(e){ return null; }
     __camStream = stream;
@@ -9156,6 +9161,7 @@ ROUTES['parcel-in'] = async () => {
       <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p>
         <p style="opacity:.7;font-weight:400;margin-top:4px">${esc(t('inShootSub'))}</p></div>
     </div>
+    <button class="btn ghost" id="camMode" type="button" style="margin-top:8px;font-size:13px"></button>
     <div style="margin-top:14px" id="afterShot" hidden>
       <button class="btn soft" id="scanBtn" type="button">${esc(t('inScan'))}</button>
       <div class="field" style="margin-top:16px">
@@ -9178,8 +9184,12 @@ ROUTES['parcel-in'] = async () => {
   </div>`;
 
   const fileEl = $('#file');
+  const paintCamMode = () => { const nat = localStorage.getItem('kn_cammode') === 'native'; $('#camMode').textContent = S.lang === 'th' ? (nat ? 'ตอนนี้ใช้กล้องของเครื่อง (แตะเพื่อใช้กล้องในแอป)' : 'ถ้าถูกถามสิทธิ์กล้องบ่อย: ใช้กล้องของเครื่องแทน') : (nat ? 'Using the phone camera (tap to use in-app camera)' : 'Asked for camera permission too often? Use the phone camera'); };
+  $('#camMode').onclick = () => { try{ localStorage.setItem('kn_cammode', localStorage.getItem('kn_cammode') === 'native' ? 'app' : 'native'); }catch(e){} paintCamMode(); };
+  paintCamMode();
   /* กดแล้วเปิดกล้องหลังของเครื่องทันที (ไม่ผ่านหน้าเลือกไฟล์) ถ้าเครื่องไม่รองรับกล้องในหน้านี้ค่อยใช้ตัวเลือกเดิม */
   const shoot = async () => {
+    if(localStorage.getItem('kn_cammode') === 'native'){ fileEl.click(); return; }
     const f = await camCapture();
     if(f === 'cancel') return;
     if(f) await gotPhoto(f); else fileEl.click();
@@ -10117,7 +10127,9 @@ ROUTES.activity = async () => {
       <div class="rows">${done.slice(0,30).map(row).join('')}</div>` : '');
   document.querySelectorAll('#al .row[data-ty]').forEach(b => b.onclick = () => {
     const dest = ACT_GO[b.dataset.ty] || 'home', rec = b.dataset.rec;
-    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec } : {});
+    const it = items.find(x => (x.record_id || x.id || '') === rec) || {};
+    const day = /^(cars|rooms|zoom)$/.test(dest) && it.start_at ? String(it.start_at).slice(0, 10) : '';
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec } : (day ? { date:day } : {}));
   });
 };
 
@@ -11066,10 +11078,37 @@ async function getProjectList(){
        S.cache.projList = r?.projects || []; }catch(e){ S.cache.projList = []; }
   return S.cache.projList;
 }
-const projSelect = (id, list) => list.length ? `<div class="field"><label>${esc(S.lang === 'th'
+const projSelect = (id, list) => `<div class="field"><label>${esc(S.lang === 'th'
     ? 'โครงการที่นำไปใช้ (ถ้ามี)' : 'Project it is used for (if any)')}</label>
-  <select id="${id}"><option value="">${esc(t('carProjectPh'))}</option>${list.map(p =>
-    `<option value="${esc(p.code)}">${esc(p.code)}, ${esc(p.name)}</option>`).join('')}</select></div>` : '';
+  <select id="${id}" data-padd="1"><option value="">${esc(t('carProjectPh'))}</option>${list.map(p =>
+    `<option value="${esc(p.code)}">${esc(p.code)}, ${esc(p.name)}</option>`).join('')}<option value="__new">${esc(S.lang === 'th' ? '+ เพิ่มโครงการใหม่ (พิมพ์เอง)' : '+ Add a new project (type it)')}</option></select></div>`;
+/* เพิ่มโครงการเอง: เลือก "+ เพิ่มโครงการใหม่" แล้วกรอกรหัสกับชื่อ บันทึกแล้วทุกคนเลือกใช้ได้ */
+async function saveNewProject(code, name){
+  const r = await apiRetry('addProject', { code, name }, 'POST');
+  if(!r?.ok) return null;
+  const p = { code:r.code, name:r.name || name || '' };
+  const list = S.cache.projList || (S.cache.projList = []);
+  if(!list.some(x => x.code === p.code)) list.push(p);
+  return p;
+}
+document.addEventListener('change', e => {
+  const sel = e.target; if(!sel || !sel.matches || !sel.matches('select[data-padd]') || sel.value !== '__new') return;
+  const th = S.lang === 'th';
+  const box = document.createElement('div'); box.className = 'padd'; box.style.cssText = 'margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:12px';
+  box.innerHTML = '<input class="padd-c" maxlength="30" placeholder="' + (th ? 'รหัสโครงการ เช่น WING2027' : 'Project code, e.g. WING2027') + '" style="margin-bottom:8px"><input class="padd-n" maxlength="80" placeholder="' + (th ? 'ชื่อโครงการ (ไม่บังคับ)' : 'Project name (optional)') + '" style="margin-bottom:8px"><button type="button" class="btn primary padd-s">' + (th ? 'บันทึกโครงการ' : 'Save project') + '</button><button type="button" class="btn ghost padd-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button>';
+  sel.parentNode.appendChild(box);
+  box.querySelector('.padd-c').focus();
+  box.querySelector('.padd-x').onclick = () => { box.remove(); sel.value = ''; };
+  box.querySelector('.padd-s').onclick = async () => {
+    const code = box.querySelector('.padd-c').value.trim(), name = box.querySelector('.padd-n').value.trim();
+    if(code.length < 2){ toast(th ? 'ใส่รหัสโครงการอย่างน้อย 2 ตัวอักษร' : 'Enter a project code (2+ characters)', 'bad'); return; }
+    const p = await saveNewProject(code, name);
+    if(!p){ toast(t('netErr'), 'bad'); return; }
+    const o = document.createElement('option'); o.value = p.code; o.textContent = p.code + (p.name ? ', ' + p.name : '');
+    sel.insertBefore(o, sel.querySelector('option[value="__new"]')); sel.value = p.code; box.remove();
+    toast(th ? 'บันทึกโครงการแล้ว' : 'Project saved', 'ok');
+  };
+});
 const withProj = (txt, code) => (code ? `[${code}] ` : '') + (txt || '');
 
 async function reserveSheet(i){
@@ -12576,9 +12615,29 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
   /* ── โครงการ: พิมพ์ค้นหาได้ เพราะมี 20+ โครงการ ── */
   const projOf = c => r.projects.find(p => p.code === c);
   async function chooseProject(cur){
-    return pickFromList({ title:t('carProject'), items:r.projects,
-      label:p => p.code, sub:p => p.name || '', current:cur,
+    const NEWP = { code:'__new', name:(S.lang === 'th' ? '+ เพิ่มโครงการใหม่ (พิมพ์เอง)' : '+ Add a new project (type it)') };
+    const pk = await pickFromList({ title:t('carProject'), items:[...r.projects, NEWP],
+      label:p => p.code === '__new' ? p.name : p.code, sub:p => p.code === '__new' ? '' : (p.name || ''), current:cur,
       search:t('carProjSearch') });
+    if(pk && pk.code === '__new'){
+      const th = S.lang === 'th';
+      return await new Promise(res => {
+        sheet(`<h3>${esc(th ? 'เพิ่มโครงการ' : 'Add a project')}</h3>
+          <div class="field"><label>${esc(th ? 'รหัสโครงการ' : 'Project code')}<span class="req">*</span></label><input id="npc" maxlength="30"></div>
+          <div class="field"><label>${esc(th ? 'ชื่อโครงการ (ไม่บังคับ)' : 'Project name (optional)')}</label><input id="npn" maxlength="80"></div>
+          <button class="btn primary" id="npS" type="button">${esc(th ? 'บันทึก' : 'Save')}</button>
+          <button class="btn ghost" id="npX" type="button">${esc(t('cancel'))}</button>`);
+        $('#npX').onclick = () => { closeSheet(); res(null); };
+        $('#npS').onclick = async () => {
+          const code = $('#npc').value.trim(); if(code.length < 2){ toast(th ? 'ใส่รหัสโครงการอย่างน้อย 2 ตัวอักษร' : 'Enter a project code (2+ characters)', 'bad'); return; }
+          const p = await saveNewProject(code, $('#npn').value.trim());
+          if(!p){ toast(t('netErr'), 'bad'); return; }
+          if(!r.projects.some(x => x.code === p.code)) r.projects.push(p);
+          closeSheet(); res(p);
+        };
+      });
+    }
+    return pk;
   }
   $('#pjBtn').onclick = async () => {
     const p = await chooseProject(project);
@@ -14768,10 +14827,10 @@ async function boot(){
   S.stack = [];
   if(!S.me?.consent_at)               go('consent');
   else if(S.regStatus !== 'approved') go('register');
-  else if(START_AT && START_AT !== 'home'){
-    // มาจากปุ่ม Rich Menu ลิงก์ในข้อความแจ้งเตือน หรือสแกน QR ที่ตัวอุปกรณ์
+  else if((START_AT && START_AT !== 'home') || (!START_AT && __RESUME)){
+    // มาจากปุ่ม Rich Menu ลิงก์ในข้อความแจ้งเตือน หรือสแกน QR ที่ตัวอุปกรณ์ (หรือแอปโหลดใหม่ตอนกำลังถ่ายพัสดุ)
     S.stack = [{ name:'home', params:{} }];
-    go(START_AT, START_TAG ? { tag:START_TAG }
+    go(START_AT || __RESUME, START_TAG ? { tag:START_TAG }
                            : (START_REC ? { rec:START_REC }
                            : (START_ALERT ? { id:START_ALERT }
                            : (START_ID ? { id:START_ID } : {}))));
@@ -14780,7 +14839,21 @@ async function boot(){
 }
 /* หน้าแรกเสร็จแล้วค่อยเช็กว่าถึงรอบทวนข้อมูลติดต่อฉุกเฉินไหม, ไม่ให้การเช็กนี้หน่วงหน้าแรก (ทำแยก ถ้าช้าหรือพังก็เงียบ) */
 { const homeRoute = ROUTES.home;
-  ROUTES.home = async (p) => { const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); refreshNotifBadge(); }, 400); return r; }; }
+  ROUTES.home = async (p) => { const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); refreshNotifBadge(); }, 400); __refreshToday(); return r; }; }
+/* โหลดข้อมูลหน้าแรกใหม่เบื้องหลังทุกครั้งที่กลับมา ถ้ามีอะไรเปลี่ยน (เช่นเพิ่งจองรถ) วาดหน้าแรกใหม่ */
+let __todayAt = 0;
+async function __refreshToday(){
+  if(DEMO || S.driverMode || Date.now() - __todayAt < 8000) return;
+  __todayAt = Date.now();
+  try{
+    const a = await apiRetry('bootstrap', { want:'', pic:'' }, 'GET');
+    if(a?.today && JSON.stringify(a.today) !== JSON.stringify(S.today)){
+      S.today = a.today;
+      const cur = S.stack[S.stack.length - 1];
+      if(cur && cur.name === 'home') render('home');
+    }
+  }catch(e){}
+}
 /* กล่องข้อความแนะนำ (.note) ที่ข้อความถูกตัดออกจนว่าง → เอากล่องออกด้วย (เหลือแต่ไอคอนเปล่าๆ ไม่เอา) */
 try{
   const _m = document.getElementById('main');
