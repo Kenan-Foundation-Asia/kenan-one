@@ -1882,12 +1882,37 @@ div.thumb.pthumb{ display:grid; place-items:center; cursor:default }
   .eqcols .rcard{ margin:0 }
 }
 /* แถบหมวดอุปกรณ์: เต็มความกว้าง ขึ้นบรรทัดใหม่ได้ ไม่ต้องเลื่อนข้าง; รายการวางเป็นคอลัมน์เดียวกับการ์ดอื่น */
+/* ธีมคริสต์มาส (เปิดอัตโนมัติ 25 พ.ย. ถึง 6 ม.ค. ใส่ ?noxmas ท้ายลิงก์เพื่อปิด) */
+.xmas-lights{ position:fixed; left:0; right:0; top:0; height:12px; z-index:9500; pointer-events:none;
+  background:
+    radial-gradient(circle at 12px 6px, #e63946 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
+    radial-gradient(circle at 24px 6px, #f4c430 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
+    radial-gradient(circle at 36px 6px, #2a9d57 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
+    radial-gradient(circle at 48px 6px, #3b82f6 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x;
+  animation:xlt 2.4s ease-in-out infinite alternate; }
+@keyframes xlt{ from{ opacity:.55 } to{ opacity:1 } }
+.xmas-snow{ position:fixed; inset:0; z-index:9400; pointer-events:none; overflow:hidden }
+.xmas-snow i{ position:absolute; top:-16px; color:#fff; text-shadow:0 0 3px rgba(80,140,200,.7); font-style:normal; opacity:.85; animation:xsn linear infinite }
+@keyframes xsn{ to{ transform:translateY(105vh) translateX(24px) } }
+body.xmas .hhead h2::after{ content:' \1F384' }
+body.xmas .sadm-c{ border-left-color:#2a9d57 }
+@media (prefers-reduced-motion:reduce){ .xmas-snow{ display:none } .xmas-lights{ animation:none } }
 body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C8; --brand-50:#FAEAF3; --primary:#A3246B; --primary-dark:#7A1A50; --secondary:#BE3A82 }
 .sadm-c{ border-left:3px solid #A3246B; background:rgba(163,36,107,.10); border-radius:10px }
 .sadm-c > summary{ color:#F3B8D6 }
 .sadm-c .slink.on{ background:#A3246B; color:#fff }
 .svadm .svi-i{ background:#FAEAF3; color:#A3246B }
 .svadm .svi{ border-left:3px solid #A3246B }
+.camov{ position:fixed; inset:0; z-index:10050; background:#000; display:flex; flex-direction:column }
+.camov video{ flex:1; width:100%; min-height:0; object-fit:cover }
+.camov-bar{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px calc(18px + env(safe-area-inset-bottom)); background:#000 }
+.camov-bar span{ width:64px }
+.camov-x{ color:#fff; font-size:16px; width:64px; text-align:left }
+.camov-go{ width:68px; height:68px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.45); box-shadow:0 0 0 2px #fff inset }
+.ctdh{ display:grid; grid-template-columns:repeat(2,5px); gap:3px; padding:12px 10px; margin-right:6px; touch-action:none; cursor:grab; align-content:center }
+.ctdh i{ width:5px; height:5px; border-radius:50%; background:var(--ink-3) }
+.ctno{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-right:8px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; font-weight:800 }
+#cl .row.dragging{ opacity:.7; box-shadow:0 6px 18px rgba(0,0,0,.2); position:relative; z-index:3 }
 .ctmv{ display:inline-flex; flex-direction:column; gap:2px; margin-right:6px }
 .ctmv span{ display:flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:7px; border:1px solid var(--line); font-size:11px; color:var(--ink-2); background:var(--surface) }
 /* การ์ดรถ/เรื่องที่แจ้ง: ช่องรูปใหญ่ขึ้น ไอคอนชัด ตัวหนังสือใหญ่ขึ้น (ยังไม่มีรูปรถจริงในระบบ จึงใช้รูปล้อรถแทน) */
@@ -5620,6 +5645,7 @@ function emptyState(icon, title, body){
   return `<div class="empty">${icon}<h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
 }
 const IC = {
+  qmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 17.3v.01"/></svg>',
   wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v6.6M12 14.4V21M3.8 9.2l6 2M14.2 12.8l6 2M5.6 18.4l4.3-4.6M14.1 10.2l4.3-4.6"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
@@ -5725,11 +5751,11 @@ const SIDE_GROUPS = () => {
   { g:t('sgBook'), fam:'leaf', items:[
     { go:'rooms',     ic:IC.cal,    label:t('resvRoom') },
     { go:'zoom',      ic:IC.chat,   label:t('resvZoom') },
-    { go:'cars',      ic:IC.car,    label:t('resvCar') },
+    { go:'cars',      ic:IC.wheel,    label:t('resvCar') },
     { go:'equipment', ic:IC.laptop, label:t('resvEq') }
   ]},
   { g: th ? 'แจ้งและขอความช่วยเหลือ' : 'Report & get help', fam:'coral', items:[
-    { go:'issues',      ic:IC.tool,  label:t('mIssue') },
+    { go:'issues',      ic:IC.qmark,  label:t('mIssue') },
     { go:'calltree',    ic:IC.sos,   label:t('mCall') },
     { go:'help',        ic:IC.info,  label:t('meHow') }
   ]},
@@ -5926,7 +5952,9 @@ const __HELP = {
       'Tap a service to open it, for example vehicles, meeting rooms or equipment.',
       'Cannot find it? Type its name in the search box at the top.'] } }
 };
-function __mascot(sz){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/></svg>'; }
+const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
+function __hat(){ return '<path d="M13 22 Q15 -2 40 1 Q36 9 53 19 Q33 12 13 22Z" fill="#d62828"/><path d="M10 24 Q33 14 56 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="1" r="5" fill="#fff"/>'; }
+function __mascot(sz){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 ' + (XMAS ? '-8' : '0') + ' 64 ' + (XMAS ? '72' : '64') + '" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS ? __hat() : '') + '</svg>'; }
 function __helpOpen(name){
   var h = __HELP[name]; if(!h) return;
   var th = (S.lang === 'th'); var c = th ? h.th : h.en;
@@ -6127,9 +6155,9 @@ const KMARK = (cls, style) => `<span class="kmark ${cls || ''}"${style ? ` style
 function quickActions(){
   const q = [
     { ic:IC.cal,    label:t('resvRoom'), go:'rooms' },
-    { ic:IC.car,    label:t('resvCar'),  go:'cars' },
+    { ic:IC.wheel,    label:t('resvCar'),  go:'cars' },
     { ic:IC.laptop, label:t('resvEq'),   go:'equipment' },
-    { ic:IC.tool,   label:t('mIssue'),   go:'issue-new' }
+    { ic:IC.qmark,   label:t('mIssue'),   go:'issue-new' }
   ];
   if(isDriverNow()) q.unshift({ ic:IC.car, label:t('drvTitle'), go:'driver' });
   if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in' });
@@ -6504,7 +6532,7 @@ function SERVICE_GROUPS(){
   const off = S.isOfficer || S.isAdmin;
   const G = [
     { g:t('sgUse'), items:[
-      { ic:IC.car,    label:t('resvCar'),  sub:t('sv2Car'),  go:'cars',
+      { ic:IC.wheel,    label:t('resvCar'),  sub:t('sv2Car'),  go:'cars',
         kw:'car vehicle รถตู้ รถยนต์ แท็กซี่ grab เดินทาง ลงพื้นที่ คนขับ' },
       { ic:IC.cal,    label:t('resvRoom'), sub:t('sv2Room'), go:'rooms',
         kw:'room meeting ห้อง ประชุม จองห้อง ว่าง' },
@@ -6517,7 +6545,7 @@ function SERVICE_GROUPS(){
       { ic:IC.box,  label:t('mParcel'), sub:t('sv2Parcel'), go:'my-parcels',
         kw:'parcel พัสดุ ของ กล่อง ไปรษณีย์ flash kerry ems',
         badge: d.parcels ? String(d.parcels) : '' },
-      { ic:IC.tool, label:t('sv2IssueT'), sub:t('sv2Issue'), go:'issue-new',
+      { ic:IC.qmark, label:t('sv2IssueT'), sub:t('sv2Issue'), go:'issue-new',
         kw:'issue ซ่อม เสีย แจ้ง ปัญหา it ga hr สอบถาม' }
     ]},
     { g:t('sgOrg'), items:[
@@ -7227,13 +7255,10 @@ ROUTES['admin-contacts'] = async () => {
     return `<div class="section-title">${esc(g.l)}</div><div class="rows">${rows.map(c => `
       <button class="row" data-id="${esc(c.contact_id)}" ${c.is_active ? '' : 'style="opacity:.5"'}>
         <div class="body">
-          <div class="t">${esc(c.name_th || c.name_en)}</div>
+          <div class="t"><span class="ctno">${rows.indexOf(c) + 1}</span>${esc(c.name_th || c.name_en)}</div>
           <div class="s num">${esc(c.phone)}${c.name_en && c.name_th ? ', ' + esc(c.name_en) : ''}${c.region ? ', ' + esc(c.region === 'VN' ? (S.lang === 'th' ? 'เวียดนาม' : 'Vietnam') : (S.lang === 'th' ? 'ไทย' : 'Thailand')) : ''}</div>
         </div>
-        <span class="ctmv" aria-label="${esc(S.lang === 'th' ? 'เรียงลำดับ' : 'Reorder')}">
-          <span role="button" tabindex="0" data-mv="-1" data-id="${esc(c.contact_id)}" aria-label="${esc(S.lang === 'th' ? 'เลื่อนขึ้น' : 'Move up')}">▲</span>
-          <span role="button" tabindex="0" data-mv="1" data-id="${esc(c.contact_id)}" aria-label="${esc(S.lang === 'th' ? 'เลื่อนลง' : 'Move down')}">▼</span>
-        </span>
+        <span class="ctdh" data-id="${esc(c.contact_id)}" title="${esc(S.lang === 'th' ? 'ลากเพื่อเรียงลำดับ' : 'Drag to reorder')}" aria-hidden="true">${'<i></i>'.repeat(6)}</span>
         ${c.is_active ? `<span class="go">${IC.chev}</span>`
           : `<span class="pill" style="background:var(--neutral);color:var(--ink-3)">${esc(t('admResInactive'))}</span>`}
       </button>`).join('')}</div>`;
@@ -7241,23 +7266,39 @@ ROUTES['admin-contacts'] = async () => {
 
   document.querySelectorAll('#cl .row').forEach(b =>
     b.onclick = () => ctEdit(items.find(x => x.contact_id === b.dataset.id)));
-  /* เรียงลำดับด้วยปุ่มขึ้น/ลง: เบอร์บนสุดคือคนที่ควรโทรก่อน */
-  document.querySelectorAll('#cl [data-mv]').forEach(m => m.onclick = async ev => {
-    ev.stopPropagation();
-    const c = items.find(x => x.contact_id === m.dataset.id); if(!c) return;
-    const grp = items.filter(x => x.group === c.group);
-    const i = grp.indexOf(c), j = i + Number(m.dataset.mv);
-    if(j < 0 || j >= grp.length) return;
-    grp.splice(i, 1); grp.splice(j, 0, c);
-    try{
-      await Promise.all(grp.map((x, k) => {
-        if(x.sort_order === (k + 1) * 10) return null;
-        x.sort_order = (k + 1) * 10;
-        return apiRetry('saveContact', { contact_id:x.contact_id, group:x.group, name_th:x.name_th, name_en:x.name_en,
-          phone:x.phone, region:x.region || '', sort_order:x.sort_order, is_active:x.is_active }, 'POST');
-      }).filter(Boolean));
-      clearCache(); go('admin-contacts', {}, true);
-    }catch(e){ toast(t('netErr'), 'bad'); }
+  /* ลากที่จุดด้านขวาเพื่อเรียงลำดับ: เบอร์บนสุด (หมายเลข 1) คือคนที่ควรโทรก่อน */
+  document.querySelectorAll('#cl .rows').forEach(list => {
+    list.querySelectorAll('.ctdh').forEach(h => h.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const row = h.closest('.row'); row.classList.add('dragging');
+      try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+      const rowsNow = () => [...list.querySelectorAll('.row')];
+      const move = e => {
+        const y = e.clientY; let placed = false;
+        for(const o of rowsNow().filter(r => r !== row)){
+          const bx = o.getBoundingClientRect();
+          if(y < bx.top + bx.height / 2){ list.insertBefore(row, o); placed = true; break; }
+        }
+        if(!placed) list.appendChild(row);
+        rowsNow().forEach((r, k) => { const n = r.querySelector('.ctno'); if(n) n.textContent = k + 1; });
+      };
+      const up = async () => {
+        h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+        row.classList.remove('dragging');
+        const ids = rowsNow().map(r => r.dataset.id);
+        try{
+          await Promise.all(ids.map((id, k) => {
+            const x = items.find(z => z.contact_id === id);
+            if(!x || x.sort_order === (k + 1) * 10) return null;
+            x.sort_order = (k + 1) * 10;
+            return apiRetry('saveContact', { contact_id:x.contact_id, group:x.group, name_th:x.name_th, name_en:x.name_en,
+              phone:x.phone, region:x.region || '', sort_order:x.sort_order, is_active:x.is_active }, 'POST');
+          }).filter(Boolean));
+          clearCache(); toast(S.lang === 'th' ? 'บันทึกลำดับแล้ว' : 'Order saved', 'ok');
+        }catch(e){ toast(t('netErr'), 'bad'); }
+      };
+      h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    }));
   });
 
   function ctEdit(c){
@@ -7807,19 +7848,6 @@ ROUTES['alert-history'] = async () => {
       <span class="go">${IC.chev}</span></button>`).join('')}</div>`
     : emptyState(IC.bellBig, t('repEmpty'), t('repEmptyBody'));
   document.querySelectorAll('#hist .row[data-id]').forEach(b => b.onclick = () => go('alert-report', { id:b.dataset.id }));
-
-  /* สถานะ SMS สำรอง, เฉพาะทีมตอบสนอง */
-  try{
-    const s = await apiRetry('getSmsStatus', {}, 'GET');
-    if(s?.ok && $('#ccRep')){
-      $x('#ccRep').insertAdjacentHTML('beforebegin', `<div class="section-title">${esc(t('smsCard'))}</div>
-        <div class="card" style="font-size:14px;line-height:1.8">
-          <span class="pill ${s.enabled ? 'done' : 'wait'}">${esc(s.enabled ? t('smsOn') : t('smsOff'))}</span>
-          ${s.enabled ? `<br>${esc(t('smsUsed').replace('{u}', s.used).replace('{l}', s.limit))}${
-            s.contactPhone ? `<br>${esc(t('smsContact'))}: <b>${esc(s.contactPhone)}</b>` : ''}` : `<br><span style="color:var(--ink-3)">${esc(t('smsHowTo'))}</span>`}
-          <br><span style="color:var(--ink-3)">${esc(t('smsGap').replace('{n}', s.gapPeople).replace('{m}', s.gapNoPhone))}</span></div>`);
-    }
-  }catch(e){}
 
   /* สรุปการทวนข้อมูลติดต่อฉุกเฉิน, เฉพาะทีมตอบสนอง (ไม่แสดงเบอร์/ชื่อญาติ) */
   try{
@@ -8980,6 +9008,28 @@ ROUTES['my-parcels'] = async (params = {}) => {
   });
 };
 
+/* กล้องในหน้า: คืน File เมื่อถ่ายแล้ว, 'cancel' เมื่อผู้ใช้ยกเลิก, null เมื่อใช้กล้องในหน้าไม่ได้ */
+async function camCapture(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
+  catch(e){ return null; }
+  return await new Promise(resolve => {
+    const th = S.lang === 'th';
+    const ov = document.createElement('div'); ov.className = 'camov';
+    ov.innerHTML = '<video autoplay playsinline muted></video><div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-go" aria-label="' + (th ? 'ถ่ายรูป' : 'Take photo') + '"></button><span></span></div>';
+    document.body.appendChild(ov);
+    const v = ov.querySelector('video'); v.srcObject = stream;
+    const done = f => { try{ stream.getTracks().forEach(x => x.stop()); }catch(e){} ov.remove(); resolve(f); };
+    ov.querySelector('.camov-x').onclick = () => done('cancel');
+    ov.querySelector('.camov-go').onclick = () => {
+      if(!v.videoWidth){ return; }
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      c.toBlob(b => done(b ? new File([b], 'parcel.jpg', { type:'image/jpeg' }) : null), 'image/jpeg', 0.92);
+    };
+  });
+}
 const PLOC_DEF = () => S.lang === 'th' ? 'หน้าเคาน์เตอร์' : 'Front counter';
 /* ตัวเลือกที่ต้องเติมต่อท้ายเอง (มีช่องว่างปิดท้ายไว้) */
 const PLOC_FILL = () => S.lang === 'th' ? ['ล็อคเกอร์ เลขที่ ', 'ฝากไว้กับคุณ '] : ['Locker no. ', 'Left with '];
@@ -9001,7 +9051,15 @@ function historySheet(p){
         <div class="t" style="font-family:ui-monospace,monospace">${esc(p.tracking_no)}</div></div></div>` : ''}
     </div>
     <div style="height:12px"></div>
+    <button class="btn ghost" id="hsNot" type="button">${esc(th ? 'ไม่ใช่ของฉัน (กดรับผิด)' : 'Not mine (collected by mistake)')}</button>
     <button class="btn ghost" id="hsX" type="button">${esc(t('close'))}</button>`);
+  $('#hsNot').onclick = async () => {
+    closeSheet();
+    try{ const r = await apiRetry('notMyParcel', { record_id:p.record_id }, 'POST');
+         if(r?.ok === false) throw 0;
+         parcelDone(p.record_id); toast(t('pcNotMineDone'), 'ok'); go('my-parcels', {}, true); }
+    catch(e){ toast(t('netErr'), 'bad'); }
+  };
   if($('#hsPhoto')){
     loadPhoto(p.photo_id || p.thumb_id, $('#hsPhoto'));
     $('#hsPhoto').onclick = () => { closeSheet(); openPhoto(p.photo_id || p.thumb_id, p.title || ''); };
@@ -9059,11 +9117,11 @@ function parcelDone(id){
 ROUTES['parcel-in'] = async () => {
   setTitle(t('inTitle'));
   $x('#main').innerHTML = `<div class="view">
-    <label class="shot" id="shot">
+    <div class="shot" id="shot" role="button" tabindex="0">
       <input type="file" accept="image/*" capture="environment" id="file" hidden>
       <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p>
         <p style="opacity:.7;font-weight:400;margin-top:4px">${esc(t('inShootSub'))}</p></div>
-    </label>
+    </div>
     <div style="margin-top:14px" id="afterShot" hidden>
       <button class="btn soft" id="scanBtn" type="button">${esc(t('inScan'))}</button>
       <div class="field" style="margin-top:16px">
@@ -9086,13 +9144,20 @@ ROUTES['parcel-in'] = async () => {
   </div>`;
 
   const fileEl = $('#file');
-  $('#shot').onclick = e => { if(e.target.tagName !== 'INPUT') fileEl.click(); };
-  fileEl.onchange = async () => {
-    const f = fileEl.files[0]; if(!f) return;
+  /* กดแล้วเปิดกล้องหลังของเครื่องทันที (ไม่ผ่านหน้าเลือกไฟล์) ถ้าเครื่องไม่รองรับกล้องในหน้านี้ค่อยใช้ตัวเลือกเดิม */
+  const shoot = async () => {
+    const f = await camCapture();
+    if(f === 'cancel') return;
+    if(f) await gotPhoto(f); else fileEl.click();
+  };
+  $('#shot').onclick = e => { if(e.target.tagName !== 'INPUT') shoot(); };
+  $('#shot').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); shoot(); } };
+  fileEl.onchange = async () => { const f = fileEl.files[0]; if(f) await gotPhoto(f); };
+  const gotPhoto = async f => {
     const im = await shrink2(f);
     S.draft.photo = im.full; S.draft.thumb = im.thumb;
     $x('#shot').innerHTML = `<img src="${im.full}" alt=""><span class="retake">${esc(t('inRetake'))}</span>`;
-    $('#shot').onclick = () => fileEl.click();
+    $('#shot').onclick = () => shoot();
     $('#afterShot').hidden = false;
     /* อ่านฉลากให้เองทันทีที่ถ่ายเสร็จ (ผู้ใช้กดอ่านซ้ำเองได้) */
     setTimeout(() => { const b = $('#scanBtn'); if(b && !b.disabled) b.click(); }, 150);
@@ -9168,7 +9233,10 @@ $('#scanBtn').onclick = async () => {
       /* อ่านด้วย Google AI (Gemini) ผ่านเซิร์ฟเวอร์ก่อน ถ้าใช้ไม่ได้ค่อยถอยไปอ่านบนเครื่อง */
       let r = null;
       try{ r = await apiRetry('scanParcelPhoto', { photo:S.draft.photo }, 'POST'); }catch(e){}
-      if(!r?.ok){ r = await localScanParcel(S.draft.photo); }
+      if(!r?.ok){
+        toast((S.lang === 'th' ? 'AI อ่านฉลากไม่ได้ เลือกผู้รับเองได้เลย' : 'The AI could not read the label. Please pick the recipient.') + (r?.error ? ' (' + r.error + ')' : ''));
+        b.disabled = false; b.textContent = t('inScan'); return;
+      }
       if(r?.trackingNo) $('#trk').value = r.trackingNo;
       const guess = (r?.recipientName || '').trim();
       let matched = null;
@@ -9426,7 +9494,7 @@ ROUTES.reservation = async () => {
   const rows = [
     { ic:IC.cal,    th:t('resvRoom'), en:'Meeting rooms', go:'rooms' },
     { ic:IC.laptop, th:t('resvEq'),   en:'Equipment',     go:'equipment' },
-    { ic:IC.car,    th:t('resvCar'),  en:'Vehicles',      go:'cars' },
+    { ic:IC.wheel,    th:t('resvCar'),  en:'Vehicles',      go:'cars' },
     { ic:IC.chat,   th:t('resvZoom'), en:'Zoom accounts', go:'zoom' }
   ];
   $x('#main').innerHTML = `<div class="view"><div class="rows">${rows.map(r => `
@@ -10074,7 +10142,7 @@ ROUTES.issues = async (params = {}) => {
   $x('#il').innerHTML = items.length
     ? `<div class="rows">${items.map(i => `
         <button class="row" data-id="${esc(i.record_id)}">
-          <div class="thumb" style="background:#EEF3FF;color:var(--primary)">${IC.tool}</div>
+          <div class="thumb" style="background:#EEF3FF;color:var(--primary)">${IC.qmark}</div>
           <div class="body">
             <div class="t">${esc(String(i.detail).slice(0, 40))}</div>
             <div class="s">${esc(i.dept)}, ${esc(fmtDate(i.created_at))}</div>
@@ -14524,6 +14592,15 @@ try{
     _m.querySelectorAll('.note').forEach(n => { if(!n.textContent.replace(/\s+/g, '')) n.remove(); });
   }).observe(_m, { childList:true, subtree:true });
 }catch(e){}
+if(XMAS){ try{
+  document.body.classList.add('xmas');
+  const lt = document.createElement('div'); lt.className = 'xmas-lights'; lt.setAttribute('aria-hidden', 'true'); document.body.appendChild(lt);
+  const sn = document.createElement('div'); sn.className = 'xmas-snow'; sn.setAttribute('aria-hidden', 'true');
+  for(let k = 0; k < 14; k++){ const f = document.createElement('i'); f.textContent = '\u2744';
+    f.style.left = (Math.random() * 100) + '%'; f.style.fontSize = (9 + Math.random() * 9) + 'px';
+    f.style.animationDuration = (11 + Math.random() * 12) + 's'; f.style.animationDelay = (-Math.random() * 20) + 's'; sn.appendChild(f); }
+  document.body.appendChild(sn);
+}catch(e){} }
 boot();
 </script>
 </body>
