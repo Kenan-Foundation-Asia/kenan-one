@@ -152,6 +152,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
   box-shadow:0 3px 0 rgba(8,58,82,.28);
 }
 .fab:active{transform:scale(.97)}
+.fab{ background:#A3246B !important; color:#fff !important }
 .fab svg{width:22px;height:22px}
 
 /* ── Cards & layout ────────────────────────────────────────── */
@@ -1883,20 +1884,15 @@ div.thumb.pthumb{ display:grid; place-items:center; cursor:default }
 }
 /* แถบหมวดอุปกรณ์: เต็มความกว้าง ขึ้นบรรทัดใหม่ได้ ไม่ต้องเลื่อนข้าง; รายการวางเป็นคอลัมน์เดียวกับการ์ดอื่น */
 /* ธีมคริสต์มาส (เปิดอัตโนมัติ 25 พ.ย. ถึง 6 ม.ค. ใส่ ?noxmas ท้ายลิงก์เพื่อปิด) */
-.xmas-lights{ position:fixed; left:0; right:0; top:0; height:12px; z-index:9500; pointer-events:none;
-  background:
-    radial-gradient(circle at 12px 6px, #e63946 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
-    radial-gradient(circle at 24px 6px, #f4c430 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
-    radial-gradient(circle at 36px 6px, #2a9d57 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x,
-    radial-gradient(circle at 48px 6px, #3b82f6 0 3.5px, transparent 4.5px) 0 0/48px 12px repeat-x;
-  animation:xlt 2.4s ease-in-out infinite alternate; }
+body.xmas .topbar::after{ content:''; position:absolute; left:0; right:0; top:100%; height:14px; pointer-events:none; z-index:41;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'14'%3E%3Cpath%20d%3D'M0%201.5Q20%209%2040%201.5Q60%209%2080%201.5Q100%209%20120%201.5Q140%209%20160%201.5'%20fill%3D'none'%20stroke%3D'%233f7d5a'%20stroke-width%3D'1.2'%2F%3E%3Crect%20x%3D'18.8'%20y%3D'3.4'%20width%3D'2.4'%20height%3D'2.2'%20fill%3D'%235b6b74'%2F%3E%3Cellipse%20cx%3D'20'%20cy%3D'8.2'%20rx%3D'2.5'%20ry%3D'3.2'%20fill%3D'%23e63946'%2F%3E%3Ccircle%20cx%3D'19.1'%20cy%3D'7.2'%20r%3D'0.8'%20fill%3D'%23fff'%20opacity%3D'.6'%2F%3E%3Crect%20x%3D'58.8'%20y%3D'3.4'%20width%3D'2.4'%20height%3D'2.2'%20fill%3D'%235b6b74'%2F%3E%3Cellipse%20cx%3D'60'%20cy%3D'8.2'%20rx%3D'2.5'%20ry%3D'3.2'%20fill%3D'%23f4c430'%2F%3E%3Ccircle%20cx%3D'59.1'%20cy%3D'7.2'%20r%3D'0.8'%20fill%3D'%23fff'%20opacity%3D'.6'%2F%3E%3Crect%20x%3D'98.8'%20y%3D'3.4'%20width%3D'2.4'%20height%3D'2.2'%20fill%3D'%235b6b74'%2F%3E%3Cellipse%20cx%3D'100'%20cy%3D'8.2'%20rx%3D'2.5'%20ry%3D'3.2'%20fill%3D'%232a9d57'%2F%3E%3Ccircle%20cx%3D'99.1'%20cy%3D'7.2'%20r%3D'0.8'%20fill%3D'%23fff'%20opacity%3D'.6'%2F%3E%3Crect%20x%3D'138.8'%20y%3D'3.4'%20width%3D'2.4'%20height%3D'2.2'%20fill%3D'%235b6b74'%2F%3E%3Cellipse%20cx%3D'140'%20cy%3D'8.2'%20rx%3D'2.5'%20ry%3D'3.2'%20fill%3D'%233b82f6'%2F%3E%3Ccircle%20cx%3D'139.1'%20cy%3D'7.2'%20r%3D'0.8'%20fill%3D'%23fff'%20opacity%3D'.6'%2F%3E%3C%2Fsvg%3E") 0 0/160px 14px repeat-x; animation:xlt 2.6s ease-in-out infinite alternate }
 @keyframes xlt{ from{ opacity:.55 } to{ opacity:1 } }
 .xmas-snow{ position:fixed; inset:0; z-index:9400; pointer-events:none; overflow:hidden }
 .xmas-snow i{ position:absolute; top:-16px; color:#fff; text-shadow:0 0 3px rgba(80,140,200,.7); font-style:normal; opacity:.85; animation:xsn linear infinite }
 @keyframes xsn{ to{ transform:translateY(105vh) translateX(24px) } }
 body.xmas .hhead h2::after{ content:' \1F384' }
 body.xmas .sadm-c{ border-left-color:#2a9d57 }
-@media (prefers-reduced-motion:reduce){ .xmas-snow{ display:none } .xmas-lights{ animation:none } }
+@media (prefers-reduced-motion:reduce){ .xmas-snow{ display:none } body.xmas .topbar::after{ animation:none } }
 body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C8; --brand-50:#FAEAF3; --primary:#A3246B; --primary-dark:#7A1A50; --secondary:#BE3A82 }
 .sadm-c{ border-left:3px solid #A3246B; background:rgba(163,36,107,.10); border-radius:10px }
 .sadm-c > summary{ color:#F3B8D6 }
@@ -5646,7 +5642,7 @@ function emptyState(icon, title, body){
 }
 const IC = {
   qmark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 4.3 2.4c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 17.3v.01"/></svg>',
-  wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v6.6M12 14.4V21M3.8 9.2l6 2M14.2 12.8l6 2M5.6 18.4l4.3-4.6M14.1 10.2l4.3-4.6"/></svg>',
+  wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.6" stroke-width="1"/><circle cx="12" cy="12" r="2.4"/><path d="M12.00 9.60L12.00 2.90M14.28 11.26L20.65 9.19M13.41 13.94L17.35 19.36M10.59 13.94L6.65 19.36M9.72 11.26L3.35 9.19"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
@@ -5926,6 +5922,17 @@ const __HELP = {
       'Ask the GA team or a system admin for a 6-digit code.',
       'Type the code and tap Sign in. You only do this once.',
       'From then on, opening the app from LINE on this phone goes straight to your jobs.'] } },
+  home: { auto:false,
+    th:{ t:'หน้าแรกใช้ยังไง', s:[
+      'ข่าวสารอยู่ด้านบน แตะ "ดูทั้งหมด" เพื่ออ่านทุกประกาศ',
+      'ช่อง "ต้องทำตอนนี้" บอกว่ามีเรื่องอะไรรอคุณอยู่ เช่น พัสดุที่ต้องกดรับ แตะแล้วไปทำต่อได้เลย',
+      'ทางลัดด้านล่างพาไปจองห้อง จองรถ ยืมอุปกรณ์ และแจ้งเรื่อง ส่วนบริการอื่นอยู่ใน "เมนูทั้งหมด"',
+      'แถบล่างมีปุ่ม "ฉุกเฉิน" ไว้โทรหาเบอร์สำคัญและตอบเมื่อมีเหตุ'] },
+    en:{ t:'How the home page works', s:[
+      'News is at the top. Tap "See all" to read every announcement.',
+      '"To do now" shows what is waiting for you, such as a parcel to collect. Tap it to continue.',
+      'The shortcuts take you to book a room, a car, borrow equipment, or report an issue. Everything else is under "All menu".',
+      'The bottom bar has "Emergency" for important numbers and for responding when something happens.'] } },
   'parcel-in': { auto:true,
     th:{ t:'บันทึกพัสดุเข้า', s:[
       'กดถ่ายรูปซองหรือฉลากพัสดุ',
@@ -5953,8 +5960,8 @@ const __HELP = {
       'Cannot find it? Type its name in the search box at the top.'] } }
 };
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
-function __hat(){ return '<path d="M13 22 Q15 -2 40 1 Q36 9 53 19 Q33 12 13 22Z" fill="#d62828"/><path d="M10 24 Q33 14 56 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="41" cy="1" r="5" fill="#fff"/>'; }
-function __mascot(sz){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 ' + (XMAS ? '-8' : '0') + ' 64 ' + (XMAS ? '72' : '64') + '" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS ? __hat() : '') + '</svg>'; }
+function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
+function __mascot(sz){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS ? __hat() : '') + '</svg>'; }
 function __helpOpen(name){
   var h = __HELP[name]; if(!h) return;
   var th = (S.lang === 'th'); var c = th ? h.th : h.en;
@@ -9234,7 +9241,7 @@ $('#scanBtn').onclick = async () => {
       let r = null;
       try{ r = await apiRetry('scanParcelPhoto', { photo:S.draft.photo }, 'POST'); }catch(e){}
       if(!r?.ok){
-        toast((S.lang === 'th' ? 'AI อ่านฉลากไม่ได้ เลือกผู้รับเองได้เลย' : 'The AI could not read the label. Please pick the recipient.') + (r?.error ? ' (' + r.error + ')' : ''));
+        toast(/API_(402|403|429)/.test(String(r?.error || '')) ? (S.lang === 'th' ? 'บัญชี Google AI ยังไม่พร้อมใช้ (ต้องเปิดการชำระเงินหรือโควตาเต็ม) เลือกผู้รับเองได้เลย' : 'The Google AI account is not ready (billing or quota). Please pick the recipient.') + ' (' + r.error + ')' : (S.lang === 'th' ? 'AI อ่านฉลากไม่ได้ เลือกผู้รับเองได้เลย' : 'The AI could not read the label. Please pick the recipient.') + (r?.error ? ' (' + r.error + ')' : ''));
         b.disabled = false; b.textContent = t('inScan'); return;
       }
       if(r?.trackingNo) $('#trk').value = r.trackingNo;
@@ -10127,16 +10134,75 @@ function itHelpdeskBox(show){
 
 ROUTES.issues = async (params = {}) => {
   setTitle(t('mIssue'));
-  /* ช่องทางแจ้งเรื่องช่องทางเดียว: IT Helpdesk (ไม่มีฟอร์มแจ้งในแอปนี้แล้ว)
-     ส่วนด้านล่างยังแสดงเรื่องเก่าที่เคยแจ้งไว้ในแอป เพื่อให้ตามสถานะต่อได้ */
+  // ฟอร์มอยู่บนสุดเลย ไม่ต้องกดปุ่มเข้าอีกหน้า, เข้ามาก็แจ้งได้ทันที
   $x('#main').innerHTML = `<div class="view">
-    <div class="card">${itHelpdeskBox(true)}</div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:800;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
+      <div style="font-size:12px;color:var(--ink-3);margin:2px 0 13px">${esc(t('isuDept'))}</div>
+      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
+        <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
+          i===0?'var(--primary)':'var(--line)'};border-radius:12px;margin-bottom:7px;
+          background:${i===0?'#EEF3FF':'#fff'};padding:9px 10px">
+          <div class="body"><div class="t" style="font-size:13.5px">${esc(c.l)}</div>
+            <div class="s" style="font-size:var(--fs-meta)">${esc(c.s)}</div></div>
+          <span class="ck" style="color:var(--primary);font-weight:800;${i===0?'':'visibility:hidden'}">✓</span>
+        </button>`).join('')}</div>
+
+      ${itHelpdeskBox()}
+      <div id="isuForm" hidden>
+      <div class="field" style="margin-top:13px"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
+        <textarea id="dt" rows="3" placeholder="${esc(t('isuDetailPh'))}"></textarea></div>
+      <div class="field"><label>${esc(t('isuWhere'))}</label>
+        <input id="lo" placeholder="${esc(t('isuWherePh'))}"></div>
+      ${photoField('ip2', t('isuPhoto'), null, { prompt:t('isuPhoto') })}
+      <label class="check" style="margin:0 0 13px">
+        <input type="checkbox" id="ug">
+        <span><b>${esc(t('isuUrgent'))}</b><br>
+        <span style="color:var(--ink-3);font-size:12px">${esc(t('isuUrgentSub'))}</span></span>
+      </label>
+      <button class="btn primary" id="go">${esc(t('isuSend'))}</button>
+      </div>
+    </div>
+
     ${S.isOfficer ? `<button class="btn soft" id="q">${esc(t('isuQueue'))}</button>
       <div style="height:6px"></div>` : ''}
     <div class="section-title">${esc(t('isuMine'))}</div>
     <div id="il">${skeleton(2)}</div></div>`;
+
+  let cat = ISSUE_DEPTS()[0].v; const img = { v:null };
+  wirePhoto('ip2', img);
+  /* เรื่อง IT ไปแจ้งที่ระบบ IT Helpdesk (ล็อกอินและติดตามเรื่องที่นั่น) ไม่ใช้ฟอร์มในแอปนี้ */
+  const syncIt = () => {
+    const isIt = cat === 'IT';
+    $x('#itGo').hidden = !isIt; $x('#isuForm').hidden = isIt;
+  };
+  syncIt();
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
+  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
+    cat = b.dataset.v;
+    document.querySelectorAll('#cats .row').forEach(x => {
+      const on = x === b;
+      x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
+      x.style.background  = on ? 'var(--brand-50)' : '#fff';
+      x.querySelector('.ck').style.visibility = on ? 'visible' : 'hidden';
+    });
+    syncIt();
+  });
   if($('#q')) $('#q').onclick = () => go('issue-queue');
+  $('#go').onclick = async () => {
+    const detail = $('#dt').value.trim();
+    if(!detail){ toast(t('isuNeed'), 'bad'); return; }
+    const b = $('#go'); b.disabled = true;
+    try{
+      await apiRetry('createIssue', {
+        department:cat, detail, location:$('#lo').value.trim(),
+        urgency:$('#ug').checked ? 'urgent' : 'normal',
+        photo:img.v?.full || '', thumb:img.v?.thumb || ''
+      }, 'POST');
+      toast(t('isuSent'), 'ok'); go('issues', {}, true);
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+
   let items = [];
   try{ const r = await apiRetry('getMyIssues', {}, 'GET'); items = r?.items || []; }catch(e){}
   $x('#il').innerHTML = items.length
@@ -10156,12 +10222,87 @@ ROUTES.issues = async (params = {}) => {
 
 ROUTES['issue-new'] = async ({ about } = {}) => {
   setTitle(t('isuNew'));
-  /* แจ้งเรื่องช่องทางเดียวคือ IT Helpdesk: ถ้ามาจากการสแกน QR ของชิ้นที่พัง ให้เห็นชื่อของไว้ใช้พิมพ์ต่อที่นั่น */
   $x('#main').innerHTML = `<div class="view">
-    ${about ? `<div class="note info" style="display:block">${esc(t('isuAbout')(about))}</div>` : ''}
-    <div class="card">${itHelpdeskBox(true)}</div></div>`;
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
+      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
+        <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
+          i === 0 ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;
+          background:${i === 0 ? '#EEF3FF' : '#fff'}">
+          <div class="body"><div class="t">${esc(c.l)}</div><div class="s">${esc(c.s)}</div></div>
+          <span class="ck" style="color:var(--primary);font-weight:800;${i === 0 ? '' : 'visibility:hidden'}">✓</span>
+        </button>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="field"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
+        <textarea id="dt" rows="4" placeholder="${esc(t('isuDetailPh'))}"></textarea></div>
+      <div class="field"><label>${esc(t('isuWhere'))}</label>
+        <input id="lo" placeholder="${esc(t('isuWherePh'))}"></div>
+      <label class="check" style="margin:0">
+        <input type="checkbox" id="ug">
+        <span><b>${esc(t('isuUrgent'))}</b><br>
+        <span style="color:var(--ink-3);font-size:12px">${esc(t('isuUrgentSub'))}</span></span>
+      </label>
+    </div>
+    <div class="card">
+      <div class="field" style="margin:0"><label>${esc(t('isuPhoto'))}</label>
+        <label class="shot" id="sh" style="aspect-ratio:16/9">
+          <input type="file" accept="image/*" capture="environment" id="fl" hidden>
+          <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p></div>
+        </label></div>
+    </div>
+    <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('isuSend'))}</button></div>
+  </div>`;
+
+  /* มาจากการสแกน QR ของชิ้นที่พัง, เติมชื่อของให้เลย
+     ถ้าให้เขาพิมพ์ชื่อรุ่นเองอีกรอบ ส่วนใหญ่จะพิมพ์ว่า "เครื่องพัง" แล้วจบ */
+  if(about){ $('#dt').value = t('isuAbout')(about) + '\n'; $('#dt').focus(); }
+
+  let cat = ISSUE_DEPTS()[0].v, img = null;
+  /* เรื่อง IT → ไป IT Helpdesk (ซ่อนฟอร์มในแอปนี้) */
+  $('#cats').insertAdjacentHTML('afterend', itHelpdeskBox());
+  const syncIt2 = () => {
+    const isIt = cat === 'IT';
+    $x('#itGo').hidden = !isIt;
+    document.querySelectorAll('#main .view > .card:not(:first-child), #main .sticky-cta')
+      .forEach(e => { e.hidden = isIt; });
+  };
+  syncIt2();
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
+  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
+    cat = b.dataset.v;
+    document.querySelectorAll('#cats .row').forEach(x => {
+      const on = x === b;
+      x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
+      x.style.background  = on ? 'var(--brand-50)' : '#fff';
+      x.querySelector('.ck').style.visibility = on ? 'visible' : 'hidden';
+    });
+    syncIt2();
+  });
+  const fl = $('#fl');
+  $('#sh').onclick = e => { if(e.target.tagName !== 'INPUT') fl.click(); };
+  fl.onchange = async () => {
+    const f = fl.files[0]; if(!f) return;
+    img = await shrink2(f);
+    $x('#sh').innerHTML = `<img src="${img.full}" alt=""><span class="retake">${esc(t('inRetake'))}</span>`;
+    $('#sh').onclick = () => fl.click();
+  };
+  $('#go').onclick = async () => {
+    const detail = $('#dt').value.trim();
+    if(!detail){ toast(t('isuNeed'), 'bad'); return; }
+    const b = $('#go'); b.disabled = true;
+    try{
+      await apiRetry('createIssue', {
+        department:cat, detail, location:$('#lo').value.trim(),
+        urgency:$('#ug').checked ? 'urgent' : 'normal',
+        photo:img?.full || '', thumb:img?.thumb || ''
+      }, 'POST');
+      toast(t('isuSent'), 'ok');
+      S.stack = [{ name:'home', params:{} }]; go('issues');
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
 };
+
 ROUTES['issue-queue'] = async () => {
   setTitle(t('isuQueue'));
   $x('#main').innerHTML = `<div class="view"><div id="ql">${skeleton(3)}</div></div>`;
@@ -14594,7 +14735,6 @@ try{
 }catch(e){}
 if(XMAS){ try{
   document.body.classList.add('xmas');
-  const lt = document.createElement('div'); lt.className = 'xmas-lights'; lt.setAttribute('aria-hidden', 'true'); document.body.appendChild(lt);
   const sn = document.createElement('div'); sn.className = 'xmas-snow'; sn.setAttribute('aria-hidden', 'true');
   for(let k = 0; k < 14; k++){ const f = document.createElement('i'); f.textContent = '\u2744';
     f.style.left = (Math.random() * 100) + '%'; f.style.fontSize = (9 + Math.random() * 9) + 'px';
