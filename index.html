@@ -1053,32 +1053,32 @@ body.pn-open{overflow:hidden}
    ปุ่มพื้นขาวขอบบางบนพื้นขาว คือปุ่มที่คนไม่รู้ว่าเป็นปุ่ม */
 body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .drv{ padding-bottom:30px }
-.dgreet{ font-size:19px; font-weight:700; color:var(--ink); margin:2px 0 10px }
-.dveh{ display:flex; align-items:center; gap:9px; padding:10px 13px; border-radius:var(--r);
-  background:var(--brand-50); color:var(--brand); font-size:15px; font-weight:700; margin-bottom:18px }
+.dgreet{ font-size:18px; font-weight:700; color:var(--ink); margin:0 0 6px }
+.dveh{ display:flex; align-items:center; gap:9px; padding:7px 12px; border-radius:var(--r);
+  background:var(--brand-50); color:var(--brand); font-size:14px; font-weight:700; margin-bottom:10px }
 .dveh svg{ width:22px; height:22px; flex:0 0 auto }
-.dsec{ margin:22px 0 10px; font-size:15px; font-weight:800; color:var(--ink-3);
+.dsec{ margin:14px 0 8px; font-size:14px; font-weight:800; color:var(--ink-3);
   letter-spacing:.02em }
 
 /* ── งานถัดไป: การ์ดใหญ่หนึ่งใบ ── */
-.dhero{ border:2px solid var(--brand); border-radius:var(--r-xl); padding:18px 17px 17px;
+.dhero{ border:2px solid var(--brand); border-radius:var(--r-xl); padding:12px 14px 13px;
   background:var(--surface); box-shadow:var(--shadow) }
 .dhero.live{ border-color:var(--ok); background:var(--ok-bg) }
 .dhero-h{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap }
-.dhero-t{ font-size:36px; font-weight:800; line-height:1; letter-spacing:-.01em;
+.dhero-t{ font-size:32px; font-weight:800; line-height:1; letter-spacing:-.01em;
   font-variant-numeric:tabular-nums; color:var(--brand) }
 .dhero.live .dhero-t{ color:var(--ok) }
 .dhero-d{ font-size:17px; font-weight:700; color:var(--ink-2) }
 .dhero-live{ margin-left:auto; font-size:13px; font-weight:800; color:#fff;
   background:var(--ok); padding:4px 11px; border-radius:999px }
-.dhero-v{ margin-top:10px; font-size:17px; font-weight:700; color:var(--ink) }
-.dhero-r{ margin-top:4px; font-size:19px; font-weight:800; line-height:1.4; color:var(--ink) }
-.dhero-m{ margin-top:12px; font-size:15px; line-height:1.75; color:var(--ink-2) }
+.dhero-v{ margin-top:6px; font-size:16px; font-weight:700; color:var(--ink) }
+.dhero-r{ margin-top:2px; font-size:18px; font-weight:800; line-height:1.4; color:var(--ink) }
+.dhero-m{ margin-top:6px; font-size:14px; line-height:1.5; color:var(--ink-2) }
 .dhero-n{ color:var(--ink-3) }
 
 /* ── จุดแวะ ── */
-.dstops{ margin-top:14px; border-top:1px dashed var(--line); padding-top:12px }
-.dstop{ display:flex; align-items:center; gap:11px; padding:7px 0 }
+.dstops{ margin-top:8px; border-top:1px dashed var(--line); padding-top:6px }
+.dstop{ display:flex; align-items:center; gap:10px; padding:3px 0 }
 .dstop-n{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid;
   place-items:center; background:var(--brand-50); color:var(--brand);
   font-size:14px; font-weight:800 }
@@ -1090,25 +1090,33 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 
 /* ── ปุ่มของคนขับ: สูง 64-68px มีสีเสมอ ── */
 .dbtn{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
-  min-height:64px; margin-top:12px; border:0; border-radius:16px; cursor:pointer;
+  min-height:62px; margin-top:10px; border:0; border-radius:16px; cursor:pointer;
   font-size:19px; font-weight:800; text-align:center; text-decoration:none;
   padding:12px 14px; line-height:1.3 }
 .dbtn.go{ background:var(--brand); color:#fff }
 .dbtn.go:active{ background:var(--brand-700) }
 .dbtn.ret{ background:var(--ok); color:#fff }
 .dbtn.call{ background:var(--surface); color:var(--brand); border:2px solid var(--brand);
-  min-height:56px; font-size:17px }
-.dbtn.map{ background:var(--brand-50); color:var(--brand); min-height:56px; font-size:17px }
+  min-height:48px; font-size:16px }
+.dbtn.map{ background:var(--brand-50); color:var(--brand); min-height:48px; font-size:16px }
 .dbtn.off{ background:var(--surface); color:var(--danger); border:2px solid var(--danger);
   min-height:56px; font-size:17px }
 .dbtn-d{ width:12px; height:12px; border-radius:50%; background:#fff; flex:0 0 auto }
-.dhero-btns{ display:flex; gap:10px; margin-top:14px }
-.dhero-btns .dbtn{ margin-top:0 }
+.dhero-btns{ display:flex; gap:10px; margin-top:10px }
+.dstop-u{ flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3); font-size:12.5px; font-weight:700; cursor:pointer }
+.dstop-t{ flex:0 0 auto; font-size:13px; color:var(--ok); font-weight:700; font-variant-numeric:tabular-nums }
+.dlink{ display:block; width:100%; margin-top:8px; padding:8px; background:none; border:0; color:var(--danger); font-size:14px; font-weight:700; text-align:center; text-decoration:underline; cursor:pointer }
+.dundo{ display:flex; align-items:center; gap:10px; margin-bottom:8px; padding:8px 12px; border-radius:12px; background:var(--warn-bg); color:var(--warn); font-size:14px; font-weight:700 }
+.dundo span{ flex:1 }
+.dundo button{ flex:0 0 auto; padding:7px 12px; border-radius:999px; border:0; background:var(--warn); color:#fff; font-weight:800; font-size:13.5px; cursor:pointer }
+.dmore{ display:block; width:100%; margin-top:8px; padding:11px; border-radius:var(--r-lg); border:1.5px dashed var(--line); background:none; color:var(--brand); font-size:15px; font-weight:700; cursor:pointer }
+.dhero-btns .dbtn{ margin-top:0; white-space:nowrap; min-height:46px; padding:8px 10px }
+.dgreet{ font-size:17px }
 
 /* ── งานอื่นๆ ── */
 .dlist{ display:flex; flex-direction:column; gap:9px }
 .drow{ display:flex; align-items:center; gap:13px; width:100%; text-align:left; cursor:pointer;
-  padding:15px 15px; border-radius:var(--r-lg); border:1.5px solid var(--line);
+  padding:11px 13px; border-radius:var(--r-lg); border:1.5px solid var(--line);
   background:var(--surface) }
 .drow:active{ background:var(--brand-50) }
 .drow.off{ opacity:.62; cursor:default }
@@ -1675,6 +1683,12 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .qa-i svg{ width:23px; height:23px }
 .qa-l{ font-size:var(--fs-meta); font-weight:600; color:var(--ink-2); text-align:center;
   line-height:1.35 }
+/* ทางลัดมีสีตามบริการ ชุดเดียวกับหน้าบริการ: ห้อง เขียว, รถ ส้ม, อุปกรณ์ ม่วง, ที่เหลือ น้ำเงิน */
+.qa-b[data-tone="room"]{ background:#E4F4EE; border-color:#BFE3D4 } .qa-b[data-tone="room"] .qa-i{ color:#0F7A5A }
+.qa-b[data-tone="car"]{ background:#FDF0DE; border-color:#F3D9AE } .qa-b[data-tone="car"] .qa-i{ color:#A85A00 }
+.qa-b[data-tone="equip"]{ background:#EFEAFB; border-color:#D8CCF3 } .qa-b[data-tone="equip"] .qa-i{ color:#6240B8 }
+.qa-b[data-tone="zoom"]{ background:#E6EDFA; border-color:#C5D4F2 } .qa-b[data-tone="zoom"] .qa-i{ color:#0B3D91 }
+.qa-b[data-tone]:hover{ filter:brightness(.97) }
 @media(max-width:359px){ .qa{ grid-template-columns:repeat(2,1fr) } }
 
 .allsv{ display:flex; align-items:center; justify-content:space-between; width:100%;
@@ -1695,9 +1709,11 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   background:var(--brand-50); color:var(--brand); display:grid; place-items:center }
 .svi-i svg{ width:20px; height:20px }
 @media (max-width:640px){
-  .svl{ display:grid; grid-template-columns:1fr 1fr }
-  .svl .svi{ flex-direction:column; align-items:flex-start; gap:8px; padding:14px 12px; border-right:1px solid var(--line) }
-  .svl .svi:nth-child(2n){ border-right:0 }
+  /* สองคอลัมน์เท่ากันจริง: minmax(0,1fr) กันข้อความยาวดันคอลัมน์ให้กว้างไม่เท่ากัน
+     เส้นแบ่งใช้ช่องว่าง 1px บนพื้นสีเส้น จึงอยู่กึ่งกลางพอดีและไม่ซ้อนกับขอบ */
+  .svl{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:var(--line) }
+  .svl .svi{ flex-direction:column; align-items:flex-start; gap:8px; padding:14px 12px; border:0; background:var(--surface); min-width:0 }
+  .svl .svi:hover{ background:var(--brand-50) }
   .svl .svi .go{ display:none }
   .svi-s{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
 }
@@ -1709,8 +1725,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .svi[data-tone="equip"]:hover{ background:#EFEAFB } .svi[data-tone="zoom"]:hover{ background:#E6EDFA }
 @media (max-width:640px){
   /* กลุ่มที่มีจำนวนรายการเป็นเลขคี่: รายการสุดท้ายกินเต็มความกว้าง ไม่เหลือช่องว่างข้างๆ */
-  .svl .svi:last-child:nth-child(odd){ grid-column:1 / -1; flex-direction:row; align-items:center; border-right:0 }
-  .svl .svi:nth-last-child(2):nth-child(odd){ border-bottom:0 }
+  .svl .svi:last-child:nth-child(odd){ grid-column:1 / -1; flex-direction:row; align-items:center }
 }
 .svi-x{ flex:1; min-width:0 }
 .svi-n{ display:block; font-size:var(--fs-body); font-weight:600; color:var(--ink) }
@@ -1910,7 +1925,7 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .sadm-c > summary{ color:#F3B8D6 }
 .sadm-c .slink.on{ background:#A3246B; color:#fff }
 .svadm .svi-i{ background:#FAEAF3; color:#A3246B }
-.svadm .svi{ border-left:3px solid #A3246B }
+.svadm{ border-left:3px solid #A3246B }
 #helpFab{ overflow:visible }
 #helpFab .fab-hat{ position:absolute; left:50%; top:-21px; transform:translateX(-62%) rotate(-12deg); pointer-events:none }
 .photov{ position:fixed; inset:0; z-index:10040; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center }
@@ -6180,13 +6195,13 @@ const KMARK = (cls, style) => `<span class="kmark ${cls || ''}"${style ? ` style
    พอ pilot ผ่านสักเดือน ค่อยดึงจากตาราง records ว่าคนนี้กดอะไรบ่อยที่สุดสี่อัน */
 function quickActions(){
   const q = [
-    { ic:IC.cal,    label:t('resvRoom'), go:'rooms' },
-    { ic:IC.wheel,    label:t('resvCar'),  go:'cars' },
-    { ic:IC.laptop, label:t('resvEq'),   go:'equipment' },
-    { ic:IC.qmark,   label:t('mIssue'),   go:'issue-new' }
+    { ic:IC.cal,    label:t('resvRoom'), go:'rooms',     tone:'room' },
+    { ic:IC.wheel,    label:t('resvCar'),  go:'cars',      tone:'car' },
+    { ic:IC.laptop, label:t('resvEq'),   go:'equipment', tone:'equip' },
+    { ic:IC.qmark,   label:t('mIssue'),   go:'issue-new', tone:'zoom' }
   ];
-  if(isDriverNow()) q.unshift({ ic:IC.car, label:t('drvTitle'), go:'driver' });
-  if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in' });
+  if(isDriverNow()) q.unshift({ ic:IC.car, label:t('drvTitle'), go:'driver', tone:'car' });
+  if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in', tone:'zoom' });
   return q.slice(0, 4);
 }
 
@@ -6448,7 +6463,7 @@ ROUTES.home = async () => {
     <section class="hz hz-quick">
       <div class="hz-h"><h3>${esc(t('hQuick'))}</h3></div>
       <div class="qa">${quickActions().map(q => `
-        <button class="qa-b" data-go="${q.go}">
+        <button class="qa-b" data-go="${q.go}"${q.tone ? ` data-tone="${q.tone}"` : ''}>
           <span class="qa-i">${q.ic}</span>
           <span class="qa-l">${esc(q.label)}</span>
         </button>`).join('')}</div>
@@ -13448,6 +13463,7 @@ function drvHero(j){
   const from  = stops.length ? (stops[0].from || 'ออฟฟิศ') : 'ออฟฟิศ';
   const to    = stops.length ? (stops[stops.length - 1].to || stops[stops.length - 1].place || '') : '';
   const hit   = new Set((j.stop_log || []).map(x => Number(x.i)));
+  const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
 
   return `<section class="dhero ${live ? 'live' : ''}">
     <div class="dhero-h">
@@ -13470,17 +13486,19 @@ function drvHero(j){
         <span class="dstop-x">${esc(sp.to || sp.place || '-')}</span>
         ${live && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}"
           data-sj="${esc(j.record_id)}">ถึงจุดนี้</button>` : ''}
+        ${live && hit.has(i) ? `<span class="dstop-t">ถึง ${esc(hhmm(hitAt[i]))}</span>
+          <button class="dstop-u" data-unstop="${i}" data-sj="${esc(j.record_id)}">ยังไม่ถึง</button>` : ''}
       </div>`).join('')}</div>` : ''}
 
     <div class="dhero-btns">
       ${j.requester_phone
-        ? `<a class="dbtn call" href="tel:${esc(j.requester_phone)}">โทรหาผู้โดยสาร</a>`
+        ? `<a class="dbtn call" href="tel:${esc(j.requester_phone)}">โทรผู้โดยสาร</a>`
         : ''}
       ${to ? `<a class="dbtn map" target="_blank" rel="noopener"
           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to)}">ดูเส้นทาง</a>` : ''}
     </div>
     ${drvAct(j, live)}
-    ${live ? '' : `<button class="dbtn off" data-cancel="${esc(j.record_id)}">ไปงานนี้ไม่ได้</button>`}
+    ${live ? '' : `<button class="dlink" data-cancel="${esc(j.record_id)}">ไปงานนี้ไม่ได้</button>`}
   </section>`;
 }
 
@@ -13519,21 +13537,25 @@ ROUTES['driver-portal'] = async () => {
   const next = jobs[0];
   const rest = jobs.slice(1);
   const done = (S.drvJobs || []).filter(j => j.status === 'returned').reverse();
+  /* เพิ่งกด "กลับถึงออฟฟิศ" ไม่เกิน 30 นาที: ให้ย้อนได้ถ้ากดผิด */
+  const justDone = done.find(j => j.finished_at && (Date.now() - Date.parse(j.finished_at)) < 30 * 60000 && !jobs.some(x => x.status === 'in_use'));
 
   const name = firstName(S.driver?.name || '');
   const myVeh = (S.drvVeh || []).map(v => v.name + (v.plate ? ', ' + v.plate : '')).join(', ');
 
   $x('#main').innerHTML = `<div class="view drv">
     <div class="dgreet">สวัสดีครับ ${esc(name ? 'พี่' + name : '')}</div>
-    ${myVeh ? `<div class="dveh">${IC.car}<span>${esc(myVeh)}</span></div>` : ''}
+    ${myVeh && !next ? `<div class="dveh">${IC.car}<span>${esc(myVeh)}</span></div>` : ''}
+    ${justDone ? `<div class="dundo"><span>กลับถึงออฟฟิศ ${esc(hhmm(justDone.finished_at))} (${esc(justDone.title || '-')})</span>
+      <button data-undo="${esc(justDone.record_id)}">กดผิด? ย้อนกลับ</button></div>` : ''}
 
-    ${next ? `<h3 class="dsec">งานถัดไป</h3>${drvHero(next)}`
+    ${next ? `<h3 class="dsec">${next.status === 'in_use' ? 'กำลังเดินทาง' : 'งานถัดไป'}</h3>${drvHero(next)}`
            : `<div class="dnone">${IC.car}<b>วันนี้ไม่มีงานที่ต้องออกรถ</b>
               <span>ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที</span></div>`}
 
     ${rest.length ? `<h3 class="dsec">งานถัดไปอีก ${rest.length} งาน</h3>
-      <div class="dlist">${rest.map(j => `
-        <button class="drow" data-open="${esc(j.record_id)}">
+      <div class="dlist">${rest.map((j, ix) => `
+        <button class="drow" data-open="${esc(j.record_id)}"${ix >= 2 ? ' data-more hidden' : ''}>
           <span class="drow-t">${esc(hhmm(j.start_at))}</span>
           <span class="drow-x">
             <span class="drow-n">${esc(j.title || '-')}</span>
@@ -13541,9 +13563,10 @@ ROUTES['driver-portal'] = async () => {
               j.vehicle ? ', ' + esc(j.vehicle) : ''}</span>
           </span>
           <span class="drow-g">${IC.chev}</span>
-        </button>`).join('')}</div>` : ''}
+        </button>`).join('')}</div>
+      ${rest.length > 2 ? `<button class="dmore" id="dMore">ดูอีก ${rest.length - 2} งาน</button>` : ''}` : ''}
 
-    ${done.length ? `<h3 class="dsec">งานที่จบแล้ว</h3>
+    ${done.length ? `<details class="dfold"><summary class="dsec" style="cursor:pointer">งานที่จบแล้ว (${done.length})</summary>
       <div class="dlist">${done.slice(0, 5).map(j => `
         <div class="drow off">
           <span class="drow-t">${esc(hhmm(j.start_at))}</span>
@@ -13553,8 +13576,20 @@ ROUTES['driver-portal'] = async () => {
               j.odo_out && j.odo_in
                 ? ', ' + esc(String(Number(j.odo_in) - Number(j.odo_out))) + ' กม.' : ''}</span>
           </span>
-        </div>`).join('')}</div>` : ''}
+        </div>`).join('')}</div></details>` : ''}
   </div>`;
+  if($('#dMore')) $('#dMore').onclick = () => {
+    document.querySelectorAll('#main [data-more]').forEach(x => x.hidden = false);
+    $('#dMore').remove();
+  };
+  document.querySelectorAll('#main [data-undo]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{
+      const r = await apiRetry('driverJobAct', { record_id:b.dataset.undo, act:'undo' }, 'POST');
+      if(r?.ok === false) throw 0;
+      toast('ย้อนกลับแล้ว งานกลับไปเป็นกำลังเดินทาง', 'ok'); go('driver-portal', {}, true);
+    }catch(e){ toast('ย้อนไม่ได้ (เกิน 30 นาทีหรือต่อเน็ตไม่ได้) แจ้งผู้ดูแลได้ครับ', 'bad'); b.disabled = false; }
+  });
 
   /* งานอื่นในรายการ กดแล้วเลื่อนขึ้นมาเป็นงานหลักชั่วคราว
      ดีกว่าเปิดหน้าใหม่ เพราะคนขับไม่ต้องหาทางกดย้อนกลับ */
@@ -13596,6 +13631,14 @@ ROUTES['driver-portal'] = async () => {
   function wireDrvActions(){
     document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => odoSheet(b.dataset.act, b.dataset.r));
     document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => cancelSheet(b.dataset.cancel));
+    document.querySelectorAll('[data-unstop]').forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try{
+        await apiRetry('driverJobAct',
+          { record_id:b.dataset.sj, act:'unstop', stop_index:b.dataset.unstop }, 'POST');
+        toast('ย้อนแล้ว จุดนี้ยังไม่ถึง', 'ok'); closeSheet(); go('driver-portal', {}, true);
+      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+    });
     document.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
       b.disabled = true;
       try{
