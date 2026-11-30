@@ -1880,6 +1880,10 @@ div.thumb.pthumb{ display:grid; place-items:center; cursor:default }
   .eqcols .section-title{ grid-column:1/-1; margin:8px 0 0 }
   .eqcols .rcard{ margin:0 }
 }
+/* แถบหมวดอุปกรณ์: เต็มความกว้าง ขึ้นบรรทัดใหม่ได้ ไม่ต้องเลื่อนข้าง; รายการวางเป็นคอลัมน์เดียวกับการ์ดอื่น */
+#eqChips{ grid-column:1/-1; column-span:all }
+#eqChips .chips{ flex-wrap:wrap; overflow:visible }
+#eqAll{ display:contents }
 
 /* หน้าเบอร์ฉุกเฉิน */
 .contact-group > h3{ font-size:var(--fs-body); font-weight:600; color:var(--ink) }
