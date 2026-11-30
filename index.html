@@ -1701,6 +1701,17 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   .svl .svi .go{ display:none }
   .svi-s{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
 }
+.svi[data-tone="car"] .svi-i{ background:#FDF0DE; color:#A85A00 }
+.svi[data-tone="room"] .svi-i{ background:#E4F4EE; color:#0F7A5A }
+.svi[data-tone="equip"] .svi-i{ background:#EFEAFB; color:#6240B8 }
+.svi[data-tone="zoom"] .svi-i{ background:#E6EDFA; color:#0B3D91 }
+.svi[data-tone="car"]:hover{ background:#FDF0DE } .svi[data-tone="room"]:hover{ background:#E4F4EE }
+.svi[data-tone="equip"]:hover{ background:#EFEAFB } .svi[data-tone="zoom"]:hover{ background:#E6EDFA }
+@media (max-width:640px){
+  /* กลุ่มที่มีจำนวนรายการเป็นเลขคี่: รายการสุดท้ายกินเต็มความกว้าง ไม่เหลือช่องว่างข้างๆ */
+  .svl .svi:last-child:nth-child(odd){ grid-column:1 / -1; flex-direction:row; align-items:center; border-right:0 }
+  .svl .svi:nth-last-child(2):nth-child(odd){ border-bottom:0 }
+}
 .svi-x{ flex:1; min-width:0 }
 .svi-n{ display:block; font-size:var(--fs-body); font-weight:600; color:var(--ink) }
 .svi-s{ display:block; font-size:var(--fs-meta); color:var(--ink-3); margin-top:1px;
@@ -2756,7 +2767,7 @@ const T = {
     ctNeedName:'ใส่ชื่อก่อน', ctNeedPhone:'เบอร์นี้กดแล้วโทรออกไม่ได้',
     ctEmpty:'ยังไม่มีเบอร์ในระบบ', ctEmptyBody:'กดเพิ่มเบอร์ด้านบน หรือระบบจะใช้เบอร์ฉุกเฉินสาธารณะให้ก่อน',
 
-    dlTitle:'ข้อความจากผู้พัฒนา (A Note from the Developer)',
+    dlTitle:'ข้อความจากผู้พัฒนา',
     dlWhy:'',
     dlPreview:'ตัวอย่างของวันนี้', dlLines:'ประโยคทั้งหมด', dlAdd:'เพิ่มประโยค',
     dlPhTh:'ภาษาไทย', dlPhEn:'English (ไม่ใส่ก็ได้ จะใช้ภาษาไทยแทน)',
@@ -6547,13 +6558,13 @@ function SERVICE_GROUPS(){
   const off = S.isOfficer || S.isAdmin;
   const G = [
     { g:t('sgUse'), items:[
-      { ic:IC.wheel,    label:t('resvCar'),  sub:t('sv2Car'),  go:'cars',
+      { ic:IC.wheel,    label:t('resvCar'),  sub:t('sv2Car'),  go:'cars', tone:'car',
         kw:'car vehicle รถตู้ รถยนต์ แท็กซี่ grab เดินทาง ลงพื้นที่ คนขับ' },
-      { ic:IC.cal,    label:t('resvRoom'), sub:t('sv2Room'), go:'rooms',
+      { ic:IC.cal,    label:t('resvRoom'), sub:t('sv2Room'), go:'rooms', tone:'room',
         kw:'room meeting ห้อง ประชุม จองห้อง ว่าง' },
-      { ic:IC.laptop, label:t('resvEq'),   sub:t('sv2Eq'),   go:'equipment',
+      { ic:IC.laptop, label:t('resvEq'),   sub:t('sv2Eq'),   go:'equipment', tone:'equip',
         kw:'equipment กล้อง ไมค์ โปรเจกเตอร์ โน้ตบุ๊ก ยืม คืน อุปกรณ์' },
-      { ic:IC.chat,   label:t('resvZoom'), sub:t('sv2Zoom'), go:'zoom',
+      { ic:IC.chat,   label:t('resvZoom'), sub:t('sv2Zoom'), go:'zoom', tone:'zoom',
         kw:'zoom online meeting ออนไลน์ อบรม webinar' }
     ]},
     { g:t('sgOffice'), items:[
@@ -6594,7 +6605,7 @@ function SERVICE_GROUPS(){
 
 /** แถวบริการหนึ่งบรรทัด, ใช้ทั้งหน้าบริการและผลค้นหา หน้าตาจะได้ตรงกัน */
 const svRow = i => `
-  <button class="svi" data-go="${esc(i.go)}">
+  <button class="svi" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
     <span class="svi-i">${i.ic}</span>
     <span class="svi-x">
       <span class="svi-n">${esc(i.label)}</span>
@@ -10149,6 +10160,7 @@ ROUTES.activity = async () => {
 /* ส่งตาม "แผนกที่รับผิดชอบ" ไม่ใช่ "ประเภทปัญหา"
    ออฟฟิศเล็ก ประเภทปัญหา 6 อย่างวิ่งไปหาคนกลุ่มเดียวกันเกือบหมด
    แบ่งตามแผนกจึงตรงกับความจริงกว่า และตัดสินได้ว่าเรื่องวิ่งไปหาใคร */
+const ISSUE_FORM_DEPTS = () => ISSUE_DEPTS().filter(c => c.v !== 'IT');   /* หมวด IT แจ้งที่ IT Helpdesk ทางเดียว */
 const ISSUE_DEPTS = () => [
   { v:'IT',                     l:t('dIT'),  s:t('dITs')  },
   { v:'General Administration', l:t('dGA'),  s:t('dGAs')  },
@@ -10216,7 +10228,7 @@ ROUTES.issues = async (params = {}) => {
     <div class="card">
       <div style="font-size:16px;font-weight:800;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
       <div style="font-size:12px;color:var(--ink-3);margin:2px 0 13px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
+      <div id="cats">${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           i===0?'var(--primary)':'var(--line)'};border-radius:12px;margin-bottom:7px;
           background:${i===0?'#EEF3FF':'#fff'};padding:9px 10px">
@@ -10248,13 +10260,11 @@ ROUTES.issues = async (params = {}) => {
     <div id="il">${skeleton(2)}</div></div>`;
 
   qboxWire();
-  let cat = ISSUE_DEPTS()[0].v; const img = { v:null };
+  let cat = ISSUE_FORM_DEPTS()[0].v; const img = { v:null };
   wirePhoto('ip2', img);
   /* เรื่อง IT ไปแจ้งที่ระบบ IT Helpdesk (ล็อกอินและติดตามเรื่องที่นั่น) ไม่ใช้ฟอร์มในแอปนี้ */
-  const syncIt = () => {
-    const isIt = cat === 'IT';
-    $x('#itGo').hidden = !isIt; $x('#isuForm').hidden = isIt;
-  };
+  const syncIt = () => { $x('#isuForm').hidden = false; $x('#itGo').hidden = false; };
+  $x('#isuForm').insertAdjacentElement('afterend', $x('#itGo'));   /* ทางเข้า IT Helpdesk อยู่ล่างสุดของการ์ด */
   syncIt();
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
   document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
@@ -10304,7 +10314,7 @@ ROUTES['issue-new'] = async ({ about } = {}) => {
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
       <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
+      <div id="cats">${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           i === 0 ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;
           background:${i === 0 ? '#EEF3FF' : '#fff'}">
@@ -10337,15 +10347,11 @@ ROUTES['issue-new'] = async ({ about } = {}) => {
      ถ้าให้เขาพิมพ์ชื่อรุ่นเองอีกรอบ ส่วนใหญ่จะพิมพ์ว่า "เครื่องพัง" แล้วจบ */
   if(about){ $('#dt').value = t('isuAbout')(about) + '\n'; $('#dt').focus(); }
 
-  let cat = ISSUE_DEPTS()[0].v, img = null;
+  let cat = ISSUE_FORM_DEPTS()[0].v, img = null;
   /* เรื่อง IT → ไป IT Helpdesk (ซ่อนฟอร์มในแอปนี้) */
   $('#cats').insertAdjacentHTML('afterend', itHelpdeskBox());
-  const syncIt2 = () => {
-    const isIt = cat === 'IT';
-    $x('#itGo').hidden = !isIt;
-    document.querySelectorAll('#main .view > .card:not(:first-child), #main .sticky-cta')
-      .forEach(e => { e.hidden = isIt; });
-  };
+  const syncIt2 = () => { $x('#itGo').hidden = false; };
+  { const cta = document.querySelector('#main .sticky-cta'); if(cta) cta.insertAdjacentElement('beforebegin', $x('#itGo')); }
   syncIt2();
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
   document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
