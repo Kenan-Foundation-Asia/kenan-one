@@ -1882,8 +1882,21 @@ div.thumb.pthumb{ display:grid; place-items:center; cursor:default }
   .eqcols .rcard{ margin:0 }
 }
 /* แถบหมวดอุปกรณ์: เต็มความกว้าง ขึ้นบรรทัดใหม่ได้ ไม่ต้องเลื่อนข้าง; รายการวางเป็นคอลัมน์เดียวกับการ์ดอื่น */
+body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C8; --brand-50:#FAEAF3; --primary:#A3246B; --primary-dark:#7A1A50; --secondary:#BE3A82 }
+.sadm-c{ border-left:3px solid #A3246B; background:rgba(163,36,107,.10); border-radius:10px }
+.sadm-c > summary{ color:#F3B8D6 }
+.sadm-c .slink.on{ background:#A3246B; color:#fff }
+.svadm .svi-i{ background:#FAEAF3; color:#A3246B }
+.svadm .svi{ border-left:3px solid #A3246B }
 .ctmv{ display:inline-flex; flex-direction:column; gap:2px; margin-right:6px }
 .ctmv span{ display:flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:7px; border:1px solid var(--line); font-size:11px; color:var(--ink-2); background:var(--surface) }
+/* การ์ดรถ/เรื่องที่แจ้ง: ช่องรูปใหญ่ขึ้น ไอคอนชัด ตัวหนังสือใหญ่ขึ้น (ยังไม่มีรูปรถจริงในระบบ จึงใช้รูปล้อรถแทน) */
+.rcard .rphoto{ display:flex; align-items:center; justify-content:center; width:88px; height:68px; background:var(--brand-50); color:var(--brand) }
+.rcard .rphoto svg{ width:42px; height:42px }
+.rcard [style*="font-size:14.5px"]{ font-size:17px !important }
+#il .row .thumb{ width:56px; height:56px }
+#il .row .thumb svg{ width:30px; height:30px }
+#il .row .t{ font-size:16.5px }
 .nrow.resolved{ background:none; border-color:var(--line) }
 .nrow.resolved .ndotm{ background:var(--ink-3); opacity:.35 }
 .nrow.resolved .nt{ font-weight:500; color:var(--ink-2) }
@@ -5607,6 +5620,7 @@ function emptyState(icon, title, body){
   return `<div class="empty">${icon}<h3>${esc(title)}</h3><p>${esc(body)}</p></div>`;
 }
 const IC = {
+  wheel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v6.6M12 14.4V21M3.8 9.2l6 2M14.2 12.8l6 2M5.6 18.4l4.3-4.6M14.1 10.2l4.3-4.6"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
@@ -5758,6 +5772,8 @@ async function refreshNotifBadge(){
     paintNotifBadge(nApplyRead(r?.items || []).filter(n => (n.bucket || 'update') === 'action').length);
   }catch(e){}
 }
+/* หน้าของผู้ดูแลทั้งหมดใช้สีเฉพาะ (ม่วงบานเย็น) แยกจากสีของหน้าบริการทั่วไป */
+const ADMIN_PAGES = /^(admin|labels|issue-queue|parcel-in|unidentified|safety-dash|msgs|alert-board)/;
 function paintSide(active){
   if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
@@ -5778,7 +5794,7 @@ function paintSide(active){
         { go:'admin-proj',   ic:IC.info, label:t('admProj') },
         { go:'admin-dsr',    ic:IC.info, label:t('admDsr') });
     }
-    groups.push({ g:t('sgAdmin'), items:admin, fold:true });
+    groups.push({ g:t('sgAdmin'), items:admin, fold:true, adm:true });
   }else if(isDriverNow()){
     groups.push({ g:t('sgAdmin'), items:[{ go:'driver', ic:IC.car, label:t('drvTitle') }] });
   }
@@ -5792,7 +5808,7 @@ function paintSide(active){
      จำสถานะที่ผู้ใช้เปิดเองไว้ใน sessionStorage ให้เปิดค้างระหว่างเปลี่ยนหน้า */
   const admOpen = (() => { try{ return sessionStorage.getItem('kn_admopen') === '1'; }catch(e){ return false; } })();
   $x('#sNav').innerHTML = groups.map(gr => gr.fold
-    ? `<details class="sadm" ${(admOpen || gr.items.some(i => i.go === active)) ? 'open' : ''}>
+    ? `<details class="sadm sadm-c" ${(admOpen || gr.items.some(i => i.go === active)) ? 'open' : ''}>
          <summary>${esc(gr.g)}</summary>${gr.items.map(sRow).join('')}</details>`
     : `<div class="sgrp" data-fam="${gr.fam || ''}">${esc(gr.g)}</div>${gr.items.map(sRow).join('')}`).join('');
   document.querySelectorAll('#sNav details.sadm').forEach(d =>
@@ -5952,7 +5968,7 @@ async function render(name, params){
     name = 'driver-portal'; params = {};
   }
   chrome(name); try{ __helpFor(name); }catch(e){}
-  document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car', equipment:'equip' })[name] || '';
+  document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car', equipment:'equip' })[name] || (ADMIN_PAGES.test(String(name)) ? 'admin' : '');
   const fn = ROUTES[name] || ROUTES.home;
   $x('#main').innerHTML = `<div class="view"><p class="ld-note" role="status">${esc(t('loading'))}</p>${skeleton(2)}</div>`;
   /* โหลดนานเกิน 8 วินาที = ไม่ปล่อยให้นั่งมอง skeleton เฉยๆ ให้ปุ่มลองใหม่โผล่ขึ้นมา */
@@ -6515,7 +6531,7 @@ function SERVICE_GROUPS(){
   ];
   if(isDriverNow()) G.unshift({ g:t('drvTitle'), items:[
     { ic:IC.car, label:t('drvTitle'), sub:t('svDriveS'), go:'driver', kw:'driver ขับรถ งานขับ' }]});
-  if(off) G.push({ g:t('sgAdmin'), items:[
+  if(off) G.push({ g:t('sgAdmin'), admin:true, items:[
     { ic:IC.user,   label:t('adminTitle'), sub:t('svAdminS'), go:'admin', kw:'admin ผู้ดูแล' },
     { ic:IC.cam,    label:t('inTitle'),    sub:t('svLogS'),   go:'parcel-in', kw:'บันทึกพัสดุ ถ่ายรูป' },
     { ic:IC.chart,  label:t('prcTitle'),   sub:t('svPrcS'),   go:'admin-parcels', kw:'พัสดุทั้งหมด' },
@@ -6560,11 +6576,11 @@ ROUTES.services = async () => {
         <summary>${esc(S.lang === 'th' ? 'บริการทั้งหมด' : 'All services')}</summary>
         ${G.map(gr => `
           <div class="hz-h" style="margin-top:16px"><h3>${esc(gr.g)}</h3></div>
-          <div class="svl">${gr.items.map(svRow).join('')}</div>`).join('')}
+          <div class="svl ${gr.admin ? 'svadm' : ''}">${gr.items.map(svRow).join('')}</div>`).join('')}
       </details>`
     : G.map(gr => `
       <div class="hz-h" style="margin-top:20px"><h3>${esc(gr.g)}</h3></div>
-      <div class="svl">${gr.items.map(svRow).join('')}</div>`).join('')}
+      <div class="svl ${gr.admin ? 'svadm' : ''}">${gr.items.map(svRow).join('')}</div>`).join('')}
 
     <div class="hz-h" style="margin-top:20px"><h3>${esc(t('svOther'))}, ${esc(S.lang === 'th' ? 'เปิดนอกแอปนี้' : 'opens outside this app')}</h3></div>
     <div id="svOther">${skeleton(2)}</div>
@@ -8965,6 +8981,8 @@ ROUTES['my-parcels'] = async (params = {}) => {
 };
 
 const PLOC_DEF = () => S.lang === 'th' ? 'หน้าเคาน์เตอร์' : 'Front counter';
+/* ตัวเลือกที่ต้องเติมต่อท้ายเอง (มีช่องว่างปิดท้ายไว้) */
+const PLOC_FILL = () => S.lang === 'th' ? ['ล็อคเกอร์ เลขที่ ', 'ฝากไว้กับคุณ '] : ['Locker no. ', 'Left with '];
 
 function historySheet(p){
   p = p || {};
@@ -9082,9 +9100,13 @@ ROUTES['parcel-in'] = async () => {
   /* ที่วางพัสดุ: ค่าเริ่มต้นหน้าเคาน์เตอร์ พิมพ์เองได้ หรือแตะที่เคยใช้ล่าสุด */
   { const drawLoc = () => {
       let rec = []; try{ rec = JSON.parse(localStorage.getItem('kn_ploc') || '[]'); }catch(e){}
-      const opts = [PLOC_DEF(), ...rec.filter(x => x !== PLOC_DEF())];
-      $x('#plocChips').innerHTML = opts.map(o => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o)}</button>`).join('');
-      document.querySelectorAll('#plocChips .chip').forEach(c => c.onclick = () => { $('#ploc').value = c.dataset.v; });
+      const opts = [PLOC_DEF(), ...PLOC_FILL().filter(x => x !== PLOC_DEF()), ...rec.filter(x => x !== PLOC_DEF() && !PLOC_FILL().includes(x))];
+      $x('#plocChips').innerHTML = opts.map(o => `<button type="button" class="chip" data-v="${esc(o)}">${esc(o.trim())}${PLOC_FILL().includes(o) ? ' ...' : ''}</button>`).join('');
+      document.querySelectorAll('#plocChips .chip').forEach(c => c.onclick = () => {
+        const inp = $('#ploc'); inp.value = c.dataset.v;
+        /* แบบที่ต้องเติมต่อ (เลขล็อคเกอร์ ชื่อคนที่ฝาก): ย้ายเคอร์เซอร์ไปท้ายข้อความให้พิมพ์ต่อได้เลย */
+        if(PLOC_FILL().includes(c.dataset.v)){ inp.focus(); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){} }
+      });
     };
     drawLoc(); }
 
@@ -9143,16 +9165,21 @@ async function localScanParcel(photo){
 $('#scanBtn').onclick = async () => {
     const b = $('#scanBtn'); b.disabled = true; b.textContent = t('inScanning');
     try{
-      const r = await localScanParcel(S.draft.photo);
+      /* อ่านด้วย Google AI (Gemini) ผ่านเซิร์ฟเวอร์ก่อน ถ้าใช้ไม่ได้ค่อยถอยไปอ่านบนเครื่อง */
+      let r = null;
+      try{ r = await apiRetry('scanParcelPhoto', { photo:S.draft.photo }, 'POST'); }catch(e){}
+      if(!r?.ok){ r = await localScanParcel(S.draft.photo); }
       if(r?.trackingNo) $('#trk').value = r.trackingNo;
       const guess = (r?.recipientName || '').trim();
       let matched = null;
       if(guess){
-        const n = s => String(s || '').toLowerCase().replace(/\s|\./g, '');
+        const n = s => String(s || '').toLowerCase().replace(/^(นางสาว|น\.ส\.|นาย|นาง|คุณ|mr\.?|mrs\.?|ms\.?|miss)\s*/i, '').replace(/\s|\./g, '');
         const g = n(guess);
-        matched = S.employees.find(p => n(p.name_th) === g || n(p.nickname) === g)
-               || S.employees.find(p => g.includes(n(p.nickname)) && n(p.nickname).length > 1)
-               || S.employees.find(p => n(p.name_th).includes(g) && g.length > 2);
+        const emps = S.employees || [];
+        matched = emps.find(p => n(p.name_th) === g || n(p.name_en) === g || (p.nickname && n(p.nickname) === g))
+               || emps.find(p => p.nickname && n(p.nickname).length > 1 && g.includes(n(p.nickname)) && g.length <= n(p.nickname).length + 2)
+               || emps.find(p => g.length > 3 && (n(p.name_th).includes(g) || g.includes(n(p.name_th)) && n(p.name_th).length > 3))
+               || emps.find(p => g.length > 3 && p.name_en && (n(p.name_en).includes(g) || g.includes(n(p.name_en)) && n(p.name_en).length > 3));
       }
       if(matched){
         // AI เดาให้ แต่ยังต้องให้คนกดยืนยันเสมอ, แจ้งผิดคนเสียความเชื่อมั่นกว่าที่คิด
@@ -9169,6 +9196,10 @@ $('#scanBtn').onclick = async () => {
 
   saveBtn.onclick = async () => {
     if(!S.draft.photo){ toast(t('inNeedPhoto'), 'bad'); return; }
+    { const lv = $('#ploc').value;
+      if(PLOC_FILL().some(f => lv === f || lv.trim() === f.trim())){
+        toast(S.lang === 'th' ? 'กรอกเลขล็อคเกอร์หรือชื่อคนที่ฝากไว้ให้ครบก่อน' : 'Please finish the location (locker number or name)', 'bad');
+        $('#ploc').focus(); return; } }
     const unknown = isUnknown || !chosen;
     const btn = saveBtn; btn.disabled = true;
     try{
@@ -10015,9 +10046,9 @@ const issuePill = i => `<span class="pill ${
   : i.status === 'sent_to_building' ? 'new' : 'wait'}">${esc(issueStLabel(i.status, i.status_label))}</span>`;
 
 const IT_HELPDESK_URL = 'https://helpdesk.kenan-asia.org/';
-function itHelpdeskBox(){
+function itHelpdeskBox(show){
   const th = S.lang === 'th';
-  return `<div id="itGo" class="note info" style="display:block;margin-top:13px" hidden>
+  return `<div id="itGo" class="note info" style="display:block;margin-top:13px" ${show ? '' : 'hidden'}>
     <b>${esc(th ? 'เรื่อง IT แจ้งผ่านระบบ IT Helpdesk' : 'IT requests go through the IT Helpdesk')}</b>
     <p style="margin:6px 0 12px">${esc(th
       ? 'ล็อกอินด้วยบัญชีองค์กรแล้วแจ้งเรื่องได้เลย ติดตามสถานะที่นั่นได้ด้วย'
@@ -10028,75 +10059,16 @@ function itHelpdeskBox(){
 
 ROUTES.issues = async (params = {}) => {
   setTitle(t('mIssue'));
-  // ฟอร์มอยู่บนสุดเลย ไม่ต้องกดปุ่มเข้าอีกหน้า, เข้ามาก็แจ้งได้ทันที
+  /* ช่องทางแจ้งเรื่องช่องทางเดียว: IT Helpdesk (ไม่มีฟอร์มแจ้งในแอปนี้แล้ว)
+     ส่วนด้านล่างยังแสดงเรื่องเก่าที่เคยแจ้งไว้ในแอป เพื่อให้ตามสถานะต่อได้ */
   $x('#main').innerHTML = `<div class="view">
-    <div class="card">
-      <div style="font-size:16px;font-weight:800;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
-      <div style="font-size:12px;color:var(--ink-3);margin:2px 0 13px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
-        <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
-          i===0?'var(--primary)':'var(--line)'};border-radius:12px;margin-bottom:7px;
-          background:${i===0?'#EEF3FF':'#fff'};padding:9px 10px">
-          <div class="body"><div class="t" style="font-size:13.5px">${esc(c.l)}</div>
-            <div class="s" style="font-size:var(--fs-meta)">${esc(c.s)}</div></div>
-          <span class="ck" style="color:var(--primary);font-weight:800;${i===0?'':'visibility:hidden'}">✓</span>
-        </button>`).join('')}</div>
-
-      ${itHelpdeskBox()}
-      <div id="isuForm" hidden>
-      <div class="field" style="margin-top:13px"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
-        <textarea id="dt" rows="3" placeholder="${esc(t('isuDetailPh'))}"></textarea></div>
-      <div class="field"><label>${esc(t('isuWhere'))}</label>
-        <input id="lo" placeholder="${esc(t('isuWherePh'))}"></div>
-      ${photoField('ip2', t('isuPhoto'), null, { prompt:t('isuPhoto') })}
-      <label class="check" style="margin:0 0 13px">
-        <input type="checkbox" id="ug">
-        <span><b>${esc(t('isuUrgent'))}</b><br>
-        <span style="color:var(--ink-3);font-size:12px">${esc(t('isuUrgentSub'))}</span></span>
-      </label>
-      <button class="btn primary" id="go">${esc(t('isuSend'))}</button>
-      </div>
-    </div>
-
+    <div class="card">${itHelpdeskBox(true)}</div>
     ${S.isOfficer ? `<button class="btn soft" id="q">${esc(t('isuQueue'))}</button>
       <div style="height:6px"></div>` : ''}
     <div class="section-title">${esc(t('isuMine'))}</div>
     <div id="il">${skeleton(2)}</div></div>`;
-
-  let cat = ISSUE_DEPTS()[0].v; const img = { v:null };
-  wirePhoto('ip2', img);
-  /* เรื่อง IT ไปแจ้งที่ระบบ IT Helpdesk (ล็อกอินและติดตามเรื่องที่นั่น) ไม่ใช้ฟอร์มในแอปนี้ */
-  const syncIt = () => {
-    const isIt = cat === 'IT';
-    $x('#itGo').hidden = !isIt; $x('#isuForm').hidden = isIt;
-  };
-  syncIt();
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
-  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
-    cat = b.dataset.v;
-    document.querySelectorAll('#cats .row').forEach(x => {
-      const on = x === b;
-      x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
-      x.style.background  = on ? 'var(--brand-50)' : '#fff';
-      x.querySelector('.ck').style.visibility = on ? 'visible' : 'hidden';
-    });
-    syncIt();
-  });
   if($('#q')) $('#q').onclick = () => go('issue-queue');
-  $('#go').onclick = async () => {
-    const detail = $('#dt').value.trim();
-    if(!detail){ toast(t('isuNeed'), 'bad'); return; }
-    const b = $('#go'); b.disabled = true;
-    try{
-      await apiRetry('createIssue', {
-        department:cat, detail, location:$('#lo').value.trim(),
-        urgency:$('#ug').checked ? 'urgent' : 'normal',
-        photo:img.v?.full || '', thumb:img.v?.thumb || ''
-      }, 'POST');
-      toast(t('isuSent'), 'ok'); go('issues', {}, true);
-    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
-  };
-
   let items = [];
   try{ const r = await apiRetry('getMyIssues', {}, 'GET'); items = r?.items || []; }catch(e){}
   $x('#il').innerHTML = items.length
@@ -10116,87 +10088,12 @@ ROUTES.issues = async (params = {}) => {
 
 ROUTES['issue-new'] = async ({ about } = {}) => {
   setTitle(t('isuNew'));
+  /* แจ้งเรื่องช่องทางเดียวคือ IT Helpdesk: ถ้ามาจากการสแกน QR ของชิ้นที่พัง ให้เห็นชื่อของไว้ใช้พิมพ์ต่อที่นั่น */
   $x('#main').innerHTML = `<div class="view">
-    <div class="card">
-      <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_DEPTS().map((c, i) => `
-        <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
-          i === 0 ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;
-          background:${i === 0 ? '#EEF3FF' : '#fff'}">
-          <div class="body"><div class="t">${esc(c.l)}</div><div class="s">${esc(c.s)}</div></div>
-          <span class="ck" style="color:var(--primary);font-weight:800;${i === 0 ? '' : 'visibility:hidden'}">✓</span>
-        </button>`).join('')}</div>
-    </div>
-    <div class="card">
-      <div class="field"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
-        <textarea id="dt" rows="4" placeholder="${esc(t('isuDetailPh'))}"></textarea></div>
-      <div class="field"><label>${esc(t('isuWhere'))}</label>
-        <input id="lo" placeholder="${esc(t('isuWherePh'))}"></div>
-      <label class="check" style="margin:0">
-        <input type="checkbox" id="ug">
-        <span><b>${esc(t('isuUrgent'))}</b><br>
-        <span style="color:var(--ink-3);font-size:12px">${esc(t('isuUrgentSub'))}</span></span>
-      </label>
-    </div>
-    <div class="card">
-      <div class="field" style="margin:0"><label>${esc(t('isuPhoto'))}</label>
-        <label class="shot" id="sh" style="aspect-ratio:16/9">
-          <input type="file" accept="image/*" capture="environment" id="fl" hidden>
-          <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p></div>
-        </label></div>
-    </div>
-    <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('isuSend'))}</button></div>
-  </div>`;
-
-  /* มาจากการสแกน QR ของชิ้นที่พัง, เติมชื่อของให้เลย
-     ถ้าให้เขาพิมพ์ชื่อรุ่นเองอีกรอบ ส่วนใหญ่จะพิมพ์ว่า "เครื่องพัง" แล้วจบ */
-  if(about){ $('#dt').value = t('isuAbout')(about) + '\n'; $('#dt').focus(); }
-
-  let cat = ISSUE_DEPTS()[0].v, img = null;
-  /* เรื่อง IT → ไป IT Helpdesk (ซ่อนฟอร์มในแอปนี้) */
-  $('#cats').insertAdjacentHTML('afterend', itHelpdeskBox());
-  const syncIt2 = () => {
-    const isIt = cat === 'IT';
-    $x('#itGo').hidden = !isIt;
-    document.querySelectorAll('#main .view > .card:not(:first-child), #main .sticky-cta')
-      .forEach(e => { e.hidden = isIt; });
-  };
-  syncIt2();
+    ${about ? `<div class="note info" style="display:block">${esc(t('isuAbout')(about))}</div>` : ''}
+    <div class="card">${itHelpdeskBox(true)}</div></div>`;
   $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
-  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
-    cat = b.dataset.v;
-    document.querySelectorAll('#cats .row').forEach(x => {
-      const on = x === b;
-      x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
-      x.style.background  = on ? 'var(--brand-50)' : '#fff';
-      x.querySelector('.ck').style.visibility = on ? 'visible' : 'hidden';
-    });
-    syncIt2();
-  });
-  const fl = $('#fl');
-  $('#sh').onclick = e => { if(e.target.tagName !== 'INPUT') fl.click(); };
-  fl.onchange = async () => {
-    const f = fl.files[0]; if(!f) return;
-    img = await shrink2(f);
-    $x('#sh').innerHTML = `<img src="${img.full}" alt=""><span class="retake">${esc(t('inRetake'))}</span>`;
-    $('#sh').onclick = () => fl.click();
-  };
-  $('#go').onclick = async () => {
-    const detail = $('#dt').value.trim();
-    if(!detail){ toast(t('isuNeed'), 'bad'); return; }
-    const b = $('#go'); b.disabled = true;
-    try{
-      await apiRetry('createIssue', {
-        department:cat, detail, location:$('#lo').value.trim(),
-        urgency:$('#ug').checked ? 'urgent' : 'normal',
-        photo:img?.full || '', thumb:img?.thumb || ''
-      }, 'POST');
-      toast(t('isuSent'), 'ok');
-      S.stack = [{ name:'home', params:{} }]; go('issues');
-    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
-  };
 };
-
 ROUTES['issue-queue'] = async () => {
   setTitle(t('isuQueue'));
   $x('#main').innerHTML = `<div class="view"><div id="ql">${skeleton(3)}</div></div>`;
@@ -11843,7 +11740,7 @@ ROUTES.cars = async (params = {}) => {
     const n = r.trips.filter(x => x.resource_id === v.resource_id).length;
     const live = r.trips.some(x => x.resource_id === v.resource_id && x.status === 'in_use');
     return `<button class="rcard" data-v="${esc(v.resource_id)}">
-      ${phImg(v,'rphoto') || `<div class="rphoto">${IC.car}</div>`}
+      ${phImg(v,'rphoto') || `<div class="rphoto">${IC.wheel}</div>`}
       <div style="flex:1;min-width:0">
         <div style="font-size:14.5px;font-weight:700">${esc(v.name_th)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc([
@@ -12309,7 +12206,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
         .filter(Boolean).join(', ');
       return `<button class="vcard ${on?'on':''}" data-v="${esc(v.resource_id)}">
         <div class="vpic">
-          ${phImg(v,'vphoto') || `<div class="vphoto">${IC.car}</div>`}
+          ${phImg(v,'vphoto') || `<div class="vphoto">${IC.wheel}</div>`}
         </div>
         <div class="vbody">
           <div class="vhead">
