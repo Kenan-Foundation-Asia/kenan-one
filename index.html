@@ -8198,11 +8198,15 @@ ROUTES.notifications = async () => {
   const EV_GO = [[/^parcel\./, 'my-parcels'], [/^issue\./, 'issues'], [/^car\./, 'cars'], [/^loan\./, 'equipment'],
     [/^room\./, 'rooms'], [/^book\./, 'activity'], [/^alert/, 'calltree'], [/^news\./, 'news'], [/^driver\./, 'admin-drv'],
     [/^role\./, 'profile'], [/^(birthday|welcome)/, 'home']];
+  /* การจอง/ยืมของเราที่เสร็จแล้ว (รู้ไว้เฉยๆ) พาไป "ประวัติของฉัน" ซึ่งมีรายการนั้นอยู่ แทนที่จะพาไปหน้าจองเปล่าๆ */
+  const ACT_EV = /^(room\.booked|car\.(booked|passenger|returned|departed|cancelled|nocar\.(ok|no))|loan\.reserved|book\.changed)$/;
+  items.forEach(n => { if(ACT_EV.test(String(n.event))) n.go = 'activity'; });
   items.forEach(n => { if(!n.go){ const m = EV_GO.find(([re]) => re.test(String(n.event))); if(m) n.go = m[1]; } });
 
   /* กริยาต่อเหตุการณ์ — ไม่มีในตาราง ค่อยใช้คำกลาง
      เขียนไว้ที่เดียว จะได้ไม่ต้องไล่แก้ทั้งฝั่งเซิร์ฟเวอร์และฝั่งแอปเวลาเพิ่มเหตุการณ์ */
-  const nfCta = n => (t('nfCtas') || {})[String(n.event)] || t('nfOpen');
+  const nfCta = n => n.go === 'activity' ? (S.lang === 'th' ? 'ดูในประวัติ' : 'View in history')
+                   : ((t('nfCtas') || {})[String(n.event)] || t('nfOpen'));
 
   const B = [
     { k:'action', l:t('nfAction'), s:t('nfActionSub') },
@@ -9874,21 +9878,28 @@ ROUTES.activity = async () => {
   try{ const r = await apiRetry('getMyActivity', {}, 'GET'); items = r?.items || []; }catch(e){}
   if(!items.length){ $x('#al').innerHTML = emptyState(IC.box, t('actEmpty'), t('actEmptyBody')); return; }
   const label = ty => ({ parcel:t('tParcel'), borrow:t('tBorrow'), car:t('tCar'), ticket:t('tIssue') }[ty] || ty);
+  /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
+  const ACT_GO = { parcel:'my-parcels', borrow:'equipment', car:'cars', ticket:'issues', issue:'issues', room:'rooms', zoom:'zoom' };
   const row = r => `
-    <div class="row">
+    <button class="row" type="button" data-ty="${esc(r.type)}" data-rec="${esc(r.record_id || r.id || '')}">
       <div class="thumb" style="background:#EEF3FF;color:var(--primary)">${IC.box}</div>
       <div class="body">
         <div class="t">${esc(r.title || label(r.type))}</div>
         <div class="s">${esc(label(r.type))} · ${esc(fmtDate(r.created_at))}</div>
       </div>
       <span class="pill ${r.is_open ? 'wait' : 'done'}">${esc(r.is_open ? t('actOpen') : t('actDone'))}</span>
-    </div>`;
+      <span class="go">${IC.chev}</span>
+    </button>`;
   const open = items.filter(r => r.is_open), done = items.filter(r => !r.is_open);
   $x('#al').innerHTML =
     (open.length ? `<div class="section-title">${esc(t('actOpen'))}</div>
       <div class="rows">${open.map(row).join('')}</div>` : '') +
     (done.length ? `<div class="section-title">${esc(t('actDone'))}</div>
       <div class="rows">${done.slice(0,30).map(row).join('')}</div>` : '');
+  document.querySelectorAll('#al .row[data-ty]').forEach(b => b.onclick = () => {
+    const dest = ACT_GO[b.dataset.ty] || 'home', rec = b.dataset.rec;
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec } : {});
+  });
 };
 
 /* ── แจ้งเหตุ ────────────────────────────────────────────────── */
