@@ -1901,6 +1901,8 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .svadm .svi{ border-left:3px solid #A3246B }
 #helpFab{ overflow:visible }
 #helpFab .fab-hat{ position:absolute; left:50%; top:-21px; transform:translateX(-62%) rotate(-12deg); pointer-events:none }
+.photov{ position:fixed; inset:0; z-index:10040; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center }
+.photov img{ max-width:100%; max-height:100%; object-fit:contain }
 .camov{ position:fixed; inset:0; z-index:10050; background:#000; display:flex; flex-direction:column }
 .camov video{ flex:1; width:100%; min-height:0; object-fit:cover }
 .camov-bar{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px calc(18px + env(safe-area-inset-bottom)); background:#000 }
@@ -6000,6 +6002,7 @@ function __helpFor(name){
 }
 async function render(name, params){
   const seq = ++RENDER_SEQ;
+  if(name !== 'parcel-in') stopCam();
   /* ลิงก์เก่าหรือปุ่มย้อนกลับพาคนขับไปหน้าพนักงานได้, พาเขากลับมาหน้าของเขา
      เซิร์ฟเวอร์ปฏิเสธอยู่แล้ว แต่หน้าจอ error ไม่ได้ช่วยให้เขาทำงานต่อได้ */
   /* 'calltree' เปิดให้คนขับด้วย, เหตุฉุกเฉินต้องนับคนขับ และเขาต้องกดตอบ "ปลอดภัย / ขอความช่วยเหลือ" ได้ */
@@ -9029,18 +9032,25 @@ ROUTES['my-parcels'] = async (params = {}) => {
 };
 
 /* กล้องในหน้า: คืน File เมื่อถ่ายแล้ว, 'cancel' เมื่อผู้ใช้ยกเลิก, null เมื่อใช้กล้องในหน้าไม่ได้ */
+let __camStream = null;
+function stopCam(){ try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
 async function camCapture(){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
-  let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
-  catch(e){ return null; }
+  let stream = __camStream;
+  if(stream && !stream.getVideoTracks().some(x => x.readyState === 'live')){ stopCam(); stream = null; }
+  if(!stream){
+    try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
+    catch(e){ return null; }
+    __camStream = stream;
+  }
+  stream.getVideoTracks().forEach(x => { x.enabled = true; });
   return await new Promise(resolve => {
     const th = S.lang === 'th';
     const ov = document.createElement('div'); ov.className = 'camov';
     ov.innerHTML = '<video autoplay playsinline muted></video><div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-go" aria-label="' + (th ? 'ถ่ายรูป' : 'Take photo') + '"></button><span></span></div>';
     document.body.appendChild(ov);
     const v = ov.querySelector('video'); v.srcObject = stream;
-    const done = f => { try{ stream.getTracks().forEach(x => x.stop()); }catch(e){} ov.remove(); resolve(f); };
+    const done = f => { try{ stream.getVideoTracks().forEach(x => { x.enabled = false; }); }catch(e){} ov.remove(); resolve(f); };
     ov.querySelector('.camov-x').onclick = () => done('cancel');
     ov.querySelector('.camov-go').onclick = () => {
       if(!v.videoWidth){ return; }
@@ -9049,6 +9059,10 @@ async function camCapture(){
       c.toBlob(b => done(b ? new File([b], 'parcel.jpg', { type:'image/jpeg' }) : null), 'image/jpeg', 0.92);
     };
   });
+}
+function viewPhoto(src){
+  const o = document.createElement('div'); o.className = 'photov'; o.innerHTML = '<img alt="">';
+  o.querySelector('img').src = src; o.onclick = () => o.remove(); document.body.appendChild(o);
 }
 const PLOC_DEF = () => S.lang === 'th' ? 'หน้าเคาน์เตอร์' : 'Front counter';
 /* ตัวเลือกที่ต้องเติมต่อท้ายเอง (มีช่องว่างปิดท้ายไว้) */
@@ -9176,8 +9190,9 @@ ROUTES['parcel-in'] = async () => {
   const gotPhoto = async f => {
     const im = await shrink2(f);
     S.draft.photo = im.full; S.draft.thumb = im.thumb;
-    $x('#shot').innerHTML = `<img src="${im.full}" alt=""><span class="retake">${esc(t('inRetake'))}</span>`;
-    $('#shot').onclick = () => shoot();
+    $x('#shot').innerHTML = `<img src="${im.full}" alt=""><span class="retake" role="button">${esc(t('inRetake'))}</span>`;
+    /* แตะที่รูป = ดูรูปที่ถ่าย, ถ่ายใหม่ใช้ปุ่มบนรูป */
+    $('#shot').onclick = e => { if(e.target.closest('.retake')) shoot(); else viewPhoto(im.full); };
     $('#afterShot').hidden = false;
     /* อ่านฉลากให้เองทันทีที่ถ่ายเสร็จ (ผู้ใช้กดอ่านซ้ำเองได้) */
     setTimeout(() => { const b = $('#scanBtn'); if(b && !b.disabled) b.click(); }, 150);
@@ -9258,17 +9273,17 @@ $('#scanBtn').onclick = async () => {
         b.disabled = false; b.textContent = t('inScan'); return;
       }
       if(r?.trackingNo) $('#trk').value = r.trackingNo;
-      const guess = (r?.recipientName || '').trim();
-      let matched = null;
-      if(guess){
-        const n = s => String(s || '').toLowerCase().replace(/^(นางสาว|น\.ส\.|นาย|นาง|คุณ|mr\.?|mrs\.?|ms\.?|miss)\s*/i, '').replace(/\s|\./g, '');
-        const g = n(guess);
-        const emps = S.employees || [];
-        matched = emps.find(p => n(p.name_th) === g || n(p.name_en) === g || (p.nickname && n(p.nickname) === g))
-               || emps.find(p => p.nickname && n(p.nickname).length > 1 && g.includes(n(p.nickname)) && g.length <= n(p.nickname).length + 2)
-               || emps.find(p => g.length > 3 && (n(p.name_th).includes(g) || g.includes(n(p.name_th)) && n(p.name_th).length > 3))
-               || emps.find(p => g.length > 3 && p.name_en && (n(p.name_en).includes(g) || g.includes(n(p.name_en)) && n(p.name_en).length > 3));
-      }
+      const n = x => String(x || '').toLowerCase().replace(/^(นางสาว|น\.ส\.|นาย|นาง|คุณ|mr\.?|mrs\.?|ms\.?|miss)\s*/i, '').replace(/\s|\./g, '');
+      const emps = S.employees || [];
+      const tryMatch = guess => {
+        const g = n(guess); if(!g) return null;
+        return emps.find(p => n(p.name_th) === g || n(p.name_en) === g || (p.nickname && n(p.nickname) === g))
+            || emps.find(p => p.nickname && n(p.nickname).length > 1 && g.includes(n(p.nickname)) && g.length <= n(p.nickname).length + 2)
+            || emps.find(p => g.length > 3 && (n(p.name_th).includes(g) || (g.includes(n(p.name_th)) && n(p.name_th).length > 3)))
+            || emps.find(p => g.length > 3 && p.name_en && (n(p.name_en).includes(g) || (g.includes(n(p.name_en)) && n(p.name_en).length > 3)))
+            || null;
+      };
+      const matched = [r?.recipientNameTh, r?.recipientName, r?.recipientNameEn].map(tryMatch).find(Boolean) || null;
       if(matched){
         // AI เดาให้ แต่ยังต้องให้คนกดยืนยันเสมอ, แจ้งผิดคนเสียความเชื่อมั่นกว่าที่คิด
         chosen = matched; isUnknown = false;
