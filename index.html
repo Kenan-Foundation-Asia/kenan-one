@@ -5603,7 +5603,22 @@ function go(name, params = {}, replace = false){
   render(name, params);
 }
 function back(){
-  if(S.stack.length > 1){ try{ history.back(); return; }catch(e){} }
+  const n = S.stack.length;
+  if(n > 1){
+    /* ใช้ประวัติของเบราว์เซอร์ก่อน (ให้ปุ่มย้อนของเครื่องกับปุ่มในแอปไปทางเดียวกัน)
+       แต่บางเบราว์เซอร์ (เช่นในไลน์) ข้ามรายการประวัติที่หน้าแอปสร้างเองโดยผู้ใช้ไม่ได้กด ทำให้ "กดกลับแล้วไม่ไปไหน"
+       ถ้าหลังจากนั้นหน้ายังไม่ขยับ ให้ถอยเองในแอปเลย */
+    try{ history.back(); }catch(e){}
+    setTimeout(() => {
+      if(S.stack.length === n && n > 1){
+        S.stack.pop();
+        const prev = S.stack[S.stack.length - 1];
+        try{ history.replaceState({ i:S.stack.length }, '', '#' + prev.name); }catch(e){}
+        render(prev.name, prev.params);
+      }
+    }, 350);
+    return;
+  }
   S.stack = []; go('home', {}, true);
 }
 window.addEventListener('popstate', () => {
@@ -8146,6 +8161,13 @@ ROUTES.notifications = async () => {
     paintNotifBadge(0);
     return;
   }
+
+  /* ทุกแจ้งเตือนต้องพาไปหน้าที่เกี่ยวข้อง — ถ้าเซิร์ฟเวอร์ไม่ระบุหน้ามา ให้เดาจากชนิดเหตุการณ์
+     (เดิมกดแล้วขึ้นแค่ "ไม่มีรายละเอียดเพิ่มเติม") */
+  const EV_GO = [[/^parcel\./, 'my-parcels'], [/^issue\./, 'issues'], [/^car\./, 'cars'], [/^loan\./, 'equipment'],
+    [/^room\./, 'rooms'], [/^book\./, 'activity'], [/^alert/, 'calltree'], [/^news\./, 'news'], [/^driver\./, 'admin-drv'],
+    [/^role\./, 'profile'], [/^(birthday|welcome)/, 'home']];
+  items.forEach(n => { if(!n.go){ const m = EV_GO.find(([re]) => re.test(String(n.event))); if(m) n.go = m[1]; } });
 
   /* กริยาต่อเหตุการณ์ — ไม่มีในตาราง ค่อยใช้คำกลาง
      เขียนไว้ที่เดียว จะได้ไม่ต้องไล่แก้ทั้งฝั่งเซิร์ฟเวอร์และฝั่งแอปเวลาเพิ่มเหตุการณ์ */
