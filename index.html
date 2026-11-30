@@ -9447,7 +9447,9 @@ ROUTES.profile = async () => {
   const G = [
     { g:t('meAccount'), items:[
       { label:t('meProfile'), go:'profile-edit' },
-      { label:t('meLang'),    act:'lang', val:S.lang === 'th' ? 'TH' : 'EN' }
+      { label:t('meLang'),    act:'lang', val:S.lang === 'th' ? 'TH' : 'EN' },
+      { label:S.lang === 'th' ? 'ภาษาข้อความแจ้งเตือน LINE' : 'LINE notification language',
+        act:'lineLang', val:(m.line_lang || 'en') === 'th' ? (S.lang === 'th' ? 'ไทย' : 'Thai') : (S.lang === 'th' ? 'อังกฤษ' : 'English') }
     ]},
     { g:t('meWork'), items:[
       { label:t('meHistory'),  go:'activity' },
@@ -9503,6 +9505,25 @@ ROUTES.profile = async () => {
   const ACT = {
     /* สลับภาษาแล้ววาดหน้าเดิมใหม่ทันที ไม่ต้องพากลับหน้าแรก */
     lang: () => { S.lang = S.lang === 'th' ? 'en' : 'th'; try{ localStorage.setItem('kn_lang', S.lang); }catch(e){} paintNav(); go('profile', {}, true); },
+    /* ภาษาข้อความที่ส่งเข้า LINE แยกจากภาษาหน้าแอป */
+    lineLang: () => {
+      const th = S.lang === 'th', cur = (S.me?.line_lang || 'en');
+      const opt = (v, label) => `<button class="btn ${cur === v ? 'primary' : 'ghost'}" data-ll="${v}" type="button" style="margin-bottom:8px">${esc(label)}${cur === v ? ' ✓' : ''}</button>`;
+      sheet(`<h3>${esc(th ? 'ภาษาข้อความแจ้งเตือน LINE' : 'LINE notification language')}</h3>
+        <p class="sub">${esc(th ? 'เลือกภาษาของข้อความที่ Kenan ONE ส่งเข้า LINE ให้คุณ ไม่เกี่ยวกับภาษาหน้าแอป' : 'Choose the language of messages Kenan ONE sends to your LINE. This is separate from the app language.')}</p>
+        ${opt('en', th ? 'อังกฤษ (ค่าเริ่มต้น)' : 'English (default)')}
+        ${opt('th', th ? 'ไทย' : 'Thai')}
+        <button class="btn ghost" id="llX" type="button">${esc(t('close'))}</button>`);
+      $('#llX').onclick = closeSheet;
+      document.querySelectorAll('[data-ll]').forEach(b => b.onclick = async () => {
+        const v = b.dataset.ll;
+        try{
+          await apiRetry('updateMyProfile', { line_lang:v }, 'POST');
+          S.me = S.me || {}; S.me.line_lang = v;
+          closeSheet(); toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok'); go('profile', {}, true);
+        }catch(e){ toast(t('netErr'), 'bad'); }
+      });
+    },
     dl:   () => go('my-data', { act:'download' }),
     fix:  () => go('my-data', { act:'rectify' }),
     dsr:  () => go('my-data', { act:'rights' }),
@@ -10210,15 +10231,26 @@ function qboxWire(){
     $('#qbX').onclick = closeSheet;
   };
 }
-function itHelpdeskBox(show){
+/* ทางออกภายนอก 2 ทาง อยู่ในรายการเดียวกับหมวดแผนก: IT Helpdesk (แทนหมวด IT) และ QuestionBox */
+function extRow(id, title, sub, pad){
+  return `<button class="row xext" id="${id}" type="button" style="border:1.5px solid var(--line);border-radius:12px;margin-bottom:${pad}px;background:#fff;padding:9px 10px">
+    <div class="body"><div class="t" style="font-size:13.5px">${esc(title)}</div>
+      <div class="s" style="font-size:var(--fs-meta)">${esc(sub)}</div></div>
+    <span class="go">${IC.ext}</span></button>`;
+}
+function itExtRow(pad){
   const th = S.lang === 'th';
-  return `<div id="itGo" class="note info" style="display:block;margin-top:13px" ${show ? '' : 'hidden'}>
-    <b>${esc(th ? 'เรื่อง IT แจ้งผ่านระบบ IT Helpdesk' : 'IT requests go through the IT Helpdesk')}</b>
-    <p style="margin:6px 0 12px">${esc(th
-      ? 'ล็อกอินด้วยบัญชีองค์กรแล้วแจ้งเรื่องได้เลย ติดตามสถานะที่นั่นได้ด้วย'
-      : 'Sign in with your work account to submit and track your request there.')}</p>
-    <button class="btn primary" id="itOpen" type="button">${esc(th ? 'เปิด IT Helpdesk' : 'Open IT Helpdesk')} ${IC.ext}</button>
-  </div>`;
+  return extRow('itOpen', th ? 'เปิด IT Helpdesk' : 'Open IT Helpdesk',
+    th ? 'เรื่อง IT ล็อกอินด้วยบัญชีองค์กรและติดตามสถานะที่นั่น' : 'For IT: sign in with your work account and track it there', pad);
+}
+function qboxExtRow(pad){
+  const th = S.lang === 'th';
+  return extRow('qbox', th ? 'QuestionBox: แบ่งปันความคิดเห็น' : 'QuestionBox: share your thoughts',
+    th ? 'ส่งความคิดเห็นหรือข้อเสนอแนะถึงมูลนิธิ' : 'Send your thoughts or suggestions to the Foundation', pad);
+}
+function wireExt(){
+  const it = $('#itOpen'); if(it) it.onclick = () => openExternal(IT_HELPDESK_URL);
+  qboxWire();
 }
 
 ROUTES.issues = async (params = {}) => {
@@ -10228,16 +10260,15 @@ ROUTES.issues = async (params = {}) => {
     <div class="card">
       <div style="font-size:16px;font-weight:800;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
       <div style="font-size:12px;color:var(--ink-3);margin:2px 0 13px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_FORM_DEPTS().map((c, i) => `
+      <div id="cats">${itExtRow(7)}${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           i===0?'var(--primary)':'var(--line)'};border-radius:12px;margin-bottom:7px;
           background:${i===0?'#EEF3FF':'#fff'};padding:9px 10px">
           <div class="body"><div class="t" style="font-size:13.5px">${esc(c.l)}</div>
             <div class="s" style="font-size:var(--fs-meta)">${esc(c.s)}</div></div>
           <span class="ck" style="color:var(--primary);font-weight:800;${i===0?'':'visibility:hidden'}">✓</span>
-        </button>`).join('')}</div>
+        </button>`).join('')}${qboxExtRow(0)}</div>
 
-      ${itHelpdeskBox()}
       <div id="isuForm" hidden>
       <div class="field" style="margin-top:13px"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
         <textarea id="dt" rows="3" placeholder="${esc(t('isuDetailPh'))}"></textarea></div>
@@ -10253,23 +10284,20 @@ ROUTES.issues = async (params = {}) => {
       </div>
     </div>
 
-    ${qboxRow()}
     ${S.isOfficer ? `<button class="btn soft" id="q" style="margin-top:12px">${esc(t('isuQueue'))}</button>
       <div style="height:6px"></div>` : ''}
     <div class="section-title">${esc(t('isuMine'))}</div>
     <div id="il">${skeleton(2)}</div></div>`;
 
-  qboxWire();
+  wireExt();
   let cat = ISSUE_FORM_DEPTS()[0].v; const img = { v:null };
   wirePhoto('ip2', img);
   /* เรื่อง IT ไปแจ้งที่ระบบ IT Helpdesk (ล็อกอินและติดตามเรื่องที่นั่น) ไม่ใช้ฟอร์มในแอปนี้ */
-  const syncIt = () => { $x('#isuForm').hidden = false; $x('#itGo').hidden = false; };
-  $x('#isuForm').insertAdjacentElement('afterend', $x('#itGo'));   /* ทางเข้า IT Helpdesk อยู่ล่างสุดของการ์ด */
+  const syncIt = () => { $x('#isuForm').hidden = false; };
   syncIt();
-  $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
-  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#cats .row:not(.xext)').forEach(b => b.onclick = () => {
     cat = b.dataset.v;
-    document.querySelectorAll('#cats .row').forEach(x => {
+    document.querySelectorAll('#cats .row:not(.xext)').forEach(x => {
       const on = x === b;
       x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
       x.style.background  = on ? 'var(--brand-50)' : '#fff';
@@ -10314,13 +10342,13 @@ ROUTES['issue-new'] = async ({ about } = {}) => {
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
       <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
-      <div id="cats">${ISSUE_FORM_DEPTS().map((c, i) => `
+      <div id="cats">${itExtRow(8)}${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           i === 0 ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;
           background:${i === 0 ? '#EEF3FF' : '#fff'}">
           <div class="body"><div class="t">${esc(c.l)}</div><div class="s">${esc(c.s)}</div></div>
           <span class="ck" style="color:var(--primary);font-weight:800;${i === 0 ? '' : 'visibility:hidden'}">✓</span>
-        </button>`).join('')}</div>
+        </button>`).join('')}${qboxExtRow(0)}</div>
     </div>
     <div class="card">
       <div class="field"><label>${esc(t('isuDetail'))}<span class="req">*</span></label>
@@ -10349,14 +10377,11 @@ ROUTES['issue-new'] = async ({ about } = {}) => {
 
   let cat = ISSUE_FORM_DEPTS()[0].v, img = null;
   /* เรื่อง IT → ไป IT Helpdesk (ซ่อนฟอร์มในแอปนี้) */
-  $('#cats').insertAdjacentHTML('afterend', itHelpdeskBox());
-  const syncIt2 = () => { $x('#itGo').hidden = false; };
-  { const cta = document.querySelector('#main .sticky-cta'); if(cta) cta.insertAdjacentElement('beforebegin', $x('#itGo')); }
-  syncIt2();
-  $('#itOpen').onclick = () => openExternal(IT_HELPDESK_URL);
-  document.querySelectorAll('#cats .row').forEach(b => b.onclick = () => {
+  wireExt();
+  const syncIt2 = () => {};
+  document.querySelectorAll('#cats .row:not(.xext)').forEach(b => b.onclick = () => {
     cat = b.dataset.v;
-    document.querySelectorAll('#cats .row').forEach(x => {
+    document.querySelectorAll('#cats .row:not(.xext)').forEach(x => {
       const on = x === b;
       x.style.borderColor = on ? 'var(--primary)' : 'var(--line)';
       x.style.background  = on ? 'var(--brand-50)' : '#fff';
@@ -14840,6 +14865,11 @@ async function boot(){
   S.regStatus = auth?.registrationStatus || (S.me ? 'approved' : 'none');
   S.notifCount= auth?.notificationCount || 0;
   if(S.notifCount){ $x('#bellDot').textContent = S.notifCount; $x('#bellDot').hidden = false; }
+  /* ภาษาข้อความ LINE ยังไม่เคยตั้ง: ตั้งตามภาษาที่เขาใช้ในแอปครั้งแรกให้ (เปลี่ยนเองได้ที่ ฉัน > ภาษาข้อความแจ้งเตือน LINE) */
+  if(S.me && S.me.consent_at && !S.me.line_lang){
+    S.me.line_lang = S.lang === 'th' ? 'th' : 'en';
+    apiRetry('updateMyProfile', { line_lang:S.me.line_lang }, 'POST').catch(() => { S.me.line_lang = ''; });
+  }
   setTimeout(refreshNotifBadge, 600);                    // นับเรื่องที่ค้างจริง (ต้องดำเนินการ) มาแทนตัวเลขเริ่มต้น
 
   S.stack = [];
