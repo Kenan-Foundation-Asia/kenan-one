@@ -10205,20 +10205,45 @@ ROUTES.activity = async () => {
   let items = [];
   try{ const r = await apiRetry('getMyActivity', {}, 'GET'); items = r?.items || []; }catch(e){}
   if(!items.length){ $x('#al').innerHTML = emptyState(IC.box, t('actEmpty'), t('actEmptyBody')); return; }
-  const label = ty => ({ parcel:t('tParcel'), borrow:t('tBorrow'), car:t('tCar'), ticket:t('tIssue') }[ty] || ty);
+  const th = S.lang === 'th';
+  const label = ty => ({ parcel:t('tParcel'), borrow:t('tBorrow'), car:t('tCar'), ticket:t('tIssue'),
+    room:th ? 'ห้องประชุม' : 'Meeting room', zoom:'Zoom', issue:t('tIssue') }[ty] || ty);
+  /* รายการจองที่เลยเวลาไปแล้วแต่ไม่เคยถูกใช้งาน (ไม่ได้ออกรถ ไม่ได้มารับของ) ต้องไม่ค้างเป็น "ยังไม่จบ" ตลอดไป
+     จึงแยกเป็น "เลยเวลาแล้ว" และเอาลงกลุ่มที่จบแล้ว; ของที่ยืมไปแล้วหรือรถที่ออกไปแล้วแต่ยังไม่คืน ยังค้างตามจริง */
+  const BOOK_ST = ['booked', 'assigned', 'requested', 'reserved', 'approved'];
+  const actState = r => {
+    const st = String(r.status || ''), end = r.end_at ? Date.parse(r.end_at) : NaN;
+    if(['returned', 'closed', 'claimed', 'cancelled', 'resolved', 'rejected', 'declined'].includes(st)) return 'done';
+    if(st === 'in_use' || st === 'issued') return 'live';
+    if(BOOK_ST.includes(st)) return (!isNaN(end) && end < Date.now()) ? 'expired' : 'upcoming';
+    return r.is_open ? 'open' : 'done';
+  };
+  const PILL = {
+    open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
+    live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
+    upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
+    expired: [th ? 'เลยเวลาแล้ว ไม่ได้ใช้' : 'Passed, not used', 'done'],
+    done:    [th ? 'จบแล้ว' : 'Done', 'done']
+  };
+  const ACT_IC = { parcel:[IC.box, '#EEF3FF', 'var(--primary)'], car:[IC.wheel, '#FDF0DE', '#A85A00'],
+    room:[IC.cal, '#E4F4EE', '#0F7A5A'], zoom:[IC.chat, '#E6EDFA', '#0B3D91'],
+    borrow:[IC.laptop, '#EFEAFB', '#6240B8'], ticket:[IC.qmark, '#EEF3FF', 'var(--primary)'], issue:[IC.qmark, '#EEF3FF', 'var(--primary)'] };
+  const when = r => (r.start_at && r.end_at)
+    ? fmtDate(r.start_at) + '-' + hhmm(r.end_at) : fmtDate(r.created_at);
   /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
   const ACT_GO = { parcel:'my-parcels', borrow:'equipment', car:'cars', ticket:'issues', issue:'issues', room:'rooms', zoom:'zoom' };
-  const row = r => `
-    <button class="row" type="button" data-ty="${esc(r.type)}" data-rec="${esc(r.record_id || r.id || '')}">
-      <div class="thumb" style="background:#EEF3FF;color:var(--primary)">${IC.box}</div>
+  const row = r => { const s = actState(r), ic = ACT_IC[r.type] || ACT_IC.parcel; return `
+    <button class="row" type="button" data-ty="${esc(r.type)}" data-rec="${esc(r.record_id || r.id || '')}"${s === 'expired' ? ' style="opacity:.75"' : ''}>
+      <div class="thumb" style="background:${ic[1]};color:${ic[2]}">${ic[0]}</div>
       <div class="body">
         <div class="t">${esc(r.title || label(r.type))}</div>
-        <div class="s">${esc(label(r.type))}, ${esc(fmtDate(r.created_at))}</div>
+        <div class="s">${esc(label(r.type))}, ${esc(when(r))}</div>
       </div>
-      <span class="pill ${r.is_open ? 'wait' : 'done'}">${esc(r.is_open ? t('actOpen') : t('actDone'))}</span>
+      <span class="pill ${PILL[s][1]}"${s === 'expired' ? ' style="background:var(--neutral);color:var(--ink-3)"' : ''}>${esc(PILL[s][0])}</span>
       <span class="go">${IC.chev}</span>
-    </button>`;
-  const open = items.filter(r => r.is_open), done = items.filter(r => !r.is_open);
+    </button>`; };
+  const open = items.filter(r => ['open', 'live', 'upcoming'].includes(actState(r)));
+  const done = items.filter(r => !open.includes(r));
   $x('#al').innerHTML =
     (open.length ? `<div class="section-title">${esc(t('actOpen'))}</div>
       <div class="rows">${open.map(row).join('')}</div>` : '') +
