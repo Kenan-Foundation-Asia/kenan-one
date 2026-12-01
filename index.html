@@ -1692,6 +1692,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit .gi{ position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; border:1.5px solid var(--line); background:var(--surface) }
 .gedit .gi img{ width:100%; height:100%; object-fit:cover; display:block }
 .gedit .gi .gai{ top:auto; bottom:3px; right:3px; width:auto; height:20px; border-radius:10px; padding:0 7px; font-size:11px; font-weight:800; background:var(--brand) }
+.gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
 .dfmt{ position:relative; display:block } .dfmt[hidden]{ display:none }
@@ -11976,7 +11977,9 @@ ROUTES['admin-res'] = async () => {
         <div class="field full"><label>${esc(t('admResName'))}<span class="req">*</span></label>
           <input id="rn2" value="${esc(it?.name_th || '')}" placeholder="กล้อง Canon R6 ตัวที่ 1"></div>
         <div class="field"><label>${esc(t('admResCat'))}</label>
-          <input id="rc" value="${esc(it?.category || '')}" placeholder="${esc(t('admResCatPh') || 'กล้อง, ไมค์, จอภาพ')}"></div>
+          <input id="rc" list="rcl" value="${esc(it?.category || '')}" placeholder="${esc(S.lang === 'th' ? 'เลือกจากด้านล่าง หรือพิมพ์หมวดใหม่ได้เลย' : 'Pick below, or type a new category')}">
+          <datalist id="rcl"></datalist>
+          <div class="chips" id="rcChips" style="margin:8px 0 0"></div></div>
         <div class="field" id="capF" ${['room','vehicle','zoom'].includes(kind) ? '' : 'hidden'}>
           <label id="capL">${esc(kind === 'vehicle' ? t('admResSeatsCar')
             : kind === 'zoom' ? t('admResZoomCap') : t('admResCap'))}</label>
@@ -12035,27 +12038,60 @@ ROUTES['admin-res'] = async () => {
 
       <div class="fsec"><h4>${esc(t('admResSecPic'))}</h4>
         <p class="why">${esc(t('admResPhotoWhy'))}</p></div>
-      ${photoField('rph', t('admResPhoto'), it?.thumb || null,
+      ${photoField('rph', t('admResPhoto'), it?.thumb || ((it?.photo_id || it?.thumb_id) ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : null),
         { optional:true, max:'260px', prompt:t('admResPhoto') })}
+      <button type="button" class="btn ghost" id="cvDel" style="margin:-6px 0 14px" ${(it?.photo_id || it?.thumb_id || it?.thumb) ? '' : 'hidden'}>${S.lang === 'th' ? 'ลบรูปปกนี้' : 'Remove this cover photo'}</button>
       <div class="fsec"><h4>${S.lang === 'th' ? 'รูปเพิ่มเติม' : 'More photos'}</h4>
         <p class="why">${S.lang === 'th' ? 'ของชิ้นเดียวใส่ได้หลายรูป เช่น รูปกล่อง ป้ายสเปค หรือมุมอื่น (เลือกได้ทีละหลายรูป) รูปด้านบนคือรูปปกที่ขึ้นในรายการ' : 'One item can have several photos, e.g. the box, the spec label or other angles. The photo above is the cover shown in lists.'}</p></div>
       <div class="gedit" id="gEdit"></div>
       <label class="btn soft" style="display:block;text-align:center;cursor:pointer"><input type="file" id="gFile" accept="image/*" multiple hidden>${S.lang === 'th' ? '+ เพิ่มรูป' : '+ Add photos'}</label>
 
+      ${it ? `<div class="fsec"><h4>${S.lang === 'th' ? 'ไปที่ฟีเจอร์ที่เกี่ยวข้อง' : 'Related pages'}</h4></div>
+        <div class="chips" id="rLinks" style="margin:0 0 14px">
+          <button type="button" class="chip" data-rl="view">${esc(it.kind === 'vehicle' ? (S.lang === 'th' ? 'หน้าจองรถ' : 'Car booking') : it.kind === 'room' ? (S.lang === 'th' ? 'หน้าจองห้อง' : 'Room booking') : it.kind === 'zoom' ? (S.lang === 'th' ? 'หน้าจอง Zoom' : 'Zoom booking') : (S.lang === 'th' ? 'หน้ายืมอุปกรณ์' : 'Equipment page'))}</button>
+          ${it.kind === 'equipment' || it.kind === 'room' ? `<button type="button" class="chip" data-rl="qr">${S.lang === 'th' ? 'พิมพ์ป้าย QR' : 'Print QR label'}</button>` : ''}
+          ${it.kind === 'vehicle' ? `<button type="button" class="chip" data-rl="people">${S.lang === 'th' ? 'จัดการคนขับ' : 'Manage drivers'}</button>` : ''}
+        </div>` : ''}
       <button class="btn primary" id="rsv2">${esc(t('admResSave'))}</button>
       ${it ? `<button class="btn ghost" id="rtog">${esc(it.is_active ? t('admResOff') : t('admResOn'))}</button>` : ''}
       <button class="btn ghost" id="rx3">${esc(t('cancel'))}</button>`, { wide:true });
 
-    const img = { v:null }; wirePhoto('rph', img);
+    /* รูปปก: ลบได้ เปลี่ยนได้ หรือเลือกรูปจากแกลเลอรีมาเป็นปก */
+    let clearCover = false, coverFrom = '';
+    const noCover = () => { const bx = document.getElementById('rphs'); if(bx) bx.innerHTML = `<div class="ph">${IC.cam}<p>${esc(t('admResPhoto'))}</p></div>`; };
+    const img = { v:null };
+    wirePhoto('rph', img, () => { clearCover = false; coverFrom = ''; $('#cvDel').hidden = false; });
+    if(it?.photo_id){ const pi = document.querySelector('#rphs img'); if(pi) loadPhoto(it.photo_id, pi); }
+    $('#cvDel').onclick = () => {
+      clearCover = true; coverFrom = ''; img.v = null;
+      const f = document.getElementById('rph'); if(f) f.value = '';
+      noCover(); $('#cvDel').hidden = true;
+    };
+    /* หมวดหมู่ที่มีอยู่แล้วในประเภทเดียวกัน, แตะเพื่อเลือก */
+    const paintCats = () => {
+      const k = it ? it.kind : kind;
+      const cs = [...new Set(items.filter(x => x.kind === k).map(x => (x.category || '').trim()))].filter(Boolean).sort();
+      $x('#rcl').innerHTML = cs.map(c => `<option value="${esc(c)}">`).join('');
+      $x('#rcChips').innerHTML = cs.map(c => `<button type="button" class="chip ${$('#rc').value.trim() === c ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+      document.querySelectorAll('#rcChips [data-c]').forEach(b => b.onclick = () => { $('#rc').value = b.dataset.c; paintCats(); });
+    };
+    paintCats();
+    $('#rc').oninput = paintCats;
     /* รูปเพิ่มเติม: ของเดิมลบได้ ของใหม่เพิ่มได้ทีละหลายรูป (ส่งตอนกดบันทึก) */
     const gDel = new Set(), gAdd = [];
     const paintG = () => {
       const old = (it?.gallery || []).filter(g => !gDel.has(g.p));
       $x('#gEdit').innerHTML =
-        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button>${kind === 'equipment' ? `<button type="button" class="gai" data-ai="${esc(g.p)}" aria-label="AI">AI</button>` : ''}</div>`).join('') +
+        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" class="gcv" data-cov="${esc(g.p)}" aria-label="cover" title="${S.lang === 'th' ? 'ตั้งเป็นรูปปก' : 'Set as cover'}">★</button><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button>${kind === 'equipment' ? `<button type="button" class="gai" data-ai="${esc(g.p)}" aria-label="AI">AI</button>` : ''}</div>`).join('') +
         gAdd.map((a, n) => `<div class="gi"><img src="${a.thumb}" alt=""><button type="button" data-rm="${n}" aria-label="x">✕</button></div>`).join('');
       paintPhotos($('#gEdit'));
       document.querySelectorAll('#gEdit [data-del]').forEach(b => b.onclick = () => { gDel.add(b.dataset.del); paintG(); });
+      document.querySelectorAll('#gEdit [data-cov]').forEach(b => b.onclick = () => {
+        coverFrom = b.dataset.cov; clearCover = false; img.v = null;
+        const bx = document.getElementById('rphs'); bx.innerHTML = '<img id="rphNew" alt="">';
+        loadPhoto(coverFrom, document.getElementById('rphNew')); $('#cvDel').hidden = false;
+        toast(S.lang === 'th' ? 'จะตั้งเป็นรูปปกเมื่อกดบันทึก' : 'Will be the cover once you save', 'ok');
+      });
       document.querySelectorAll('#gEdit [data-ai]').forEach(b => b.onclick = () => aiFromGallery(b.dataset.ai));
       document.querySelectorAll('#gEdit [data-rm]').forEach(b => b.onclick = () => { gAdd.splice(Number(b.dataset.rm), 1); paintG(); });
     };
@@ -12118,8 +12154,14 @@ ROUTES['admin-res'] = async () => {
       $('#eqSec').hidden = (kind !== 'equipment');
       $('#aiBlk').hidden = (kind !== 'equipment');
       $('#carSec').hidden= (kind !== 'vehicle');
+      paintCats();
     };
 
+    document.querySelectorAll('#rLinks [data-rl]').forEach(b => b.onclick = () => {
+      const r = b.dataset.rl; closeSheet();
+      go(r === 'qr' ? 'labels' : r === 'people' ? 'admin-people'
+         : it.kind === 'vehicle' ? 'cars' : it.kind === 'room' ? 'rooms' : it.kind === 'zoom' ? 'zoom' : 'equipment');
+    });
     $('#rx3').onclick = closeSheet;
     const save = extra => async () => {
       const name = $('#rn2').value.trim();
@@ -12138,6 +12180,7 @@ ROUTES['admin-res'] = async () => {
           serial:$('#rser')?.value.trim() ?? '', spec:$('#rspec')?.value.trim() ?? '',
           purchase_year:$('#ryear')?.value.trim() ?? '',
           photo:img.v?.full || '', thumb:img.v?.thumb || '', card:img.v?.card || '',
+          photo_clear: (clearCover && !img.v) ? '1' : '', cover_from: (!img.v && coverFrom) ? coverFrom : '',
           gallery_add: (gAdd.length || ai.v) ? JSON.stringify([...gAdd, ...(ai.v ? [{ photo:ai.v.full, thumb:ai.v.thumb }] : [])].slice(0, 6).map(a => ({ photo:a.photo, thumb:a.thumb }))) : '',
           gallery_del: [...gDel].join(',')
         }, extra || {}), 'POST');
@@ -14859,7 +14902,7 @@ function shrink2(file){
         return c.toDataURL('image/jpeg', q);
       };
       // card = รูปจิ๋วสำหรับเก็บลงชีทโดยตรง ต้องเล็กพอที่ช่องเดียวรับไหว (50,000 ตัวอักษร)
-      res({ full: draw(1280, .82), thumb: draw(400, .7), card: draw(220, .6) });
+      res({ full: draw(1600, .86), thumb: draw(560, .78), card: draw(220, .6) });
     };
     img.onerror = rej;
     fr.readAsDataURL(file);
