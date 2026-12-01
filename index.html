@@ -5518,6 +5518,380 @@ function srvEn(v, d = 0){
   if(typeof v === 'object'){ const o = {}; for(const k in v) o[k] = srvEn(v[k], d + 1); return o; }
   return v;
 }
+/* ══════════════════════════════════════════════════════════════════
+ *  โหมดเดโมที่จำสถานะได้ (อยู่ในหน่วยความจำ รีเฟรชหน้าแล้วกลับเป็นค่าเริ่มต้น)
+ *
+ *  เดิมกดจอง กดรับพัสดุ ยืม คืน แจ้งเรื่อง แล้วขึ้นข้อความยืนยันแต่รายการไม่เปลี่ยน
+ *  ตรงนี้ทำให้ทุกลูปเดินครบจริง: จองแล้วขึ้นในปฏิทิน, รับพัสดุแล้วสถานะเปลี่ยน,
+ *  ยืมแล้วคืนได้, เรื่องแจ้งอัปเดตสถานะได้, ผู้ดูแลเพิ่มทรัพยากร/โครงการ/ลิงก์/ข่าวแล้วไปโผล่ในหน้าพนักงาน
+ *  ข้อมูลตัวอย่างทั้งหมดสมมติ ไม่ใช่ข้อมูลจริง
+ * ══════════════════════════════════════════════════════════════════ */
+(function demoState(){
+  if(typeof DEMO === 'undefined' || !DEMO) return;
+  const ORIG = Object.assign({}, MOCK);
+  const cl = o => JSON.parse(JSON.stringify(o));
+  const ME = 'K-4920', MEN = 'พิพัฒน์ ส.', MEDEPT = 'Social Impact and Innovation';
+  let SEQ = 100; const nid = p => p + '-D' + (++SEQ);
+  const BKK = () => new Date(Date.now() + 7 * 3600000);
+  const pad = n => String(n).padStart(2, '0');
+  const dstr = off => { const d = BKK(); d.setUTCDate(d.getUTCDate() + off); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+  const at = (off, h, m) => dstr(off) + 'T' + pad(h) + ':' + pad(m || 0) + ':00+07:00';
+  const nowIso = () => new Date().toISOString();
+  const ms = x => Date.parse(x);
+  const overlap = (a, b, c, d) => ms(a) < ms(d) && ms(c) < ms(b);
+  const winOf = q => { const from = q && q.date ? ms(q.date + 'T00:00:00+07:00') : Date.now() - 86400000;
+    return [from, from + Number((q && q.days) || 1) * 86400000]; };
+  const inWin = (q, s) => { const w = winOf(q), t = ms(s); return t >= w[0] && t < w[1]; };
+  const call = (k, q) => { const v = ORIG[k]; return typeof v === 'function' ? v(q) : v; };
+  const names = {};
+  [].concat((ORIG.getDirectory || {}).items || [], (ORIG.getEmployees || {}).items || []).forEach(p => { if(p.kenan_user_id && p.name_th) names[p.kenan_user_id] = p.name_th; });
+  names['K-1056'] = 'ธนกร วัฒนา'; names['K-2260'] = 'วราภรณ์ ท.'; names['K-1180'] = 'สมชาย ก.'; names[ME] = MEN;
+  const DRV = { 'DRV-A1':['K-9001','สมพงษ์ ขับดี'], 'DRV-B2':['K-9002','ประยูร ทางไกล'] };
+
+  /* ───────── ทรัพยากร ───────── */
+  const RES = cl(ORIG.getResourcesAdmin.items);
+  const addEq = (id, o) => RES.push(Object.assign({ resource_id:id, kind:'equipment', is_active:true }, o));
+  /* ของชิ้นเดิมบางชิ้นขาดรหัสป้าย/สเปคในรายการผู้ดูแล เติมให้ตรงกับหน้าพนักงาน */
+  const eqBase = {}; ORIG.getEquipment.items.forEach(x => { eqBase[x.resource_id] = x; });
+  RES.forEach(r => { if(r.kind === 'equipment' && eqBase[r.resource_id]) Object.assign(r, { asset_tag:eqBase[r.resource_id].asset_tag, brand:eqBase[r.resource_id].brand,
+    model:eqBase[r.resource_id].model, serial:eqBase[r.resource_id].serial, spec:eqBase[r.resource_id].spec, note:eqBase[r.resource_id].note }); });
+  RES.push({ resource_id:'EQ-2', kind:'equipment', name_th:'ไมค์ลอย Shure 2 ตัว', category:'เสียง', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KEN-0002', brand:'Shure', model:'BLX288', is_active:true });
+  RES.push({ resource_id:'EQ-3', kind:'equipment', name_th:'โปรเจกเตอร์ Epson', category:'ภาพ', storage_location:'ห้องเก็บของ ชั้น 1', asset_tag:'KEN-0003', brand:'Epson', model:'EB-992F', spec:'4000 lumens, Full HD', is_active:true });
+  addEq('EQ-4', { name_th:'แท็บเล็ต Samsung Galaxy Tab S9', category:'แท็บเล็ต', storage_location:'ตู้ IT ชั้น 2', asset_tag:'KEN-0004', brand:'Samsung', model:'Galaxy Tab S9', spec:'11 นิ้ว, 128GB, ปากกา S Pen', note:'ซองและที่ชาร์จ' });
+  addEq('EQ-5', { name_th:'เครื่องบันทึกเสียง Zoom H5', category:'เสียง', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KEN-0005', brand:'Zoom', model:'H5', spec:'4 แทร็ก, SD card', note:'' });
+  const seen = new Set(); for(let i = RES.length - 1; i >= 0; i--){ if(seen.has(RES[i].resource_id)) RES.splice(i, 1); else seen.add(RES[i].resource_id); }
+  const PHOTOS = {};
+  const activeRes = r => r.is_active !== false;
+  const resById = id => RES.find(r => r.resource_id === id);
+  const baseRoomIds = new Set(); [call('getRoomDay', { kind:'room' }), call('getRoomDay', { kind:'zoom' })].forEach(b => b.rooms.forEach(r => baseRoomIds.add(r.resource_id)));
+  const baseVehIds = new Set(call('getCarDay', {}).vehicles.map(v => v.resource_id));
+  const roomsFor = (kind, baseRooms) => {
+    const out = baseRooms.map(r => { const o = resById(r.resource_id); return o ? Object.assign({}, r, { name_th:o.name_th, capacity:o.capacity, category:o.category, note:o.note }) : r; })
+      .filter(r => { const o = resById(r.resource_id); return !o || activeRes(o); });
+    RES.filter(r => r.kind === kind && !baseRoomIds.has(r.resource_id) && activeRes(r))
+       .forEach(r => out.push({ resource_id:r.resource_id, name_th:r.name_th, capacity:r.capacity, category:r.category || '', note:r.note || '' }));
+    return out;
+  };
+
+  /* ───────── ห้องประชุม / Zoom ───────── */
+  const RB = [
+    { record_id:'RB-7', resource_id:'RM-1', title:'สัมภาษณ์ผู้สมัคร', start_at:at(2, 10), end_at:at(2, 11), requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked' },
+    { record_id:'RB-9', resource_id:'RM-2', title:'ประชุม Partnership รายเดือน', start_at:at(4, 14), end_at:at(4, 15, 30), requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked' },
+    { record_id:'RB-S1', resource_id:'RM-3', title:'ประชุมทีม Education', start_at:at(1, 10), end_at:at(1, 11, 30), requester_id:'K-1180', who:'สมชาย ก.', who_dept:'Education Program', status:'booked' },
+    { record_id:'ZB-S1', resource_id:'ZM-1', title:'Webinar ผู้ประกอบการ', start_at:at(1, 13), end_at:at(1, 15), requester_id:'K-1180', who:'สมชาย ก.', who_dept:'Education Program', status:'booked' },
+    { record_id:'RB-P1', resource_id:'RM-1', title:'ประชุมโครงการ WING', start_at:at(-3, 13), end_at:at(-3, 14), requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', past:true }
+  ];
+  const baseBookings = {};   /* รายการตัวอย่างเดิมที่ถูกยกเลิก/แก้ไข */
+  const OVR = {};
+  const CANC = new Set();
+  const applyOvr = x => OVR[x.record_id] ? Object.assign({}, x, OVR[x.record_id]) : x;
+  MOCK.getRoomDay = q => {
+    const b = cl(call('getRoomDay', q));
+    const zoom = q && q.kind === 'zoom';
+    b.rooms = roomsFor(zoom ? 'zoom' : 'room', b.rooms);
+    const ids = new Set(b.rooms.map(r => r.resource_id));
+    b.bookings = b.bookings.filter(x => !CANC.has(x.record_id) && ids.has(x.resource_id) && inWin(q, x.start_at))
+      .concat(RB.filter(x => !CANC.has(x.record_id) && ids.has(x.resource_id) && inWin(q, x.start_at)).map(x => cl(x)))
+      .map(applyOvr);
+    return b;
+  };
+  const allRoomBookings = () => {
+    const r1 = call('getRoomDay', { kind:'room' }).bookings, r2 = call('getRoomDay', { kind:'zoom' }).bookings;
+    return r1.concat(r2).concat(RB).filter(x => !CANC.has(x.record_id)).map(applyOvr);
+  };
+  MOCK.createRoomBooking = q => {
+    const c = allRoomBookings().find(x => x.resource_id === q.resource_id && overlap(x.start_at, x.end_at, q.start_at, q.end_at));
+    if(c) return { ok:false, error:'CLASH', clash:{ who:c.who || '', start_at:c.start_at, end_at:c.end_at } };
+    RB.push({ record_id:nid('RB'), resource_id:q.resource_id, title:q.title || '', start_at:q.start_at, end_at:q.end_at,
+      requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', attendees:q.attendees });
+    return { ok:true, record_id:RB[RB.length - 1].record_id };
+  };
+  MOCK.cancelRoomBooking = q => { CANC.add(q.record_id); const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) RB.splice(i, 1); return { ok:true }; };
+  MOCK.checkInRoom = q => { OVR[q.record_id] = Object.assign({}, OVR[q.record_id], { status:'checked_in' }); return { ok:true }; };
+
+  /* ───────── รถ ───────── */
+  const CARS = [
+    { record_id:'CAR-5', resource_id:'VEH-1', status:'assigned', start_at:at(1, 8, 30), end_at:at(1, 16), started_at:'', finished_at:'', requester_id:ME, who:MEN,
+      driver_id:'K-9001', driver:'สมพงษ์ ขับดี', project_code:'WING2026', title:'ลงพื้นที่เยี่ยมโครงการ จ.นครปฐม', stops:[], passengers:'', unbooked:false },
+    { record_id:'CAR-S2', resource_id:'VEH-2', status:'assigned', start_at:at(3, 9), end_at:at(3, 12), started_at:'', finished_at:'', requester_id:'K-2260', who:'วราภรณ์ ท.',
+      driver_id:'K-9002', driver:'ประยูร ทางไกล', project_code:'AISKILL25', title:'ส่งเอกสารกระทรวง', stops:[], passengers:'', unbooked:false },
+    { record_id:'CAR-P1', resource_id:'VEH-1', status:'returned', start_at:at(-5, 9), end_at:at(-5, 15), started_at:at(-5, 9), finished_at:at(-5, 14, 40), requester_id:ME, who:MEN,
+      driver_id:'K-9001', driver:'สมพงษ์ ขับดี', project_code:'BACKOFFICE', title:'ส่งเอกสารกระทรวงศึกษาธิการ', stops:[], passengers:'', unbooked:false }
+  ];
+  const PRJ = cl(ORIG.getProjectsAdmin.items);
+  MOCK.getCarDay = q => {
+    const b = cl(call('getCarDay', q));
+    b.vehicles = b.vehicles.map(v => { const o = resById(v.resource_id); return o ? Object.assign({}, v, { name_th:o.name_th, capacity:o.capacity || v.capacity, plate:o.plate || v.plate, color:o.color || v.color, fuel_type:o.fuel_type || v.fuel_type }) : v; })
+      .filter(v => { const o = resById(v.resource_id); return !o || activeRes(o); });
+    RES.filter(r => r.kind === 'vehicle' && !baseVehIds.has(r.resource_id) && activeRes(r)).forEach(r => {
+      const d = DRV[r.default_driver] || ['', ''];
+      b.vehicles.push({ resource_id:r.resource_id, name_th:r.name_th, capacity:r.capacity, plate:r.plate || '', color:r.color || '', fuel_type:r.fuel_type || '', co2_per_km:r.co2_per_km || '',
+        note:r.note || '', default_driver:r.default_driver || '', driver_name:d[1], driver_company:'', driver_phone:'', driver_thumb:'' }); });
+    const vids = new Set(b.vehicles.map(v => v.resource_id));
+    b.trips = b.trips.filter(x => !CANC.has(x.record_id) && inWin(q, x.start_at))
+      .concat(CARS.filter(x => !CANC.has(x.record_id) && inWin(q, x.start_at)).map(x => cl(x)))
+      .filter(x => vids.has(x.resource_id)).map(applyOvr);
+    const mp = new Map(); b.projects.forEach(p => mp.set(p.code, p));
+    PRJ.forEach(p => { if(p.is_active === false) mp.delete(p.project_code); else mp.set(p.project_code, Object.assign({}, mp.get(p.project_code), { code:p.project_code, name:p.name_th, pm_id:p.pm_id, pm_name:p.pm_name })); });
+    b.projects = [...mp.values()];
+    return b;
+  };
+  const allTrips = () => call('getCarDay', {}).trips.concat(CARS).filter(x => !CANC.has(x.record_id)).map(applyOvr);
+  MOCK.createCarBooking = q => {
+    if(!q.project_code) return { ok:false, error:'NO_PROJECT' };
+    const veh = (call('getCarDay', {}).vehicles.concat(RES.filter(r => r.kind === 'vehicle'))).find(v => v.resource_id === q.resource_id) || {};
+    const c = allTrips().find(x => x.resource_id === q.resource_id && x.status !== 'returned' && overlap(x.start_at, x.end_at, q.start_at, q.end_at));
+    if(c) return { ok:false, error:'CLASH', clash:{ sameCar:true, who:c.who || '', start_at:c.start_at, end_at:c.end_at } };
+    let stops = []; try{ stops = JSON.parse(q.stops || '[]').map(s => ({ place:s.to, project_code:s.project_code })); }catch(e){}
+    const d = DRV[veh.default_driver] || ['', ''];
+    const rec = { record_id:nid('CAR'), resource_id:q.resource_id, status:d[0] ? 'assigned' : 'requested', start_at:q.start_at, end_at:q.end_at, started_at:'', finished_at:'',
+      requester_id:ME, who:MEN, driver_id:d[0], driver:d[1], project_code:q.project_code, title:q.purpose || '', stops, passengers:q.passengers || '', unbooked:false };
+    CARS.push(rec); return { ok:true, record_id:rec.record_id };
+  };
+  MOCK.cancelCarBooking = q => { CANC.add(q.record_id); return { ok:true }; };
+  MOCK.editBooking = q => {
+    const p = {}; ['start_at', 'end_at', 'title', 'resource_id'].forEach(k => { if(q[k]) p[k] = q[k]; });
+    if(q.driver_id){ p.driver_id = q.driver_id; p.driver = names[q.driver_id] || ''; }
+    OVR[q.record_id] = Object.assign({}, OVR[q.record_id], p);
+    const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) Object.assign(RB[i], p);
+    const j = CARS.findIndex(x => x.record_id === q.record_id); if(j >= 0) Object.assign(CARS[j], p);
+    return { ok:true };
+  };
+
+  /* ───────── อุปกรณ์ ───────── */
+  const LOANS = [
+    { record_id:'BRW-0', resource_id:'EQ-1', holder:MEN, mine:true, since:at(-5, 9), due:at(-2, 17), status:'issued' },
+    { record_id:'BRW-1', resource_id:'EQ-3', holder:'กัลยา ม.', mine:false, since:at(-2, 9), due:at(1, 17), status:'issued' },
+    { record_id:'BRW-9', resource_id:'EQ-2', holder:'วราภรณ์ ท.', mine:false, since:at(-3, 10), due:at(0, 17), status:'issued' },
+    { record_id:'BRW-P1', resource_id:'EQ-5', holder:MEN, mine:true, since:at(-6, 9), due:at(-5, 17), status:'returned' }
+  ];
+  const RESV = [
+    { record_id:'BRW-2', resource_id:'EQ-1', start_at:at(3, 8), end_at:at(4, 18), who:'ณัฐพร ส.', mine:false },
+    { record_id:'BRW-3', resource_id:'EQ-2', start_at:at(6, 9), end_at:at(6, 17), who:MEN, mine:true },
+    { record_id:'BRW-4', resource_id:'EQ-1', start_at:at(11, 8), end_at:at(13, 18), who:'สมชาย ก.', mine:false },
+    { record_id:'BRW-5', resource_id:'EQ-3', start_at:at(17, 9), end_at:at(17, 16), who:MEN, mine:true }
+  ];
+  const eqItem = r => {
+    const loan = LOANS.find(l => l.resource_id === r.resource_id && l.status === 'issued');
+    const rv = RESV.filter(x => x.resource_id === r.resource_id && !CANC.has(x.record_id) && ms(x.end_at) > Date.now()).sort((a, b) => ms(a.start_at) - ms(b.start_at));
+    return { resource_id:r.resource_id, name_th:r.name_th, category:r.category || '', storage_location:r.storage_location || '', asset_tag:r.asset_tag || '', brand:r.brand || '', model:r.model || '',
+      serial:r.serial || '', spec:r.spec || '', purchase_year:r.purchase_year || '', note:r.note || '', manual_url:r.manual_url || '',
+      thumb:r.thumb || '', thumb_id:r.thumb_id || '', photo_id:r.photo_id || '', gallery:r.gallery || [],
+      available:!loan, holder:loan ? loan.holder : '', since:loan ? loan.since : '', due:loan ? loan.due : '', loan_id:loan ? loan.record_id : '', mine:!!(loan && loan.mine),
+      my_reservation:'', next_resv:rv[0] ? { start_at:rv[0].start_at, end_at:rv[0].end_at, who:rv[0].who, mine:rv[0].mine } : null,
+      reservations:rv.map(x => ({ record_id:x.record_id, start_at:x.start_at, end_at:x.end_at, who:x.who, mine:x.mine })) };
+  };
+  const eqList = () => RES.filter(r => r.kind === 'equipment' && activeRes(r)).map(eqItem);
+  MOCK.getEquipment = () => ({ ok:true, items:eqList() });
+  MOCK.getItemByTag = q => { const tag = String((q && q.tag) || '').toUpperCase();
+    const r = RES.find(x => x.kind === 'equipment' && String(x.asset_tag || '').toUpperCase() === tag); return r ? { ok:true, item:Object.assign({ kind:'equipment' }, eqItem(r)) } : { ok:false, error:'NOT_FOUND' }; };
+  MOCK.getEquipMonth = () => {
+    const o = cl(call('getEquipMonth', {}));
+    const eq = RES.filter(r => r.kind === 'equipment' && activeRes(r));
+    o.resources = eq.map(r => ({ resource_id:r.resource_id, name_th:r.name_th, asset_tag:r.asset_tag || '' }));
+    const nm = id => (resById(id) || {}).name_th || '', tg = id => (resById(id) || {}).asset_tag || '';
+    o.items = LOANS.filter(l => l.status === 'issued').map(l => ({ record_id:l.record_id, resource_id:l.resource_id, name:nm(l.resource_id), asset_tag:tg(l.resource_id), status:'issued', start_at:l.since, end_at:l.due, who:l.holder, mine:l.mine }))
+      .concat(RESV.filter(x => !CANC.has(x.record_id)).map(x => ({ record_id:x.record_id, resource_id:x.resource_id, name:nm(x.resource_id), asset_tag:tg(x.resource_id), status:'reserved', start_at:x.start_at, end_at:x.end_at, who:x.who, mine:x.mine })));
+    return o;
+  };
+  MOCK.borrowItem = q => {
+    const r = resById(q.resource_id); if(!r) return { ok:false, error:'NOT_FOUND' };
+    if(LOANS.some(l => l.resource_id === q.resource_id && l.status === 'issued')) return { ok:false, error:'BUSY' };
+    LOANS.push({ record_id:nid('BRW'), resource_id:q.resource_id, holder:MEN, mine:true, since:nowIso(), due:new Date(Date.now() + 2 * 86400000).toISOString(), status:'issued' });
+    return { ok:true, record_id:LOANS[LOANS.length - 1].record_id };
+  };
+  MOCK.returnItem = q => { const l = LOANS.find(x => x.record_id === q.record_id); if(!l) return { ok:false, error:'NOT_FOUND' };
+    l.status = 'returned'; l.returned_at = nowIso(); syncToday(); return { ok:true }; };
+  MOCK.reserveItem = q => {
+    const c = RESV.find(x => x.resource_id === q.resource_id && !CANC.has(x.record_id) && overlap(x.start_at, x.end_at, q.start_at, q.end_at))
+      || LOANS.filter(l => l.resource_id === q.resource_id && l.status === 'issued' && overlap(l.since, l.due, q.start_at, q.end_at)).map(l => ({ who:l.holder, start_at:l.since, end_at:l.due }))[0];
+    if(c) return { ok:false, error:'CLASH', clash:{ who:c.who, start_at:c.start_at, end_at:c.end_at } };
+    RESV.push({ record_id:nid('BRW'), resource_id:q.resource_id, start_at:q.start_at, end_at:q.end_at, who:MEN, mine:true, purpose:q.purpose });
+    return { ok:true };
+  };
+  MOCK.cancelReservation = q => { CANC.add(q.record_id); return { ok:true }; };
+
+  /* ───────── พัสดุ ───────── */
+  const mkP = (id, o) => Object.assign({ record_id:id, title:'', tracking_no:'', status:'notified', created_at:nowIso(), thumb_id:'', photo_id:'', recipient_id:ME, location:'เคาน์เตอร์หน้าออฟฟิศ' }, o);
+  const PCL = ORIG.getMyParcels.items.map(x => Object.assign({ recipient_id:ME }, cl(x)));
+  PCL.push(mkP('PCL-260830-007', { recipient_id:'', tracking_no:'TH99887766554', thumb_id:'img-4', photo_id:'img-4', created_at:'2026-08-30T03:20:00Z', status:'unidentified' }));
+  PCL.push(mkP('PCL-260830-008', { recipient_id:'', tracking_no:'', thumb_id:'img-5', photo_id:'img-5', created_at:'2026-08-30T03:22:00Z', status:'unidentified' }));
+  let EXTRA_TODAY = 0, EXTRA_UNCL = 0;
+  MOCK.getMyParcels = () => ({ ok:true, items:PCL.filter(p => p.recipient_id === ME).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map(cl) });
+  MOCK.getUnidentifiedParcels = () => ({ ok:true, items:PCL.filter(p => !p.recipient_id && p.status !== 'claimed').map(cl) });
+  MOCK.logParcel = q => {
+    const id = nid('PCL'), pid = 'photo-' + id;
+    PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.thumb || q.photo;
+    PCL.unshift(mkP(id, { recipient_id:q.recipient_id || '', tracking_no:q.tracking_no || '', location:q.location || '', thumb_id:pid + '-t', photo_id:pid, status:q.recipient_id ? 'notified' : 'unidentified',
+      title:q.recipient_name ? 'พัสดุถึง ' + q.recipient_name : '' }));
+    EXTRA_TODAY++; if(q.recipient_id && q.recipient_id !== ME) EXTRA_UNCL++;
+    syncToday(); return { ok:true, record_id:id };
+  };
+  MOCK.claimParcel = q => { const p = PCL.find(x => x.record_id === q.record_id); if(!p) return { ok:false, error:'NOT_FOUND' };
+    if(!p.recipient_id) p.recipient_id = ME;
+    p.status = 'claimed'; p.closed_at = nowIso(); syncToday(); return { ok:true }; };
+  MOCK.notMyParcel = q => { const p = PCL.find(x => x.record_id === q.record_id); if(p){ p.recipient_id = ''; p.status = 'unidentified'; } syncToday(); return { ok:true }; };
+  MOCK.assignParcel = q => { const p = PCL.find(x => x.record_id === q.record_id); if(!p) return { ok:false, error:'NOT_FOUND' };
+    p.recipient_id = q.recipient_id; p.status = 'notified'; syncToday(); return { ok:true }; };
+  MOCK.getAdminSummary = () => { const s = cl(ORIG.getAdminSummary);
+    s.parcelsToday += EXTRA_TODAY; s.unidentified = PCL.filter(p => !p.recipient_id && p.status !== 'claimed').length;
+    s.unclaimed = 5 + EXTRA_UNCL - PCL.filter(p => p.status === 'claimed' && p.closed_at && p.record_id.indexOf('260826') < 0).length; if(s.unclaimed < 0) s.unclaimed = 0; return s; };
+
+  /* ───────── เรื่องแจ้ง ───────── */
+  const ISTL = { reported:'รอรับเรื่อง', triaged:'รับเรื่องแล้ว', in_progress:'กำลังดำเนินการ', resolved:'ดำเนินการเสร็จแล้ว', closed:'ปิดเรื่อง', sent_to_building:'ส่งต่อฝ่ายอาคาร/กองช่าง' };
+  const ISNEXT = { reported:['triaged', 'in_progress', 'resolved'], triaged:['in_progress', 'resolved'], in_progress:['resolved'], resolved:[], closed:[] };
+  const ISU = [
+    { record_id:'ISU-9', detail:'เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ', dept:'General Administration', category:'General Administration', status:'triaged', urgency:'normal', location:'ชั้น 3 ข้างห้อง Leadership',
+      requester_id:'K-1049', requester_name:'มณฑา ใจดี', assignee_id:ME, assignee_name:MEN, created_at:'2026-11-20T03:10:00Z', mine:true,
+      tl:[{ label:'แจ้งเรื่อง', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' }, { label:'รับเรื่องแล้ว', at:'2026-11-20T04:00:00Z', actor:MEN, note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] },
+    { record_id:'ISU-7', detail:'ขอเอกสารรับรองการทำงาน', dept:'HR', category:'HR', status:'resolved', urgency:'normal', location:'', requester_id:ME, requester_name:MEN,
+      assignee_id:'K-1035', assignee_name:'อารยา พงษ์ไพบูลย์', created_at:'2026-11-10T02:00:00Z', mine:true,
+      tl:[{ label:'แจ้งเรื่อง', at:'2026-11-10T02:00:00Z', actor:MEN, note:'' }, { label:'ดำเนินการเสร็จแล้ว', at:'2026-11-11T07:00:00Z', actor:'อารยา พงษ์ไพบูลย์', note:'ออกเอกสารแล้ว รับได้ที่ HR' }] }
+  ];
+  const isOpen = i => !['resolved', 'closed'].includes(i.status);
+  const isuRow = i => ({ record_id:i.record_id, detail:i.detail, dept:i.dept, category:i.category, status:i.status, status_label:ISTL[i.status] || i.status, urgency:i.urgency,
+    requester_name:i.requester_name, assignee_name:i.assignee_name, created_at:i.created_at, is_open:isOpen(i), thumb_id:i.thumb_id || '', photo_id:i.photo_id || '' });
+  MOCK.getMyIssues = () => ({ ok:true, items:ISU.filter(i => i.mine).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map(isuRow) });
+  MOCK.getIssueQueue = () => ({ ok:true, items:ISU.filter(isOpen).map(isuRow) });
+  MOCK.getIssueDetail = q => { const i = ISU.find(x => x.record_id === (q && q.record_id)); if(!i) return { ok:false, error:'NOT_FOUND' };
+    return { ok:true, canManage:true, next:ISNEXT[i.status] || [], issue:Object.assign(isuRow(i), { location:i.location || '', requester_name:i.requester_name, assignee_id:i.assignee_id || '' }), timeline:cl(i.tl) }; };
+  MOCK.createIssue = q => {
+    const id = nid('ISU'), pid = q.photo ? 'photo-' + id : '';
+    if(pid){ PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.thumb || q.photo; }
+    ISU.unshift({ record_id:id, detail:q.detail, dept:q.department, category:q.department, status:'reported', urgency:q.urgency || 'normal', location:q.location || '',
+      requester_id:ME, requester_name:MEN, assignee_id:'', assignee_name:'', created_at:nowIso(), mine:true, photo_id:pid, thumb_id:pid ? pid + '-t' : '',
+      tl:[{ label:'แจ้งเรื่อง', at:nowIso(), actor:MEN, note:'' }] });
+    return { ok:true, record_id:id };
+  };
+  const stamp = (i, label, note) => i.tl.push({ label, at:nowIso(), actor:MEN, note:note || '' });
+  MOCK.updateIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
+    if(q.take === 'true' || q.take === true){ i.assignee_id = ME; i.assignee_name = MEN; }
+    if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note); }
+    else if(q.take){ stamp(i, ISTL[i.status] || i.status, q.note); }
+    syncToday(); return { ok:true }; };
+  MOCK.forwardIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
+    i.dept = q.department; i.category = q.department; stamp(i, 'ส่งต่อ ' + q.department); return { ok:true }; };
+
+  /* ───────── ประวัติของฉัน (สร้างจากสถานะทั้งหมดข้างบน) ───────── */
+  MOCK.getMyActivity = () => {
+    const out = [];
+    allRoomBookings().filter(x => x.requester_id === ME).forEach(x => out.push({ type:/^ZM/.test(x.resource_id) ? 'zoom' : 'room', record_id:x.record_id, title:x.title, status:x.status || 'booked', start_at:x.start_at, end_at:x.end_at, created_at:x.start_at }));
+    allTrips().filter(x => x.requester_id === ME).forEach(x => out.push({ type:'car', record_id:x.record_id, title:x.title, status:x.status, start_at:x.start_at, end_at:x.end_at, created_at:x.start_at }));
+    LOANS.filter(l => l.mine).forEach(l => out.push({ type:'borrow', record_id:l.record_id, title:(resById(l.resource_id) || {}).name_th || '', status:l.status === 'issued' ? 'issued' : 'returned', created_at:l.since }));
+    RESV.filter(x => x.mine && !CANC.has(x.record_id)).forEach(x => out.push({ type:'borrow', record_id:x.record_id, title:(resById(x.resource_id) || {}).name_th || '', status:'reserved', start_at:x.start_at, end_at:x.end_at, created_at:x.start_at }));
+    PCL.filter(p => p.recipient_id === ME).forEach(p => out.push({ type:'parcel', record_id:p.record_id, title:p.title || 'พัสดุ', status:p.status === 'claimed' ? 'claimed' : 'notified', created_at:p.created_at, is_open:p.status !== 'claimed' }));
+    ISU.filter(i => i.mine).forEach(i => out.push({ type:'issue', record_id:i.record_id, title:i.detail, status:i.status, created_at:i.created_at, is_open:isOpen(i) }));
+    out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return { ok:true, items:out };
+  };
+
+  /* ───────── หน้าแรก: การ์ด "ต้องทำตอนนี้" ตามสถานะจริง ───────── */
+  function syncToday(){
+    const t = MOCK.bootstrap.today; if(!t) return;
+    const keep = [];
+    (t._att0 || (t._att0 = t.attention.slice())).forEach(a => {
+      if(a.kind === 'parcel'){ const p = PCL.find(x => x.record_id === 'PCL-260830-001'); if(p && p.status === 'claimed') return; }
+      if(a.kind === 'loan'){ const l = LOANS.find(x => x.record_id === 'BRW-0'); if(l && l.status === 'returned') return; }
+      if(a.kind === 'ownedIssue'){ const i = ISU.find(x => x.record_id === a.rec); if(i && !isOpen(i)) return; }
+      keep.push(a);
+    });
+    t.attention = keep; t.attentionTotal = keep.length;
+    t.parcels = PCL.filter(p => p.recipient_id === ME && p.status !== 'claimed').length;
+    t.loans = LOANS.filter(l => l.mine && l.status === 'issued').length;
+    t.issues = ISU.filter(i => i.mine && isOpen(i)).length;
+    t.unidentified = PCL.filter(p => !p.recipient_id && p.status !== 'claimed').length;
+  }
+  (MOCK.bootstrap.today.attention || []).forEach(a => { if(a.kind === 'loan'){ a.id = 'BRW-0'; a.rec = 'BRW-0'; } if(a.kind === 'parcel'){ a.rec = 'PCL-260830-001'; a.id = 'PCL-260830-001'; } });
+
+  /* ───────── รูป ───────── */
+  const origPhoto = ORIG.getPhoto, origPhotos = ORIG.getPhotos;
+  MOCK.getPhoto = q => PHOTOS[q && q.file_id] ? { ok:true, data:PHOTOS[q.file_id] } : origPhoto(q);
+  MOCK.getPhotos = q => { const o = {}, rest = [];
+    String((q && q.ids) || '').split(',').filter(Boolean).forEach(id => { if(PHOTOS[id]) o[id] = PHOTOS[id]; else rest.push(id); });
+    const r = rest.length ? origPhotos({ ids:rest.join(',') }) : { photos:{} };
+    return { ok:true, photos:Object.assign({}, r.photos, o) }; };
+
+  /* ───────── ผู้ดูแล: ทรัพยากร ───────── */
+  MOCK.getResourcesAdmin = () => ({ ok:true, drivers:[{ id:'DRV-A1', name:'สมพงษ์ ขับดี' }, { id:'DRV-B2', name:'ประยูร ทางไกล' }],
+    items:RES.map(r => Object.assign({ gallery:[], thumb:'', thumb_id:'', photo_id:'' }, cl(r), r.kind === 'vehicle' ? { driver_name:(DRV[r.default_driver] || ['', ''])[1] } : {})) });
+  MOCK.getLabels = () => ({ ok:true, items:RES.filter(r => (r.kind === 'equipment' || r.kind === 'room') && activeRes(r)).map(r => ({ resource_id:r.resource_id, kind:r.kind, asset_tag:r.asset_tag || '', name_th:r.name_th,
+    category:r.category || '', brand:r.brand || '', model:r.model || '', storage_location:r.storage_location || '', is_active:true })) });
+  MOCK.saveResource = q => {
+    let r = q.resource_id ? resById(q.resource_id) : null;
+    if(!r){
+      const pre = q.kind === 'room' ? 'RM' : q.kind === 'vehicle' ? 'VEH' : q.kind === 'zoom' ? 'ZM' : 'EQ';
+      r = { resource_id:nid(pre), kind:q.kind || 'equipment', is_active:true, gallery:[] };
+      if(r.kind === 'equipment') r.asset_tag = 'KEN-' + pad(RES.filter(x => x.kind === 'equipment').length + 1).padStart(4, '0');
+      RES.push(r);
+    }
+    ['name_th', 'category', 'storage_location', 'note', 'plate', 'color', 'fuel_type', 'co2_per_km', 'brand', 'model', 'serial', 'spec', 'purchase_year'].forEach(k => { if(q[k] !== undefined) r[k] = q[k]; });
+    if(q.capacity !== undefined && q.capacity !== '') r.capacity = Number(q.capacity) || q.capacity;
+    if(q.default_driver !== undefined) r.default_driver = q.default_driver;
+    if(q.is_active === 'false' || q.is_active === false) r.is_active = false; else if(q.is_active === 'true' || q.is_active === true) r.is_active = true;
+    r.gallery = r.gallery || [];
+    if(q.cover_from){ const g = r.gallery.find(x => x.p === q.cover_from);
+      if(g){ r.gallery = r.gallery.filter(x => x !== g); if(r.photo_id) r.gallery.push({ p:r.photo_id, t:r.thumb_id || r.photo_id }); r.photo_id = g.p; r.thumb_id = g.t || g.p; r.thumb = ''; } }
+    if(q.photo_clear){ r.photo_id = ''; r.thumb_id = ''; r.thumb = ''; }
+    if(q.photo){ const pid = nid('ph'); PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.thumb || q.photo; r.photo_id = pid; r.thumb_id = pid + '-t'; r.thumb = q.card || ''; }
+    if(q.gallery_del){ const del = String(q.gallery_del).split(','); r.gallery = r.gallery.filter(g => !del.includes(g.p)); }
+    if(q.gallery_add){ let add = []; try{ add = JSON.parse(q.gallery_add); }catch(e){}
+      add.forEach(a => { if(!a || !a.photo) return; const pid = nid('ph'); PHOTOS[pid] = a.photo; PHOTOS[pid + '-t'] = a.thumb || a.photo; r.gallery.push({ p:pid, t:pid + '-t' }); }); }
+    return { ok:true, resource_id:r.resource_id };
+  };
+
+  /* ───────── ผู้ดูแล: โครงการ ───────── */
+  MOCK.getProjectsAdmin = () => ({ ok:true, items:cl(PRJ) });
+  MOCK.addProject = q => { const code = String(q.code || '').trim().toUpperCase().replace(/\s+/g, '');
+    if(!code) return { ok:false, error:'BAD_CODE' };
+    if(!PRJ.some(p => p.project_code === code)) PRJ.push({ project_code:code, name_th:q.name || '', type:'Core', trips:0, is_active:true, pm_id:'', pm_name:'', member_ids:[], member_names:[] });
+    return { ok:true, code, name:q.name || '' }; };
+  MOCK.saveProject = q => {
+    const code = String(q.project_code || '').trim(), orig = q.orig || '';
+    let p = PRJ.find(x => x.project_code === (orig || code));
+    if(!p){ p = { project_code:code, trips:0, member_ids:[], member_names:[] }; PRJ.push(p); }
+    else if(orig && orig !== code){ if(p.trips > 0) return { ok:false, error:'CODE_LOCKED' }; p.project_code = code; }
+    p.name_th = q.name_th || ''; p.type = q.type || p.type || 'Core';
+    p.pm_id = q.pm_id || ''; p.pm_name = names[q.pm_id] || '';
+    p.member_ids = String(q.member_ids || '').split(',').filter(Boolean); p.member_names = p.member_ids.map(id => names[id] || id);
+    if(q.is_active !== undefined) p.is_active = !(q.is_active === 'false' || q.is_active === false);
+    return { ok:true }; };
+
+  /* ───────── ผู้ดูแล: ลิงก์ระบบอื่น ───────── */
+  const LK = cl(ORIG.getLinksAdmin.items);
+  ORIG.getLinks.items.forEach(x => { if(!LK.some(l => l.link_id === x.link_id)) LK.push(Object.assign({ roles:'', sort_order:50, is_active:true }, cl(x))); });
+  LK.forEach(l => { const pub = ORIG.getLinks.items.find(x => x.link_id === l.link_id); if(pub) Object.assign(l, { title_en:pub.title_en, note_th:pub.note_th }); });
+  MOCK.getLinksAdmin = () => ({ ok:true, items:cl(LK).sort((a, b) => Number(a.sort_order) - Number(b.sort_order)) });
+  MOCK.getLinks = () => ({ ok:true, items:cl(LK).filter(l => l.is_active !== false).sort((a, b) => Number(a.sort_order) - Number(b.sort_order)) });
+  MOCK.saveLink = q => {
+    if(!/^https:\/\/\S+$/i.test(String(q.url || ''))) return { ok:false, error:'BAD_URL' };
+    let l = q.link_id ? LK.find(x => x.link_id === q.link_id) : null;
+    if(!l){ l = { link_id:nid('LNK') }; LK.push(l); }
+    Object.assign(l, { title_th:q.title_th, title_en:q.title_en || '', url:q.url, note_th:q.note_th || '', category:q.category || '', icon:q.icon || 'link', roles:q.roles || '',
+      sort_order:Number(q.sort_order) || 50, is_active:!(q.is_active === false || q.is_active === 'false') });
+    return { ok:true }; };
+  MOCK.deleteLink = q => { const i = LK.findIndex(x => x.link_id === q.link_id); if(i >= 0) LK.splice(i, 1); return { ok:true }; };
+
+  /* ───────── ผู้ดูแล: ข่าวสาร ───────── */
+  const ANN = [];
+  const addAnn = q => {
+    const id = nid('N'), ids = [];
+    try{ JSON.parse(q.images || '[]').forEach((im, n) => { const pid = id + '-i' + n; PHOTOS[pid] = im; ids.push(pid); }); }catch(e){}
+    const a = { id, title_th:q.title_th, title_en:q.title_en || '', body_th:q.body_th || '', body_en:q.body_en || '', at:nowIso(),
+      tags:String(q.tags || '').split(',').map(x => x.trim()).filter(Boolean), image_ids:ids, expired:false, author:MEN,
+      cta_label:q.cta_label || '', cta_url:q.cta_url || '', due_at:q.due_at || '' };
+    ANN.unshift(a);
+    MOCK.bootstrap.announcements.unshift({ id, title:a.title_th, at:a.at, tags:a.tags });
+    return a;
+  };
+  MOCK.addAnnouncement = q => { addAnn(q); return { ok:true, images:0 }; };
+  const origPublish = ORIG.publishNews;
+  MOCK.publishNews = q => { const r = origPublish(q); if(r && r.ok !== false) addAnn(q); return r; };
+  MOCK.getAnnouncements = () => { const b = cl(ORIG.getAnnouncements); b.items = cl(ANN).concat(b.items || []); return b; };
+
+  /* ปฏิทินอื่นที่อ้างถึงรหัสการจอง (หน้าแรก "สัปดาห์นี้") ให้ตรงกับสถานะ */
+  syncToday();
+})();
+
 /* ── "ดูเป็นพนักงาน" (ผู้ดูแลลองใช้แอปในมุมพนักงานทั่วไป) ─────────────────────
    สลับธงสิทธิ์ฝั่งหน้าจอเป็นพนักงาน → เมนู/ปุ่มแอดมินหายไปเหมือนที่พนักงานเห็นจริง
    + ตัดคำขอที่เป็นของผู้ดูแลทิ้ง และลบธง can* ออกจากคำตอบของเซิร์ฟเวอร์ (เช่น canDeclare ของหน้าเหตุฉุกเฉิน)
