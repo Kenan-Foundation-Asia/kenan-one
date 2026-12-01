@@ -1684,6 +1684,14 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .qa-l{ font-size:var(--fs-meta); font-weight:600; color:var(--ink-2); text-align:center;
   line-height:1.35 }
 /* ทางลัดมีสีตามบริการ ชุดเดียวกับหน้าบริการ: ห้อง เขียว, รถ ส้ม, อุปกรณ์ ม่วง, ที่เหลือ น้ำเงิน */
+.gstrip{ display:flex; gap:8px; overflow-x:auto; margin:-4px 0 12px; padding-bottom:4px }
+.gstrip button{ flex:0 0 auto; width:62px; height:62px; border-radius:10px; overflow:hidden; border:2px solid var(--line); padding:0; background:var(--surface); cursor:pointer }
+.gstrip button.on{ border-color:var(--brand) }
+.gstrip img{ width:100%; height:100%; object-fit:cover; display:block }
+.gedit{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px }
+.gedit .gi{ position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; border:1.5px solid var(--line); background:var(--surface) }
+.gedit .gi img{ width:100%; height:100%; object-fit:cover; display:block }
+.gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .dfmt{ position:relative; display:block } .dfmt[hidden]{ display:none }
 .dfmt > input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0 }
 .dfmt-v{ display:block; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface);
@@ -10230,8 +10238,8 @@ ROUTES.activity = async () => {
     open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
-    expired: [th ? 'เลยเวลาแล้ว ไม่ได้ใช้' : 'Passed, not used', 'done'],
-    nodriver:[th ? 'ไม่มีคนขับรับ เลยเวลาแล้ว' : 'No driver, time passed', 'done'],
+    expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
     done:    [th ? 'จบแล้ว' : 'Done', 'done']
   };
   const ACT_IC = { parcel:[IC.box, '#EEF3FF', 'var(--primary)'], car:[IC.wheel, '#FDF0DE', '#A85A00'],
@@ -10239,6 +10247,15 @@ ROUTES.activity = async () => {
     borrow:[IC.laptop, '#EFEAFB', '#6240B8'], ticket:[IC.qmark, '#EEF3FF', 'var(--primary)'], issue:[IC.qmark, '#EEF3FF', 'var(--primary)'] };
   const when = r => (r.start_at && r.end_at)
     ? fmtDate(r.start_at) + '-' + hhmm(r.end_at) : fmtDate(r.created_at);
+  /* ห้องประชุมไม่มีการเช็กอิน เราจึงไม่รู้ว่ามีคนใช้จริงไหม บอกแค่ "ผ่านไปแล้ว"
+     รถมีบันทึกออกรถ/กลับ จึงบอกได้ว่าไม่มีบันทึกการเดินทาง; ของยืมบอกได้ว่าไม่ได้รับของ */
+  const pastNote = (r, s) => {
+    if(s === 'nodriver') return th ? 'ไม่มีคนขับรับงาน' : 'no driver took the job';
+    if(s !== 'expired') return '';
+    if(r.type === 'car') return th ? 'ไม่มีบันทึกการเดินทาง' : 'no trip recorded';
+    if(r.type === 'borrow') return th ? 'ไม่ได้รับของ' : 'item not collected';
+    return '';
+  };
   /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
   const ACT_GO = { parcel:'my-parcels', borrow:'equipment', car:'cars', ticket:'issues', issue:'issues', room:'rooms', zoom:'zoom' };
   const row = r => { const s = actState(r), ic = ACT_IC[r.type] || ACT_IC.parcel; return `
@@ -10246,7 +10263,7 @@ ROUTES.activity = async () => {
       <div class="thumb" style="background:${ic[1]};color:${ic[2]}">${ic[0]}</div>
       <div class="body">
         <div class="t">${esc(r.title || label(r.type))}</div>
-        <div class="s">${esc(label(r.type))}, ${esc(when(r))}</div>
+        <div class="s">${esc([label(r.type), when(r), pastNote(r, s)].filter(Boolean).join(', '))}</div>
       </div>
       <span class="pill ${PILL[s][1]}"${(s === 'expired' || s === 'nodriver') ? ' style="background:var(--neutral);color:var(--ink-3)"' : ''}>${esc(PILL[s][0])}</span>
       <span class="go">${IC.chev}</span>
@@ -11177,6 +11194,9 @@ function itemSheet(i){
       letter-spacing:.06em;color:var(--ink-3);margin:-10px 0 12px">${esc(t('eqTag'))} ${esc(i.asset_tag)}</div>` : ''}
     ${i.spec ? `<div class="fhint" style="margin:-6px 0 12px">${esc(i.spec)}</div>` : ''}
     ${i.photo_id || i.thumb_id ? `<img class="sheet-photo" id="isp" alt="">` : ''}
+    ${(i.gallery || []).length && (i.photo_id || i.thumb_id) ? `<div class="gstrip" id="gstrip">
+      <button type="button" class="on" data-p="${esc(i.photo_id || i.thumb_id)}">${i.thumb ? `<img src="${i.thumb}" alt="">` : ''}</button>
+      ${i.gallery.map(g => `<button type="button" data-p="${esc(g.p)}"><img data-ph="${esc(g.t || g.p)}" alt=""></button>`).join('')}</div>` : ''}
     ${!i.available ? `<div class="note warn">📷<div><b>${esc(t('eqBy')(i.holder))}</b><br>
       ${esc(t('eqSince')(fmtDate(i.since)))}</div></div>` : ''}
     ${i.reservations?.length ? `<div class="section-title" style="margin-top:12px">${esc(t('eqUpcoming'))}</div>
@@ -11195,6 +11215,13 @@ function itemSheet(i){
          <button class="btn soft" id="rsv">${esc(t('eqReserve'))}</button>`}
     <button class="btn ghost" id="ix">${esc(t('close'))}</button>`);
   if($('#isp')) loadPhoto(i.photo_id || i.thumb_id, $('#isp'));
+  if($('#gstrip')){
+    paintPhotos($('#gstrip'));
+    document.querySelectorAll('#gstrip button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#gstrip button').forEach(x => x.classList.toggle('on', x === b));
+      loadPhoto(b.dataset.p, $('#isp'));
+    });
+  }
   $('#ix').onclick = closeSheet;
   if($('#now')) $('#now').onclick = () => { closeSheet(); setTimeout(() => borrowSheet(i), 220); };
   if($('#ret')) $('#ret').onclick = () => { closeSheet(); setTimeout(() => returnSheet(i), 220); };
@@ -11953,12 +11980,36 @@ ROUTES['admin-res'] = async () => {
         <p class="why">${esc(t('admResPhotoWhy'))}</p></div>
       ${photoField('rph', t('admResPhoto'), it?.thumb || null,
         { optional:true, max:'260px', prompt:t('admResPhoto') })}
+      <div class="fsec"><h4>${S.lang === 'th' ? 'รูปเพิ่มเติม' : 'More photos'}</h4>
+        <p class="why">${S.lang === 'th' ? 'ของชิ้นเดียวใส่ได้หลายรูป เช่น รูปกล่อง ป้ายสเปค หรือมุมอื่น (เลือกได้ทีละหลายรูป) รูปด้านบนคือรูปปกที่ขึ้นในรายการ' : 'One item can have several photos, e.g. the box, the spec label or other angles. The photo above is the cover shown in lists.'}</p></div>
+      <div class="gedit" id="gEdit"></div>
+      <label class="btn soft" style="display:block;text-align:center;cursor:pointer"><input type="file" id="gFile" accept="image/*" multiple hidden>${S.lang === 'th' ? '+ เพิ่มรูป' : '+ Add photos'}</label>
 
       <button class="btn primary" id="rsv2">${esc(t('admResSave'))}</button>
       ${it ? `<button class="btn ghost" id="rtog">${esc(it.is_active ? t('admResOff') : t('admResOn'))}</button>` : ''}
       <button class="btn ghost" id="rx3">${esc(t('cancel'))}</button>`, { wide:true });
 
     const img = { v:null }; wirePhoto('rph', img);
+    /* รูปเพิ่มเติม: ของเดิมลบได้ ของใหม่เพิ่มได้ทีละหลายรูป (ส่งตอนกดบันทึก) */
+    const gDel = new Set(), gAdd = [];
+    const paintG = () => {
+      const old = (it?.gallery || []).filter(g => !gDel.has(g.p));
+      $x('#gEdit').innerHTML =
+        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button></div>`).join('') +
+        gAdd.map((a, n) => `<div class="gi"><img src="${a.thumb}" alt=""><button type="button" data-rm="${n}" aria-label="x">✕</button></div>`).join('');
+      paintPhotos($('#gEdit'));
+      document.querySelectorAll('#gEdit [data-del]').forEach(b => b.onclick = () => { gDel.add(b.dataset.del); paintG(); });
+      document.querySelectorAll('#gEdit [data-rm]').forEach(b => b.onclick = () => { gAdd.splice(Number(b.dataset.rm), 1); paintG(); });
+    };
+    paintG();
+    $('#gFile').onchange = async e => {
+      const files = [...e.target.files];
+      for(const f of files){
+        if(gAdd.length >= 6){ toast(S.lang === 'th' ? 'เพิ่มได้ครั้งละไม่เกิน 6 รูป' : 'Up to 6 photos at a time', 'bad'); break; }
+        try{ const im = await shrink2(f); gAdd.push({ photo:im.full, thumb:im.thumb }); }catch(err){}
+      }
+      e.target.value = ''; paintG();
+    };
     const ai  = { v:null };
     wirePhoto('rai', ai, () => { $('#aiGo').disabled = false; $x('#aiMsg').textContent = ''; });
 
@@ -12015,7 +12066,9 @@ ROUTES['admin-res'] = async () => {
           brand:$('#rbrand')?.value.trim() ?? '', model:$('#rmodel')?.value.trim() ?? '',
           serial:$('#rser')?.value.trim() ?? '', spec:$('#rspec')?.value.trim() ?? '',
           purchase_year:$('#ryear')?.value.trim() ?? '',
-          photo:img.v?.full || '', thumb:img.v?.thumb || '', card:img.v?.card || ''
+          photo:img.v?.full || '', thumb:img.v?.thumb || '', card:img.v?.card || '',
+          gallery_add: gAdd.length ? JSON.stringify(gAdd.map(a => ({ photo:a.photo, thumb:a.thumb }))) : '',
+          gallery_del: [...gDel].join(',')
         }, extra || {}), 'POST');
         closeSheet(); clearCache(); toast(t('admResSaved'),'ok'); go('admin-res', {}, true);
       }catch(e){ toast(t('netErr'),'bad'); b.disabled = false; }
