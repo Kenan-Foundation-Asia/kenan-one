@@ -10221,7 +10221,7 @@ ROUTES.activity = async () => {
     if(st === 'in_use' || st === 'issued') return 'live';
     if(BOOK_ST.includes(st)){
       const past = !isNaN(end) && end < Date.now();
-      if(past && r.type === 'car' && st === 'requested') return 'nodriver';   // ไม่มีคนขับรับจนเลยเวลา
+      if(past && r.type === 'car' && st === 'requested' && r.drv_veh === true) return 'nodriver';   // รถที่มีคนขับประจำ แต่ไม่มีใครรับงานจนเลยเวลา
       return past ? 'expired' : 'upcoming';
     }
     return r.is_open ? 'open' : 'done';
