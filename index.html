@@ -10308,10 +10308,10 @@ const ISSUE_DEPTS = () => [
    จึงแปลจากรหัสสถานะในแอปเอง ไม่รู้จักรหัสค่อยใช้ป้ายจากเซิร์ฟเวอร์ */
 const ISSUE_ST = {
   th:{ reported:'รอรับเรื่อง', triaged:'รับเรื่องแล้ว', in_progress:'กำลังดำเนินการ',
-       sent_to_building:'ส่งต่อฝ่ายอาคาร/กองช่าง (GA)', resolved:'ดำเนินการเสร็จแล้ว',
+       sent_to_building:'ส่งต่อฝ่ายอาคาร/กองช่าง', resolved:'ดำเนินการเสร็จแล้ว',
        closed:'ปิดเรื่อง', forwarded:'ส่งต่อแผนกอื่น' },
   en:{ reported:'Waiting to be picked up', triaged:'Received', in_progress:'In progress',
-       sent_to_building:'Passed to building/maintenance team (GA)', resolved:'Done',
+       sent_to_building:'Passed to building/maintenance team', resolved:'Done',
        closed:'Closed', forwarded:'Passed to another team' }
 };
 const issueStLabel = (s, fallback) => (ISSUE_ST[S.lang] || ISSUE_ST.th)[s] || fallback || s || '';
