@@ -2659,7 +2659,7 @@ const T = {
     fbNamedSub:'สามารถส่งข้อความโดยไม่ระบุชื่อได้',
     fbSend:'ส่งข้อความ', fbNeed:'ยังไม่ได้พิมพ์อะไรเลย',
     fbSent:'ขอบคุณสำหรับข้อเสนอแนะครับ',
-    fbRead:'อ่านข้อความที่ส่งเข้ามา', fbAnon:'ไม่ระบุชื่อ',
+    fbRead:'อ่านข้อความแจ้งปัญหา/ข้อเสนอแนะ', fbAnon:'ไม่ระบุชื่อ',
     fbNone:'ยังไม่มีใครส่งข้อความเข้ามา', fbNoneBody:'ข้อความจากหน้าเกี่ยวกับ ' + APP_NAME + ' จะมาโผล่ที่นี่',
 
     msgTitle:'ข้อความแจ้งเตือน',
@@ -2956,7 +2956,7 @@ const T = {
     dashLead:'หัวหน้า', dashNoLead:'ยังไม่มีหัวหน้า', dashUpdated:'อัปเดตล่าสุด', dashAuto:'รีเฟรชเองทุก 20 วินาที',
     dashRefresh:'รีเฟรชตอนนี้', dashToBoard:'ไปกระดานดำเนินการ', dashViewOnly:'',
     dashNoAccess:'หน้านี้สำหรับผู้บริหารและทีมตอบสนอง',
-    vsBtn:'ดูเป็นพนักงาน', vsBtnSub:'ลองใช้แอปเหมือนพนักงานทั่วไป เห็นเมนูและปุ่มเท่าที่เขาเห็นจริง',
+    vsBtn:'ดูมุมมองพนักงาน', vsBtnSub:'ลองใช้แอปเหมือนพนักงานทั่วไป เห็นเมนูและปุ่มเท่าที่เขาเห็นจริง',
     vsPill:'กำลังดูในมุมพนักงาน', vsBack:'กลับมุมของฉัน',
     vsNote:'จำลองเฉพาะหน้าจอ สิทธิ์จริงยังตรวจที่เซิร์ฟเวอร์ตามบัญชีของคุณ',
     roleExec:'ผู้บริหาร (ดูอย่างเดียว)', roleExecSub:'ดูแดชบอร์ดความปลอดภัยแบบเรียลไทม์ ไม่แก้ไขอะไร ไม่เห็นรูป/เสียง/ข้อความของผู้ขอความช่วยเหลือ',
@@ -3117,7 +3117,7 @@ const T = {
 
     dirAdmins:'ผู้ดูแลระบบ (ติดต่อได้เมื่อมีปัญหา)',
     dirCall:'โทร', dirMail:'ส่งอีเมล', dirCopy:'คัดลอกเบอร์', dirCopied:'คัดลอกแล้ว',
-    isuNew:'แจ้งเรื่อง / สอบถาม', isuMine:'เรื่องที่ฉันแจ้ง', isuQueue:'คิวที่ต้องจัดการ',
+    isuNew:'แจ้งเรื่อง / สอบถาม', isuMine:'เรื่องที่ฉันแจ้ง', isuQueue:'เรื่องที่ต้องจัดการ',
     isuCat:'เรื่องอะไร', isuDetail:'รายละเอียด',
     isuDetailPh:'เล่าให้ละเอียดหน่อยว่าเกิดอะไรขึ้น',
     isuWhere:'อยู่ตรงไหน', isuWherePh:'เช่น ห้องประชุม Frank Kenan',
@@ -3662,7 +3662,7 @@ const T = {
     fbNamedSub:'You can submit feedback anonymously.',
     fbSend:'Submit feedback', fbNeed:'Nothing typed yet',
     fbSent:'Thanks for your feedback!',
-    fbRead:'Read incoming messages', fbAnon:'Anonymous',
+    fbRead:'Read problem reports & suggestions', fbAnon:'Anonymous',
     fbNone:'No messages yet', fbNoneBody:'Messages sent from the About page will appear here',
 
     msgTitle:'Notification messages',
@@ -4120,7 +4120,7 @@ const T = {
 
     dirAdmins:'System admins (contact for problems)',
     dirCall:'Call', dirMail:'Email', dirCopy:'Copy number', dirCopied:'Copied',
-    isuNew:'Report an issue', isuMine:'My reports', isuQueue:'Queue',
+    isuNew:'Report an issue', isuMine:'My reports', isuQueue:'Issues to handle',
     isuCat:'What is it about', isuDetail:'Details',
     isuDetailPh:'Tell us what happened, in as much detail as you can',
     isuWhere:'Where is it', isuWherePh:'e.g. Frank Kenan meeting room',
@@ -9782,9 +9782,7 @@ ROUTES.admin = async () => {
         : `<b>${esc(t('admQuota'))}</b><br>${esc(t('admQuotaUnknown'))}
            <button class="mini" id="rc" style="margin-top:7px">${esc(t('admQuotaCount'))}</button>`}
       </div></div>
-    ${S.isAdmin ? `<div style="margin-top:12px">
-      <a class="btn ghost" href="${esc(s.sheetUrl || '#')}" target="_blank"
-         style="display:flex;text-decoration:none">${esc(t('admOpenSheet'))}</a></div>` : ''}`;
+    `;
 
   if($('#rc')) $('#rc').onclick = async () => {
     const b = $('#rc'); b.disabled = true; b.textContent = t('loading');
@@ -11269,12 +11267,13 @@ function itemSheet(i){
       : `${i.available ? `<button class="btn primary" id="now">${esc(t('eqBorrowNow'))}</button>` : ''}
          <button class="btn soft" id="rsv">${esc(t('eqReserve'))}</button>`}
     <button class="btn ghost" id="ix">${esc(t('close'))}</button>`);
-  if($('#isp')) loadPhoto(i.photo_id || i.thumb_id, $('#isp'));
+  let curP = i.photo_id || i.thumb_id;
+  if($('#isp')){ loadPhoto(curP, $('#isp')); $('#isp').style.cursor = 'zoom-in'; $('#isp').onclick = () => openPhoto(curP, i.name_th); }
   if($('#gstrip')){
     paintPhotos($('#gstrip'));
     document.querySelectorAll('#gstrip button').forEach(b => b.onclick = () => {
       document.querySelectorAll('#gstrip button').forEach(x => x.classList.toggle('on', x === b));
-      loadPhoto(b.dataset.p, $('#isp'));
+      curP = b.dataset.p; loadPhoto(curP, $('#isp'));
     });
   }
   $('#ix').onclick = closeSheet;
@@ -11306,8 +11305,8 @@ async function getProjectList(){
 }
 const projSelect = (id, list) => `<div class="field"><label>${esc(S.lang === 'th'
     ? 'โครงการที่นำไปใช้ (ถ้ามี)' : 'Project it is used for (if any)')}</label>
-  <select id="${id}" data-padd="1"><option value="">${esc(t('carProjectPh'))}</option>${list.map(p =>
-    `<option value="${esc(p.code)}">${esc(p.code)}, ${esc(p.name)}</option>`).join('')}<option value="__new">${esc(S.lang === 'th' ? '+ เพิ่มโครงการใหม่ (พิมพ์เอง)' : '+ Add a new project (type it)')}</option></select></div>`;
+  <select id="${id}" data-padd="1"><option value="">${esc(t('carProjectPh'))}</option><option value="__new">${esc(S.lang === 'th' ? '+ เพิ่มโครงการใหม่ (พิมพ์เอง)' : '+ Add a new project (type it)')}</option>${list.map(p =>
+    `<option value="${esc(p.code)}">${esc(p.code)}, ${esc(p.name)}</option>`).join('')}</select></div>`;
 /* เพิ่มโครงการเอง: เลือก "+ เพิ่มโครงการใหม่" แล้วกรอกรหัสกับชื่อ บันทึกแล้วทุกคนเลือกใช้ได้ */
 async function saveNewProject(code, name){
   const r = await apiRetry('addProject', { code, name }, 'POST');
@@ -12082,10 +12081,11 @@ ROUTES['admin-res'] = async () => {
     const paintG = () => {
       const old = (it?.gallery || []).filter(g => !gDel.has(g.p));
       $x('#gEdit').innerHTML =
-        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" class="gcv" data-cov="${esc(g.p)}" aria-label="cover" title="${S.lang === 'th' ? 'ตั้งเป็นรูปปก' : 'Set as cover'}">★</button><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button>${kind === 'equipment' ? `<button type="button" class="gai" data-ai="${esc(g.p)}" aria-label="AI">AI</button>` : ''}</div>`).join('') +
+        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" data-pid="${esc(g.p)}" style="cursor:zoom-in" alt=""><button type="button" class="gcv" data-cov="${esc(g.p)}" aria-label="cover" title="${S.lang === 'th' ? 'ตั้งเป็นรูปปก' : 'Set as cover'}">★</button><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button>${kind === 'equipment' ? `<button type="button" class="gai" data-ai="${esc(g.p)}" aria-label="AI">AI</button>` : ''}</div>`).join('') +
         gAdd.map((a, n) => `<div class="gi"><img src="${a.thumb}" alt=""><button type="button" data-rm="${n}" aria-label="x">✕</button></div>`).join('');
       paintPhotos($('#gEdit'));
       document.querySelectorAll('#gEdit [data-del]').forEach(b => b.onclick = () => { gDel.add(b.dataset.del); paintG(); });
+      document.querySelectorAll('#gEdit img[data-pid]').forEach(im => im.onclick = () => openPhoto(im.dataset.pid, ''));
       document.querySelectorAll('#gEdit [data-cov]').forEach(b => b.onclick = () => {
         coverFrom = b.dataset.cov; clearCover = false; img.v = null;
         const bx = document.getElementById('rphs'); bx.innerHTML = '<img id="rphNew" alt="">';
@@ -12927,7 +12927,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
   const projOf = c => r.projects.find(p => p.code === c);
   async function chooseProject(cur){
     const NEWP = { code:'__new', name:(S.lang === 'th' ? '+ เพิ่มโครงการใหม่ (พิมพ์เอง)' : '+ Add a new project (type it)') };
-    const pk = await pickFromList({ title:t('carProject'), items:[...r.projects, NEWP],
+    const pk = await pickFromList({ title:t('carProject'), items:[NEWP, ...r.projects],
       label:p => p.code === '__new' ? p.name : p.code, sub:p => p.code === '__new' ? '' : (p.name || ''), current:cur,
       search:t('carProjSearch') });
     if(pk && pk.code === '__new'){
