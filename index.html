@@ -1691,6 +1691,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px }
 .gedit .gi{ position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; border:1.5px solid var(--line); background:var(--surface) }
 .gedit .gi img{ width:100%; height:100%; object-fit:cover; display:block }
+.gedit .gi .gai{ top:auto; bottom:3px; right:3px; width:auto; height:20px; border-radius:10px; padding:0 7px; font-size:11px; font-weight:800; background:var(--brand) }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .dfmt{ position:relative; display:block } .dfmt[hidden]{ display:none }
 .dfmt > input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0 }
@@ -2150,7 +2151,7 @@ const START_AT = (function(){
             'alert-board','issue-queue',
             'rooms','room-new','equipment','admin-res',
             'cars','car-new','driver','admin-proj','admin-drv','admin-staff','zoom',
-            'item','labels','driver-portal','driver-me','driver-report','driver-pair',
+            'item','room-qr','labels','driver-portal','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
             'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft'].includes(g) ? g : null;
@@ -10227,6 +10228,7 @@ ROUTES.activity = async () => {
     const st = String(r.status || ''), end = r.end_at ? Date.parse(r.end_at) : NaN;
     if(['returned', 'closed', 'claimed', 'cancelled', 'resolved', 'rejected', 'declined'].includes(st)) return 'done';
     if(st === 'in_use' || st === 'issued') return 'live';
+    if(st === 'checked_in') return (!isNaN(end) && end < Date.now()) ? 'used' : 'live';
     if(BOOK_ST.includes(st)){
       const past = !isNaN(end) && end < Date.now();
       if(past && r.type === 'car' && st === 'requested' && r.drv_veh === true) return 'nodriver';   // รถที่มีคนขับประจำ แต่ไม่มีใครรับงานจนเลยเวลา
@@ -10240,6 +10242,7 @@ ROUTES.activity = async () => {
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
     expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
     nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
     done:    [th ? 'จบแล้ว' : 'Done', 'done']
   };
   const ACT_IC = { parcel:[IC.box, '#EEF3FF', 'var(--primary)'], car:[IC.wheel, '#FDF0DE', '#A85A00'],
@@ -10970,6 +10973,52 @@ ROUTES.rooms = async (params = {}) => {
   paintPhotos($('#rooms'));
   document.querySelectorAll('#rooms .rcard').forEach(b =>
     b.onclick = () => go('room-new', { date:sel, room:b.dataset.r, kind }));
+};
+
+ROUTES['room-qr'] = async ({ tag } = {}) => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'ห้องประชุม' : 'Meeting room');
+  $x('#main').innerHTML = `<div class="view">${skeleton(3)}</div>`;
+  const day = dayKey(new Date());
+  let r = null;
+  try{ r = await apiRetry('getRoomDay', { date:day, kind:'room' }, 'GET'); }catch(e){}
+  const rm = (r?.rooms || []).find(x => String(x.resource_id) === String(tag));
+  if(!rm){ $x('#main').innerHTML = `<div class="view">${emptyState(IC.info, th ? 'ไม่พบห้องนี้' : 'Room not found', th ? 'ห้องนี้อาจถูกปิดใช้งานแล้ว' : 'This room may have been closed')}</div>`; return; }
+  const now = Date.now(), me = String(S.me?.kenan_user_id || '');
+  const bk = (r.bookings || []).filter(b => String(b.resource_id) === String(tag))
+    .sort((a, b) => String(a.start_at).localeCompare(String(b.start_at)));
+  const cur = bk.find(b => Date.parse(b.start_at) <= now && now < Date.parse(b.end_at));
+  const nxt = bk.find(b => Date.parse(b.start_at) > now);
+  const mineSoon = bk.find(b => String(b.requester_id) === me && Date.parse(b.start_at) - now <= 15 * 60000 && now < Date.parse(b.end_at));
+  const canIn = mineSoon && mineSoon.status !== 'checked_in';
+  const head = cur ? (th ? 'ไม่ว่าง' : 'In use') : (th ? 'ว่างอยู่ตอนนี้' : 'Free now');
+  const sub = cur
+    ? [cur.title || '-', cur.who, (th ? 'ถึง ' : 'until ') + hhmm(cur.end_at), cur.status === 'checked_in' ? (th ? 'เช็กอินแล้ว' : 'checked in') : ''].filter(Boolean).join(', ')
+    : (nxt ? (th ? 'ว่างถึง ' : 'free until ') + hhmm(nxt.start_at) : (th ? 'ว่างตลอดวันนี้' : 'free all day'));
+  $x('#main').innerHTML = `<div class="view obj">
+    ${phImg(rm, 'obj-ph') || ''}
+    <h2>${esc(rm.name_th)}</h2>
+    <div class="obj-sub">${esc([rm.capacity ? t('rmSeats')(rm.capacity) : '', rm.note].filter(Boolean).join(', '))}</div>
+    <div class="obj-st ${cur ? 'busy' : 'free'}"><span class="obj-ic" aria-hidden="true">${cur ? IC.cal : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 7"/></svg>'}</span>
+      <div style="min-width:0"><b>${esc(head)}</b><span>${esc(sub)}</span></div></div>
+    <div class="obj-act">
+      ${canIn ? `<button class="btn primary" id="rqIn">${esc(th ? 'เช็กอิน (ฉันใช้ห้องนี้)' : 'Check in (I am using this room)')}</button>` : ''}
+      ${!cur ? `<button class="btn ${canIn ? 'soft' : 'primary'}" id="rqBook">${esc(th ? 'จองห้องนี้ตอนนี้' : 'Book this room now')}</button>` : ''}
+    </div>
+    ${nxt && cur ? `<div class="note info" style="margin-top:13px">${IC.cal}<div>${esc((th ? 'ถัดไป ' : 'Next ') + hhmm(nxt.start_at) + ', ' + (nxt.title || '-') + (nxt.who ? ', ' + nxt.who : ''))}</div></div>` : ''}
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="rqDay">${esc(th ? 'ตารางห้องวันนี้' : "Today's schedule")}</button>
+  </div>`;
+  if($('#rqBook')) $('#rqBook').onclick = () => go('room-new', { date:day, room:tag });
+  if($('#rqDay')) $('#rqDay').onclick = () => go('rooms', { date:day });
+  if($('#rqIn')) $('#rqIn').onclick = async () => {
+    $('#rqIn').disabled = true;
+    try{
+      const x = await apiRetry('checkInRoom', { record_id:mineSoon.record_id }, 'POST');
+      if(x?.ok === false) throw x;
+      toast(th ? 'เช็กอินแล้ว ขอบคุณครับ' : 'Checked in, thank you', 'ok'); go('room-qr', { tag }, true);
+    }catch(e){ toast(th ? 'เช็กอินไม่ได้ (ต้องเป็นผู้จอง และอยู่ในช่วงเวลาจอง)' : 'Cannot check in (booker only, during the booked time)', 'bad'); $('#rqIn').disabled = false; }
+  };
 };
 
 ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
@@ -11910,6 +11959,14 @@ ROUTES['admin-res'] = async () => {
           <option value="room">${esc(t('admResRoom'))}</option>
           <option value="vehicle">${esc(t('admResCar'))}</option>
           <option value="zoom">${esc(t('admResZoom'))}</option></select></div>`}
+      <div id="aiBlk" ${kind === 'equipment' ? '' : 'hidden'}>
+        <div class="fsec"><h4>${S.lang === 'th' ? 'ขั้นแรก: ถ่ายป้ายสเปคของอุปกรณ์' : 'Step 1: photograph the spec label'}</h4>
+          <p class="why">${S.lang === 'th' ? 'ถ่ายหรือเลือกรูปป้ายสเปค (ด้านหลังเครื่อง หรือกล่อง) ระบบจะอ่านยี่ห้อ รุ่น เลขซีเรียล และสเปคมาเติมให้ทันที คุณแค่ตรวจ และรูปนี้จะถูกเก็บเป็นรูปเพิ่มเติมของอุปกรณ์ด้วย' : 'Take or pick a photo of the spec label (back of the device or the box). The brand, model, serial and specs are filled in for you to check, and the photo is kept with the item.'}</p></div>
+        ${photoField('rai', t('admResAi'), null,
+          { optional:true, ratio:'4/3', max:'260px', prompt:t('admResAi') })}
+        <button class="btn soft" id="aiGo" type="button" disabled>${esc(t('admResAiGo'))}</button>
+        <div class="fhint" id="aiMsg" style="margin-top:8px"></div>
+      </div>
       <div class="fgrid">
         <div class="field full"><label>${esc(t('admResName'))}<span class="req">*</span></label>
           <input id="rn2" value="${esc(it?.name_th || '')}" placeholder="กล้อง Canon R6 ตัวที่ 1"></div>
@@ -11922,12 +11979,7 @@ ROUTES['admin-res'] = async () => {
       </div>
 
       <div id="eqSec" ${kind === 'equipment' ? '' : 'hidden'}>
-        <div class="fsec"><h4>${esc(t('admResSecId'))}</h4>
-          <p class="why">${esc(t('admResAiHint'))}</p></div>
-        ${photoField('rai', t('admResAi'), null,
-          { optional:true, ratio:'4/3', max:'260px', prompt:t('admResAi') })}
-        <button class="btn soft" id="aiGo" type="button" disabled>${esc(t('admResAiGo'))}</button>
-        <div class="fhint" id="aiMsg" style="margin-top:8px"></div>
+        <div class="fsec"><h4>${esc(t('admResSecId'))}</h4></div>
         <div class="fgrid" style="margin-top:12px">
           <div class="field"><label>${esc(t('admResBrand'))}</label>
             <input id="rbrand" value="${esc(it?.brand || '')}" placeholder="${esc(t('admResBrandPh'))}"></div>
@@ -11995,10 +12047,11 @@ ROUTES['admin-res'] = async () => {
     const paintG = () => {
       const old = (it?.gallery || []).filter(g => !gDel.has(g.p));
       $x('#gEdit').innerHTML =
-        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button></div>`).join('') +
+        old.map(g => `<div class="gi"><img data-ph="${esc(g.t || g.p)}" alt=""><button type="button" data-del="${esc(g.p)}" aria-label="x">✕</button>${kind === 'equipment' ? `<button type="button" class="gai" data-ai="${esc(g.p)}" aria-label="AI">AI</button>` : ''}</div>`).join('') +
         gAdd.map((a, n) => `<div class="gi"><img src="${a.thumb}" alt=""><button type="button" data-rm="${n}" aria-label="x">✕</button></div>`).join('');
       paintPhotos($('#gEdit'));
       document.querySelectorAll('#gEdit [data-del]').forEach(b => b.onclick = () => { gDel.add(b.dataset.del); paintG(); });
+      document.querySelectorAll('#gEdit [data-ai]').forEach(b => b.onclick = () => aiFromGallery(b.dataset.ai));
       document.querySelectorAll('#gEdit [data-rm]').forEach(b => b.onclick = () => { gAdd.splice(Number(b.dataset.rm), 1); paintG(); });
     };
     paintG();
@@ -12011,15 +12064,15 @@ ROUTES['admin-res'] = async () => {
       e.target.value = ''; paintG();
     };
     const ai  = { v:null };
-    wirePhoto('rai', ai, () => { $('#aiGo').disabled = false; $x('#aiMsg').textContent = ''; });
+    wirePhoto('rai', ai, () => { $('#aiGo').disabled = false; $x('#aiMsg').textContent = ''; setTimeout(() => { if(!$('#aiGo').disabled) $('#aiGo').click(); }, 60); });   // อ่านให้เองทันทีที่ถ่ายเสร็จ
 
     /* ให้ AI อ่านป้ายสเปค แล้วเติมช่องให้, คนแค่ตรวจ ไม่ต้องพิมพ์ตาม
        เติมเฉพาะช่องที่ยังว่าง จะได้ไม่ไปทับสิ่งที่คนตั้งใจพิมพ์เองไว้แล้ว */
-    $('#aiGo').onclick = async () => {
-      if(!ai.v) return;
+    const runAI = async photo => {
+      if(!photo) return;
       const b = $('#aiGo'); b.disabled = true; b.textContent = t('admResAiWork');
       try{
-        const r = await apiRetry('aiSpec', { photo:ai.v.full }, 'POST');
+        const r = await apiRetry('aiSpec', { photo }, 'POST');
         if(!r?.ok){
           $x('#aiMsg').textContent = r?.error === 'NO_KEY' ? t('admResAiNoKey') : t('admResAiFail');
           $x('#aiMsg').style.color = 'var(--warn)';
@@ -12035,7 +12088,19 @@ ROUTES['admin-res'] = async () => {
       }catch(e){
         $x('#aiMsg').textContent = t('admResAiFail'); $x('#aiMsg').style.color = 'var(--warn)';
       }
-      b.textContent = t('admResAiGo'); b.disabled = false;
+      b.textContent = t('admResAiGo'); b.disabled = !ai.v;
+    };
+    $('#aiGo').onclick = () => runAI(ai.v?.full);
+    /* อ่านสเปคจากรูปที่เก็บไว้แล้ว (ของที่ลงทะเบียนไว้ก่อนหน้านี้) */
+    const aiFromGallery = async pid => {
+      $('#aiBlk').hidden = false; $x('#aiMsg').textContent = t('admResAiWork'); $x('#aiMsg').style.color = '';
+      try{
+        const g = await apiRetry('getPhotos', { ids:pid }, 'POST');
+        const data = g?.photos?.[pid];
+        if(!data) throw 0;
+        await runAI(data);
+        $('#aiBlk').scrollIntoView({ block:'center' });
+      }catch(e){ $x('#aiMsg').textContent = t('admResAiFail'); $x('#aiMsg').style.color = 'var(--warn)'; }
     };
 
     if($('#rk')) $('#rk').onchange = () => {
@@ -12046,6 +12111,7 @@ ROUTES['admin-res'] = async () => {
         : kind === 'zoom' ? t('admResZoomCap') : t('admResCap');
       $('#locF').hidden  = (kind !== 'equipment');
       $('#eqSec').hidden = (kind !== 'equipment');
+      $('#aiBlk').hidden = (kind !== 'equipment');
       $('#carSec').hidden= (kind !== 'vehicle');
     };
 
@@ -12067,7 +12133,7 @@ ROUTES['admin-res'] = async () => {
           serial:$('#rser')?.value.trim() ?? '', spec:$('#rspec')?.value.trim() ?? '',
           purchase_year:$('#ryear')?.value.trim() ?? '',
           photo:img.v?.full || '', thumb:img.v?.thumb || '', card:img.v?.card || '',
-          gallery_add: gAdd.length ? JSON.stringify(gAdd.map(a => ({ photo:a.photo, thumb:a.thumb }))) : '',
+          gallery_add: (gAdd.length || ai.v) ? JSON.stringify([...gAdd, ...(ai.v ? [{ photo:ai.v.full, thumb:ai.v.thumb }] : [])].slice(0, 6).map(a => ({ photo:a.photo, thumb:a.thumb }))) : '',
           gallery_del: [...gDel].join(',')
         }, extra || {}), 'POST');
         closeSheet(); clearCache(); toast(t('admResSaved'),'ok'); go('admin-res', {}, true);
@@ -13369,6 +13435,10 @@ const QR = (function(){
    ป้ายเดิมยังใช้ได้ และสแกนแล้วเปิดใน LINE เลย ไม่ต้องล็อกอินซ้ำ
 
    ถ้ายังไม่ได้ตั้ง LIFF_ID ให้ถอยไปใช้ที่อยู่ปัจจุบัน เพื่อให้โหมดพรีวิวยังทำงานได้ */
+/* QR ที่ประตูห้องประชุม: สแกนแล้วเห็นสถานะห้องตอนนี้ จองต่อได้ทันที และเจ้าของการจองเช็กอินได้ */
+const roomUrl = id => (CFG.LIFF_ID && !CFG.LIFF_ID.startsWith('PASTE_'))
+  ? 'https://liff.line.me/' + CFG.LIFF_ID + '?go=room-qr&tag=' + encodeURIComponent(id)
+  : location.origin + location.pathname + '?go=room-qr&tag=' + encodeURIComponent(id);
 const itemUrl = tag => (CFG.LIFF_ID && !CFG.LIFF_ID.startsWith('PASTE_'))
   ? 'https://liff.line.me/' + CFG.LIFF_ID + '?go=item&tag=' + encodeURIComponent(tag)
   : location.origin + location.pathname + '?go=item&tag=' + encodeURIComponent(tag);
@@ -14283,6 +14353,7 @@ ROUTES.labels = async () => {
     const r = await apiRetry('getLabels', {}, 'GET');
     if(!r?.ok){ $x('#lbBody').innerHTML = emptyState(IC.info, t('adminNo'), t('adminNoBody')); return; }
     items = (r.items || []).filter(x => x.is_active);
+    items.forEach(x => { if(x.kind === 'room') x.asset_tag = x.resource_id; });   // ห้องใช้รหัสห้องเป็นรหัสบนป้าย
   }catch(e){ $x('#lbBody').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
 
   if(!items.length){ $x('#lbBody').innerHTML = emptyState(IC.laptop, t('admLabelsNone'), ''); return; }
@@ -14305,7 +14376,7 @@ ROUTES.labels = async () => {
           ${x.asset_tag ? '' : 'disabled style="opacity:.45"'}>
           <span class="bx">${sel.has(x.resource_id) ? '✓' : ''}</span>
           <span style="flex:1;min-width:0">
-            <span style="display:block;font-size:14px;font-weight:700">${esc(x.name_th)}</span>
+            <span style="display:block;font-size:14px;font-weight:700">${x.kind === 'room' ? '🚪 ' : ''}${esc(x.name_th)}</span>
             <span style="display:block;font-size:var(--fs-meta);color:var(--ink-3);
               font-family:ui-monospace,monospace">${esc(x.asset_tag || t('admLabelsNoTag'))}</span>
           </span></button>`).join('')}</div>`;
@@ -14332,11 +14403,11 @@ ROUTES.labels = async () => {
     if(!area){ area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
     area.innerHTML = `<div class="lbgrid">${list.map(x => `
       <div class="lbl">
-        <div class="qr">${QR.svg(itemUrl(x.asset_tag), 200, 1)}</div>
+        <div class="qr">${QR.svg(x.kind === 'room' ? roomUrl(x.resource_id) : itemUrl(x.asset_tag), 200, 1)}</div>
         <div class="tx">
           <div class="nm">${esc(x.name_th)}</div>
           <div class="tg">${esc(x.asset_tag)}</div>
-          <div class="lo">${esc(t('appName'))}${x.storage_location ? ', ' + esc(x.storage_location) : ''}</div>
+          <div class="lo">${x.kind === 'room' ? esc(S.lang === 'th' ? 'สแกนดูสถานะห้อง / จอง / เช็กอิน' : 'Scan: room status / book / check in') : esc(t('appName')) + (x.storage_location ? ', ' + esc(x.storage_location) : '')}</div>
         </div>
       </div>`).join('')}</div>`;
     setTimeout(() => { window.print(); }, 120);
