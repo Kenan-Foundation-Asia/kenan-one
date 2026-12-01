@@ -1334,7 +1334,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 /* ยอมให้ขึ้นบรรทัดที่สอง ดีกว่าตัดเป็น "AI Taskforc…" ซึ่งอ่านไม่ออกว่าคืออะไร */
 .ab-facts b{ display:block; font-size:var(--fs-cta); font-weight:700; color:var(--ink);
   font-variant-numeric:tabular-nums; line-height:1.3; word-break:break-word }
-.ab-facts span{ display:block; margin-top:2px; font-size:var(--fs-meta); color:var(--ink-3) }
+.ab-facts span{ display:block; margin:0 0 3px; font-size:var(--fs-meta); color:var(--ink-3) }
 
 /* ปุ่มขอบคุณ, บล็อกเดียวในหน้าที่ได้พื้นสี เพราะเป็นเหตุผลที่หน้านี้มีอยู่ */
 .cheer{ margin-top:22px; padding:20px 16px; border-radius:var(--r-lg);
@@ -2609,7 +2609,7 @@ const T = {
       ['p', 'แน่นอนว่า AI ไม่ได้ทำให้การสร้างระบบ “ไม่มีต้นทุน” เพราะยังต้องมีคนเข้าใจปัญหา ออกแบบ ตัดสินใจ ทดลอง ตรวจสอบ แก้ไข และรับผิดชอบกับสิ่งที่นำไปใช้จริง แต่ AI ทำให้คนหนึ่งคนสามารถทำงานข้ามหลายบทบาทได้มากขึ้น และเมื่อใช้ร่วมกับเครื่องมือที่ Kenan มีอยู่แล้ว เราสามารถลด cash investment, ลดต้นทุนของการทดลอง และลดการพึ่งพาการจ้างพัฒนาภายนอกในช่วงเริ่มต้นได้อย่างมาก'],
       ['p', 'ที่สำคัญกว่านั้นคือ เราสามารถสร้างของจริงเร็วขึ้น แล้วให้ผู้ใช้จริงช่วยบอกเราว่าอะไรควรอยู่ อะไรควรตัด และอะไรควรพัฒนาต่อ แทนที่จะลงทุนก้อนใหญ่ก่อนที่จะรู้ว่าสิ่งที่สร้างขึ้นตอบโจทย์จริงหรือไม่'],
       ['h', 'ระบบนี้เกิดจากพวกเราทุกคน'],
-      ['p', 'และตรงนี้คืออีกสิ่งที่สำคัญมากสำหรับ ' + APP_NAME + ' ถึงผมจะเป็นคนลงมือพัฒนาระบบหลัก แต่มันเกิดขึ้นมาได้จากพวกเราทุกคนครับ จากประสบการณ์จริงของเพื่อน ๆ พนักงาน จากเรื่องที่ทุกคนต้องเจอในงานประจำ และจากจุดที่ใครบางคนรู้สึกว่า “มันน่าจะง่ายกว่านี้ได้”'],
+      ['p', 'และตรงนี้คืออีกสิ่งที่สำคัญมากสำหรับ ' + APP_NAME + ' ผมเป็นแค่คนช่วยต่อจิ๊กซอว์ทั้งหมดเข้าด้วยกัน แต่มันเกิดขึ้นมาได้จากพวกเราทุกคนครับ จากประสบการณ์จริงของเพื่อน ๆ พนักงาน จากเรื่องที่ทุกคนต้องเจอในงานประจำ และจากจุดที่ใครบางคนรู้สึกว่า “มันน่าจะง่ายกว่านี้ได้”'],
       ['ul', ['บาง feature เริ่มจากคำถามว่า “ทำไมเรื่องนี้ต้องทำหลายขั้นตอนจัง?”',
               'บางอย่างเริ่มจาก “ถ้ากดตรงนี้แล้วทำได้เลยก็น่าจะดีนะ”',
               'และบางอย่างเริ่มง่ายมากจากคนเดินมาบอกผมว่า “พี่ ตรงนี้มันแปลก ๆ นะ”']],
@@ -2634,13 +2634,13 @@ const T = {
       APP_NAME + ' เริ่มจากเรื่องเล็ก ๆ ในชีวิตการทำงานที่เกิดซ้ำทุกวันครับ ไม่ว่าจะเป็นตามหาพัสดุ จองรถ ยืมอุปกรณ์ เช็กสถานะงาน หรือหาว่า “เรื่องนี้ต้องถามใคร?” พอไม่มีระบบกลางช่วยจัดการ เรื่องเล็ก ๆ เหล่านี้ก็กลายเป็นงานซ้ำ งานตกหล่น และภาระที่ไปกองอยู่กับคนไม่กี่คน',
       'ผมเลยลองเอา AI, Automation และการออกแบบวิธีทำงานใหม่ มาช่วยเปลี่ยนเรื่องที่เคยต้องตาม ต้องถาม และต้องจำ ให้ระบบช่วยจัดการแทนเรา',
       APP_NAME + ' เป็นหนึ่งใน use case แรก ๆ ที่เกิดจากแนวคิดนี้ ต้องขอบคุณ Kenan Academy Project ที่เปิดโอกาสให้ผมได้พัฒนางานด้าน AI Automation, AI Use Case และ Powered Workplace Systems และต่อยอดมาสู่บทบาทด้าน AI Solutions & Implementation ใน AI Taskforce',
-      'ถึงผมจะเป็นคนลงมือพัฒนาระบบหลัก แต่ ' + APP_NAME + ' เกิดขึ้นจากพวกเราทุกคนครับ จากปัญหาที่เจอจริง ไอเดียของเพื่อน ๆ และความรู้สึกง่าย ๆ ว่า “มันน่าจะมีวิธีที่ดีกว่านี้”',
+      'ผมเป็นแค่คนช่วยต่อจิ๊กซอว์ทั้งหมดเข้าด้วยกัน แต่ ' + APP_NAME + ' เกิดขึ้นจากพวกเราทุกคนครับ จากปัญหาที่เจอจริง ไอเดียของเพื่อน ๆ และความรู้สึกง่าย ๆ ว่า “มันน่าจะมีวิธีที่ดีกว่านี้” ขอบคุณทุกคนมา ณ โอกาสนี้ด้วย',
       'อีกมุมหนึ่ง ถ้าต้องจ้างทีมภายนอกมาวิเคราะห์ ออกแบบ พัฒนา เชื่อมระบบ และทดสอบทั้งหมด ต้นทุนอาจอยู่ในระดับหลักแสนบาท แต่ AI และเครื่องมือที่ Kenan มีอยู่แล้ว ช่วยให้เราทดลองและพัฒนาระบบได้เร็วขึ้นด้วยต้นทุนที่ต่ำลงมาก',
       'สุดท้าย ระบบจะมีความหมายก็ต่อเมื่อเราใช้มันร่วมกันครับ เพราะถ้าข้อมูลยังแยกอยู่หลายช่องทาง งานซ้ำและการตกหล่นก็จะยังเกิดอยู่',
       'ลองใช้ ' + APP_NAME + ' แล้วบอกกันตรง ๆ ได้เลยว่าอะไรเวิร์ก อะไรยังไม่เวิร์ก หรืออะไรที่คุณคิดว่า “ตรงนี้มันน่าจะง่ายกว่านี้ได้” เพราะนั่นอาจกลายเป็นสิ่งต่อไปที่เราช่วยกันทำให้เกิดขึ้นจริง'
     ],
     abClose:APP_NAME + ', Smarter work. Lighter load. Greater impact.',
-    abBuild:'ปรับปรุงมาแล้ว (ครั้ง)', abCheers:'กำลังใจที่ได้รับ',
+    abBuild:'อัปเดตเวอร์ชันแล้ว', abCheers:'กำลังใจที่ได้รับ',
     abMadeBy:'ดูแลโดย', abMadeByVal:'AI Taskforce Team',
     sigWho:'dev by Pipat S. & AI friends',
 
@@ -3616,7 +3616,7 @@ const T = {
       ['p', 'AI does not mean that building a system has no cost. Someone still has to understand the problem, design the workflow, make decisions, test the system, identify risks, fix what does not work, and take responsibility for what eventually goes into real use.'],
       ['p', 'What AI changes is how much one person or a small team can do. Combined with tools that Kenan already has, AI lets us reduce external development costs, lower the cash investment required to test an idea, and iterate much more quickly based on real user feedback. Instead of making a large investment before knowing whether something works, we can build a practical version, let people use it, learn from the experience, and improve it continuously.'],
       ['h', 'This came from all of us'],
-      ['p', 'And that brings me to probably the most important part of ' + APP_NAME + '. Although I have been the main person building the system, it has come from all of us, from the actual experiences of Kenan staff, and from the moments when someone felt that something could be easier.'],
+      ['p', 'And that brings me to probably the most important part of ' + APP_NAME + '. I only helped put the pieces together, but it has come from all of us, from the actual experiences of Kenan staff, and from the moments when someone felt that something could be easier.'],
       ['ul', ['Some features started from “Why does this take so many steps?”',
               'Some started from “Couldn’t we just click here and get it done?”',
               'And some started very simply, with someone walking over to say “P’, something about this part feels a bit strange.”']],
@@ -3639,13 +3639,13 @@ const T = {
       'It could be something as simple as finding out whose parcel has arrived, booking a car, borrowing equipment, looking for information, checking the status of something you reported, or just trying to figure out: “Who am I supposed to ask about this?”',
       'That made me start looking at these everyday challenges through the lens of AI, automation, and better process design, asking where technology could take over the things we currently have to chase, ask about, remember, or coordinate manually.',
       APP_NAME + ' is one of the first use cases where I had the opportunity to turn that idea into something people can actually use. I am grateful to the Kenan Academy project for the chance to develop work around AI Automation, AI Use Cases, and Powered Workplace Systems, experience that led to my role in AI Solutions & Implementation within the AI Taskforce, where an important part of the mission is turning AI into practical use cases that change how we work.',
-      'Although I have been the main person building the system, ' + APP_NAME + ' has come from all of us. It comes from the real experiences of Kenan colleagues, from moments when someone thought, “Surely this could be easier,” and from ideas shared by people who simply want to make our workplace better.',
+      'I only helped put the pieces together, but ' + APP_NAME + ' has come from all of us. It comes from the real experiences of Kenan colleagues, from moments when someone thought, “Surely this could be easier,” and from ideas shared by people who simply want to make our workplace better. Thank you, everyone.',
       'There is another side to this story as well. If a system like this were developed entirely through an external team, process analysis, UX/UI design, software development, integration, testing and iteration, the cost could reasonably reach hundreds of thousands of baht. Using AI together with tools Kenan already has lets us experiment, improve, and build new use cases much faster and for far less.',
       'But ultimately, even the best system has little value if we do not use it together. When information is spread across different channels, the same questions and follow-ups keep happening, and important details can easily be missed.',
       'So please try ' + APP_NAME + ' and tell us honestly what works, what is confusing, what still wastes your time, or even just “there must be a better way to do this.” Send it in. It might become the next thing we build together.'
     ],
     abClose:APP_NAME + ', Smarter work. Lighter load. Greater impact.',
-    abBuild:'Updates so far', abCheers:'Cheers received',
+    abBuild:'Version updates', abCheers:'Cheers received',
     abMadeBy:'Looked after by', abMadeByVal:'AI Taskforce Team',
     sigWho:'dev by Pipat S. & AI friends',
 
@@ -8710,9 +8710,9 @@ ROUTES.about = async ({ act } = {}) => {
     </div>
 
     <div class="ab-facts">
-      <div><b id="abBuild">-</b><span>${esc(t('abBuild'))}</span></div>
-      <div><b>${esc(t('abMadeByVal'))}</b><span>${esc(t('abMadeBy'))}</span></div>
-      <div><b id="abTotal">-</b><span>${esc(t('abCheers'))}</span></div>
+      <div><span>${esc(t('abBuild'))}</span><b id="abBuild">-</b></div>
+      <div><span>${esc(t('abMadeBy'))}</span><b>${esc(t('abMadeByVal'))}</b></div>
+      <div><span>${esc(t('abCheers'))}</span><b id="abTotal">-</b></div>
     </div>
 
     <div class="cheer">
@@ -8761,7 +8761,7 @@ ROUTES.about = async ({ act } = {}) => {
 
     <div id="abAdm"></div>
     <div style="height:12px"></div>
-    <button class="btn ghost" id="abPol">${esc(t('prPrivacy'))}</button>
+    <button class="btn ghost" id="abPol" style="width:100%;max-width:none">${esc(t('prPrivacy'))}</button>
   </div>`;
 
   $('#abPol').onclick = () => go('privacy');
@@ -8769,7 +8769,7 @@ ROUTES.about = async ({ act } = {}) => {
   wireSig();
   /* จำนวนครั้งที่ปรับปรุงจริงตั้งแต่เปิดตัว (นับจาก pull request ที่รวมแล้ว + รุ่นนี้), เพิ่มเลขนี้ทุกครั้งที่ปล่อยรุ่นใหม่ */
   const UPDATE_N = 42;
-  $x('#abBuild').textContent = String(UPDATE_N);
+  $x('#abBuild').textContent = S.lang === 'th' ? UPDATE_N + ' ครั้ง' : String(UPDATE_N);
   /* มาจากปุ่ม "แจ้งปัญหา", พาไปที่ช่องเขียนเลย ไม่ใช่ให้เลื่อนหาเอง */
   if(act === 'feedback') setTimeout(() => {
     const b = $('#fbB'); if(!b) return;
