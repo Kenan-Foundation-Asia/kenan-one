@@ -1211,7 +1211,8 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   cursor:pointer; min-width:0 }
 .dev-b:hover{ border-color:var(--brand) }
 .dev-b svg{ width:16px; height:16px; flex:0 0 auto }
-.dev-b span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.dev-b span{ white-space:normal; line-height:1.25; text-align:center }
+.dev-b{ padding-top:8px; padding-bottom:8px }
 
 /* แถวขอบคุณ, ปุ่มเล็กกว่าหน้าเกี่ยวกับ เพราะที่นี่เป็นของแถม ไม่ใช่พระเอก */
 .dev-cheer{ display:flex; align-items:center; flex-wrap:wrap; gap:7px 9px; margin-top:12px;
@@ -2662,7 +2663,7 @@ const T = {
     fbRead:'อ่านข้อความแจ้งปัญหา/ข้อเสนอแนะ', fbAnon:'ไม่ระบุชื่อ',
     fbNone:'ยังไม่มีใครส่งข้อความเข้ามา', fbNoneBody:'ข้อความจากหน้าเกี่ยวกับ ' + APP_NAME + ' จะมาโผล่ที่นี่',
 
-    msgTitle:'ข้อความแจ้งเตือน',
+    msgTitle:'ข้อความแจ้งเตือน LINE',
     msgWhy:'',
     msgEdit:'แก้ข้อความ', msgHead:'หัวเรื่อง', msgBody:'เนื้อความ',
     msgVars:'ตัวแปรที่ใช้ได้', msgVarsHint:'แตะเพื่อแทรก, ระบบเติมค่าจริงให้ตอนส่ง, บรรทัดที่ตัวแปรไม่มีค่าจะหายไปทั้งบรรทัด',
@@ -2922,7 +2923,7 @@ const T = {
     emgLvEmergency:'ฉุกเฉิน', emgLvEmergencySub:'ต้องยืนยันทันที เตือนซ้ำที่ 5 และ 15 นาที และแจ้งหัวหน้าทีม',
     emgEnHead:'ฉบับภาษาอังกฤษ (ส่งไปพร้อมข้อความไทย)', emgTitleEn:'หัวข้อ (อังกฤษ)', emgBodyEn:'รายละเอียด (อังกฤษ)',
     emgNoLineWarn:'มี {n} คนที่ไม่มีไลน์ ข้อความไลน์ถึงไม่ได้, ดูรายชื่อที่กระดานเพื่อโทรตาม', emgNoLine:'ไม่มีไลน์, โทรตาม',
-    repTitle:'ประวัติและรายงานเหตุ', repEmpty:'ยังไม่เคยมีการประกาศเหตุ', repEmptyBody:'เมื่อมีเหตุหรือการซ้อม ผลจะสรุปไว้ที่นี่ให้ย้อนดูได้',
+    repTitle:'ประวัติเหตุฉุกเฉิน', repEmpty:'ยังไม่เคยมีการประกาศเหตุ', repEmptyBody:'เมื่อมีเหตุหรือการซ้อมที่ประกาศผ่านหน้า "ฉุกเฉิน" ผลจะสรุปไว้ที่นี่ แตะรายการเพื่อดูว่าใครตอบแล้ว ใครยังไม่ตอบ และใครขอความช่วยเหลือ',
     repOpen:'ดูรายงาน', repAnswered:'ตอบแล้ว', repOpenNow:'กำลังเปิดอยู่', repDrillTag:'ซ้อม',
     repDuration:'ใช้เวลา', repFirst:'ตอบคนแรกภายใน', repMedian:'ค่ากลางเวลาตอบ', rep5:'ตอบภายใน 5 นาที', rep15:'ตอบภายใน 15 นาที',
     repSec:'วินาที', repMinU:'นาที',
@@ -2931,7 +2932,7 @@ const T = {
     repNever:'คนที่ไม่เคยตอบ', repNoLine:'ในนี้ไม่มีไลน์ {n} คน', repNoLineTag:'ไม่มีไลน์',
     repTeams:'อัตราตอบรายทีม (ต่ำสุดก่อน)', repInsights:'สิ่งที่ควรทำต่อ', repReminders:'เตือนซ้ำอัตโนมัติ',
     repPrint:'พิมพ์ / บันทึก PDF', repCopy:'คัดลอกสรุป', repCopied:'คัดลอกสรุปแล้ว', repBack:'กลับไปประวัติ',
-    repNamesOnlyResp:'รายชื่อคนที่ไม่ตอบเห็นได้เฉพาะทีมตอบสนอง', repHistoryBtn:'ประวัติและรายงานเหตุ',
+    repNamesOnlyResp:'รายชื่อคนที่ไม่ตอบเห็นได้เฉพาะทีมตอบสนอง', repHistoryBtn:'ประวัติเหตุฉุกเฉิน',
     insLowRate:'อัตราตอบ {v}% ต่ำกว่าเป้า 90%, ตรวจรายชื่อคนที่ไม่ตอบและช่องทางติดต่อ',
     insNoLine:'คนที่ไม่ตอบ {v} คนไม่มีไลน์, ชวนให้ผูกไลน์หรือเก็บอีเมลสำรอง',
     insSlow:'ค่ากลางเวลาตอบ {v} นาที (ช้ากว่า 10 นาที), ลองซ้อมและย้ำวิธีตอบ',
@@ -2946,7 +2947,9 @@ const T = {
     ccConfirm:'ข้อมูลถูกต้อง, ยืนยัน', ccWhy:'ข้อมูลนี้เห็นได้เฉพาะตอนมีเหตุฉุกเฉินจริง และเฉพาะทีมตอบสนอง',
     ccSaved:'ขอบคุณ บันทึกการยืนยันแล้ว', ccBad:'กรอกชื่อและเบอร์ผู้ติดต่อให้ครบ (เบอร์อย่างน้อย 9 หลัก)',
     ccReportTitle:'ข้อมูลติดต่อฉุกเฉินของพนักงาน', ccRpUp:'ยืนยันแล้ว', ccRpDue:'ถึงรอบทวน', ccRpMissing:'ยังไม่มีข้อมูล',
-    ccRpNote:'ถึงรอบทวนเมื่อยังไม่มีข้อมูล หรือยืนยันล่าสุดเกิน 1 ปี',
+    ccRpNote:'ถึงรอบทวนเมื่อยังไม่มีข้อมูล หรือยืนยันล่าสุดเกิน 1 ปี แตะตัวเลขสีเหลืองหรือแดงเพื่อดูรายชื่อ',
+    ccRpHow:'ระบบส่ง LINE ให้คนที่ถึงรอบกดยืนยันเองทุกวันที่ 1 ของเดือน (ครั้งละไม่เกิน 40 คน และไม่ส่งซ้ำภายใน 30 วัน) คนที่ยังไม่มี LINE ต้องให้ทีมตอบสนองติดตามเอง',
+    ccListMissing:'ยังไม่มีข้อมูลติดต่อฉุกเฉิน', ccListDue:'ถึงรอบทวนข้อมูล', ccListAgo:'ยืนยันล่าสุดเมื่อ {n} วันก่อน', ccListNone:'ไม่มีรายชื่อ', ccUpHint:'คนที่ยืนยันแล้วไม่ต้องดำเนินการ',
     dashTitle:'แดชบอร์ดความปลอดภัย', dashOpen:'ดูแดชบอร์ดภาพรวม',
     dashNone:'ตอนนี้ไม่มีเหตุฉุกเฉินที่เปิดอยู่', dashNoneBody:'เมื่อมีการประกาศเหตุ ตัวเลขจะขึ้นที่นี่ทันทีและรีเฟรชเอง',
     dashSafe:'ปลอดภัยแล้ว', dashWait:'ยังไม่ตอบ', dashHelp:'ขอความช่วยเหลือ', dashCare:'กำลังไปช่วย / ช่วยแล้ว',
@@ -3665,7 +3668,7 @@ const T = {
     fbRead:'Read problem reports & suggestions', fbAnon:'Anonymous',
     fbNone:'No messages yet', fbNoneBody:'Messages sent from the About page will appear here',
 
-    msgTitle:'Notification messages',
+    msgTitle:'LINE notification messages',
     msgWhy:'',
     msgEdit:'Edit message', msgHead:'Heading', msgBody:'Body',
     msgVars:'Available placeholders', msgVarsHint:'Tap to insert, filled in when sent, a line whose placeholder has no value is dropped entirely',
@@ -3925,7 +3928,7 @@ const T = {
     emgLvEmergency:'Emergency', emgLvEmergencySub:'Must confirm now. Reminders at 5 and 15 minutes, and team leads are told.',
     emgEnHead:'English version (sent together with the Thai text)', emgTitleEn:'Title (English)', emgBodyEn:'Details (English)',
     emgNoLineWarn:'{n} people have no LINE, so the message cannot reach them, see the list on the board to call them.', emgNoLine:'No LINE, call them',
-    repTitle:'Incident history and reports', repEmpty:'No incident has been declared yet', repEmptyBody:'Incidents and drills are summarised here so you can look back.',
+    repTitle:'Emergency incident history', repEmpty:'No incident has been declared yet', repEmptyBody:'Incidents and drills announced from the Emergency page are summarised here. Tap one to see who has replied, who has not, and who asked for help.',
     repOpen:'View report', repAnswered:'replied', repOpenNow:'Open now', repDrillTag:'Drill',
     repDuration:'Duration', repFirst:'First reply within', repMedian:'Median reply time', rep5:'Replied within 5 min', rep15:'Replied within 15 min',
     repSec:'sec', repMinU:'min',
@@ -3934,7 +3937,7 @@ const T = {
     repNever:'Never replied', repNoLine:'{n} of them have no LINE', repNoLineTag:'No LINE',
     repTeams:'Reply rate by team (lowest first)', repInsights:'What to do next', repReminders:'Automatic reminders',
     repPrint:'Print / save as PDF', repCopy:'Copy summary', repCopied:'Summary copied', repBack:'Back to history',
-    repNamesOnlyResp:'Names of people who did not reply are visible to the response team only', repHistoryBtn:'Incident history and reports',
+    repNamesOnlyResp:'Names of people who did not reply are visible to the response team only', repHistoryBtn:'Emergency incident history',
     insLowRate:'Reply rate {v}% is below the 90% target, check who did not reply and how to reach them.',
     insNoLine:'{v} people who did not reply have no LINE, encourage linking LINE or collect a backup email.',
     insSlow:'Median reply time was {v} min (over 10), try a drill and remind people how to reply.',
@@ -3949,7 +3952,9 @@ const T = {
     ccConfirm:'This is correct, confirm', ccWhy:'This is shown only during a real emergency, and only to the response team.',
     ccSaved:'Thank you, confirmation saved', ccBad:'Please fill in the contact name and a full phone number (at least 9 digits).',
     ccReportTitle:'Staff emergency contacts', ccRpUp:'Confirmed', ccRpDue:'Due for review', ccRpMissing:'No data yet',
-    ccRpNote:'Due when there is no data, or the last confirmation is over a year old.',
+    ccRpNote:'Due when there is no data, or the last confirmation is over a year old. Tap the amber or red number to see the names.',
+    ccRpHow:'On the 1st of every month the app sends a LINE message to people who are due, asking them to confirm (up to 40 people per run, never twice within 30 days). People without LINE must be followed up by the response team.',
+    ccListMissing:'No emergency contact yet', ccListDue:'Due for review', ccListAgo:'Last confirmed {n} days ago', ccListNone:'No names', ccUpHint:'People who have confirmed need to do nothing',
     dashTitle:'Safety dashboard', dashOpen:'Open the overview dashboard',
     dashNone:'No emergency is open right now', dashNoneBody:'When one is declared, the numbers appear here immediately and refresh on their own.',
     dashSafe:'Marked safe', dashWait:'Not replied', dashHelp:'Asking for help', dashCare:'On the way / helped',
@@ -6047,11 +6052,64 @@ const __HELP = {
       'Tap a service to open it, for example vehicles, meeting rooms or equipment.',
       'Cannot find it? Type its name in the search box at the top.'] } }
 };
+Object.assign(__HELP, {
+  rooms:{ th:{ t:'จองห้องประชุม', s:['เลือกวันที่ด้านบน แล้วแตะช่องว่างในตารางเพื่อจอง','การจองของคุณจะมีสีต่างจากของคนอื่น แตะเพื่อดูรายละเอียด แก้ไข หรือยกเลิก','มุมมอง "สัปดาห์" ดูห้องเดียว 7 วัน (เริ่มวันจันทร์) ส่วน "เดือน" ดูภาพรวมทั้งเดือน','จองแล้ว ระบบแจ้งยืนยันทาง LINE และเช็กอินได้ด้วยการสแกน QR ที่ประตูห้อง'] },
+          en:{ t:'Book a meeting room', s:['Pick a date at the top, then tap a free slot in the grid to book.','Your bookings have a different colour. Tap one to see details, edit or cancel.','"Week" shows one room across 7 days (starting Monday). "Month" shows the whole month.','After booking you get a LINE confirmation, and you can check in by scanning the QR at the room door.'] } },
+  zoom:{ th:{ t:'จอง Zoom', s:['เลือกวันที่ แล้วแตะช่องว่างเพื่อจองบัญชี Zoom','แต่ละบัญชีจองซ้อนกันไม่ได้ ถ้าเต็มให้เลือกเวลาหรือบัญชีอื่น'] },
+         en:{ t:'Book Zoom', s:['Pick a date, then tap a free slot to book a Zoom account.','Each account cannot be double-booked. If it is full, try another time or account.'] } },
+  'room-new':{ th:{ t:'จองห้อง', s:['เวลาเริ่มเป็นเวลาปัจจุบันและสิ้นสุดอีก 1 ชั่วโมง ปรับเองได้','ใส่หัวข้อประชุมสั้นๆ เพื่อให้เพื่อนร่วมงานเข้าใจ','ถ้าเวลาชนกับคนอื่น ระบบจะบอกทันทีว่าใครจองอยู่'] },
+               en:{ t:'Book a room', s:['The start time is now and the end is one hour later. Change them freely.','Add a short meeting title so colleagues know what it is.','If the time clashes, the app tells you who has the room.'] } },
+  cars:{ th:{ t:'จองรถ', s:['เลือกวันที่ หรือสลับเป็นมุมมองสัปดาห์/เดือน','แตะ "จองรถ" แล้วเลือกรถ เวลาออกและกลับ โครงการ และปลายทาง','รถแต่ละคันมีคนขับประจำ งานจะส่งถึงคนขับทาง LINE โดยอัตโนมัติ'] },
+         en:{ t:'Book a car', s:['Pick a date, or switch to week or month view.','Tap "Book a car", then choose the car, departure and return time, project and destination.','Each car has its own driver. The job is sent to the driver on LINE automatically.'] } },
+  'car-new':{ th:{ t:'จองรถ', s:['เวลาที่จองคือเวลาออกจากออฟฟิศถึงเวลากลับ ไม่ใช่เวลาประชุม','ต้องเลือกโครงการเสมอ ถ้าไม่มีในรายการให้เลือก "+ เพิ่มโครงการใหม่ (พิมพ์เอง)"','เพิ่มจุดแวะและผู้โดยสารได้ในหน้านี้'] },
+              en:{ t:'Book a car', s:['The booked time is departure from the office until return, not the meeting time.','Always choose a project. If it is not listed, pick "+ Add a new project (type it)".','You can add stops and passengers on this page.'] } },
+  equipment:{ th:{ t:'ยืมอุปกรณ์', s:['แตะรายการเพื่อดูรูป สเปค และสถานะ แตะรูปเพื่อขยายดู','กด "ยืมเลย" ถ้าจะใช้ตอนนี้ หรือ "จองล่วงหน้า" สำหรับวันอื่น','ถ่ายรูปสภาพตอนรับและตอนคืนทุกครั้ง','สแกน QR ที่ติดอุปกรณ์เพื่อเปิดหน้ารายการนั้นทันที'] },
+              en:{ t:'Borrow equipment', s:['Tap an item to see its photos, specs and status. Tap a photo to enlarge it.','Tap "Borrow now" to use it today, or "Reserve" for another day.','Take a photo of its condition when you collect it and when you return it.','Scan the QR on the item to open its page straight away.'] } },
+  issues:{ th:{ t:'แจ้งเรื่อง / สอบถาม', s:['ส่งเรื่องถึงแผนกที่ดูแล เช่น IT, HR, GA','ติดตามสถานะได้ที่ "เรื่องที่ฉันแจ้ง" และได้รับแจ้งเตือนทาง LINE เมื่อมีความคืบหน้า'] },
+           en:{ t:'Report or ask', s:['Send a request to the right team, such as IT, HR or GA.','Track it under "My reports". You get a LINE message when it moves.'] } },
+  'issue-new':{ th:{ t:'แจ้งเรื่องใหม่', s:['เลือกแผนกที่เกี่ยวข้อง','เล่ารายละเอียด ระบุสถานที่ และแนบรูปได้','เรื่องด่วนให้ทำเครื่องหมายว่าเร่งด่วน เจ้าหน้าที่จะเห็นชัดขึ้น'] },
+                en:{ t:'New report', s:['Choose the relevant team.','Describe the problem, add the location, and attach a photo if you can.','Mark urgent matters as urgent so the team sees them first.'] } },
+  'issue-queue':{ th:{ t:'เรื่องที่ต้องจัดการ', s:['รายการเรื่องที่ส่งถึงแผนกของคุณ แตะเพื่อรับเรื่อง อัปเดตสถานะ หรือส่งต่อ','ผู้แจ้งได้รับแจ้งเตือนทาง LINE ทุกครั้งที่คุณอัปเดต'] },
+                  en:{ t:'Issues to handle', s:['Requests sent to your team. Tap one to accept it, update its status or forward it.','The person who reported it gets a LINE message every time you update.'] } },
+  notifications:{ th:{ t:'แจ้งเตือน', s:['รวมการแจ้งเตือนทั้งหมดจากระบบ ตัวเลขสีแดงคือที่ยังไม่ได้อ่าน','แตะรายการเพื่อไปทำต่อได้ทันที'] },
+                  en:{ t:'Alerts', s:['All notifications from the app. The red number counts unread ones.','Tap one to continue straight to the task.'] } },
+  activity:{ th:{ t:'ประวัติของฉัน', s:['รวมการจอง การยืม พัสดุ และเรื่องที่คุณแจ้ง','รายการที่ผ่านไปแล้วจะแสดงสถานะเป็นอดีต ไม่ค้างเป็นงานที่ต้องทำ'] },
+             en:{ t:'My history', s:['Your bookings, loans, parcels and reports in one place.','Past items show as past, so they do not look like open tasks.'] } },
+  directory:{ th:{ t:'ทำเนียบบุคลากร', s:['ค้นหาเพื่อนร่วมงานด้วยชื่อ ชื่อเล่น หรือแผนก','เบอร์และอีเมลจะแสดงเท่าที่เจ้าตัวอนุญาต'] },
+              en:{ t:'Staff directory', s:['Search colleagues by name, nickname or department.','Phone numbers and emails show only if the person allows it.'] } },
+  news:{ th:{ t:'ข่าวสาร', s:['ประกาศขององค์กรเรียงจากใหม่ไปเก่า','แตะเพื่ออ่านเต็ม และเปิดไฟล์แนบได้'] },
+         en:{ t:'News', s:['Organisation announcements, newest first.','Tap one to read it in full and open any attachments.'] } },
+  calltree:{ th:{ t:'ฉุกเฉิน', s:['ถ้ามีเหตุ กด "ปลอดภัย" หรือ "ขอความช่วยเหลือ" ให้เร็วที่สุด','ขอความช่วยเหลือแนบตำแหน่ง รูป หรือเสียงได้','เบอร์ฉุกเฉินสำคัญอยู่ในหน้านี้ แตะเพื่อโทรได้ทันที'] },
+             en:{ t:'Emergency', s:['If something happens, tap "I am safe" or "I need help" as fast as you can.','A help request can include your location, a photo or a voice note.','Important emergency numbers are on this page. Tap one to call.'] } },
+  profile:{ th:{ t:'ข้อมูลของฉัน', s:['ดูและแก้ข้อมูลส่วนตัว ภาษาที่ใช้ในแอป และภาษาข้อความ LINE','ข้อมูลติดต่อฉุกเฉินควรตรวจให้เป็นปัจจุบันอยู่เสมอ'] },
+            en:{ t:'My profile', s:['View and edit your details, the app language and the language of LINE messages.','Keep your emergency contact up to date.'] } },
+  about:{ th:{ t:'เกี่ยวกับ Kenan ONE', s:['อ่านที่มาของ Kenan ONE ได้ที่ท้ายหน้า','ส่งความคิดเห็น แจ้งปัญหา หรือส่งกำลังใจถึงทีมผู้ดูแลได้ที่นี่'] },
+          en:{ t:'About Kenan ONE', s:['Read how Kenan ONE started at the bottom of the page.','Send feedback, report a problem or send some cheer to the team here.'] } },
+  admin:{ th:{ t:'เมนูผู้ดูแล', s:['ด้านบนคือภาพรวมวันนี้และงานพัสดุ','กลุ่มถัดไปคือเรื่องแจ้งและความปลอดภัย ส่วนการตั้งค่าอยู่ด้านล่าง','"ดูมุมมองพนักงาน" ไว้ลองใช้แอปแบบพนักงานทั่วไป'] },
+          en:{ t:'Admin menu', s:['The top shows today at a glance and the parcel tasks.','Next are issues and safety. Settings are further down.','"View as staff" lets you try the app as an ordinary employee.'] } },
+  'admin-res':{ th:{ t:'จัดการทรัพยากร', s:['เลือกประเภท (ห้อง รถ อุปกรณ์ Zoom) แล้วแตะรายการเพื่อแก้ไข','รูปปกลบหรือเปลี่ยนได้ เพิ่มรูปเพิ่มเติมได้ และตั้งรูปใดเป็นปกก็ได้ด้วยปุ่มดาว','อุปกรณ์ใหม่ ถ่ายป้ายสเปคให้ AI อ่านยี่ห้อ รุ่น และเลขซีเรียลให้'] },
+                en:{ t:'Manage resources', s:['Pick a type (rooms, cars, equipment, Zoom), then tap an item to edit it.','You can remove or replace the cover photo, add more photos, and make any photo the cover with the star.','For new equipment, photograph the spec label and the AI reads the brand, model and serial.'] } },
+  'admin-msgs':{ th:{ t:'ข้อความแจ้งเตือน LINE', s:['แต่ละข้อความบอกว่าส่งเมื่อไหร่และถึงใคร แตะเพื่อแก้','แก้ได้ทั้งฉบับไทยและอังกฤษ ใช้ปุ่มตัวแปรเพื่อแทรกชื่อ วันเวลา','กด "ส่งทดสอบถึงฉัน" ก่อนใช้จริง และกลับเป็นค่าเริ่มต้นได้เสมอ'] },
+                 en:{ t:'LINE notification messages', s:['Each message says when it is sent and to whom. Tap one to edit it.','You can edit both the Thai and English versions. Use the variable chips to insert names and times.','Send yourself a test before going live. You can always reset to the default.'] } },
+  'admin-parcels':{ th:{ t:'พัสดุทั้งหมด', s:['กรองตามสถานะ หรือค้นหาด้วยชื่อ เลขพัสดุ','แตะรายการเพื่อดูรูปและรายละเอียด'] },
+                    en:{ t:'All parcels', s:['Filter by status, or search by name or tracking number.','Tap a parcel to see its photo and details.'] } },
+  unidentified:{ th:{ t:'พัสดุไม่ทราบผู้รับ', s:['พัสดุที่ยังไม่รู้ว่าของใคร แตะเพื่อระบุเจ้าของ','ผู้รับจะได้รับแจ้งเตือนทาง LINE ทันทีที่ระบุ'] },
+                 en:{ t:'Unknown recipient', s:['Parcels nobody has claimed yet. Tap one to identify the owner.','The recipient gets a LINE message as soon as you do.'] } },
+  labels:{ th:{ t:'พิมพ์ป้าย QR', s:['เลือกรายการแล้วพิมพ์ป้าย QR ไปติดอุปกรณ์หรือประตูห้อง','สแกน QR จะเปิดหน้าของรายการนั้น ส่วนห้องใช้เช็กอินได้ด้วย'] },
+           en:{ t:'Print QR labels', s:['Choose items and print QR labels for equipment or room doors.','Scanning a QR opens that item. For rooms it also checks you in.'] } },
+  'alert-history':{ th:{ t:'ประวัติเหตุฉุกเฉิน', s:['รวมเหตุฉุกเฉินและการซ้อมที่ผ่านมา แตะรายการเพื่อดูว่าใครตอบแล้ว ใครยังไม่ตอบ','ด้านล่างคือสถานะข้อมูลติดต่อฉุกเฉินของพนักงาน แตะตัวเลขเพื่อดูรายชื่อ'] },
+                    en:{ t:'Emergency incident history', s:['Past incidents and drills. Tap one to see who replied and who did not.','Below is the status of staff emergency contacts. Tap a number to see names.'] } },
+  'driver-portal':{ th:{ t:'หน้าคนขับ', s:['ต้องจบงานแรกก่อน ถึงจะเริ่มงานถัดไปได้','กด "ถึงแล้ว" เมื่อถึงจุดนั้น ถ้ากดผิดกด "กดผิด? ย้อนกลับ" ได้','อยากยกเลิกงาน ให้กดขอยกเลิก ต้องรอผู้ดูแลอนุมัติ'] },
+                    en:{ t:'Driver page', s:['Finish the first job before starting the next one.','Tap "Arrived" at each stop. If you tap by mistake, use the undo button.','To cancel a job, send a cancel request. It needs the admin to approve.'] } }
+});
+const __HELP_DEF = {
+  th:{ t:'ช่วยเหลือหน้านี้', s:['ชื่อหน้าอยู่ด้านบน กดลูกศรย้อนกลับเพื่อกลับหน้าเดิม','หาเมนูไม่เจอ ใช้ไอคอนแว่นขยายด้านบนค้นหาได้','อยากให้ช่วยเพิ่ม หรือเจอปัญหา แจ้งได้ที่ "เกี่ยวกับ Kenan ONE"'] },
+  en:{ t:'Help for this page', s:['The page name is at the top. Tap the back arrow to go back.','Cannot find something? Use the magnifier at the top to search.','Want something added, or found a problem? Tell us in "About Kenan ONE".'] } };
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
 function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
 function __helpOpen(name){
-  var h = __HELP[name]; if(!h) return;
+  var h = __HELP[name] || __HELP_DEF; if(!h) return;
   var th = (S.lang === 'th'); var c = th ? h.th : h.en;
   var old = document.getElementById('helpPop'); if(old) old.remove();
   var o = document.createElement('div'); o.id = 'helpPop';
@@ -6065,7 +6123,7 @@ function __helpOpen(name){
   document.getElementById('helpOk').onclick = function(){ o.remove(); };
 }
 function __helpFor(name){
-  var h = __HELP[name]; var fab = document.getElementById('helpFab');
+  var h = __HELP[name] || (['offline','gate','otp'].indexOf(name) < 0 ? __HELP_DEF : null); var fab = document.getElementById('helpFab');
   if(!h){ if(fab) fab.style.display = 'none'; return; }
   if(!fab){
     fab = document.createElement('button'); fab.id = 'helpFab'; fab.setAttribute('aria-label', 'Help');
@@ -7961,14 +8019,25 @@ ROUTES['alert-history'] = async () => {
     if(c?.ok && $('#ccRep')){
       $x('#ccRep').innerHTML = `<div class="section-title">${esc(t('ccReportTitle'))}</div>
         <div class="tiles">
-          <div class="tile" style="min-height:70px;background:var(--ok-bg);border-color:var(--ok-line)">
-            <div class="nm" style="font-size:22px;color:var(--ok)">${c.upToDate}/${c.total}</div><div class="en">${esc(t('ccRpUp'))}</div></div>
-          <div class="tile" style="min-height:70px;background:var(--warn-bg);border-color:var(--warn-line)">
-            <div class="nm" style="font-size:22px;color:var(--warn)">${c.due}</div><div class="en">${esc(t('ccRpDue'))}</div></div>
-          <div class="tile" style="min-height:70px;background:var(--bad-bg);border-color:var(--bad-line)">
-            <div class="nm" style="font-size:22px;color:var(--bad)">${c.missing}</div><div class="en">${esc(t('ccRpMissing'))}</div></div>
+          <button type="button" class="tile" data-cc="up" style="min-height:70px;background:var(--ok-bg);border-color:var(--ok-line);cursor:pointer">
+            <div class="nm" style="font-size:22px;color:var(--ok)">${c.upToDate}/${c.total}</div><div class="en">${esc(t('ccRpUp'))}</div></button>
+          <button type="button" class="tile" data-cc="due" style="min-height:70px;background:var(--warn-bg);border-color:var(--warn-line);cursor:pointer">
+            <div class="nm" style="font-size:22px;color:var(--warn)">${c.due}</div><div class="en">${esc(t('ccRpDue'))}</div></button>
+          <button type="button" class="tile" data-cc="missing" style="min-height:70px;background:var(--bad-bg);border-color:var(--bad-line);cursor:pointer">
+            <div class="nm" style="font-size:22px;color:var(--bad)">${c.missing}</div><div class="en">${esc(t('ccRpMissing'))}</div></button>
         </div>
-        <p class="ab-body" style="margin:8px 0 0">${esc(t('ccRpNote'))}</p>`;
+        <p class="ab-body" style="margin:8px 0 0">${esc(t('ccRpNote'))}</p>
+        <p class="ab-body" style="margin:6px 0 0">${esc(t('ccRpHow'))}</p>`;
+      document.querySelectorAll('#ccRep [data-cc]').forEach(b => b.onclick = () => {
+        const k = b.dataset.cc;
+        if(k === 'up'){ toast(t('ccUpHint'), 'ok'); return; }
+        const rows = (c.list || []).filter(x => k === 'missing' ? x.missing : true);
+        sheet(`<h3>${esc(k === 'missing' ? t('ccListMissing') : t('ccListDue'))} (${rows.length})</h3>
+          ${rows.length ? `<div class="rows">${rows.map(x => `<div class="row"><div class="body"><div class="t">${esc(x.name || '-')}</div>
+            <div class="s">${esc([x.dept, x.office].filter(Boolean).join(', '))}${x.missing ? '' : ', ' + esc(t('ccListAgo').replace('{n}', x.ageDays ?? '-'))}</div></div></div>`).join('')}</div>` : `<p class="ab-body">${esc(t('ccListNone'))}</p>`}
+          <button class="btn ghost" id="ccX" style="margin-top:12px">${esc(t('close'))}</button>`);
+        $('#ccX').onclick = closeSheet;
+      });
     }
   }catch(e){}
 };
@@ -8820,6 +8889,54 @@ ROUTES['admin-feedback'] = async () => {
  *  ค่าเริ่มต้นทุกอันยังอยู่ในโค้ด หน้านี้เก็บเฉพาะ "อันที่ถูกแก้"
  *  จึงกดกลับเป็นค่าเริ่มต้นได้จริงเสมอ และถ้าชีทพังก็ยังส่งข้อความได้ตามปกติ
  * ══════════════════════════════════════════════════════════════════ */
+const MSG_INFO = {
+  'welcome':['ระบบและบุคคล','ข้อความต้อนรับ','Welcome message','เมื่อลงทะเบียนเสร็จ → ผู้ลงทะเบียน','When registration finishes → the new user'],
+  'role.changed':['ระบบและบุคคล','สิทธิ์การใช้งานเปลี่ยน','Access changed','เมื่อแอดมินเปลี่ยนสิทธิ์ → คนนั้น','When an admin changes someone’s access → that person'],
+  'birthday':['ระบบและบุคคล','อวยพรวันเกิด','Birthday greeting','ตอนเช้าวันเกิด → เจ้าของวันเกิด','On the morning of the birthday → the birthday person'],
+  'birthday.wish':['ระบบและบุคคล','คำอวยพรจากเพื่อนร่วมงาน','Wish from a colleague','เมื่อมีคนกดอวยพร → เจ้าของวันเกิด','When a colleague sends a wish → the birthday person'],
+  'parcel.arrived':['พัสดุ','พัสดุถึงคุณ','Parcel has arrived','เมื่อบันทึกพัสดุเข้าและระบุผู้รับ → ผู้รับ','When a parcel is logged for someone → the recipient'],
+  'parcel.identified':['พัสดุ','พบเจ้าของพัสดุ','Parcel owner found','เมื่อระบุเจ้าของพัสดุที่เคยไม่ทราบผู้รับ → ผู้รับ','When an unknown parcel gets an owner → the recipient'],
+  'parcel.reminder':['พัสดุ','เตือนพัสดุรอรับ','Parcel waiting reminder','เมื่อพัสดุรอรับเกินกำหนด → ผู้รับ','When a parcel waits too long → the recipient'],
+  'issue.new':['แจ้งเรื่อง','มีเรื่องแจ้งใหม่','New report','เมื่อมีคนแจ้งเรื่อง → ผู้ดูแลแผนกนั้น','When someone reports an issue → the team that handles it'],
+  'issue.forwarded':['แจ้งเรื่อง','เรื่องถูกส่งต่อ','Report forwarded','เมื่อส่งต่อเรื่อง → ผู้แจ้ง','When a report is forwarded → the reporter'],
+  'issue.update':['แจ้งเรื่อง','อัปเดตสถานะเรื่อง','Report status update','เมื่อสถานะเปลี่ยน → ผู้แจ้ง','When the status changes → the reporter'],
+  'room.booked':['จองห้องและอุปกรณ์','จองห้องสำเร็จ','Room booked','เมื่อจองห้องเสร็จ → ผู้จอง','When a room is booked → the booker'],
+  'loan.reserved':['จองห้องและอุปกรณ์','จองอุปกรณ์สำเร็จ','Equipment reserved','เมื่อจองอุปกรณ์เสร็จ → ผู้จอง','When equipment is reserved → the booker'],
+  'loan.reminder':['จองห้องและอุปกรณ์','เตือนอุปกรณ์เกินกำหนดคืน','Equipment overdue','เมื่ออุปกรณ์เกินกำหนดคืน → ผู้ยืม','When equipment is overdue → the borrower'],
+  'book.changed':['จองห้องและอุปกรณ์','การจองถูกแก้ไข','Booking changed','เมื่อมีการแก้เวลาจอง → ผู้จอง','When a booking time is edited → the booker'],
+  'car.booked':['รถและคนขับ','จองรถสำเร็จ','Car booked','เมื่อจองรถเสร็จ → ผู้จอง','When a car is booked → the booker'],
+  'car.passenger':['รถและคนขับ','ถูกเพิ่มเป็นผู้โดยสาร','Added as passenger','เมื่อถูกใส่ชื่อเป็นผู้โดยสาร → ผู้โดยสาร','When named as a passenger → the passenger'],
+  'car.assigned':['รถและคนขับ','งานขับรถใหม่','New driving job','เมื่อมีงานใหม่ → คนขับ','When there is a new job → the driver'],
+  'car.cancelled':['รถและคนขับ','ยกเลิกงานขับรถ','Driving job cancelled','เมื่องานถูกยกเลิก → คนขับ','When a job is cancelled → the driver'],
+  'car.departed':['รถและคนขับ','รถออกเดินทางแล้ว','Trip started','เมื่อคนขับกดออกเดินทาง → ผู้จอง','When the driver starts the trip → the booker'],
+  'car.returned':['รถและคนขับ','รถกลับถึงออฟฟิศ','Car back at the office','เมื่อคนขับกดกลับถึง → ผู้จอง','When the driver marks the return → the booker'],
+  'car.changed':['รถและคนขับ','งานขับรถมีการเปลี่ยนแปลง','Driving job changed','เมื่อแก้กำหนดการ → คนขับ','When the schedule is edited → the driver'],
+  'car.cancelled.pax':['รถและคนขับ','เที่ยวรถถูกยกเลิก','Trip cancelled','เมื่อเที่ยวถูกยกเลิก → ผู้จอง/ผู้โดยสาร','When a trip is cancelled → booker and passengers'],
+  'car.driver.off':['รถและคนขับ','คนขับไม่สามารถปฏิบัติงาน','Driver unavailable','เมื่อคนขับแจ้งไปไม่ได้ → ผู้จอง','When the driver cannot go → the booker'],
+  'car.needdriver':['รถและคนขับ','ต้องหาคนขับแทน','Replacement driver needed','เมื่อไม่มีคนขับ → ผู้ดูแล','When no driver is available → the admins'],
+  'car.cancelreq':['รถและคนขับ','คนขับขอยกเลิกงาน','Driver asks to cancel','เมื่อคนขับกดขอยกเลิก → ผู้ดูแล','When a driver asks to cancel → the admins'],
+  'car.cancelreq.ok':['รถและคนขับ','อนุมัติให้ยกเลิกงาน','Cancellation approved','เมื่อผู้ดูแลอนุมัติ → คนขับ','When an admin approves → the driver'],
+  'car.cancelreq.no':['รถและคนขับ','ไม่อนุมัติการยกเลิก','Cancellation declined','เมื่อผู้ดูแลไม่อนุมัติ → คนขับ','When an admin declines → the driver'],
+  'car.nocar.req':['รถและคนขับ','ขออนุมัติใช้รถรับจ้าง','Hired car needs approval','เมื่อไม่มีรถว่างและต้องอนุมัติ → ผู้อนุมัติ','When no car is free and approval is needed → the approvers'],
+  'car.nocar':['รถและคนขับ','แจ้งแผนใช้รถรับจ้าง','Hired car planned','เมื่อไม่มีรถว่าง (แจ้งเพื่อทราบ) → ผู้ดูแล','When no car is free (for information) → the admins'],
+  'car.nocar.ok':['รถและคนขับ','อนุมัติใช้รถรับจ้าง','Hired car approved','เมื่ออนุมัติ → ผู้ขอ','When approved → the requester'],
+  'car.nocar.no':['รถและคนขับ','ไม่อนุมัติรถรับจ้าง','Hired car declined','เมื่อไม่อนุมัติ → ผู้ขอ','When declined → the requester'],
+  'driver.codeRequest':['รถและคนขับ','คนขับขอรหัสเข้าใช้งาน','Driver asks for an access code','เมื่อคนขับขอรหัส → ผู้ดูแล','When a driver asks for a code → the admins'],
+  'driver.codeRemind':['รถและคนขับ','เตือนคำขอรหัสที่ค้างอยู่','Pending code request reminder','เมื่อคำขอรหัสค้างนาน → ผู้ดูแล','When a code request waits → the admins'],
+  'driver.paired':['รถและคนขับ','เชื่อมบัญชีคนขับสำเร็จ','Driver account linked','เมื่อคนขับใส่รหัสสำเร็จ → ผู้ดูแล','When a driver enters the code → the admins'],
+  'driver.pairAbuse':['รถและคนขับ','เตือนกรอกรหัสผิดหลายครั้ง','Repeated wrong codes','เมื่อกรอกรหัสผิด 5 ครั้ง → ผู้ดูแล','After 5 wrong attempts → the admins'],
+  'news.draft':['ประกาศ','มีประกาศรออนุมัติ','Announcement awaiting approval','เมื่อมีประกาศร่างใหม่ → ผู้อนุมัติ','When a new draft arrives → the approvers'],
+  'alert.unanswered':['ฉุกเฉิน','มีผู้ยังไม่ตอบสถานะ','People have not replied','เมื่อผ่านไปนานและยังมีคนไม่ตอบ → ทีมตอบสนอง','When people still have not replied → the response team'],
+  'alert.help':['ฉุกเฉิน','มีผู้ขอความช่วยเหลือ','Someone asked for help','เมื่อมีคนกดขอความช่วยเหลือ → ทีมตอบสนอง','When someone asks for help → the response team'],
+  'alert.helping':['ฉุกเฉิน','มีผู้รับเรื่องช่วยเหลือแล้ว','Help is on the way','เมื่อทีมรับเรื่อง → ผู้ขอความช่วยเหลือ','When the team picks it up → the person asking'],
+  'alert.helped':['ฉุกเฉิน','ช่วยเหลือเรียบร้อย','Help finished','เมื่อทีมบันทึกว่าเรียบร้อย → ผู้ขอความช่วยเหลือ','When the team marks it done → the person asking'],
+  'contact.check':['ฉุกเฉิน','ขอให้ยืนยันข้อมูลติดต่อฉุกเฉิน','Confirm emergency contact','ทุกวันที่ 1 ของเดือน → คนที่ถึงรอบทวนข้อมูล','On the 1st of each month → people who are due']
+};
+const MSG_GROUPS = ['พัสดุ','แจ้งเรื่อง','จองห้องและอุปกรณ์','รถและคนขับ','ประกาศ','ฉุกเฉิน','ระบบและบุคคล'];
+const MSG_GROUP_EN = { 'พัสดุ':'Parcels','แจ้งเรื่อง':'Reports','จองห้องและอุปกรณ์':'Rooms and equipment','รถและคนขับ':'Cars and drivers','ประกาศ':'Announcements','ฉุกเฉิน':'Emergency','ระบบและบุคคล':'System and people','อื่นๆ':'Other' };
+const msgInfo = m => { const i = MSG_INFO[m.key]; const th = S.lang === 'th';
+  return i ? { g:i[0], n: th ? i[1] : i[2], w: th ? i[3] : i[4] }
+           : { g:'อื่นๆ', n: m.title.replace(/\{\w+\}/g, '').replace(/\s+/g, ' ').trim(), w:'' }; };
 ROUTES['admin-msgs'] = async () => {
   setTitle(t('msgTitle'));
   if(!S.isAdmin){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">
@@ -8833,16 +8950,19 @@ ROUTES['admin-msgs'] = async () => {
     try{ r = await apiRetry('listMessages', {}, 'GET'); }catch(e){}
     const items = r?.items || [];
     if(!items.length){ $x('#ml').innerHTML = emptyState(IC.chat, t('netErr'), ''); return; }
-    $x('#ml').innerHTML = `<div class="rows">${items.map(m => `
+    const grpOf = {}; items.forEach(m => { const g = msgInfo(m).g; (grpOf[g] = grpOf[g] || []).push(m); });
+    const order = [...MSG_GROUPS, ...Object.keys(grpOf).filter(g => !MSG_GROUPS.includes(g))].filter(g => grpOf[g]);
+    $x('#ml').innerHTML = order.map(g => `<div class="admgrp">${esc(S.lang === 'th' ? g : (MSG_GROUP_EN[g] || g))}</div>
+      <div class="rows">${grpOf[g].map(m => { const i = msgInfo(m); return `
       <button class="row" data-k="${esc(m.key)}">
         <div class="body">
-          <div class="t">${esc(m.title.replace(/\{\w+\}/g, '').replace(/\s+/g, ' ').trim())}</div>
-          <div class="s" style="font-family:ui-monospace,monospace">${esc(m.key)}</div>
+          <div class="t">${esc(i.n)}</div>
+          <div class="s" style="white-space:normal">${esc(i.w)}</div>
         </div>
         ${m.off ? `<span class="pill wait">${esc(t('msgOff'))}</span>`
                 : m.edited ? `<span class="pill done">${esc(t('msgEdited'))}</span>` : ''}
         <span class="go">${IC.chev}</span>
-      </button>`).join('')}</div>`;
+      </button>`; }).join('')}</div>`).join('');
     const byK = {}; items.forEach(m => byK[m.key] = m);
     document.querySelectorAll('#ml .row').forEach(b =>
       b.onclick = () => msgSheet(byK[b.dataset.k], load));
@@ -8852,12 +8972,19 @@ ROUTES['admin-msgs'] = async () => {
 
 function msgSheet(m, refresh){
   sheet(`<h3>${esc(t('msgEdit'))}</h3>
-    <p class="sub" style="font-family:ui-monospace,monospace">${esc(m.key)}</p>
+    <p class="sub">${esc(msgInfo(m).n)}${msgInfo(m).w ? ' · ' + esc(msgInfo(m).w) : ''}</p>
 
+    <div class="fsec"><h4>${S.lang === 'th' ? 'ฉบับภาษาไทย' : 'Thai version'}</h4></div>
     <div class="field"><label>${esc(t('msgHead'))}</label>
       <input id="mT" value="${esc(m.title)}"></div>
     <div class="field"><label>${esc(t('msgBody'))}</label>
       <textarea id="mB" rows="7" style="width:100%;resize:vertical;line-height:1.6">${esc(m.body)}</textarea></div>
+
+    <div class="fsec"><h4>${S.lang === 'th' ? 'ฉบับภาษาอังกฤษ (ส่งให้คนที่ตั้งภาษา LINE เป็นอังกฤษ)' : 'English version (sent to people whose LINE language is English)'}</h4></div>
+    <div class="field"><label>${esc(t('msgHead'))}</label>
+      <input id="mTe" value="${esc(m.title_en || '')}"></div>
+    <div class="field"><label>${esc(t('msgBody'))}</label>
+      <textarea id="mBe" rows="7" style="width:100%;resize:vertical;line-height:1.6">${esc(m.body_en || '')}</textarea></div>
 
     ${m.vars.length ? `<div class="field"><label>${esc(t('msgVars'))}</label>
       <div class="vchips">${m.vars.map(v => `
@@ -8897,10 +9024,11 @@ function msgSheet(m, refresh){
           ? `<span class="llink">${esc(l)}</span>` : esc(l)).join('<br>') : '');
   };
   $('#mT').oninput = render; $('#mB').oninput = render; render();
+  let lastTa = $('#mB'); $('#mB').onfocus = () => { lastTa = $('#mB'); }; $('#mBe').onfocus = () => { lastTa = $('#mBe'); };
 
   // แตะชิปตัวแปรแล้วแทรกลงตำแหน่งเคอร์เซอร์, พิมพ์ชื่อตัวแปรเองมีโอกาสสะกดผิด
   document.querySelectorAll('.vchip').forEach(c => c.onclick = () => {
-    const ta = $('#mB'), p = ta.selectionStart ?? ta.value.length, tag = `{${c.dataset.v}}`;
+    const ta = lastTa, p = ta.selectionStart ?? ta.value.length, tag = `{${c.dataset.v}}`;
     ta.value = ta.value.slice(0, p) + tag + ta.value.slice(ta.selectionEnd ?? p);
     ta.focus(); ta.selectionStart = ta.selectionEnd = p + tag.length;
     render();
@@ -8925,7 +9053,7 @@ function msgSheet(m, refresh){
     const b = $('#mS'); b.disabled = true;
     try{
       const r = await apiRetry('saveMessage', {
-        key:m.key, title:$('#mT').value, body:$('#mB').value,
+        key:m.key, title:$('#mT').value, body:$('#mB').value, title_en:$('#mTe').value, body_en:$('#mBe').value,
         urgency:$('#mU').value, off:$('#mO').checked, confirm: !!confirm
       }, 'POST');
       /* ตัวแปรที่โค้ดไม่ได้ส่งให้ จะกลายเป็นช่องว่างตอนส่งจริงทุกฉบับ
@@ -9678,49 +9806,53 @@ ROUTES.admin = async () => {
       ${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`;
     return;
   }
-  // เรียงตามความถี่ที่ใช้จริง: งานประจำวันบนสุด, ตั้งค่าที่นานๆ แตะทีไว้ล่างสุด
+  // จัดกลุ่มตามงาน: ภาพรวมวันนี้ + พัสดุ อยู่บนสุดด้วยกัน, ต่อด้วยเรื่องแจ้ง/ความปลอดภัย, ตั้งค่าอยู่ล่างสุด
+  const thA = S.lang === 'th';
   $x('#main').innerHTML = `<div class="view">
-    <button class="btn primary" id="toCam" style="padding:18px;font-size:16px">
+    <div class="admgrp" style="margin-top:0">${esc(thA ? 'พัสดุและภาพรวมวันนี้' : 'Parcels and today at a glance')}</div>
+    <div id="sum">${skeleton(2)}</div>
+    <button class="btn primary" id="toCam" style="padding:18px;font-size:16px;margin-top:12px">
       ${IC.cam}<span>${esc(t('inTitle'))}</span></button>
     <div class="admgrid" style="margin-top:9px">
       <button class="btn ghost" id="toUn">${esc(t('unTitle'))}</button>
       <button class="btn ghost" id="toPrc">${esc(t('prcTitle'))}</button>
-      ${S.isOfficer ? `<button class="btn ghost" id="toQ">${esc(t('isuQueue'))}</button>` : ''}
     </div>
 
-    <div class="admgrid" style="margin-top:9px">
+    <div class="admgrp">${esc(thA ? 'เรื่องแจ้งและความปลอดภัย' : 'Issues and safety')}</div>
+    <div class="admgrid">
+      ${S.isOfficer ? `<button class="btn ghost" id="toQ">${esc(t('isuQueue'))}</button>` : ''}
       <button class="btn ghost" id="toDash">📊 ${esc(t('dashTitle'))}</button>
-      <button class="btn ghost" id="toVs">👁 ${esc(t('vsBtn'))}</button>
       <button class="btn ghost" id="toRep">📑 ${esc(t('repHistoryBtn'))}</button>
     </div>
-    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:6px 2px 0">${esc(t('vsBtnSub'))} ${esc(t('vsNote'))}</div>
-
-    <div class="section-title">${esc(t('adminToday'))}</div>
-    <div id="sum">${skeleton(2)}</div>
 
     ${S.isAdmin ? `
-      <div class="section-title">${esc(t('admSettings'))}</div>
-      <div class="admgrp">${esc(S.lang === 'th' ? 'เนื้อหาและข้อความ' : 'Content & messages')}</div>
+      <div class="admgrp">${esc(thA ? 'เนื้อหาและข้อความ' : 'Content & messages')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toNews">${esc(t('admPostNews'))}</button>
         <button class="btn ghost" id="toLinks">${esc(t('lkManage'))}</button>
         <button class="btn ghost" id="toMsgs">${esc(t('msgTitle'))}</button>
         <button class="btn ghost" id="toFb">${esc(t('fbRead'))}</button>
       </div>
-      <div class="admgrp">${esc(S.lang === 'th' ? 'ทรัพยากร' : 'Resources')}</div>
+      <div class="admgrp">${esc(thA ? 'ทรัพยากร' : 'Resources')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toRes">${esc(t('admRes'))}</button>
         <button class="btn ghost" id="toLbl">${esc(t('admLabels'))}</button>
       </div>
-      <div class="admgrp">${esc(S.lang === 'th' ? 'จัดการข้อมูล' : 'Manage data')}</div>
+      <div class="admgrp">${esc(thA ? 'จัดการข้อมูล' : 'Manage data')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toPeople">${esc(t('admPeople'))}</button>
         <button class="btn ghost" id="toProj">${esc(t('admProj'))}</button>
         <button class="btn ghost" id="toDsr">${esc(t('admDsr'))}</button>
         ${S.isSuper ? `<button class="btn ghost" id="toDl">${esc(t('dlTitle'))}</button>` : ''}
-      </div>
-      <div class="section-title">${esc(t('admBackup'))}</div>
-      <div id="bk">${skeleton(1)}</div>` : ''}
+      </div>` : ''}
+
+    <div class="admgrp">${esc(thA ? 'สถานะระบบ' : 'System status')}</div>
+    <div id="quota"></div>
+    ${S.isAdmin ? `<div id="bk" style="margin-top:10px">${skeleton(1)}</div>` : ''}
+
+    <div class="admgrp">${esc(thA ? 'ทดลองใช้แอป' : 'Try the app')}</div>
+    <button class="btn ghost" id="toVs">👁 ${esc(t('vsBtn'))}</button>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:6px 2px 0">${esc(t('vsBtnSub'))} ${esc(t('vsNote'))}</div>
   </div>`;
   $('#toCam').onclick = () => go('parcel-in');
   $('#toUn').onclick  = () => go('unidentified');
@@ -9784,6 +9916,7 @@ ROUTES.admin = async () => {
       </div></div>
     `;
 
+  { const qn = $x('#sum').querySelector('.note'); if(qn && $('#quota')) $('#quota').appendChild(qn); }
   if($('#rc')) $('#rc').onclick = async () => {
     const b = $('#rc'); b.disabled = true; b.textContent = t('loading');
     try{ await apiRetry('recountPush', {}, 'POST'); go('admin', {}, true); }
@@ -10802,6 +10935,8 @@ function monthWindow(ym){
                   String(start.getDate()).padStart(2, '0')}`, days:42 };
 }
 
+/** วันจันทร์ของสัปดาห์ที่มีวันนั้นอยู่ (มุมมองสัปดาห์เริ่มวันจันทร์เสมอ) */
+const mondayOf = k => { const x = new Date(k + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 ROUTES.rooms = async (params = {}) => {
   const kind = params.kind === 'zoom' ? 'zoom' : 'room';
   setTitle(kind === 'zoom' ? t('zoomTitle') : t('rmTitle'));
@@ -10864,7 +10999,7 @@ ROUTES.rooms = async (params = {}) => {
 
   let r = (kind === 'room' && mode === 'day' && sel === dayKey(base)) ? takePre('room') : null;
   if(!r){ try{ r = await apiRetry('getRoomDay',
-        { date: sel, days: mode==='week' ? 7 : 1, kind }, 'GET'); }catch(e){} }
+        { date: mode==='week' ? dayKey(mondayOf(sel)) : sel, days: mode==='week' ? 7 : 1, kind }, 'GET'); }catch(e){} }
   if(!r?.ok){ $x('#rl').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
 
   let room0 = params.room || r.rooms[0]?.resource_id;
@@ -10887,7 +11022,7 @@ ROUTES.rooms = async (params = {}) => {
   const cols = mode === 'day'
     ? r.rooms.map(rm => ({ key:rm.resource_id, n:rm.name_th.replace('ห้อง ',''),
                            c: rm.capacity ? t('rmSeats')(rm.capacity) : '' }))
-    : days.slice(0,7).map(d => ({ key:dayKey(d),
+    : Array.from({ length:7 }, (_, i) => { const d = mondayOf(sel); d.setDate(d.getDate() + i); return d; }).map(d => ({ key:dayKey(d),
         n:d.toLocaleDateString(S.lang==='th'?'th-TH':'en-GB',{weekday:'short'}), c:String(d.getDate()) }));
 
   const evFor = col => r.bookings.filter(b =>
@@ -12210,7 +12345,7 @@ ROUTES.cars = async (params = {}) => {
   const sel   = params.date || dayKey(today);
   const mode  = params.mode || 'day';
   const dchips = Array.from({length:14}, (_,i) => { const d = new Date(today); d.setDate(today.getDate()+i); return d; });
-  const wdays  = Array.from({length:7},  (_,i) => { const d = new Date(sel + 'T00:00:00'); d.setDate(d.getDate()+i); return d; });
+  const wdays  = Array.from({length:7},  (_,i) => { const d = mondayOf(sel); d.setDate(d.getDate()+i); return d; });
 
   $x('#main').innerHTML = `<div class="view">
     <div id="dbn"></div>
@@ -12265,7 +12400,7 @@ ROUTES.cars = async (params = {}) => {
 
   // ถ้าเข้ามาจาก Rich Menu ข้อมูลวันนี้ถูกแนบมากับ bootstrap แล้ว ไม่ต้องถามซ้ำ
   let r = (mode === 'day' && sel === dayKey(today)) ? takePre('car') : null;
-  if(!r){ try{ r = await apiRetry('getCarDay', { date:sel, days: mode==='week' ? 7 : 1 }, 'GET'); }catch(e){} }
+  if(!r){ try{ r = await apiRetry('getCarDay', { date: mode==='week' ? dayKey(mondayOf(sel)) : sel, days: mode==='week' ? 7 : 1 }, 'GET'); }catch(e){} }
   if(!r?.ok){ $x('#gr').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
 
   if(!r.vehicles.length){
@@ -14976,6 +15111,10 @@ $('#lbFit').onclick = () => lbSet(lbZ > 1 ? 1 : 2.5);
 
 (function lbGestures(){
   const stage = $('#lbStage');
+  /* บนคอม เบราว์เซอร์จับการลากรูปเป็น "ลากไฟล์รูป" แล้วยกเลิกการเลื่อน ต้องปิดไว้ */
+  const lbi = $('#lbImg'); if(lbi){ lbi.draggable = false; lbi.style.userSelect = 'none'; lbi.style.webkitUserDrag = 'none'; lbi.addEventListener('dragstart', e => e.preventDefault()); }
+  stage.style.touchAction = 'none'; stage.style.cursor = 'grab';
+  stage.addEventListener('wheel', e => { e.preventDefault(); lbSet(lbZ * (e.deltaY < 0 ? 1.15 : 1 / 1.15), true); }, { passive:false });
   let pts = new Map(), startDist = 0, startZ = 1, panning = false, sx = 0, sy = 0, lastTap = 0;
 
   stage.addEventListener('pointerdown', e => {
