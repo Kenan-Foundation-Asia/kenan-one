@@ -4593,7 +4593,7 @@ const MOCK = {
              emg_name:'สุดา สุริยสมบูรณ์', emg_phone:'0819998888', emg_relation:'คู่สมรส' },
       devLines:[],
       today:{ parcels:2, issues:1, loans:1, unidentified:2,
-        attentionTotal:5,
+        attentionTotal:6,
         attention:[
           { kind:'loan', id:'BRW-1', urg:100, tone:'bad',
             title:'เลยกำหนดคืน: กล้อง Canon R6',
@@ -4602,6 +4602,10 @@ const MOCK = {
           { kind:'approval', id:'CAR-ALT-1', urg:90, tone:'warn',
             title:'รออนุมัติ: ขอใช้รถรับจ้าง',
             sub:'สมชาย กิตติวงศ์, WING2026', cta:'พิจารณา', go:'cars', rec:'CAR-ALT-1' },
+          { kind:'needDriver', id:'CAR-11', urg:92, tone:'bad',
+            title:'รถยังไม่มีคนขับ: ลงพื้นที่เยี่ยมโครงการ จ.นครปฐม',
+            sub:'พรุ่งนี้ 08:30-16:00, ผู้จอง: สมชาย กิตติวงศ์, เริ่มในอีก 14 ชม.',
+            cta:'จัดคนขับ', go:'cars', rec:'CAR-11' },
           { kind:'ownedIssue', id:'ISU-9', urg:87, tone:'warn',
             title:'คุณรับเรื่องไว้: เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ',
             sub:'ไม่มีความเคลื่อนไหว 2 วัน, ผู้แจ้ง: มณฑา ใจดี',
@@ -10215,7 +10219,11 @@ ROUTES.activity = async () => {
     const st = String(r.status || ''), end = r.end_at ? Date.parse(r.end_at) : NaN;
     if(['returned', 'closed', 'claimed', 'cancelled', 'resolved', 'rejected', 'declined'].includes(st)) return 'done';
     if(st === 'in_use' || st === 'issued') return 'live';
-    if(BOOK_ST.includes(st)) return (!isNaN(end) && end < Date.now()) ? 'expired' : 'upcoming';
+    if(BOOK_ST.includes(st)){
+      const past = !isNaN(end) && end < Date.now();
+      if(past && r.type === 'car' && st === 'requested') return 'nodriver';   // ไม่มีคนขับรับจนเลยเวลา
+      return past ? 'expired' : 'upcoming';
+    }
     return r.is_open ? 'open' : 'done';
   };
   const PILL = {
@@ -10223,6 +10231,7 @@ ROUTES.activity = async () => {
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
     expired: [th ? 'เลยเวลาแล้ว ไม่ได้ใช้' : 'Passed, not used', 'done'],
+    nodriver:[th ? 'ไม่มีคนขับรับ เลยเวลาแล้ว' : 'No driver, time passed', 'done'],
     done:    [th ? 'จบแล้ว' : 'Done', 'done']
   };
   const ACT_IC = { parcel:[IC.box, '#EEF3FF', 'var(--primary)'], car:[IC.wheel, '#FDF0DE', '#A85A00'],
@@ -10233,13 +10242,13 @@ ROUTES.activity = async () => {
   /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
   const ACT_GO = { parcel:'my-parcels', borrow:'equipment', car:'cars', ticket:'issues', issue:'issues', room:'rooms', zoom:'zoom' };
   const row = r => { const s = actState(r), ic = ACT_IC[r.type] || ACT_IC.parcel; return `
-    <button class="row" type="button" data-ty="${esc(r.type)}" data-rec="${esc(r.record_id || r.id || '')}"${s === 'expired' ? ' style="opacity:.75"' : ''}>
+    <button class="row" type="button" data-ty="${esc(r.type)}" data-rec="${esc(r.record_id || r.id || '')}"${(s === 'expired' || s === 'nodriver') ? ' style="opacity:.75"' : ''}>
       <div class="thumb" style="background:${ic[1]};color:${ic[2]}">${ic[0]}</div>
       <div class="body">
         <div class="t">${esc(r.title || label(r.type))}</div>
         <div class="s">${esc(label(r.type))}, ${esc(when(r))}</div>
       </div>
-      <span class="pill ${PILL[s][1]}"${s === 'expired' ? ' style="background:var(--neutral);color:var(--ink-3)"' : ''}>${esc(PILL[s][0])}</span>
+      <span class="pill ${PILL[s][1]}"${(s === 'expired' || s === 'nodriver') ? ' style="background:var(--neutral);color:var(--ink-3)"' : ''}>${esc(PILL[s][0])}</span>
       <span class="go">${IC.chev}</span>
     </button>`; };
   const open = items.filter(r => ['open', 'live', 'upcoming'].includes(actState(r)));
