@@ -137,7 +137,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
 .nav button.on{color:var(--primary)}
 .nav svg{width:23px;height:23px}
 .nav button{position:relative}
-.nav .ndot{position:absolute;top:6px;left:50%;margin-left:5px;min-width:16px;height:16px;
+.nav .ndot{position:absolute;top:3px;left:50%;margin-left:3px;min-width:16px;height:16px;
   padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;
   font-size:var(--fs-meta);font-weight:800;line-height:16px;text-align:center}
 
@@ -1719,7 +1719,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   padding:14px 15px; border-bottom:1px solid var(--line); background:none; cursor:pointer }
 .svl .svi:last-child{ border-bottom:0 }
 .svi:hover{ background:var(--brand-50) }
-.svi-i{ flex:0 0 auto; width:38px; height:38px; border-radius:10px;
+.svi-i{ position:relative; flex:0 0 auto; width:38px; height:38px; border-radius:10px;
   background:var(--brand-50); color:var(--brand); display:grid; place-items:center }
 .svi-i svg{ width:20px; height:20px }
 @media (max-width:640px){
@@ -1745,7 +1745,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .svi-n{ display:block; font-size:var(--fs-body); font-weight:600; color:var(--ink) }
 .svi-s{ display:block; font-size:var(--fs-meta); color:var(--ink-3); margin-top:1px;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.svi-b{ flex:0 0 auto; min-width:21px; height:21px; padding:0 6px; border-radius:11px;
+.svi-b{ position:absolute; top:-7px; right:-9px; box-shadow:0 0 0 2px var(--surface); min-width:19px; height:19px; padding:0 5px; border-radius:10px;
   background:var(--danger); color:#fff; font-size:var(--fs-meta); font-weight:700;
   display:grid; place-items:center }
 .svi .go{ flex:0 0 auto; color:var(--ink-3) }
@@ -2638,8 +2638,9 @@ const T = {
       'ลองใช้ ' + APP_NAME + ' แล้วบอกกันตรง ๆ ได้เลยว่าอะไรเวิร์ก อะไรยังไม่เวิร์ก หรืออะไรที่คุณคิดว่า “ตรงนี้มันน่าจะง่ายกว่านี้ได้” เพราะนั่นอาจกลายเป็นสิ่งต่อไปที่เราช่วยกันทำให้เกิดขึ้นจริง'
     ],
     abClose:APP_NAME + ', Smarter work. Lighter load. Greater impact.',
-    abBuild:'รุ่นที่ใช้อยู่', abCheers:'กำลังใจที่ได้รับ',
+    abBuild:'ปรับปรุงมาแล้ว (ครั้ง)', abCheers:'กำลังใจที่ได้รับ',
     abMadeBy:'ดูแลโดย', abMadeByVal:'AI Taskforce Team',
+    sigWho:'dev by Pipat S. & AI friends',
 
     chTitle:'คุณรู้สึกอย่างไรกับ Kenan ONE?',
     chSub:'ขอบคุณที่เข้ามาใช้งาน ทุกความคิดเห็นมีส่วนช่วยให้เราพัฒนาระบบได้ดีขึ้น',
@@ -3640,8 +3641,9 @@ const T = {
       'So please try ' + APP_NAME + ' and tell us honestly what works, what is confusing, what still wastes your time, or even just “there must be a better way to do this.” Send it in. It might become the next thing we build together.'
     ],
     abClose:APP_NAME + ', Smarter work. Lighter load. Greater impact.',
-    abBuild:'Current build', abCheers:'Cheers received',
+    abBuild:'Updates so far', abCheers:'Cheers received',
     abMadeBy:'Looked after by', abMadeByVal:'AI Taskforce Team',
+    sigWho:'dev by Pipat S. & AI friends',
 
     chTitle:'How\'s your Kenan ONE experience today?',
     chSub:'Thank you for using it. Every comment helps us improve the system.',
@@ -4277,8 +4279,8 @@ const DEMO_DRIVER = DEMO && /[?&]demo=driver/.test(location.search);
  * ══════════════════════════════════════════════════════════════════ */
 const DEMO_EN = {
   /* ข้อความตัวอย่างที่เพิ่มรอบ redesign, จับคู่ทั้งก้อนก่อนการแทนทีละคำ ไม่ให้ชื่อสั้นๆ ไปแทนกลางคำ */
-  'เบอร์ติดต่อนิติบุคคลอาคารเปลี่ยนใหม่':'Building management phone number has changed',
-  'ตั้งแต่วันนี้ใช้เบอร์ใหม่ตามหน้าเบอร์ฉุกเฉิน กรุณาบันทึกไว้ในโทรศัพท์':'Use the new number listed on the emergency page from today. Please save it to your phone.',
+  'ปรับเวลาทำความสะอาดห้องประชุม':'Meeting room cleaning time has changed',
+  'แม่บ้านจะทำความสะอาดห้องประชุมช่วงเช้าก่อน 08:30 น. หากต้องใช้ห้องเช้ามาก กรุณาแจ้งล่วงหน้า':'Use the new number listed on the emergency page from today. Please save it to your phone.',
   'อบรม PDPA สำหรับพนักงานใหม่ ลงชื่อภายในวันพุธ':'PDPA training for new staff, sign up by Wednesday',
   'ที่นั่งจำกัด 30 คน ลงชื่อผ่านลิงก์ด้านล่าง':'Limited to 30 seats. Sign up via the link below.',
   'ลงชื่ออบรม':'Sign up',
@@ -4659,7 +4661,7 @@ const MOCK = {
           { type:'car', record_id:'CAR-2', title:'รับวิทยากรจากสนามบิน', where:'Toyota Commuter',
             start_at:k+'T13:00:00+07:00', end_at:k+'T15:30:00+07:00', driver:'สมพงษ์ ขับดี' }] },
       announcements:[
-        { id:'N-4', title:'เบอร์ติดต่อนิติบุคคลอาคารเปลี่ยนใหม่', at:'2026-11-21T03:00:00Z', tags:['สำคัญ','อาคาร/สถานที่'] },
+        { id:'N-4', title:'ปรับเวลาทำความสะอาดห้องประชุม', at:'2026-11-21T03:00:00Z', tags:['สำคัญ','อาคาร/สถานที่'] },
         { id:'N-5', title:'อบรม PDPA สำหรับพนักงานใหม่ ลงชื่อภายในวันพุธ', at:'2026-11-20T04:00:00Z', tags:['อบรม','ต้องดำเนินการ'] },
         { id:'N-6', title:'สรุปผลโครงการ WING ไตรมาสนี้พร้อมแล้ว', at:'2026-11-18T05:00:00Z', tags:['โครงการ'] },
         { id:'N-1', title:'อัปเดตนโยบายการเบิกค่าเดินทาง (Travel Expense Policy)', at:'2026-08-28T02:00:00Z', tags:['สำคัญ','นโยบาย'] },
@@ -5040,7 +5042,7 @@ const MOCK = {
     { group:'external', name_th:'ดับเพลิง',             name_en:'Fire',               phone:'199' },
     { group:'internal', name_th:'ฝ่ายบุคคล (HR)',       name_en:'Human Resources',    phone:'020000000' },
     { group:'internal', name_th:'ฝ่ายไอที',             name_en:'IT Support',         phone:'020000001' },
-    { group:'internal', name_th:'นิติบุคคลอาคาร',        name_en:'Building Management',phone:'020000002' }]},
+    { group:'internal', name_th:'แม่บ้าน',        name_en:'Housekeeping',phone:'020000002' }]},
   sendBirthdayWish:{ ok:true },
   /* เรื่องแจ้ง (GA/HR ฯลฯ) ตัวอย่างสำหรับ ?demo, เดิมไม่มี จึงเปิดรายการและรายละเอียดไม่ได้ */
   getMyIssues:{ ok:true, items:[
@@ -5064,8 +5066,8 @@ const MOCK = {
       { label:'แจ้งเรื่อง', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' },
       { label:'รับเรื่องแล้ว', at:'2026-11-20T04:00:00Z', actor:'พิพัฒน์ ส.', note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] }),
   getAnnouncements:{ items:[
-    { id:'N-4', title_th:'เบอร์ติดต่อนิติบุคคลอาคารเปลี่ยนใหม่',
-      body_th:'ตั้งแต่วันนี้ใช้เบอร์ใหม่ตามหน้าเบอร์ฉุกเฉิน กรุณาบันทึกไว้ในโทรศัพท์',
+    { id:'N-4', title_th:'ปรับเวลาทำความสะอาดห้องประชุม',
+      body_th:'แม่บ้านจะทำความสะอาดห้องประชุมช่วงเช้าก่อน 08:30 น. หากต้องใช้ห้องเช้ามาก กรุณาแจ้งล่วงหน้า',
       at:'2026-11-21T03:00:00Z', tags:['สำคัญ','อาคาร/สถานที่'], image_ids:[], expired:false, author:'มณฑา ใจดี' },
     { id:'N-5', title_th:'อบรม PDPA สำหรับพนักงานใหม่ ลงชื่อภายในวันพุธ',
       body_th:'ที่นั่งจำกัด 30 คน ลงชื่อผ่านลิงก์ด้านล่าง',
@@ -6673,12 +6675,11 @@ function SERVICE_GROUPS(){
 /** แถวบริการหนึ่งบรรทัด, ใช้ทั้งหน้าบริการและผลค้นหา หน้าตาจะได้ตรงกัน */
 const svRow = i => `
   <button class="svi" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
-    <span class="svi-i">${i.ic}</span>
+    <span class="svi-i">${i.ic}${i.badge ? `<span class="svi-b">${esc(i.badge)}</span>` : ''}</span>
     <span class="svi-x">
       <span class="svi-n">${esc(i.label)}</span>
       ${i.sub ? `<span class="svi-s">${esc(i.sub)}</span>` : ''}
     </span>
-    ${i.badge ? `<span class="svi-b">${esc(i.badge)}</span>` : ''}
     <span class="go">${IC.chev}</span>
   </button>`;
 
@@ -6763,7 +6764,11 @@ const KEN_MASCOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAA
 
 /** มาสคอตของ Kenan (หน้าเกี่ยวกับเท่านั้น) ไม่มีชื่อผู้ทำ: เครดิตเป็นของทีมและทุกคนที่ช่วยกันทำ */
 function sigBlock(){
-  return `<div class="kmascot"><img src="${KEN_MASCOT}" alt="" width="84" height="84"></div>`;
+  return `<button class="sig" id="sigBtn" type="button" aria-label="${esc(t('sigWho'))}">
+    <img class="sig-im" src="${KEN_MASCOT}" alt="" width="84" height="84" style="width:84px;height:84px;border-radius:0;background:none">
+    <span class="sig-h" aria-hidden="true"></span>
+    <span class="sig-t" role="status">${esc(t('sigWho'))}</span>
+  </button>`;
 }
 
 /** บนจอคอมชี้เมาส์ก็ขึ้นเอง (CSS), บนมือถือไม่มี hover จึงต้องแตะ
@@ -8658,13 +8663,6 @@ ROUTES.about = async ({ act } = {}) => {
       <p>${esc(t('abTag'))}</p>
     </div>
 
-    <h3 class="ab-h">${esc(t('abStoryT'))}</h3>
-    <div class="ab-body">
-      ${t('abStory').map(x => `<p>${esc(x)}</p>`).join('')}
-      <p class="ab-close">${esc(t('abClose'))}</p>
-    </div>
-    <button class="btn soft" id="abLong" style="margin-top:14px">${esc(t('abReadLong'))}</button>
-
     <div class="ab-facts">
       <div><b id="abBuild">-</b><span>${esc(t('abBuild'))}</span></div>
       <div><b>${esc(t('abMadeByVal'))}</b><span>${esc(t('abMadeBy'))}</span></div>
@@ -8705,6 +8703,16 @@ ROUTES.about = async ({ act } = {}) => {
       <button class="btn primary" id="fbGo">${esc(t('fbSend'))}</button>
     </div>
 
+    <div class="ab-storywrap" style="margin-top:22px">
+    <h3 class="ab-h">${esc(t('abStoryT'))}</h3>
+    <div class="ab-body">
+      ${t('abStory').map(x => `<p>${esc(x)}</p>`).join('')}
+      <p class="ab-close">${esc(t('abClose'))}</p>
+    </div>
+    <button class="btn soft" id="abLong" style="margin-top:14px">${esc(t('abReadLong'))}</button>
+
+    </div>
+
     <div id="abAdm"></div>
     <div style="height:12px"></div>
     <button class="btn ghost" id="abPol">${esc(t('prPrivacy'))}</button>
@@ -8713,6 +8721,9 @@ ROUTES.about = async ({ act } = {}) => {
   $('#abPol').onclick = () => go('privacy');
   $('#abLong').onclick = () => go('about-long');
   wireSig();
+  /* จำนวนครั้งที่ปรับปรุงจริงตั้งแต่เปิดตัว (นับจาก pull request ที่รวมแล้ว + รุ่นนี้), เพิ่มเลขนี้ทุกครั้งที่ปล่อยรุ่นใหม่ */
+  const UPDATE_N = 42;
+  $x('#abBuild').textContent = String(UPDATE_N);
   /* มาจากปุ่ม "แจ้งปัญหา", พาไปที่ช่องเขียนเลย ไม่ใช่ให้เลื่อนหาเอง */
   if(act === 'feedback') setTimeout(() => {
     const b = $('#fbB'); if(!b) return;
@@ -8740,7 +8751,6 @@ ROUTES.about = async ({ act } = {}) => {
   try{ a = await apiRetry('getAbout', {}, 'GET'); }catch(e){}
   if(!a?.ok){ document.querySelectorAll('.ch-n').forEach(n => n.textContent = '-'); return; }
 
-  $x('#abBuild').textContent = a.build || '-';
   $x('#abTotal').textContent = a.total || 0;
   const paint = () => {
     CHEER.forEach(c => {
@@ -10298,10 +10308,10 @@ const ISSUE_DEPTS = () => [
    จึงแปลจากรหัสสถานะในแอปเอง ไม่รู้จักรหัสค่อยใช้ป้ายจากเซิร์ฟเวอร์ */
 const ISSUE_ST = {
   th:{ reported:'รอรับเรื่อง', triaged:'รับเรื่องแล้ว', in_progress:'กำลังดำเนินการ',
-       sent_to_building:'ส่งต่อนิติบุคคลอาคาร (GA)', resolved:'ดำเนินการเสร็จแล้ว',
+       sent_to_building:'ส่งต่อผู้ให้เช่าอาคาร (GA)', resolved:'ดำเนินการเสร็จแล้ว',
        closed:'ปิดเรื่อง', forwarded:'ส่งต่อแผนกอื่น' },
   en:{ reported:'Waiting to be picked up', triaged:'Received', in_progress:'In progress',
-       sent_to_building:'Passed to building management (GA)', resolved:'Done',
+       sent_to_building:'Passed to the building landlord (GA)', resolved:'Done',
        closed:'Closed', forwarded:'Passed to another team' }
 };
 const issueStLabel = (s, fallback) => (ISSUE_ST[S.lang] || ISSUE_ST.th)[s] || fallback || s || '';
