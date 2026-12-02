@@ -2148,7 +2148,14 @@ const CFG = {
    ใช้ให้ปุ่ม Rich Menu พาไปหน้าที่ต้องการได้โดยตรง เช่น ?go=parcel-in */
 /* อ่านพารามิเตอร์จาก URL, เปิดลิงก์ liff.line.me ครั้งแรก LIFF จะห่อ ?go=…&id=… ไว้ใน liff.state
    ต้องแกะออกมาด้วย ไม่งั้นเปิดครั้งแรกจะตกหน้าแรก (ครั้งที่สองถึงจะถูก) */
-function qp(name){
+/* จำปลายทางของลิงก์ไว้ในเครื่อง 15 นาที: เปิดลิงก์ครั้งแรกแอปต้องพาไปล็อกอิน LINE ก่อน (หน้าเว็บโหลดใหม่ พารามิเตอร์ ?go= อาจหายระหว่างทาง)
+   พอกลับมาแล้วไม่เห็น ?go= ก็หยิบปลายทางที่จำไว้มาใช้ ไม่ตกไปหน้าแรกอีก */
+const __DL_KEY = 'kn_deeplink';
+function __dlLoad(){
+  try{ const o = JSON.parse(localStorage.getItem(__DL_KEY) || 'null'); if(o && o.q && Date.now() - o.t < 15 * 60000) return o.q; }catch(e){}
+  return null;
+}
+function __dlDirect(name){
   try{
     const sp = new URLSearchParams(location.search);
     if(sp.get(name)) return sp.get(name);
@@ -2156,6 +2163,14 @@ function qp(name){
     if(st){ const q = new URLSearchParams(st.replace(/^[?#]/, '').replace(/^\/?\??/, '')); if(q.get(name)) return q.get(name); }
   }catch(e){}
   return null;
+}
+function qp(name){
+  const d = __dlDirect(name);
+  if(d) return d;
+  if(__dlDirect('go')) return null;               // URL มีปลายทางของตัวเองอยู่แล้ว อย่าเอาของเก่ามาปน
+  if(/[?&]demo\b/.test(location.search)) return null;
+  const sv = __dlLoad();
+  return sv && sv[name] ? sv[name] : null;
 }
 const START_AT = (function(){
   try{
@@ -2188,6 +2203,10 @@ const START_REC = (function(){
 const START_TAG = (function(){
   try{ return qp('tag'); }catch(e){ return null; }
 })();
+/* มีปลายทางในลิงก์ → จำไว้ก่อน เผื่อต้องไปล็อกอิน LINE แล้วหน้าโหลดใหม่ (ลบทิ้งเมื่อพาไปถึงปลายทางแล้ว) */
+try{
+  if(START_AT && !/[?&]demo\b/.test(location.search)) localStorage.setItem(__DL_KEY, JSON.stringify({ t:Date.now(), q:{ go:START_AT, alert_id:START_ALERT || '', id:START_ID || '', rec:START_REC || '', tag:START_TAG || '' } }));
+}catch(e){}
 
 /* ── 2. STATE (ในหน่วยความจำ ไม่ใช้ localStorage) ─────────────── */
 const S = {
@@ -4775,7 +4794,7 @@ const MOCK = {
   getProjectsAdmin:{ ok:true, items:[
     { project_code:'BACKOFFICE', name_th:'งานสำนักงาน', type:'Core', trips:4, is_active:true,
       pm_id:'K-4920', pm_name:'พิพัฒน์ สุริยสมบูรณ์', member_ids:['K-1007'], member_names:['สมชาย กิตติวงศ์'] },
-    { project_code:'WING2026', name_th:'WING, Women in Green Growth', type:'Donor-funded', trips:7,
+    { project_code:'WING2026', name_th:'WING, WE INSPIRE NEXT GENs', type:'Donor-funded', trips:7,
       is_active:true, pm_id:'K-1056', pm_name:'ธนกร วัฒนา', member_ids:[], member_names:[] },
     { project_code:'NONBILL', name_th:'ไม่ผูกโครงการ', type:'Core', trips:1, is_active:true,
       pm_id:'', pm_name:'', member_ids:[], member_names:[] }] },
@@ -5008,7 +5027,7 @@ const MOCK = {
           note:'รถเก๋ง', default_driver:'DRV-B2', driver_name:'ประยูร ทางไกล',
           driver_company:'บริษัทรถเช่า ABC', driver_phone:'0898765432', driver_thumb:'' }],
       projects:[{ code:'BACKOFFICE', name:'งานสำนักงาน' }, { code:'NONBILL', name:'ไม่ผูกโครงการ' },
-        { code:'WING2026', name:'WING, Women in Green Growth', pm_id:'K-1056', pm_name:'ธนกร วัฒนา' },
+        { code:'WING2026', name:'WING, WE INSPIRE NEXT GENs', pm_id:'K-1056', pm_name:'ธนกร วัฒนา' },
         { code:'AISKILL25', name:'AI & Digital Skills for MSMEs' },
         { code:'DEEPSOUTH', name:'Deep South Education' },
         { code:'HEALTHWB', name:'Health and Wellbeing' }],
@@ -5930,6 +5949,149 @@ function srvEn(v, d = 0){
   MOCK.bootstrap.features = FT;
   MOCK.getFeatures = () => ({ ok:true, off:FT.off.slice(), msg:FT.msg });
   MOCK.setFeatures = q => { FT.off = String(q.off || '').split(',').filter(Boolean); FT.msg = String(q.msg || ''); return { ok:true }; };
+
+  /* ═════════ สถานการณ์ "ไม่เป็นไปตามแผน" (เดโมให้ลองได้ครบ) ═════════ */
+  const ref = k => { const v = MOCK[k]; return typeof v === 'function' ? v : (() => cl(v)); };
+  const DXK = 'kn_demo_x';
+  const dxLoad = () => { try{ return JSON.parse(sessionStorage.getItem(DXK) || '{}'); }catch(e){ return {}; } };
+  const dxSave = o => { try{ sessionStorage.setItem(DXK, JSON.stringify(o)); }catch(e){} };
+  const fmtW = x => { try{ return new Date(x).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } };
+
+  /* 1) รถเต็ม: พรุ่งนี้ 08:30-16:00 ทั้งสองคันไม่ว่าง (ลองจองรถพรุ่งนี้เช้า จะเจอทางเลือกรถรับจ้าง) */
+  CARS.push({ record_id:'CAR-S3', resource_id:'VEH-2', status:'assigned', start_at:at(1, 8, 30), end_at:at(1, 17), started_at:'', finished_at:'', requester_id:'K-2260', who:'วราภรณ์ ท.',
+    driver_id:'K-9002', driver:'ประยูร ทางไกล', project_code:'AISKILL25', title:'ลงพื้นที่ จ.ราชบุรี', stops:[], passengers:'', unbooked:false });
+
+  /* 2) ขอใช้รถรับจ้าง: แจ้ง PM เฉยๆ หรือขออนุมัติ → การ์ดไปขึ้นที่หน้าแรกของผู้อนุมัติ → อนุมัติ/ไม่อนุมัติ → สถานะเปลี่ยนใน "กิจกรรมของฉัน" */
+  const ALT = [], TD = MOCK.bootstrap.today;
+  MOCK.logNoCar = q => {
+    const id = nid('CAR-ALT'), pj = PRJ.find(p => p.project_code === q.project_code) || {}, pm = pj.pm_name || 'ธนกร วัฒนา';
+    const a = { record_id:id, alt_action:q.alt_action || 'grab', purpose:q.purpose || '', project_code:q.project_code || '', est_cost:q.est_cost || '', note:q.note || '',
+      start_at:q.start_at, end_at:q.end_at, wanted:fmtW(q.start_at) + ' → ' + fmtW(q.end_at), status:q.mode === 'approve' ? 'pending' : 'notified', at:nowIso() };
+    ALT.push(a);
+    if(a.status === 'pending'){
+      TD._att0 = TD._att0 || (TD.attention || []).slice();
+      TD.approvals = (TD.approvals || []).concat([{ record_id:id, title:a.purpose, project_code:a.project_code, who:MEN, wanted:a.wanted, est_cost:a.est_cost, alt_action:a.alt_action, note:a.note, at:a.at }]);
+      TD._att0.unshift({ kind:'approval', id, urg:95, tone:'warn', title:'รออนุมัติ: ขอใช้รถรับจ้าง', sub:MEN + ', ' + a.project_code, cta:'พิจารณา', go:'cars', rec:id });
+      syncToday();
+    }
+    return { ok:true, record_id:id, mode:q.mode, pm_notified:true, pm_name:pm };
+  };
+  const dec0 = MOCK.decideAltTransport;
+  MOCK.decideAltTransport = q => { const a = ALT.find(x => x.record_id === q.record_id); if(a){ a.status = q.decide === 'ok' ? 'approved' : 'declined'; a.dnote = q.note || ''; } return dec0(q); };
+  const act0 = MOCK.getMyActivity;
+  MOCK.getMyActivity = q => { const r = act0(q);
+    ALT.forEach(a => {
+      const nm = { grab:'Grab / แท็กซี่', lineman:'LINE MAN', taxi:'รถรับจ้างอื่น', rental:'รถเช่า', public:'ขนส่งสาธารณะ' }[a.alt_action] || a.alt_action;
+      const lab = a.status === 'pending' ? 'รอ PM อนุมัติ' : a.status === 'approved' ? 'PM อนุมัติแล้ว' : a.status === 'declined' ? 'PM ไม่อนุมัติ' : 'แจ้ง PM แล้ว';
+      r.items.push({ type:'car', record_id:a.record_id, title:'รถรับจ้าง (' + nm + '), ' + lab + ': ' + a.purpose + (a.dnote ? ' (' + a.dnote + ')' : ''),
+        status:a.status === 'pending' ? 'alt_pending' : a.status === 'declined' ? 'declined' : 'returned', start_at:a.start_at, end_at:a.end_at, created_at:a.at, is_open:a.status === 'pending' });
+    });
+    r.items.sort((x, y) => String(y.created_at).localeCompare(String(x.created_at))); return r; };
+
+  /* 3) บันทึกเที่ยวที่ไม่ได้จองล่วงหน้า → ขึ้นในตารางรถทันที */
+  MOCK.logUnbookedTrip = q => { const v = resById(q.resource_id) || {}, d = DRV[v.default_driver] || ['K-9001', 'สมพงษ์ ขับดี'];
+    const rec = { record_id:nid('CAR'), resource_id:q.resource_id, status:'in_use', start_at:nowIso(), end_at:new Date(Date.now() + 3600000).toISOString(), started_at:nowIso(), finished_at:'',
+      requester_id:q.passenger_id || '', who:names[q.passenger_id] || '', driver_id:d[0], driver:d[1], project_code:q.project_code || '', title:q.purpose || 'เที่ยวที่ไม่ได้จองล่วงหน้า', stops:[], passengers:'', unbooked:true };
+    CARS.push(rec); return { ok:true, record_id:rec.record_id }; };
+
+  /* 4) คนขับ: เพิ่มคนขับ → ออกรหัส → คนขับกรอกรหัสเข้าระบบครั้งแรก (เปิด ?demo=pair) */
+  const DRVADM = cl(call('getDriversAdmin', {}).items);
+  MOCK.getDriversAdmin = () => ({ ok:true, items:cl(DRVADM) });
+  MOCK.saveDriver = q => { let d = q.driver_id ? DRVADM.find(x => x.driver_id === q.driver_id) : null;
+    if(!d){ d = { driver_id:'DRV-' + Math.random().toString(36).slice(2, 6).toUpperCase(), vehicles:'', thumb:'', is_active:true, paired:false, pair_code:'' }; DRVADM.push(d); }
+    ['name', 'phone', 'company', 'note', 'licence_no', 'licence_expiry'].forEach(k => { if(q[k] !== undefined) d[k] = q[k]; });
+    if(q.is_active !== undefined) d.is_active = !(q.is_active === 'false' || q.is_active === false);
+    return { ok:true, driver_id:d.driver_id }; };
+  MOCK.driverPairCode = q => { const d = DRVADM.find(x => x.driver_id === q.driver_id); if(!d) return { ok:false, error:'NOT_FOUND' };
+    d.pair_code = String(Math.floor(100000 + Math.random() * 900000));
+    { const x = dxLoad(); x.codes = x.codes || {}; x.codes[d.pair_code] = d.name; dxSave(x); }
+    return { ok:true, code:d.pair_code, expires:fmtW(Date.now() + 86400000), name:d.name }; };
+  MOCK.driverPair = q => { const code = String(q.code), d = DRVADM.find(x => x.pair_code && x.pair_code === code), x = dxLoad();
+    if(!d && !(x.codes && x.codes[code])) return { ok:false, error:'BAD_CODE' };
+    if(d){ d.paired = true; d.pair_code = ''; }
+    if(x.codes){ delete x.codes[code]; dxSave(x); }
+    return { ok:true, driver_id:d ? d.driver_id : 'DRV-A1', name:d ? d.name : (x.codes ? '' : '') || 'สมพงษ์ ขับดี' }; };
+  MOCK.driverUnpair = q => { const d = DRVADM.find(x => x.driver_id === q.driver_id); if(d){ d.paired = false; } return { ok:true }; };
+
+  /* 5) คนขับขอยกเลิกงาน / แจ้งปัญหา → ผู้ดูแลเห็นและตัดสินใจได้ (เก็บใน sessionStorage ให้ข้ามโหมดคนขับ ↔ พนักงานในแท็บเดียวกัน) */
+  const dja = MOCK.driverJobAct;
+  MOCK.driverJobAct = q => { const r = dja(q);
+    if(q.act === 'cancel' && r && r.ok){ const x = dxLoad(); x.cancels = (x.cancels || []).filter(c => c.record_id !== q.record_id).concat([{ record_id:q.record_id, key:q.reason, note:q.note || '', at:nowIso() }]); dxSave(x);
+      const j = MOCK.driverPortal.jobs.find(i => i.record_id === q.record_id); if(j && j.cancel_req) j.cancel_req.note = q.note || ''; }
+    return r; };
+  const CXL = { sick:'ไม่สบาย', vehicle:'รถมีปัญหา', family:'ธุระด่วนของครอบครัว', other:'เหตุอื่น' };
+  { const x0 = dxLoad(); (x0.cancels || []).forEach(c => { const j = MOCK.driverPortal.jobs.find(i => i.record_id === c.record_id); if(!j) return;
+      const dd = (x0.decided || {})[c.record_id]; if(dd === 'ok') j.status = 'cancelled'; else if(dd !== 'no') j.cancel_req = { key:c.key, note:c.note, at:c.at }; });
+    (x0.reports || []).forEach(rp => MOCK.driverPortal.reports.unshift(rp)); }
+  const dj0 = ref('driverJobs');
+  MOCK.driverJobs = q => { const r = dj0(q), x = dxLoad();
+    (x.cancels || []).filter(c => !(x.decided || {})[c.record_id]).forEach(c => { const j = MOCK.driverPortal.jobs.find(i => i.record_id === c.record_id); if(!j) return;
+      r.upcoming.unshift({ record_id:j.record_id, status:'assigned', title:j.title, start_at:j.start_at, end_at:j.end_at, resource_id:'V1', vehicle:(j.vehicle || '') + ' ' + (j.plate || ''), project:j.project_code,
+        trip:'', route:(j.stops || []).map(s => s.to).join(', '), who:j.requester, km:'', upcoming:true, cancel_req:{ key:c.key, th:CXL[c.key] || c.key, note:c.note } }); });
+    return r; };
+  MOCK.decideDriverCancel = q => { const x = dxLoad(); x.decided = x.decided || {}; x.decided[q.record_id] = (q.approve === true || q.approve === 'true') ? 'ok' : 'no'; dxSave(x);
+    const j = MOCK.driverPortal.jobs.find(i => i.record_id === q.record_id); if(j){ if(x.decided[q.record_id] === 'ok') j.status = 'cancelled'; delete j.cancel_req; } return { ok:true }; };
+  MOCK.driverReport = q => { const x = dxLoad(); x.reports = x.reports || []; const rp = { report_id:'DRP-' + (x.reports.length + 10), at:nowIso(), kind:q.kind, driver:'สมพงษ์ ขับดี', body:q.body, photo_id:'', status:'open' };
+    x.reports.unshift(rp); dxSave(x); MOCK.driverPortal.reports.unshift(rp); return { ok:true, report_id:rp.report_id }; };
+  const drp0 = ref('driverReports');
+  MOCK.driverReports = q => { const r = drp0(q), x = dxLoad(), cl2 = x.closed || {};
+    r.items = (x.reports || []).concat(r.items).map(i => cl2[i.report_id] ? Object.assign({}, i, { status:'done' }) : i); return r; };
+  MOCK.driverReportClose = q => { const x = dxLoad(); x.closed = x.closed || {}; x.closed[q.report_id] = 1; dxSave(x); return { ok:true }; };
+
+  /* 6) คำขอสิทธิ PDPA: ยื่นแล้วไปขึ้นที่หน้าผู้ดูแล ปิดเรื่องแล้วสถานะเปลี่ยน (มีตัวอย่างเกินกำหนดให้เห็นด้วย) */
+  const DSRL = cl(call('dsrList', {}).items);
+  DSRL.unshift({ request_id:'DSR-260801-9D3E', at:at(-35), kind:'access', note:'ขอสำเนาข้อมูลที่เก็บเกี่ยวกับฉันทั้งหมด', who:'กัลยา มณีรัตน์', email:'kalayam@kenan-asia.org', status:'open', due_at:at(-5).slice(0, 10), outcome:'', overdue:true });
+  MOCK.dsrCreate = q => { const id = 'DSR-' + nowIso().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(), due = new Date(Date.now() + 30 * 86400000);
+    DSRL.unshift({ request_id:id, at:nowIso(), kind:q.kind, note:q.note || '', who:MEN, email:'pipat@example.org', status:'open', due_at:due.toISOString().slice(0, 10), outcome:'', overdue:false });
+    return { ok:true, request_id:id, due:due.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }) }; };
+  MOCK.dsrList = () => ({ ok:true, items:cl(DSRL) });
+  MOCK.dsrClose = q => { const x = DSRL.find(i => i.request_id === q.request_id); if(x){ x.status = 'done'; x.outcome = q.outcome || ''; x.overdue = false; } return { ok:true }; };
+
+  /* 7) เหตุฉุกเฉินแบบมีสถานะ: ประกาศ → พนักงานตอบ → กระดานขยับ → เตือน → ปิด → ขึ้นประวัติ */
+  const AL = { closed:false, declared:null, me:'', board:null, closedItem:null };
+  const ga0 = ref('getActiveAlert'), gb0 = ref('getAlertBoard'), gh0 = ref('getAlertHistory'), gs0 = ref('getAlertSummary'), gd0 = ref('getAlertDashboard');
+  const urlAlert = () => /[?&]alert\b/.test(location.search);
+  const meRow = () => ({ id:ME, name:MEN, nickname:'พิ', dept:MEDEPT, phone:'0812345000' });
+  const abase = () => {
+    if(!AL.board){
+      const b = JSON.parse(JSON.stringify(gb0({})));
+      if(AL.declared){ const A = AL.declared; b.alert = { alert_id:A.alert_id, title:A.title, at:A.at, drill:A.drill, level:A.level }; b.help = []; b.helping = []; b.helped = []; b.safe = [];
+        b.none = [{ id:'K-1028', name:'ชัยวัฒน์ ลิ้มสกุล', nickname:'ชุน', dept:'IT', phone:'0812345004' }, { id:'K-1099', name:'สมศักดิ์ ใจดี', nickname:'ศักดิ์', dept:'Field team', phone:'0812345099', no_line:true },
+          { id:'K-1035', name:'อารยา พงษ์ไพบูลย์', nickname:'ยา', dept:'IT', phone:'0812345005' }, { id:'K-1014', name:'วราภรณ์ ทองดี', nickname:'หนิง', dept:'Social Impact', phone:'0812345002' },
+          { id:'K-1021', name:'ณัฐพล มณีรัตน์', nickname:'เบส', dept:'HR', phone:'0812345003' }];
+        b.total = 6; }
+      AL.board = b;
+    }
+    return AL.board;
+  };
+  const atake = (b, id) => { for(const k of ['help', 'helping', 'helped', 'none', 'safe']){ const i = (b[k] || []).findIndex(x => String(x.id) === String(id)); if(i >= 0) return b[k].splice(i, 1)[0]; } return null; };
+  MOCK.getActiveAlert = p => {
+    if(AL.closed) return { active:false, canDeclare:true, canDash:true };
+    if(AL.declared) return { active:true, canDeclare:false, canSeeBoard:true, canDash:true, myStatus:AL.me, alert:AL.declared, others:[] };
+    const r = ga0(p); if(r && r.active) r.myStatus = AL.me; return r; };
+  MOCK.getAlertBoard = p => {
+    if(AL.closed) return { ok:true, active:false };
+    if(!AL.declared && (!urlAlert() || (/[?&]multi\b/.test(location.search) && p && p.alert_id === 'ALT-2'))) return gb0(p);
+    const r = JSON.parse(JSON.stringify(abase()));
+    if(/[?&]lead\b/.test(location.search)){ r.scope = 'team'; r.canRemind = false; r.canClose = false; }
+    return r; };
+  MOCK.respondAlert = q => { AL.me = q.status; const b = abase(); atake(b, ME); const row = meRow();
+    if(q.status === 'help'){ Object.assign(row, { status:'help', location:(typeof q.location === 'string' ? q.location : ''), note:q.note || '' }); b.help.unshift(row); } else b.safe.unshift(row);
+    return { ok:true }; };
+  MOCK.markByPhone = q => { const b = abase(), r = atake(b, q.user_id); if(r){ r.via = 'phone'; if(q.status === 'help'){ r.status = 'help'; b.help.push(r); } else b.safe.push(r); } return { ok:true }; };
+  MOCK.helpUpdate = q => { const b = abase(), r = atake(b, q.user_id); if(!r) return { ok:true }; r.status = q.state;
+    if(q.state === 'helping'){ r.helper = MEN; b.helping.push(r); } else if(q.state === 'helped'){ r.helper = r.helper || MEN; r.helped_at = nowIso(); b.helped.push(r); } else { delete r.helper; b.help.push(r); }
+    return { ok:true }; };
+  MOCK.remindAlertNow = () => ({ ok:true, reminded:abase().none.length });
+  MOCK.getAlertSummary = q => { const r = gs0(q), b = AL.board; if(b){ r.total = b.total; r.safe = b.safe.length + b.helped.length; r.wait = b.none.length; r.care = b.helping.length; } return r; };
+  MOCK.getAlertDashboard = p => AL.closed ? { ok:true, active:false, canBoard:true } : gd0(p);
+  MOCK.createAlert = q => { AL.closed = false; AL.board = null; AL.me = '';
+    AL.declared = { alert_id:'ALT-D' + (Date.now() % 1000), title:q.title, body:q.body || '', title_en:q.title_en || '', body_en:q.body_en || '', level:q.level || 'emergency', kind:q.kind || 'other', at:nowIso(), office:q.office || 'ALL', drill:!!q.drill };
+    return { ok:true, alert_id:AL.declared.alert_id, reached:41, no_line:2 }; };
+  MOCK.closeAlert = () => { const b = abase(), a = b.alert, ans = b.safe.length + b.help.length + b.helping.length + b.helped.length, tot = b.total || 12;
+    AL.closedItem = { alert_id:a.alert_id, title:a.title, at:a.at, closed_at:nowIso(), status:'closed', drill:!!a.drill, level:a.level || 'emergency', kind:'fire', total:tot, answered:ans, rate:Math.round(ans * 100 / tot), helps:b.help.length + b.helping.length + b.helped.length };
+    AL.closed = true; return { ok:true }; };
+  MOCK.getAlertHistory = q => { const r = gh0(q); if(AL.closedItem) r.items.unshift(cl(AL.closedItem)); return r; };
 
   /* ปฏิทินอื่นที่อ้างถึงรหัสการจอง (หน้าแรก "สัปดาห์นี้") ให้ตรงกับสถานะ */
   syncToday();
@@ -10809,7 +10971,7 @@ ROUTES['admin-roles'] = async () => {
 
 
 /* ── ทำเนียบบุคลากร ─────────────────────────────────────────── */
-ROUTES.directory = async () => {
+ROUTES.directory = async (dirP = {}) => {
   setTitle(t('dirTitle'));
   $x('#main').innerHTML = `<div class="view">
     <input id="dq" placeholder="${esc(t('pkSearch'))}"
@@ -10890,7 +11052,7 @@ ROUTES.directory = async () => {
       };
     });
   };
-  paint('');
+  paint(dirP.q || ''); if(dirP.q) $('#dq').value = dirP.q;
   $('#dq').oninput = e => paint(e.target.value);
 };
 
@@ -11901,7 +12063,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
         note:($('#rnote')?.value || '').trim()
       }, 'POST');
       if(r?.error === 'CLASH'){
-        toast(`${t('rmClash')}, ${r.clash?.who || ''}`, 'bad');
+        clashSheet({ kind:(kind === 'zoom' ? 'zoom' : 'room'), c:r.clash });
         b.disabled = false; return;
       }
       if(r?.ok === false) throw 0;
@@ -12148,7 +12310,7 @@ async function reserveSheet(i){
         start_at:`${a}T${ta}:00+07:00`, end_at:`${z}T${tz}:00+07:00`,
         project_code:$('#rpj')?.value || '',
         purpose:withProj($('#rp2').value.trim(), $('#rpj')?.value) }, 'POST');
-      if(r?.error === 'CLASH'){ toast(`${t('eqClash')}, ${r.clash?.who||''}`,'bad'); b.disabled=false; return; }
+      if(r?.error === 'CLASH'){ clashSheet({ kind:'equip', c:r.clash }); b.disabled=false; return; }
       closeSheet(); toast(t('eqResvOk'),'ok'); (clearCache('eq'), go('equipment', {}, true));
     }catch(e){ toast(t('netErr'),'bad'); b.disabled = false; }
   };
@@ -12984,6 +13146,36 @@ ROUTES['admin-res'] = async () => {
 const isDriverNow = () => !S.viewStaff && /(^|,)\s*driver\s*(,|$)/.test(String(S.me?.roles || ''));
 const carStName   = k => (t('carSt') || {})[k] || k;
 const stopsOf     = tr => { try{ return Array.isArray(tr.stops) ? tr.stops : []; }catch(e){ return []; } };
+
+/** จองชนเวลา: บอกว่าใครจองไว้ ช่วงไหน แล้วทำอะไรต่อได้บ้าง (เดิมเป็นข้อความเด้งแล้วหายไป คนไม่รู้จะทำอย่างไรต่อ) */
+function clashSheet(o){
+  const th = S.lang === 'th', c = o.c || {};
+  const what = { room:th ? 'ห้องนี้' : 'This room', zoom:th ? 'บัญชี Zoom นี้' : 'This Zoom account', equip:th ? 'อุปกรณ์ชิ้นนี้' : 'This item',
+                 car:th ? 'รถคันนี้' : 'This car', driver:th ? 'คนขับ' : 'The driver' }[o.kind] || '';
+  const when = (c.start_at && c.end_at) ? String(fmtDate(c.start_at)).split(' ')[0] + ', ' + hhmm(c.start_at) + '-' + hhmm(c.end_at) : '';
+  const tipOther = { room:th ? 'เลือกเวลาอื่น หรือห้องอื่นที่ว่างในช่วงเวลาเดียวกัน (ดูสถานะของแต่ละห้องในหน้าจอง)' : 'Pick another time, or another room that is free then (each room shows its status on this page).',
+    zoom:th ? 'เลือกเวลาอื่น หรือบัญชี Zoom อื่นที่ว่างในช่วงเวลาเดียวกัน' : 'Pick another time, or another Zoom account that is free then.',
+    equip:th ? 'เลือกวันอื่นที่ยังว่าง (ดูตารางการยืมในหน้าอุปกรณ์) หรืออุปกรณ์ชนิดเดียวกันชิ้นอื่น' : 'Pick another day that is free (see the loan calendar), or a similar item.',
+    car:th ? 'เลือกรถอีกคัน หรือเลื่อนเวลาออกเดินทาง' : 'Pick the other car, or move your departure time.',
+    driver:th ? 'เลือกรถอีกคัน หรือเลื่อนเวลาออกเดินทาง' : 'Pick the other car, or move your departure time.' }[o.kind];
+  sheet(`<h3>${esc(th ? 'ช่วงเวลานี้มีคนจองแล้ว' : 'That time is already taken')}</h3>
+    <div class="rows" style="margin-bottom:10px"><div class="row"><div class="body">
+      <div class="s">${esc(what + (th ? ' ถูกจองโดย' : ' is booked by'))}</div>
+      <div class="t" style="white-space:normal">${esc(c.who || (th ? 'เพื่อนร่วมงาน' : 'a colleague'))}</div>
+      ${when ? `<div class="s">${esc(when)}</div>` : ''}</div></div></div>
+    <p class="sub" style="font-weight:700;margin-bottom:4px">${esc(th ? 'ทำอย่างไรต่อ' : 'What you can do')}</p>
+    <ol style="margin:0 0 12px 20px;padding:0;line-height:1.6;font-size:var(--fs-sec)">
+      <li>${esc(tipOther)}</li>
+      <li>${esc(th ? 'ถ้าต้องใช้ช่วงนี้จริงๆ ติดต่อผู้จองเพื่อขอสลับหรือขอแชร์ แล้วให้เขายกเลิกหรือแก้เวลา' : 'If you really need this slot, contact the person to swap or share, and ask them to cancel or move theirs.')}</li>
+      ${o.alt ? `<li>${esc(th ? 'ถ้ารถสำนักงานเต็มจริง ใช้รถรับจ้างและแจ้ง PM ได้' : 'If no office car is free, use hired transport and tell your PM.')}</li>` : ''}
+    </ol>
+    <button class="btn primary" id="clOk">${esc(th ? 'เลือกเวลาอื่น' : 'Pick another time')}</button>
+    ${c.who ? `<button class="btn soft" id="clWho">${esc(th ? 'ค้นหา ' + c.who + ' ในทำเนียบ' : 'Find ' + c.who + ' in the directory')}</button>` : ''}
+    ${o.alt ? `<button class="btn soft" id="clAlt">${esc(th ? 'ใช้รถรับจ้าง / แจ้ง PM' : 'Hired transport / tell PM')}</button>` : ''}`);
+  $('#clOk').onclick = closeSheet;
+  if($('#clWho')) $('#clWho').onclick = () => { closeSheet(); go('directory', { q:String(c.who).split(/s+/)[0] }); };
+  if($('#clAlt')) $('#clAlt').onclick = () => { closeSheet(); setTimeout(o.alt, 200); };
+}
 
 /** PM/ผู้ดูแลพิจารณาคำขอใช้รถรับจ้าง (ขึ้นเมื่อรถสำนักงานเต็ม) */
 function carApprovalSheet(rec){
@@ -13944,8 +14136,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
       }, 'POST');
       if(res?.error === 'CLASH'){
         const c = res.clash || {};
-        toast(`${c.sameCar ? t('carClash') : t('carClashDriver')}, ${
-          c.who ? t('carClashBy')(c.who, `${hhmm(c.start_at)}-${hhmm(c.end_at)}`) : ''}`, 'bad');
+        clashSheet({ kind:c.sameCar ? 'car' : 'driver', c, alt:() => altSheet() });
         b.disabled = false; return;
       }
       if(res?.error === 'NO_PROJECT'){ toast(t('carNeedProject'),'bad'); b.disabled = false; return; }
@@ -15958,6 +16149,7 @@ async function boot(){
       go('driver-portal', {}, true);
       return;
     }
+    if(/[?&]demo=pair/.test(location.search)){ S.stack = []; go('driver-pair', {}, true); return; }
     go('home');
     return;
   }
@@ -16043,6 +16235,7 @@ async function boot(){
   setTimeout(refreshNotifBadge, 600);                    // นับเรื่องที่ค้างจริง (ต้องดำเนินการ) มาแทนตัวเลขเริ่มต้น
 
   S.stack = [];
+  try{ localStorage.removeItem(__DL_KEY); }catch(e){}     // มาถึงตรงนี้แล้ว ปลายทางถูกใช้แล้ว
   if(!S.me?.consent_at)               go('consent');
   else if(S.regStatus !== 'approved') go('register');
   else if((START_AT && START_AT !== 'home') || (!START_AT && __RESUME)){
