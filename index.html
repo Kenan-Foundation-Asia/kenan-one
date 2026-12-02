@@ -1054,6 +1054,23 @@ body.pn-open{overflow:hidden}
 .ebtn.hp{border-color:var(--bad);color:var(--bad)}
 .ebtn.kin{border-style:solid;border-color:var(--bad);color:var(--bad)}
 .ecard .emgkin{margin-top:0}
+.ecard{padding:12px}
+.ehead{align-items:flex-start;justify-content:space-between}
+.estat{margin-top:0;display:block;padding:6px 11px;text-align:right;border-radius:10px;flex:0 0 auto;max-width:52%}
+.estat b{font-size:15px}
+.estat small{font-size:12px}
+.ewhere{margin-top:8px;font-size:14px;line-height:1.5}
+.ewhere span{font-weight:800;color:var(--ink-3);margin-right:4px}
+.eacts{margin-top:10px;gap:6px}
+.erow{display:flex;flex-wrap:wrap;gap:6px}
+.erow .ebtn{flex:1 1 auto;min-height:40px;padding:8px 12px;font-size:14px}
+.erow .emgkin{flex:1 1 100%}
+.elog{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg-soft,#f4f6f8)}
+.elog ul{margin:2px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.echips{display:flex;flex-wrap:wrap;gap:8px}
+.echip{padding:9px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;
+  font-size:14px;font-weight:700;cursor:pointer;color:var(--ink,#111)}
+.echip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 
 /* ══════════ ประโยคของผู้พัฒนา, หน้าจอแก้ไข ══════════ */
 .dlrow{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -2983,7 +3000,7 @@ const T = {
     smsUsed:'ใช้ไปเดือนนี้ {u}/{l} ข้อความ', smsGap:'มี {n} คนที่ไม่มีไลน์และอีเมล (ในนี้ {m} คนไม่มีเบอร์มือถือที่ใช้ได้)',
     smsHowTo:'ต้องมีบัญชีผู้ให้บริการ SMS และตั้งค่าคีย์โดยผู้ดูแลระบบก่อน (ไม่ตั้ง = ไม่ส่งและไม่มีค่าใช้จ่าย) ส่งเฉพาะเหตุระดับฉุกเฉิน ไม่ส่งตอนซ้อม',
     smsContact:'เบอร์ให้โทรกลับ', smsSentToast:'ส่ง SMS ให้ {n} คนที่ไม่มีไลน์/อีเมลแล้ว', smsCapWarn:'SMS ถึงเพดานเดือนนี้ เหลือ {n} คนที่ส่งไม่ได้ ให้โทรตาม',
-    phSafe:'ฉันโทรคุยแล้ว: เขาปลอดภัย', phHelp:'ฉันโทรคุยแล้ว: เขาต้องการความช่วยเหลือ', eStNone:'ยังไม่ตอบ', eStNoneS:'รอการตอบรับ', eStHelp:'ขอความช่วยเหลือ', eStHelping:'กำลังไปช่วย', eStHelped:'ช่วยแล้ว', eStSafe:'ปลอดภัย', eCall:'โทรหา', eAfter:'โทรคุยแล้ว? บันทึกผลที่ได้', phBy:'☎ บันทึกโดย {n} หลังโทรคุย', phByAny:'☎ บันทึกหลังโทรคุย',
+    phSafe:'ฉันโทรคุยแล้ว: เขาปลอดภัย', phHelp:'ฉันโทรคุยแล้ว: เขาต้องการความช่วยเหลือ', eStNone:'ยังไม่ตอบ', eStNoneS:'รอการตอบรับ', eStHelp:'ขอความช่วยเหลือ', eStHelping:'กำลังไปช่วย', eStHelped:'ช่วยแล้ว', eStSafe:'ปลอดภัย', eCall:'โทรหา', eAfter:'โทรคุยแล้ว? บันทึกผลที่ได้', eLocL:'ตำแหน่ง', eNoteL:'ข้อความจากผู้ขอ', eLogH:'ความคืบหน้า', eProgress:'บันทึกความคืบหน้า', eSheetDone:'ปิดเรื่อง', eActsQ:'ตอนนี้ทำอะไรไปแล้ว (เลือกได้หลายข้อ)', eMsgL:'ข้อความถึง {n} (ไม่บังคับ)', eMsgPh:'เช่น เพื่อนร่วมงานกำลังไปหาที่ชั้น 3, รถพยาบาลจะถึงในประมาณ 10 นาที', eSendNote:'สิ่งที่เลือกและข้อความจะส่งให้ผู้ขอทั้งในแอปและไลน์ และบันทึกไว้ให้ผู้ดูแลคนอื่นเห็น', eSubTake:'รับเรื่องและแจ้งผู้ขอ', eSubProg:'ส่งความคืบหน้า', eSubDone:'ปิดเรื่องและแจ้งผู้ขอ', eMyLog:'ความคืบหน้าจากผู้รับเรื่อง', phBy:'☎ บันทึกโดย {n} หลังโทรคุย', phByAny:'☎ บันทึกหลังโทรคุย',
     phDone:'บันทึกแล้ว', phTaken:'เจ้าตัวตอบเองแล้ว',
     emgKind:'ประเภทเหตุ', emgKfire:'ไฟไหม้', emgKquake:'แผ่นดินไหว', emgKflood:'น้ำท่วม', emgKsecurity:'ความปลอดภัย',
     emgKmedical:'การแพทย์', emgKweather:'สภาพอากาศ', emgKother:'อื่นๆ',
@@ -3993,7 +4010,7 @@ const T = {
     smsUsed:'Used this month: {u}/{l} messages', smsGap:'{n} people have neither LINE nor email ({m} of them have no usable mobile number)',
     smsHowTo:'Needs an SMS provider account and keys set up by the system admin first (not set = nothing is sent and nothing is charged). Sent for Emergency level only, never for drills.',
     smsContact:'Call-back number', smsSentToast:'SMS sent to {n} people with no LINE or email', smsCapWarn:'SMS hit this month\'s cap, {n} people could not be texted. Please call them.',
-    phSafe:'I called: they are safe', phHelp:'I called: they need help', eStNone:'No response yet', eStNoneS:'Waiting for a reply', eStHelp:'Needs help', eStHelping:'Someone is on the way', eStHelped:'Helped', eStSafe:'Safe', eCall:'Call', eAfter:'Spoke to them? Record the result', phBy:'☎ Recorded by {n} after a phone call', phByAny:'☎ Recorded after a phone call',
+    phSafe:'I called: they are safe', phHelp:'I called: they need help', eStNone:'No response yet', eStNoneS:'Waiting for a reply', eStHelp:'Needs help', eStHelping:'Someone is on the way', eStHelped:'Helped', eStSafe:'Safe', eCall:'Call', eAfter:'Spoke to them? Record the result', eLocL:'Location', eNoteL:'Message from requester', eLogH:'Progress', eProgress:'Log progress', eSheetDone:'Close case', eActsQ:'What has been done so far (select all that apply)', eMsgL:'Message to {n} (optional)', eMsgPh:'e.g. a colleague is on the way to the 3rd floor, the ambulance will arrive in about 10 minutes', eSendNote:'Your selection and message are sent to the requester in the app and on LINE, and logged for other responders.', eSubTake:'Take the case and notify', eSubProg:'Send progress', eSubDone:'Close and notify', eMyLog:'Updates from your responder', phBy:'☎ Recorded by {n} after a phone call', phByAny:'☎ Recorded after a phone call',
     phDone:'Recorded', phTaken:'They already replied themselves',
     emgKind:'Type of incident', emgKfire:'Fire', emgKquake:'Earthquake', emgKflood:'Flood', emgKsecurity:'Security',
     emgKmedical:'Medical', emgKweather:'Weather', emgKother:'Other',
@@ -6102,7 +6119,8 @@ function srvEn(v, d = 0){
   const atake = (b, id) => { for(const k of ['help', 'helping', 'helped', 'none', 'safe']){ const i = (b[k] || []).findIndex(x => String(x.id) === String(id)); if(i >= 0) return b[k].splice(i, 1)[0]; } return null; };
   MOCK.getActiveAlert = p => {
     if(AL.closed) return { active:false, canDeclare:true, canDash:true };
-    if(AL.declared) return { active:true, canDeclare:false, canSeeBoard:true, canDash:true, myStatus:AL.me, alert:AL.declared, others:[] };
+    if(AL.declared){ const bb = AL.board, mr = bb && ['help', 'helping', 'helped'].map(k => (bb[k] || []).find(x => String(x.id) === String(ME))).find(Boolean);
+      return { active:true, canDeclare:false, canSeeBoard:true, canDash:true, myStatus:(mr && mr.status) || AL.me, myLog:(mr && mr.log) || [], myHelper:(mr && mr.helper) ? { name:mr.helper, phone:'0812345000' } : null, alert:AL.declared, others:[] }; }
     const r = ga0(p); if(r && r.active) r.myStatus = AL.me; return r; };
   MOCK.getAlertBoard = p => {
     if(AL.closed) return { ok:true, active:false };
@@ -6115,6 +6133,7 @@ function srvEn(v, d = 0){
     return { ok:true }; };
   MOCK.markByPhone = q => { const b = abase(), r = atake(b, q.user_id); if(r){ r.via = 'phone'; if(q.status === 'help'){ r.status = 'help'; b.help.push(r); } else b.safe.push(r); } return { ok:true }; };
   MOCK.helpUpdate = q => { const b = abase(), r = atake(b, q.user_id); if(!r) return { ok:true }; r.status = q.state;
+    if(q.acts || q.msg){ r.log = [...(r.log || []), { at:nowIso(), by:MEN, st:q.state, acts:String(q.acts || '').split(',').filter(Boolean), msg:q.msg || '' }]; }
     if(q.state === 'helping'){ r.helper = MEN; b.helping.push(r); } else if(q.state === 'helped'){ r.helper = r.helper || MEN; r.helped_at = nowIso(); b.helped.push(r); } else { delete r.helper; b.help.push(r); }
     return { ok:true }; };
   MOCK.remindAlertNow = () => ({ ok:true, reminded:abase().none.length });
@@ -8299,7 +8318,7 @@ ROUTES.calltree = async (params = {}) => {
 
     /* สถานะของฉัน, คนที่กดขอความช่วยเหลือแล้วเห็นแค่ "บันทึกแล้ว"
        จะไม่รู้ว่าระบบทำอะไรต่อ แล้วก็จะกดซ้ำ หรือเลิกเชื่อระบบไปเลย */
-    const mine = !asked && st !== 'safe' ? '' :
+    const mine0 = !asked && st !== 'safe' ? '' :
       st === 'safe' ? `<div class="note ok">✅<div><b>${esc(t('emgYouSaid')(t('emgSafe')))}</b></div></div>`
       : st === 'helped' ? `<div class="note ok">✅<div><b>${esc(t('emgWasHelped'))}</b><br>
           <span style="font-size:var(--fs-sec)">${esc(t('emgWasHelpedSub'))}</span></div></div>`
@@ -8309,6 +8328,7 @@ ROUTES.calltree = async (params = {}) => {
             esc(t('ctCall'))} ${esc(A.myHelper.phone)}</a>` : ''}</div></div>`
       : `<div class="note warn">🆘<div><b>${esc(t('emgYouSaid')(t('emgHelp')))}</b><br>
           <span style="font-size:var(--fs-sec)">${esc(t('emgWaiting'))}</span></div></div>`;
+    const mine = mine0 + (Array.isArray(A.myLog) && A.myLog.length ? emgLogHtml(A.myLog).replace(t('eLogH'), t('eMyLog')) : '');
 
     $x('#alertBox').innerHTML = `
       <div class="alertbox" style="background:var(--bad);color:#fff;border-radius:18px;padding:17px;margin-bottom:14px">
@@ -8809,6 +8829,62 @@ function contactSheet(c){
   };
 }
 
+
+/* ── ความคืบหน้าของเหตุฉุกเฉิน: ผู้รับเรื่องบันทึกว่าทำอะไรไปแล้ว ผู้ขอเห็นทั้งในแอปและไลน์ ── */
+const EMG_ACTS = {
+  going:     ['กำลังไปหาด้วยตัวเอง', 'Going to them myself'],
+  sent:      ['ส่งเพื่อนร่วมงานไปหาแล้ว', 'Sent a colleague to them'],
+  security:  ['แจ้งเจ้าหน้าที่อาคาร/รปภ. แล้ว', 'Alerted building security'],
+  ambulance: ['แจ้งรถพยาบาล (1669) แล้ว', 'Called an ambulance (1669)'],
+  police:    ['แจ้งตำรวจ (191) แล้ว', 'Called the police (191)'],
+  fire:      ['แจ้งดับเพลิง (199) แล้ว', 'Called the fire service (199)'],
+  family:    ['ติดต่อญาติ/ผู้ติดต่อฉุกเฉินแล้ว', 'Contacted family / emergency contact'],
+  phone:     ['โทรคุยกับผู้ขอแล้ว', 'Spoke with them by phone'],
+  resolved:  ['เรื่องเรียบร้อยแล้ว', 'Situation resolved'],
+  hospital:  ['ส่งตัวไปโรงพยาบาลแล้ว', 'Taken to hospital'],
+  other:     ['ดำเนินการอื่น (ดูข้อความ)', 'Other action (see message)']
+};
+function emgActLabel(c){ const a = EMG_ACTS[c]; return a ? a[S.lang === 'th' ? 0 : 1] : ''; }
+function emgLogHtml(log){
+  if(!Array.isArray(log) || !log.length) return '';
+  const items = log.slice(-4).reverse().map(e => {
+    const hm = e.at ? String(fmtDate(e.at)).split(' ').slice(-1)[0] : '';
+    const what = (e.acts || []).map(emgActLabel).filter(Boolean).join(', ');
+    return `<li><b>${esc(hm)}${e.by ? ' ' + esc(e.by) : ''}</b> ${esc([what, e.msg].filter(Boolean).join(' | '))}</li>`;
+  }).join('');
+  return `<div class="elog"><div class="elbl">${esc(t('eLogH'))}</div><ul>${items}</ul></div>`;
+}
+/* kind: 'take' (รับเรื่อง) | 'progress' (บันทึกความคืบหน้า) | 'done' (ปิดเรื่อง)
+   ส่ง acts[] + msg ไปพร้อม state → เซิร์ฟเวอร์บันทึกและส่งให้ผู้ขอทั้งในแอปและไลน์ */
+function emgActSheet(p, kind, alertId, onDone){
+  const set = kind === 'done' ? ['resolved', 'hospital', 'family', 'other']
+    : ['going', 'sent', 'security', 'ambulance', 'police', 'fire', 'family', 'phone', 'other'];
+  const nm = p.nickname || p.name || '';
+  const title = kind === 'take' ? t('emgTake') : kind === 'progress' ? t('eProgress') : t('eSheetDone');
+  const go_ = kind === 'take' ? t('eSubTake') : kind === 'progress' ? t('eSubProg') : t('eSubDone');
+  const state = kind === 'done' ? 'helped' : 'helping';
+  sheet(`<h3>${esc(title)}: ${esc(nm)}</h3>
+    <div class="elbl" style="margin-bottom:8px">${esc(t('eActsQ'))}</div>
+    <div class="echips">${set.map(c => `<button type="button" class="echip" data-a="${c}">${esc(emgActLabel(c))}</button>`).join('')}</div>
+    <div class="field" style="margin-top:12px"><label>${esc(t('eMsgL').replace('{n}', nm))}</label>
+      <textarea id="eMsg" rows="3" maxlength="300" placeholder="${esc(t('eMsgPh'))}"></textarea></div>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 12px">${esc(t('eSendNote'))}</div>
+    <button class="btn" id="eGo" type="button">${esc(go_)}</button>
+    <button class="btn ghost" id="eX" type="button">${esc(t('cancel'))}</button>`);
+  document.querySelectorAll('.echip').forEach(x => x.onclick = () => x.classList.toggle('on'));
+  $('#eX').onclick = closeSheet;
+  $('#eGo').onclick = async () => {
+    const acts = [...document.querySelectorAll('.echip.on')].map(x => x.dataset.a);
+    const msg = $('#eMsg').value.trim();
+    $('#eGo').disabled = true;
+    try{
+      const r = await apiRetry('helpUpdate', { alert_id:alertId, user_id:p.id, state, acts:acts.join(','), msg }, 'POST');
+      if(r?.ok === false) throw 0;
+      closeSheet(); toast(t('emgMarked'), 'ok'); onDone();
+    }catch(e){ toast(t('netErr'), 'bad'); $('#eGo').disabled = false; }
+  };
+}
+
 /* ── กระดานเหตุฉุกเฉิน ────────────────────────────────────────
    เรียงตามสิ่งที่ต้องทำต่อ ไม่ใช่ตามตัวอักษร:
    ยังไม่มีใครไปถึง → กำลังไปหา → ช่วยแล้ว → ยังไม่ตอบ → ปลอดภัย        */
@@ -8824,53 +8900,43 @@ ROUTES['alert-board'] = async (params = {}) => {
   const answered = b.safe.length + b.help.length + helping.length + helped.length;
   b.none.sort((x, y) => (y.no_line ? 1 : 0) - (x.no_line ? 1 : 0));   // ติดต่อทางไลน์ไม่ได้ขึ้นก่อน = คิวโทรตาม
 
-  /* การ์ดคน: ชื่อ → สถานะ (ใหญ่ มีสี) → ปุ่มเรียงตามขั้นที่ควรทำ
-     ปุ่มบันทึกผลเป็นกรอบเปล่า ไม่ใช่สีทึบ จะได้ไม่ดูเหมือนสถานะที่เกิดขึ้นแล้ว */
-  const ST = {
-    none:    ['⏳', t('eStNone'), ''],
-    help:    ['🆘', t('eStHelp'), ''],
-    helping: ['🚶', t('eStHelping'), ''],
-    helped:  ['✔',  t('eStHelped'), ''],
-    safe:    ['✔',  t('eStSafe'), '']
-  };
+  /* การ์ดคน: ชื่อ → สถานะ (แถบสี) → ข้อมูลจากผู้ขอ → ความคืบหน้า → ปุ่มเรียงตามขั้นที่ควรทำ
+     ไม่ใช้อิโมจิ ฉุกเฉินต้องอ่านเร็วและแม่น ปุ่มอยู่เรียงแถวเพื่อลดการเลื่อน */
+  const ST = { none:t('eStNone'), help:t('eStHelp'), helping:t('eStHelping'), helped:t('eStHelped'), safe:t('eStSafe') };
   const row = (r, kind) => {
-    const st = ST[kind] || ST.none;
     let detail = '';
-    if(kind === 'none') detail = r.no_line ? '☎ ' + t('emgNoLine') : t('eStNoneS');
+    if(kind === 'none') detail = r.no_line ? t('emgNoLine') : t('eStNoneS');
     else if(r.via === 'phone') detail = r.by ? t('phBy').replace('{n}', r.by) : t('phByAny');
     else if(r.helper) detail = kind === 'helped'
       ? t('emgByHelped')(r.helper, r.helped_at ? fmtDate(r.helped_at) : '') : t('emgByHelping')(r.helper);
-    const where = [r.location, r.note].filter(Boolean).join(', ');
-    const call = r.phone ? `<a class="ebtn pri" href="tel:${esc(r.phone)}">📞 ${esc(t('eCall'))} ${esc(r.phone)}</a>` : '';
-    const media = (r.lat != null || r.has_photo || r.has_audio) ? `
-      ${r.lat != null ? `<a class="ebtn" target="_blank" rel="noopener"
-        href="https://www.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}">📍 ${esc(t('sosMap'))}${r.acc ? ' (±' + esc(r.acc) + ' m)' : ''}</a>` : ''}
-      ${(r.has_photo || r.has_audio) ? `<div class="erow2">
-        ${r.has_photo ? `<button class="ebtn" data-media="photo" data-u="${esc(r.id)}" data-f="${esc(r.photo_id || '')}">🖼 ${esc(t('sosViewPhoto'))}</button>` : ''}
-        ${r.has_audio ? `<button class="ebtn" data-media="audio" data-u="${esc(r.id)}" data-f="${esc(r.audio_id || '')}">🎙 ${esc(t('sosListen'))}</button>` : ''}</div>` : ''}` : '';
-    const kin = r.emg ? `<button class="ebtn kin" data-emg="${esc(r.id)}" type="button">👤 ${esc(t('dirEmgShow'))}</button>` : '';
+    const call = r.phone ? `<a class="ebtn pri" href="tel:${esc(r.phone)}">${esc(t('eCall'))} ${esc(r.phone)}</a>` : '';
+    const map = r.lat != null ? `<a class="ebtn" target="_blank" rel="noopener"
+        href="https://www.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}">${esc(t('sosMap'))}${r.acc ? ' (±' + esc(r.acc) + ' m)' : ''}</a>` : '';
+    const ph = r.has_photo ? `<button class="ebtn" data-media="photo" data-u="${esc(r.id)}" data-f="${esc(r.photo_id || '')}">${esc(t('sosViewPhoto'))}</button>` : '';
+    const au = r.has_audio ? `<button class="ebtn" data-media="audio" data-u="${esc(r.id)}" data-f="${esc(r.audio_id || '')}">${esc(t('sosListen'))}</button>` : '';
+    const kin = r.emg ? `<button class="ebtn kin" data-emg="${esc(r.id)}" type="button">${esc(t('dirEmgShow'))}</button>` : '';
+    const rowOf = (...xs) => { const h = xs.filter(Boolean).join(''); return h ? `<div class="erow">${h}</div>` : ''; };
+    const mk = (cls, state, label) => `<button class="ebtn ${cls}" data-mk="${state}" data-u="${esc(r.id)}" type="button">${esc(label)}</button>`;
     let acts = '';
-    if(b.canHelp && kind === 'none') acts = call + `
-      <div class="elbl">${esc(t('eAfter'))}</div>
-      <div class="erow2">
-        <button class="ebtn sf" data-ph="safe" data-u="${esc(r.id)}" type="button">${esc(t('phSafe'))}</button>
-        <button class="ebtn hp" data-ph="help" data-u="${esc(r.id)}" type="button">${esc(t('phHelp'))}</button></div>` + kin;
-    else if(b.canHelp && kind === 'help') acts = call + media +
-      `<button class="ebtn warn" data-mk="helping" data-u="${esc(r.id)}" type="button">${esc(t('emgTake'))}</button>` + kin;
-    else if(b.canHelp && kind === 'helping') acts = media + call + kin +
-      `<button class="ebtn okf" data-mk="helped" data-u="${esc(r.id)}" type="button">${esc(t('emgDone'))}</button>`;
-    else if(b.canHelp && kind === 'helped') acts = `<button class="ebtn" data-mk="help" data-u="${esc(r.id)}" type="button">${esc(t('emgReopen'))}</button>`;
-    else acts = call + media + kin;
+    if(b.canHelp && kind === 'none') acts = rowOf(call, kin) + `
+      <div class="elbl">${esc(t('eAfter'))}</div>` + rowOf(
+        `<button class="ebtn sf" data-ph="safe" data-u="${esc(r.id)}" type="button">${esc(t('phSafe'))}</button>`,
+        `<button class="ebtn hp" data-ph="help" data-u="${esc(r.id)}" type="button">${esc(t('phHelp'))}</button>`);
+    else if(b.canHelp && kind === 'help') acts = rowOf(call, map, ph, au, kin) + rowOf(mk('warn', 'helping', t('emgTake')));
+    else if(b.canHelp && kind === 'helping') acts = rowOf(call, map, ph, au, kin) +
+      rowOf(mk('', 'progress', t('eProgress')), mk('okf', 'helped', t('emgDone')));
+    else if(b.canHelp && kind === 'helped') acts = rowOf(mk('', 'help', t('emgReopen')));
+    else acts = rowOf(call, map, ph, au, kin);
     return `
     <div class="ecard ${esc(kind)}">
       <div class="ehead">
-        <span class="av ${kind === 'help' ? 'no' : ''}">${esc(String(r.nickname || r.name || '?').trim().charAt(0))}</span>
         <div class="body">
           <div class="t">${esc(r.name)}${r.nickname ? ', ' + esc(r.nickname) : ''}</div>
-          <div class="s">${esc(r.dept || '-')}</div></div></div>
-      <div class="estat ${esc(kind)}"><span class="ei">${st[0]}</span>
-        <div><b>${esc(st[1])}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</div></div>
-      ${where ? `<div class="ewhere">📍 ${esc(where)}</div>` : ''}
+          <div class="s">${esc(r.dept || '-')}</div></div>
+        <div class="estat ${esc(kind)}"><b>${esc(ST[kind] || ST.none)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</div></div>
+      ${(r.location || r.note) ? `<div class="ewhere">${r.location ? `<div><span>${esc(t('eLocL'))}</span> ${esc(r.location)}</div>` : ''}${
+        r.note ? `<div><span>${esc(t('eNoteL'))}</span> ${esc(r.note)}</div>` : ''}</div>` : ''}
+      ${emgLogHtml(r.log)}
       ${acts.trim() ? `<div class="eacts">${acts}</div>` : ''}
     </div>`;
   };
@@ -8953,12 +9019,16 @@ ROUTES['alert-board'] = async (params = {}) => {
   });
 
   document.querySelectorAll('#bd [data-mk]').forEach(x => x.onclick = async () => {
-    x.disabled = true;
+    const mk = x.dataset.mk, p = all.find(r => String(r.id) === x.dataset.u) || { id:x.dataset.u };
+    const again = () => go('alert-board', { id:b.alert.alert_id }, true);
+    if(mk === 'helping') return emgActSheet(p, 'take', b.alert.alert_id, again);
+    if(mk === 'progress') return emgActSheet(p, 'progress', b.alert.alert_id, again);
+    if(mk === 'helped') return emgActSheet(p, 'done', b.alert.alert_id, again);
+    x.disabled = true;                                   // เปิดเรื่องอีกครั้ง
     try{
-      const r = await apiRetry('helpUpdate',
-        { alert_id:b.alert.alert_id, user_id:x.dataset.u, state:x.dataset.mk }, 'POST');
+      const r = await apiRetry('helpUpdate', { alert_id:b.alert.alert_id, user_id:x.dataset.u, state:'help' }, 'POST');
       if(r?.ok === false) throw 0;
-      toast(t('emgMarked'), 'ok'); go('alert-board', { id:b.alert.alert_id }, true);
+      toast(t('emgMarked'), 'ok'); again();
     }catch(e){ toast(t('netErr'), 'bad'); x.disabled = false; }
   });
 
