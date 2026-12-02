@@ -1171,6 +1171,30 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   min-height:56px; font-size:17px }
 .dbtn-d{ width:12px; height:12px; border-radius:50%; background:#fff; flex:0 0 auto }
 .dhero-btns{ display:flex; gap:10px; margin-top:10px }
+.dhero-live.wait{ background:var(--brand-50); color:var(--brand) }
+.dhero-title{ margin-top:10px; font-size:20px; font-weight:800; line-height:1.35; color:var(--ink) }
+.dhero-code{ margin-top:2px; font-size:12.5px; font-weight:700; color:var(--ink-3); letter-spacing:.02em }
+.dinfo{ margin-top:10px; padding:4px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line) }
+.dkv{ display:flex; gap:10px; padding:6px 0; font-size:15px; line-height:1.45 }
+.dkv-k{ flex:0 0 92px; color:var(--ink-3); font-weight:700; font-size:13.5px; padding-top:1px }
+.dkv-v{ flex:1; min-width:0; color:var(--ink); font-weight:600 }
+.dtel{ display:inline-block; margin-left:8px; padding:2px 12px; border-radius:999px; border:1.5px solid var(--brand); color:var(--brand); font-size:13px; font-weight:800; text-decoration:none }
+.dsec2{ margin:12px 0 6px; font-size:13px; font-weight:800; color:var(--ink-3); letter-spacing:.03em }
+.dtrip{ list-style:none; margin:0; padding:0 }
+.dpt{ position:relative; display:flex; align-items:flex-start; gap:12px; padding:0 0 12px }
+.dpt:last-child{ padding-bottom:2px }
+.dpt::before{ content:''; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--line) }
+.dpt:last-child::before{ display:none }
+.dpt-n{ flex:0 0 28px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--brand-50); color:var(--brand); font-size:14px; font-weight:800; position:relative; z-index:1 }
+.dpt.start .dpt-n{ background:var(--surface); border:2.5px solid var(--ink-3); width:14px; height:14px; flex-basis:14px; margin:7px 7px 0 }
+.dpt.next .dpt-n{ background:var(--brand); color:#fff }
+.dpt.hit .dpt-n{ background:var(--ok); color:#fff }
+.dpt-x{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px }
+.dpt-x b{ font-size:16px; font-weight:800; line-height:1.35 }
+.dpt-x small{ font-size:13px; color:var(--ink-3); line-height:1.4 }
+.dpt-x .dpt-s{ color:var(--ok); font-weight:700 }
+.dpt.hit .dpt-x b{ color:var(--ink-3); font-weight:700 }
+.dhint{ margin-top:12px; font-size:13.5px; line-height:1.45; color:var(--ink-3); text-align:center }
 .dstop-u{ flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3); font-size:12.5px; font-weight:700; cursor:pointer }
 .dstop-t{ flex:0 0 auto; font-size:13px; color:var(--ok); font-weight:700; font-variant-numeric:tabular-nums }
 .dlink{ display:block; width:100%; margin-top:8px; padding:8px; background:none; border:0; color:var(--danger); font-size:14px; font-weight:700; text-align:center; text-decoration:underline; cursor:pointer }
@@ -5227,6 +5251,8 @@ const MOCK = {
       record_id:'CAR-260830-005', go:'cars' },
     { event:'issue.new',      bucket:'action', at:'2026-08-30T01:10:00Z',
       record_id:'ISU-260830-002', go:'issues' },
+    { event:'car.cancelreq',   bucket:'action', at:'2026-08-30T00:50:00Z', record_id:'CAR-260830-007',
+      body:'พี่สมชาย ขอยกเลิกงาน CAR-260830-007\nเหตุผล: รถมีปัญหา เบรกมีเสียงผิดปกติ ขอส่งซ่อมก่อน\nงาน: ไปรับวิทยากรที่สนามบิน 14:30 วันนี้' },
     { event:'car.booked',     bucket:'update', at:'2026-08-29T09:20:00Z',
       record_id:'CAR-260829-003', go:'cars' },
     { event:'issue.update',   bucket:'update', at:'2026-08-29T09:00:00Z',
@@ -9245,7 +9271,10 @@ ROUTES.notifications = async () => {
   /* การจอง/ยืมของเราที่เสร็จแล้ว (รู้ไว้เฉยๆ) พาไป "ประวัติของฉัน" ซึ่งมีรายการนั้นอยู่ แทนที่จะพาไปหน้าจองเปล่าๆ */
   const ACT_EV = /^(room\.booked|car\.(booked|passenger|returned|departed|cancelled|nocar\.(ok|no))|loan\.reserved|book\.changed)$/;
   items.forEach(n => { if(ACT_EV.test(String(n.event))) n.go = 'activity'; });
-  items.forEach(n => { if(!n.go){ const m = EV_GO.find(([re]) => re.test(String(n.event))); if(m) n.go = m[1]; } });
+  /* เรื่องคนขับยกเลิก/ไม่ว่าง: เปิดอ่านเหตุผลก่อน แล้วค่อยเลือกว่าจะไปทำต่อในฐานะผู้ใช้หรือผู้ดูแล */
+  const DRV_DET = /^car\.(cancelreq(\.(ok|no))?|cancelled\.pax|driver\.off|needdriver)$/;
+  items.forEach(n => { if(DRV_DET.test(String(n.event))) n.go = ''; });
+  items.forEach(n => { if(!n.go && !DRV_DET.test(String(n.event))){ const m = EV_GO.find(([re]) => re.test(String(n.event))); if(m) n.go = m[1]; } });
 
   /* กริยาต่อเหตุการณ์, ไม่มีในตาราง ค่อยใช้คำกลาง
      เขียนไว้ที่เดียว จะได้ไม่ต้องไล่แก้ทั้งฝั่งเซิร์ฟเวอร์และฝั่งแอปเวลาเพิ่มเหตุการณ์ */
@@ -9301,10 +9330,17 @@ ROUTES.notifications = async () => {
       ${n.body || n.detail
         ? `<div class="note ${isAlert ? 'warn' : 'info'}" style="display:block;white-space:pre-wrap">${esc(n.body || n.detail)}</div>`
         : `<div class="note info" style="display:block">${esc(th ? 'ข้อความนี้ไม่มีรายละเอียดเพิ่มเติม' : 'No further details for this message.')}</div>`}
+      ${DRV_DET.test(String(n.event)) ? ((S.isAdmin || S.isOfficer)
+          ? `<div class="section-title" style="margin-top:14px">${esc(th ? 'ต้องการทำต่อในฐานะ' : 'Continue as')}</div>
+             <button class="btn primary" id="nAsAdm" type="button">${esc(th ? 'ผู้ดูแล: ดูคำขอและตัดสินใจ' : 'Admin: review and decide')}</button>
+             <button class="btn soft" id="nAsUsr" type="button" style="margin-top:8px">${esc(th ? 'ผู้ใช้: ดูรายการของฉัน' : 'User: my bookings')}</button>`
+          : `<button class="btn primary" id="nAsUsr" type="button" style="margin-top:12px">${esc(th ? 'ดูรายการของฉัน' : 'My bookings')}</button>`) : ''}
       ${isAlert ? `<button class="btn primary" id="nGoSos" style="margin-top:12px" type="button">${esc(th ? 'ไปหน้าเบอร์ฉุกเฉิน / ตอบกลับ' : 'Open emergency page / respond')}</button>` : ''}
       <button class="btn ghost" id="nX" style="margin-top:9px" type="button">${esc(t('close'))}</button>`);
     $('#nX').onclick = closeSheet;
     if($('#nGoSos')) $('#nGoSos').onclick = () => { closeSheet(); go('calltree'); };
+    if($('#nAsAdm')) $('#nAsAdm').onclick = () => { closeSheet(); go('driver-jobs'); };
+    if($('#nAsUsr')) $('#nAsUsr').onclick = () => { closeSheet(); go('activity'); };
   });
   document.querySelectorAll('#list .nrow[data-go]').forEach(b => b.onclick = () => {
     const dest = b.dataset.go || 'my-parcels';
@@ -10543,8 +10579,15 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.02';
+const APP_VER = '2026.12.03';
 const CHANGELOG = [
+  { v:'2026.12.03', th:'หน้างานคนขับอ่านง่ายขึ้น และแจ้งเตือนชัดขึ้น', en:'Clearer driver jobs and notifications', items:[
+    ['หน้างานคนขับ: จัดใหม่ให้อ่านง่าย แยกข้อมูลงาน ผู้สั่งงาน และเส้นทางเป็นส่วนๆ มีรหัสงานกำกับ', 'Driver job page: redesigned into clear sections with job code, requester and route'],
+    ['แผนที่นำทางจะขึ้นหลังกด "เริ่มออกเดินทาง" เท่านั้น ตรงกับขั้นตอนจริงของคนขับ', 'The navigation map appears only after the driver taps Start'],
+    ['แจ้งเตือนเรื่องคนขับยกเลิก/ไม่ว่าง: กดแล้วเห็นเหตุผลและรายละเอียดงาน ผู้ดูแลเลือกทำต่อในฐานะผู้ดูแลหรือผู้ใช้ได้', 'Driver cancel notifications now show the reason; admins can continue as admin or as user'],
+    ['ข้อความ LINE ถึงคนขับและผู้เกี่ยวข้อง: มีหัวเรื่อง รหัสงาน ผู้สั่งงาน และสรุปสถานที่แต่ละจุดแบบสั้น', 'LINE messages for drivers and requesters: headings, job code, requester and short place summaries'],
+    ['เปิดจากลิงก์ใน LINE: ถามก่อนว่าจะเปิดในเบราว์เซอร์หรือเปิดต่อใน LINE', 'Opening from a LINE link now asks whether to use the browser or stay in LINE']
+  ]},
   { v:'2026.12.02', th:'ปรับการจอง รหัสโครงการ และทีมความปลอดภัย', en:'Bookings, project codes and safety teams', items:[
     ['จองรถ: เลือกเส้นทาง (ต้นทาง ปลายทาง จุดแวะ) และโครงการตั้งแต่หน้าแรก ไม่ต้องไปเลือกซ้ำในหน้าสอง', 'Car booking: route (start, destination, stops) and project are now chosen on the first page, not repeated on page two'],
     ['ปฏิทินรถ: เอาการเลือกรถออก เพราะต้องเลือกตอนกดจองอยู่แล้ว', 'Car calendar: removed the vehicle picker, since you choose when you book'],
@@ -15150,50 +15193,64 @@ const drvAct = (j, live) => `
     data-r="${esc(j.record_id)}">
     <span class="dbtn-d"></span>${esc(live ? 'ถึงแล้ว, กลับถึงออฟฟิศ' : 'เริ่มออกเดินทาง')}</button>`;
 
+/** ตัดคำว่า Thailand / ประเทศไทย และรหัสไปรษณีย์ออก แล้วแยกเป็น ชื่อสถานที่ กับ ที่อยู่ */
+function drvPlace(raw){
+  let x = String(raw || '').replace(/,?\s*(Thailand|ประเทศไทย)\s*$/i, '').replace(/\s+\d{5}(?=\s*(,|$))/g, '').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
+  const i = x.indexOf(',');
+  if(i > 0 && i < 60) return { name:x.slice(0, i).trim(), addr:x.slice(i + 1).trim() };
+  return { name:x, addr:'' };
+}
+
 function drvHero(j, opt){
   opt = opt || {};
   const live = j.status === 'in_use';
   const stops = Array.isArray(j.stops) ? j.stops : [];
   const from  = stops.length ? (stops[0].from || 'ออฟฟิศ') : 'ออฟฟิศ';
-  const to    = stops.length ? (stops[stops.length - 1].to || stops[stops.length - 1].place || '') : '';
   const hit   = new Set((j.stop_log || []).map(x => Number(x.i)));
   const nextStop = stops.find((sp, i) => !hit.has(i));
-  const navTo = nextStop ? (nextStop.to || nextStop.place || to) : to;
+  const nextIx = nextStop ? stops.indexOf(nextStop) : -1;
+  const navTo = nextStop ? (nextStop.to || nextStop.place || '') : '';
   const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
+  const fr = drvPlace(from);
+
+  const row = (k, v) => v ? `<div class="dkv"><span class="dkv-k">${esc(k)}</span><span class="dkv-v">${v}</span></div>` : '';
+  const pax = j.passengers ? esc(j.passengers) : '';
 
   return `<section class="dhero ${live ? 'live' : ''}">
     <div class="dhero-h">
       <span class="dhero-t">${esc(hhmm(j.start_at))}</span>
       <span class="dhero-d">${esc(drvDayWord(j.start_at))}</span>
-      ${live ? '<span class="dhero-live">● กำลังเดินทาง</span>' : ''}
+      <span class="dhero-live ${live ? '' : 'wait'}">${live ? '● กำลังเดินทาง' : 'ยังไม่ออกเดินทาง'}</span>
     </div>
-    <div class="dhero-v">${esc(j.vehicle || '-')}${j.plate ? ', ' + esc(j.plate) : ''}</div>
-    <div class="dhero-r">${esc(from)}${to ? ' → ' + esc(to) : ''}</div>
-    <div class="dhero-m">
-      <div><b>${esc(j.title || '-')}</b></div>
-      <div>ผู้โดยสาร ${esc(j.requester || '-')}${j.passengers ? ', ' + esc(j.passengers) : ''}</div>
-      ${j.items ? `<div>ของที่ต้องขน ${esc(j.items)}</div>` : ''}
-      ${j.note ? `<div class="dhero-n">${esc(j.note)}</div>` : ''}
+    <div class="dhero-title">${esc(j.title || '-')}</div>
+    <div class="dhero-code">รหัสงาน ${esc(j.record_id || '-')}</div>
+
+    <div class="dinfo">
+      ${row('รถ', esc(j.vehicle || '-') + (j.plate ? ', ' + esc(j.plate) : ''))}
+      ${row('ผู้สั่งงาน', esc(j.requester || '-') + (j.requester_phone ? ` <a class="dtel" href="tel:${esc(j.requester_phone)}">โทร</a>` : ''))}
+      ${row('คนไปด้วย', pax)}
+      ${row('ของที่ต้องขน', j.items ? esc(j.items) : '')}
+      ${row('หมายเหตุ', j.note ? esc(j.note) : '')}
     </div>
 
-    ${stops.length ? `<div class="dstops">${stops.map((sp, i) => `
-      <div class="dstop ${hit.has(i) ? 'hit' : ''}">
-        <span class="dstop-n">${i + 1}</span>
-        <span class="dstop-x">${esc(sp.to || sp.place || '-')}</span>
-        ${live && !opt.ro && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}"
-          data-sj="${esc(j.record_id)}">ถึงจุดนี้</button>` : ''}
-        ${live && !opt.ro && hit.has(i) ? `<span class="dstop-t">ถึง ${esc(hhmm(hitAt[i]))}</span>
-          <button class="dstop-u" data-unstop="${i}" data-sj="${esc(j.record_id)}">ยังไม่ถึง</button>` : ''}
-      </div>`).join('')}</div>` : ''}
+    <div class="dsec2">เส้นทาง</div>
+    <ol class="dtrip">
+      <li class="dpt start"><span class="dpt-n"></span><span class="dpt-x"><b>${esc(fr.name)}</b>${fr.addr ? `<small>${esc(fr.addr)}</small>` : ''}<small class="dpt-s">จุดเริ่มต้น</small></span></li>
+      ${stops.map((sp, i) => { const p = drvPlace(sp.to || sp.place || '-'); const isNext = live && i === nextIx; return `
+      <li class="dpt ${hit.has(i) ? 'hit' : ''} ${isNext ? 'next' : ''}">
+        <span class="dpt-n">${hit.has(i) ? '✓' : i + 1}</span>
+        <span class="dpt-x"><b>${esc(p.name)}</b>${p.addr ? `<small>${esc(p.addr)}</small>` : ''}
+          ${hit.has(i) && live ? `<small class="dpt-s">ถึง ${esc(hhmm(hitAt[i]))}</small>` : ''}</span>
+        ${live && !opt.ro && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}" data-sj="${esc(j.record_id)}">ถึงจุดนี้</button>` : ''}
+        ${live && !opt.ro && hit.has(i) ? `<button class="dstop-u" data-unstop="${i}" data-sj="${esc(j.record_id)}">ยังไม่ถึง</button>` : ''}
+      </li>`; }).join('')}
+    </ol>
 
-    <div class="dhero-btns">
-      ${j.requester_phone
-        ? `<a class="dbtn call" href="tel:${esc(j.requester_phone)}">โทรผู้โดยสาร</a>`
-        : ''}
-      ${navTo ? `<a class="dbtn map" target="_blank" rel="noopener"
-          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">ไป${nextStop ? 'จุดที่ ' + (stops.indexOf(nextStop) + 1) : 'ปลายทาง'}</a>` : ''}
-    </div>
-    ${opt.ro ? '<div class="dundo" style="margin-top:10px"><span>ต้องจบงานก่อนหน้าให้เรียบร้อยก่อน ถึงจะเริ่มงานนี้ได้</span></div>' : drvAct(j, live)}
+    ${opt.ro ? '<div class="dundo" style="margin-top:10px"><span>ต้องจบงานก่อนหน้าให้เรียบร้อยก่อน ถึงจะเริ่มงานนี้ได้</span></div>' : `
+      ${live && navTo ? `<a class="dbtn map" target="_blank" rel="noopener"
+          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">เปิดแผนที่ไปจุดที่ ${nextIx + 1}</a>` : ''}
+      ${!live ? '<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>' : ''}
+      ${drvAct(j, live)}`}
     ${opt.ro ? '' : j.cancel_req
       ? '<div class="dundo" style="margin-top:10px"><span>ส่งคำขอยกเลิกแล้ว รอผู้ดูแลยืนยัน</span></div>'
       : `<button class="dlink" data-cancel="${esc(j.record_id)}">ขอยกเลิกงานนี้</button>`}
@@ -16531,6 +16588,39 @@ function softFail(e){
 window.addEventListener('error', ev => softFail(ev.error || ev));
 window.addEventListener('unhandledrejection', ev => softFail(ev.reason));
 
+/* เปิดจากลิงก์ในแชต LINE: ถามก่อนว่าจะเปิดในเบราว์เซอร์ (จอใหญ่ แผนที่ทำงานเต็ม) หรือเปิดต่อใน LINE
+   เบราว์เซอร์ข้างนอกไม่มีเซสชัน LIFF ของ LINE จึงต้องล็อกอิน LINE อีกหนึ่งครั้ง (หลังจากนั้นจำไว้ 1.5 วัน)
+   ถ้าติ๊ก "จำคำตอบ" จะไม่ถามอีกจนกว่าจะล้างในหน้าโปรไฟล์ */
+async function __askOpenMode(){
+  try{
+    if(DEMO || !S.liffReady || typeof liff?.isInClient !== 'function' || !liff.isInClient()) return;
+    if(!START_AT || START_AT === 'home') return;
+    if(sessionStorage.getItem('kn_open_asked') === '1') return;
+    let pref = ''; try{ pref = localStorage.getItem('kn_open_pref') || ''; }catch(e){}
+    if(pref === 'line') return;
+    const th = S.lang === 'th';
+    const q = new URLSearchParams();
+    [['go', START_AT], ['rec', START_REC], ['id', START_ID], ['tag', START_TAG], ['alert', START_ALERT]].forEach(([k, v]) => { if(v) q.set(k, v); });
+    const url = 'https://liff.line.me/' + CFG.LIFF_ID + (q.toString() ? '?' + q.toString() : '');
+    const toBrowser = () => {
+      try{ sessionStorage.setItem('kn_open_asked', '1'); }catch(e){}
+      try{ liff.openWindow({ url, external:true }); }catch(e){ window.open(url, '_blank', 'noopener'); }
+      setTimeout(() => { try{ liff.closeWindow(); }catch(e){} }, 600);
+    };
+    if(pref === 'browser'){ toBrowser(); return new Promise(() => {}); }
+    return await new Promise(resolve => {
+      sheet(`<h3>${esc(th ? 'เปิดหน้านี้แบบไหนดี' : 'How would you like to open this?')}</h3>
+        <p class="sub">${esc(th ? 'เบราว์เซอร์จอกว้างกว่า ดูแผนที่และรายละเอียดได้สะดวกกว่า แต่ต้องล็อกอิน LINE อีกครั้งในครั้งแรก' : 'A browser has more room and works better with maps, but you will need to sign in with LINE once.')}</p>
+        <button class="btn primary" id="omB" type="button">${esc(th ? 'เปิดในเบราว์เซอร์ (แนะนำ)' : 'Open in browser (recommended)')}</button>
+        <button class="btn soft" id="omL" type="button" style="margin-top:8px">${esc(th ? 'เปิดต่อใน LINE' : 'Continue in LINE')}</button>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink-2)"><input type="checkbox" id="omR" style="width:18px;height:18px"> ${esc(th ? 'จำคำตอบนี้ ไม่ต้องถามอีก' : 'Remember my choice')}</label>`);
+      const rem = v => { if($('#omR')?.checked){ try{ localStorage.setItem('kn_open_pref', v); }catch(e){} } };
+      $('#omB').onclick = () => { rem('browser'); toBrowser(); };
+      $('#omL').onclick = () => { rem('line'); try{ sessionStorage.setItem('kn_open_asked', '1'); }catch(e){} closeSheet(); resolve(); };
+    });
+  }catch(e){}
+}
+
 async function boot(){
   /* ชื่อระบบเขียนลงหน้าจอตอนบูต แทนที่จะฝังใน HTML สามที่
      เปลี่ยน APP_NAME ที่เดียวแล้วครบทุกจุดรวมถึงแท็บเบราว์เซอร์ */
@@ -16591,6 +16681,7 @@ async function boot(){
       try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
     });
   }
+  try{ if(START_AT && START_AT !== 'home' && await Promise.race([ liffInit, timeout ]) === 'ok'){ S.liffReady = true; await __askOpenMode(); } }catch(e){}
   try{
     const r = S.uid ? 'fast' : await Promise.race([ liffInit, timeout ]);
     if(r === 'ok'){
