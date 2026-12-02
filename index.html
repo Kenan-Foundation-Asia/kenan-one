@@ -1196,6 +1196,11 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dpt.hit .dpt-x b{ color:var(--ink-3); font-weight:700 }
 .dchk{ margin-top:12px; padding:8px 12px; border-radius:12px; background:var(--ok-bg); color:var(--ok); font-weight:800; font-size:14.5px; text-align:center }
 .dlink-n{ color:var(--ink-3); font-weight:600 }
+.dkey{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--brand); background:var(--surface) }
+.dkey b{ display:block; font-size:17px }
+.dkey > span{ display:block; margin:2px 0 8px; font-size:13.5px; color:var(--ink-2) }
+.dkey.ok{ border-color:var(--ok); background:var(--ok-bg) }
+.dkey .dchk{ margin-top:0 }
 .dout{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--ok); background:var(--ok-bg) }
 .dout b{ display:block; font-size:17px }
 .dout span{ display:block; margin-top:2px; font-size:13.5px; color:var(--ink-2) }
@@ -1317,12 +1322,14 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dev-cheer{ display:flex; align-items:center; flex-wrap:wrap; gap:7px 9px; margin-top:12px;
   padding-top:11px; border-top:1px dashed var(--brand-300) }
 .dev-ct{ font-size:var(--fs-meta); color:var(--ink-3) }
-.dev-row{ display:flex; gap:4px }
-.dev-e{ position:relative; width:32px; height:32px; border-radius:9px; border:1px solid transparent;
-  background:var(--surface); font-size:16px; line-height:1; cursor:pointer;
-  display:grid; place-items:center; transition:transform .12s ease }
-.dev-e:hover{ transform:translateY(-2px); border-color:var(--brand-300) }
-.dev-e:active{ transform:scale(.9) }
+.dev-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; flex-basis:100% }
+.dev-e{ position:relative; min-width:0; padding:7px 2px 6px; border-radius:11px; border:1px solid var(--line);
+  background:var(--surface); line-height:1; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:4px; transition:transform .12s ease }
+.dev-e i{ font-style:normal; font-size:19px; line-height:1 }
+.dev-e b{ font-size:11px; font-weight:600; color:var(--ink-2); white-space:nowrap }
+.dev-e:hover{ border-color:var(--brand-300) }
+.dev-e:active{ transform:scale(.94) }
 .dev-e.given{ border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand) }
 .dev-leg{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:3px 12px; font-size:var(--fs-meta); color:var(--ink-3) }
 .dev-n{ margin-left:auto; font-size:var(--fs-meta); font-weight:700; color:var(--brand);
@@ -4704,7 +4711,7 @@ function demoRelang(){
     const d = MOCK.driverPortal;
     const dv = (S.lang === 'en') ? demoEn(d) : d;
     S.driver = dv.driver; S.drvJobs = dv.jobs || [];
-    S.drvVeh = dv.vehicles || []; S.drvReports = dv.reports || [];
+    S.drvVeh = dv.vehicles || []; S.drvReports = dv.reports || []; S.drvKeys = dv.keys || {};
   }
   /* แถบพรีวิวถูกวาดครั้งเดียวตอนบูต จึงต้องมาแก้ข้อความเองตอนสลับภาษา */
   const bt = document.getElementById('dmTx');
@@ -4767,10 +4774,6 @@ const MOCK = {
           { kind:'approval', id:'CAR-ALT-1', urg:90, tone:'warn',
             title:'รออนุมัติ: ขอใช้รถรับจ้าง',
             sub:'สมชาย กิตติวงศ์, WING2026', cta:'พิจารณา', go:'cars', rec:'CAR-ALT-1' },
-          { kind:'needDriver', id:'CAR-11', urg:92, tone:'bad',
-            title:'รถยังไม่มีคนขับ: ลงพื้นที่เยี่ยมโครงการ จ.นครปฐม',
-            sub:'พรุ่งนี้ 08:30-16:00, ผู้จอง: สมชาย กิตติวงศ์, เริ่มในอีก 14 ชม.',
-            cta:'จัดคนขับ', go:'cars', rec:'CAR-11' },
           { kind:'ownedIssue', id:'ISU-9', urg:87, tone:'warn',
             title:'คุณรับเรื่องไว้: เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ',
             sub:'ไม่มีความเคลื่อนไหว 2 วัน, ผู้แจ้ง: มณฑา ใจดี',
@@ -5000,7 +5003,7 @@ const MOCK = {
           requester_dept:'General Administration', passengers:'', items:'',
           stops:[{ to:'กระทรวงศึกษาธิการ', km:9.4 }],
           odo_out:'128412', odo_in:'128454', stop_log:[{ i:0 }] }],
-      office:'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร',
+      office:'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร', keys:{ in_at:'', out_at:'' },
       reports:[{ report_id:'DRP-1', at:`${k}T07:10:00+07:00`, kind:'vehicle',
                  body:'ยางหน้าซ้ายลมอ่อน เติมแล้วแต่ควรให้ช่างดู', status:'open' }] };
   })(),
@@ -5009,15 +5012,24 @@ const MOCK = {
     /* ในโหมดพรีวิว กดปุ่มแล้วต้องเห็นสถานะเปลี่ยนจริง ไม่งั้นเวลาพรีเซน
        จะกลายเป็นกดแล้วหน้าเด้งกลับมาเหมือนเดิม ซึ่งดูเหมือนระบบพัง */
     const J = MOCK.driverPortal.jobs;
+    if(q.act === 'keyin' || q.act === 'keyout'){
+      const K = MOCK.driverPortal.keys;
+      if(q.act === 'keyin') K.in_at = K.in_at || new Date().toISOString();
+      else{
+        if(!q.photo) return { ok:false, error:'NEED_PHOTO' };
+        if(J.some(x => x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
+        K.out_at = K.out_at || new Date().toISOString();
+      }
+      return { ok:true };
+    }
     const j = J.find(x => x.record_id === q.record_id);
     if(!j) return { ok:false, error:'NOT_FOUND' };
+
     const now = new Date().toISOString();
     if(q.act === 'depart'){
       if(J.some(x => x !== j && x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
       j.status = 'in_use'; j.started_at = now; j.odo_out = q.odo || '';
     }
-    else if(q.act === 'checkin'){ j.checkin_at = j.checkin_at || now; }
-    else if(q.act === 'checkout'){ if(j.status === 'returned') j.checkout_at = now; }
     else if(q.act === 'unstop'){ j.stop_log = (j.stop_log || []).filter(x => Number(x.i) !== Number(q.stop_index)); }
     else if(q.act === 'undo'){ if(j.status === 'returned'){ j.status = 'in_use'; j.finished_at = ''; } }
     else if(q.act === 'return'){ j.status = 'returned'; j.finished_at = now; j.odo_in = q.odo || ''; }
@@ -5963,7 +5975,6 @@ function srvEn(v, d = 0){
     t.issues = ISU.filter(i => i.mine && isOpen(i)).length;
     t.unidentified = PCL.filter(p => !p.recipient_id && p.status !== 'claimed').length;
   }
-  MOCK.bootstrap.today.attention = (MOCK.bootstrap.today.attention || []).filter(a => a.kind !== 'needDriver');
   MOCK.bootstrap.today.approvals.forEach(a => { Object.assign(a, { alt_action:'grab', note:'ต้องไปรับเอกสารก่อน 16:00 รถทั้งสองคันไม่ว่าง' }); });
   MOCK.decideAltTransport = q => { const t = MOCK.bootstrap.today;
     t.approvals = (t.approvals || []).filter(x => x.record_id !== q.record_id);
@@ -6396,12 +6407,26 @@ function toast(msg, kind = ''){
   toastTimer = setTimeout(() => n.className = kind, 2600);
 }
 function sheet(html, opt){
+  const was = $('#sheet').classList.contains('on');
   $x('#sheetBody').innerHTML = html;
   // ฟอร์มที่มีสิบกว่าช่องต้องกว้างกว่าแผ่นยืนยันสั้นๆ ไม่งั้นต้องเลื่อนจนหมดแรง
   $('#sheet').classList.toggle('wide', !!(opt && opt.wide));
   $('#sheet').classList.add('on'); $('#scrim').classList.add('on');
+  /* แผ่นที่เปิดทับหน้า = มีรายการประวัติของตัวเอง ปุ่มย้อนกลับของเครื่องจะได้ปิดแผ่นก่อน ไม่ถอยหน้าข้างหลัง */
+  if(!was && !S.shBack){ try{ history.pushState({ i:S.stack.length, sh:1 }, '', location.href); }catch(e){} }
 }
-function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+/* ปิดแผ่นแล้วต้องเก็บรายการประวัติที่แผ่นสร้างไว้ด้วย (history.back) ไม่งั้นกดย้อนครั้งถัดไปจะเงียบ
+   การเปลี่ยนหน้าที่ตามมาทันที (closeSheet(); go(...)) ถูกพักไว้จนกว่าการถอยนี้จะเสร็จ ไม่ให้ลำดับประวัติเพี้ยน */
+function closeSheet(){
+  $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
+  try{
+    if(history.state && history.state.sh && !S.shBack){
+      S.shBack = new Promise(res => { S.shRes = res; });
+      setTimeout(() => { if(S.shRes){ const r = S.shRes; S.shBack = null; S.shRes = null; r(); } }, 450);
+      history.back();
+    }
+  }catch(e){}
+}
 /* ตัวเลือกที่เปิดทับแผ่นฟอร์ม (เลือก PM, เพิ่มสมาชิก, เลือกคนขับ ฯลฯ)
    เดิมใช้แผ่นเดียวกัน เลือกเสร็จแผ่นปิดทั้งใบ ฟอร์มที่กรอกไว้หายหมด และโค้ดที่รอผลเลือกอยู่
    (เช่น $('#pmBtn').textContent = …) หา element ไม่เจอจนพัง, ตรวจพบตอนไล่กดทุกปุ่ม
@@ -6494,6 +6519,7 @@ const ROUTES = {};
 /* ผูกการเปลี่ยนหน้าเข้ากับประวัติเบราว์เซอร์
    ไม่ทำแบบนี้ ปุ่มย้อนกลับของมือถือจะเด้งออกจากแอปทันทีตั้งแต่หน้าแรก */
 function go(name, params = {}, replace = false){
+  if(S.shBack){ S.shBack.then(() => go(name, params, replace)); return; }   // รอให้ปิดแผ่นเสร็จก่อน
   if(typeof closePanel === 'function') closePanel();
   if(replace){
     if(S.stack.length) S.stack[S.stack.length - 1] = { name, params };
@@ -6524,7 +6550,21 @@ function back(){
   }
   S.stack = []; go('home', {}, true);
 }
-window.addEventListener('popstate', () => {
+/* ปุ่มย้อนกลับ (ทั้งของเครื่องและของแอป): มีอะไรเปิดทับอยู่ให้ปิดชั้นบนสุดก่อน แล้วค่อยถอยหน้า */
+function closeTopOverlay(){
+  const hp = document.getElementById('helpPop');
+  if(hp){ hp.remove(); return true; }
+  if($('#zoom').classList.contains('on')){ $('#zoom').classList.remove('on'); return true; }
+  if($('#panel').classList.contains('on')){ closePanel(); return true; }
+  if($('#sheet').classList.contains('on')){ closeSheet(); return true; }
+  return false;
+}
+window.addEventListener('popstate', ev => {
+  /* การถอยที่ closeSheet สั่งเอง: แค่ปล่อยให้การเปลี่ยนหน้าที่รออยู่ทำต่อ */
+  if(S.shBack){ const r = S.shRes; S.shBack = null; S.shRes = null; if(r) r(); return; }
+  if(closeTopOverlay()) return;
+  /* ซากรายการประวัติของแผ่นที่ปิดไปแล้ว: ข้ามไปอีกหนึ่ง ไม่ให้กดย้อนแล้วไม่ไปไหน */
+  if(ev.state && ev.state.sh){ try{ history.back(); }catch(e){} return; }
   if(S.stack.length > 1){
     S.stack.pop();
     const prev = S.stack[S.stack.length - 1];
@@ -6534,7 +6574,7 @@ window.addEventListener('popstate', () => {
     render('home', {});
   }
 });
-$('#backBtn').onclick = back;
+$('#backBtn').onclick = () => { if(closeTopOverlay()) return; back(); };
 document.querySelectorAll('#langTop button').forEach(b => b.onclick = () => {
   if(S.lang === b.dataset.l) return;
   S.lang = b.dataset.l;
@@ -6850,29 +6890,62 @@ Object.assign(__HELP, {
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
 function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
-/** ผู้ช่วยของคนขับ: บอก "ตอนนี้ต้องทำอะไรต่อ" ตามสถานะงานจริง แล้วค่อยสรุปขั้นตอนทั้งหมด */
+/** ผู้ช่วยของคนขับ: อ่านสถานะงานและกุญแจของวันนี้ แล้วบอก "ตอนนี้ทำอะไรต่อ" + สรุปงานถัดไป + วิธีรับมือเรื่องที่เจอบ่อย */
 function __drvHelp(){
-  const J = S.drvJobs || [];
+  const J = S.drvJobs || [], K = S.drvKeys || {};
+  const byStart = (a, b) => String(a.start_at).localeCompare(String(b.start_at));
   const live = J.find(j => j.status === 'in_use');
-  const out  = J.find(j => j.status === 'returned' && !j.checkout_at);
-  const nxt  = J.filter(j => !['returned', 'cancelled'].includes(j.status)).sort((a, b) => String(a.start_at).localeCompare(String(b.start_at)))[0];
+  const open = J.filter(j => !['returned', 'cancelled'].includes(j.status)).sort(byStart);
+  const nxt = live || open[0];
+  const tk = dayKey(new Date());
+  const todayJobs = J.filter(j => j.status !== 'cancelled' && dayKey(j.start_at) === tk);
+  const leftToday = todayJobs.filter(j => j.status !== 'returned').length;
+  const gap = nxt ? Math.round((Date.parse(nxt.start_at) - Date.now()) / 60000) : null;
+  const span = m => { m = Math.abs(m); return m >= 60 ? Math.floor(m / 60) + ' ชม.' + (m % 60 ? ' ' + (m % 60) + ' นาที' : '') : m + ' นาที'; };
+  const placeName = sp => drvPlace(sp.to || sp.place || '-').name;
+  const s = [];
+
+  /* 1) ตอนนี้ต้องทำอะไร */
   let now;
   if(live){
     const stops = live.stops || [], hit = new Set((live.stop_log || []).map(x => Number(x.i)));
-    const left = stops.filter((sp, i) => !hit.has(i)).length;
-    now = left ? `ตอนนี้: กำลังเดินทาง เหลืออีก ${left} จุด ถึงจุดไหนให้กด "ถึงจุดนี้" ถ้าแผนที่ไม่ขึ้น กดปุ่มแผนที่อีกครั้งหรือเปิดแอปแผนที่เอง`
-                : 'ตอนนี้: ถึงครบทุกจุดแล้ว กดปุ่มแผนที่เพื่อกลับออฟฟิศ แล้วกด "ถึงแล้ว, กลับถึงออฟฟิศ"';
-  }else if(out) now = 'ตอนนี้: กลับถึงออฟฟิศแล้ว กด "เช็กเอาต์ คืนรถและกุญแจ" เมื่อคืนเรียบร้อย';
-  else if(nxt) now = nxt.checkin_at ? 'ตอนนี้: เช็กอินแล้ว พร้อมออกรถ กด "เริ่มออกเดินทาง" เมื่อรถออก แล้วแผนที่จะขึ้น'
-                                    : 'ตอนนี้: ถึงออฟฟิศแล้วกด "เช็กอินเข้างาน" แล้วรับกุญแจ รอเวลาออกรถ';
-  else now = 'ตอนนี้ยังไม่มีงาน ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที';
-  return { t:'ให้ผมช่วยครับ', s:[
-    '<b>' + now + '</b>',
-    'ลำดับงาน: 1) เช็กอินรับกุญแจ  2) เริ่มออกเดินทาง  3) กด "ถึงจุดนี้" ทุกจุด  4) ถึงแล้ว กลับออฟฟิศ  5) เช็กเอาต์ คืนรถและกุญแจ',
-    'กดผิด? ย้อนจุดแวะได้ที่ปุ่ม "ยังไม่ถึง" และย้อน "ถึงแล้ว" ได้ภายใน 30 นาที',
-    'ไปงานไม่ได้: กด "ขอยกเลิกงานนี้" เลือกเหตุผล งานยังเป็นของคุณจนกว่าผู้ดูแลจะอนุมัติ',
-    'รถเสีย เกิดเหตุ หรืออยากลา: ไปที่แท็บ "แจ้งเรื่อง" ด้านล่าง'
-  ], btns:[{ l:'แจ้งเรื่อง / รถมีปัญหา', go:'driver-report' }] };
+    const left = stops.filter((sp, i) => !hit.has(i));
+    now = left.length ? `กำลังเดินทาง ไปต่อที่ "${esc(placeName(left[0]))}" เหลืออีก ${left.length} จุด ถึงจุดไหนให้กด "ถึงจุดนี้" ทันที เวลาจะได้ตรงจริง`
+                      : 'ถึงครบทุกจุดแล้ว กดปุ่มแผนที่เพื่อกลับออฟฟิศ แล้วกด "ถึงแล้ว, กลับถึงออฟฟิศ"';
+  }else if(todayJobs.length && !K.in_at){
+    now = 'ยังไม่ได้รับกุญแจ ไปรับกุญแจที่ออฟฟิศ แล้วกด "เช็กอิน รับกุญแจ" (การ์ดเขียวด้านบนของหน้างาน)';
+  }else if(nxt){
+    now = gap > 0 ? `งานถัดไปเริ่ม ${esc(hhmm(nxt.start_at))} อีก ${span(gap)} ถึงเวลาแล้วกด "เริ่มออกเดินทาง" แผนที่จะขึ้นให้เอง`
+                  : `งานถัดไปเลยเวลานัดมา ${span(gap)} แล้ว ถ้าจะไปช้าให้โทรบอกผู้สั่งงาน แล้วกด "เริ่มออกเดินทาง" เมื่อรถออก`;
+  }else if(K.in_at && !K.out_at){
+    now = 'จบงานวันนี้แล้ว วางกุญแจไว้ที่เดิมที่ออฟฟิศ ถ่ายรูปกุญแจตรงที่วาง แล้วกด "เลิกงาน คืนกุญแจ"';
+  }else if(K.out_at){
+    now = 'คืนกุญแจเรียบร้อยแล้ว วันนี้เสร็จครับ ขอบคุณที่ดูแลทุกเที่ยว';
+  }else{
+    now = 'ตอนนี้ยังไม่มีงาน ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที';
+  }
+  s.push('<b>ตอนนี้: ' + now + '</b>');
+
+  /* 2) สรุปงานที่กำลังจะทำ */
+  if(nxt){
+    const stops = nxt.stops || [];
+    const route = stops.length ? stops.map(placeName).map(esc).join(' → ') : '';
+    s.push(`งาน${live ? 'ที่กำลังทำ' : 'ถัดไป'}: ${esc(hhmm(nxt.start_at))} ${esc(nxt.title || '-')}`
+      + (route ? `<br>เส้นทาง: ${route}` : '')
+      + (nxt.passengers ? `<br>คนไปด้วย: ${esc(nxt.passengers)}` : '')
+      + (nxt.items ? `<br>ของที่ต้องขน: ${esc(nxt.items)}` : '')
+      + (nxt.requester ? `<br>ผู้สั่งงาน: ${esc(nxt.requester)}${nxt.requester_phone ? ' (กดปุ่ม "โทร" ในหน้างานได้เลย)' : ''}` : ''));
+  }
+  if(todayJobs.length > 1) s.push(`วันนี้มี ${todayJobs.length} งาน เหลือ ${leftToday} งาน จบทีละงาน กุญแจคืนครั้งเดียวตอนเลิกงาน`);
+
+  /* 3) ลำดับของวัน */
+  s.push('ลำดับของวัน: เช้า เช็กอินรับกุญแจ → แต่ละงาน กดเริ่มออกเดินทาง, ถึงจุดนี้ทุกจุด, ถึงแล้วกลับออฟฟิศ → ก่อนกลับบ้าน คืนกุญแจและถ่ายรูปกุญแจที่วางไว้');
+  s.push('ก่อนออกรถ: ดูเลขไมล์ให้ตรงตัวรถ ถ้ามีของต้องขนให้ตรวจกับผู้สั่งงานก่อนปิดประตู ไม่ทันดูไมล์ก็กดข้ามได้');
+  s.push('กดผิด: ย้อนจุดแวะได้ที่ปุ่ม "ยังไม่ถึง" และย้อน "ถึงแล้ว" ได้ภายใน 30 นาที');
+  s.push('แผนที่ไม่ขึ้น: กดปุ่มแผนที่อีกครั้ง หรือคัดลอกชื่อสถานที่ไปค้นในแอปแผนที่ที่ใช้ประจำ');
+  s.push('ไปงานไม่ได้: กด "ขอยกเลิกงานนี้" แล้วเลือกเหตุผล ผู้ดูแลจะตัดสินและแจ้งกลับ ระหว่างนั้นรถยังอยู่กับคุณ');
+  s.push('รถเสีย มีเหตุระหว่างทาง หรืออยากลา: กดปุ่มด้านล่างเพื่อแจ้งผู้ดูแล แนบรูปได้');
+  return { t:'ให้ผมช่วยครับ', s, btns:[{ l:'แจ้งเรื่อง / รถมีปัญหา', go:'driver-report' }] };
 }
 function __helpOpen(name){
   var h = __HELP[name] || __HELP_DEF; if(!h) return;
@@ -7711,11 +7784,11 @@ function devBox(){
       </div>
       <div class="dev-cheer" id="devCheer" hidden>
         <span class="dev-ct">${esc(t('devCheer'))}</span>
+        <span class="dev-n" id="devN"></span>
         <div class="dev-row">${CHEER.map(c => `
           <button class="dev-e" data-dk="${c.k}" title="${esc(c.l())}"
-            aria-label="${esc(c.l())}">${c.e}</button>`).join('')}</div>
-        <span class="dev-n" id="devN"></span>
-        <div class="dev-leg">${CHEER.map(c => `<span>${c.e} ${esc(c.l())}</span>`).join('')}</div>
+            aria-label="${esc(c.l())}"><i>${c.e}</i><b>${esc(c.l())}</b></button>`).join('')}</div>
+
       </div>
     </div>
   </section>`;
@@ -9289,21 +9362,6 @@ ROUTES.search = async ({ kw } = {}) => {
  *  "พัสดุมาถึงแล้ว" (ต้องลุกไปทำ) กับ "การจองได้รับอนุมัติ" (รู้ไว้เฉยๆ)
  *  จึงอยู่ปนกัน แล้วเรื่องที่ต้องทำก็จมอยู่กลางกองเรื่องที่ไม่ต้องทำ
  * ══════════════════════════════════════════════════════════════════ */
-/** ผู้ดูแลจัดคนขับให้ใบจองรถที่ยังไม่มีคนขับ (ใช้จากหน้าแรกและจากแจ้งเตือน) */
-async function assignDriverSheet(rec, done){
-  let L = [];
-  try{ const r = await apiRetry('getCarDay', {}, 'GET'); L = (r?.drivers || []).map(d => ({ id:d.id || d.driver_id, name:d.name, sub:[d.company, d.phone].filter(Boolean).join(', ') })); }catch(e){}
-  if(!L.length){ try{ const r = await apiRetry('getDriversAdmin', {}, 'GET'); L = (r?.items || []).filter(d => d.is_active !== false).map(d => ({ id:d.driver_id, name:d.name, sub:[d.company, d.phone].filter(Boolean).join(', ') })); }catch(e){} }
-  if(!L.length){ toast('ไม่พบรายชื่อคนขับ', 'bad'); return; }
-  const pk = await pickFromList({ title:'เลือกคนขับให้งานนี้', items:L, label:d => d.name, sub:d => d.sub });
-  if(!pk) return;
-  try{
-    const r = await apiRetry('editBooking', { record_id:rec, driver_id:pk.id }, 'POST');
-    if(r?.ok === false){ toast(r.error === 'CLASH' ? 'คนขับคนนี้ติดงานช่วงเวลาเดียวกัน เลือกคนอื่นครับ' : 'จัดคนขับไม่สำเร็จ', 'bad'); return; }
-    toast('จัดคนขับแล้ว ส่งแจ้งเตือนให้คนขับเรียบร้อย', 'ok'); if(done) done();
-  }catch(e){ toast(t('netErr'), 'bad'); }
-}
-
 ROUTES.notifications = async () => {
   setTitle(t('notifTitle'));
   $x('#main').innerHTML = `<div class="view"><div id="list">${skeleton(3)}</div></div>`;
@@ -9386,10 +9444,8 @@ ROUTES.notifications = async () => {
       ${DRV_DET.test(String(n.event)) ? ((S.isAdmin || S.isOfficer)
           ? `<div class="section-title" style="margin-top:14px">${esc(th ? 'ทำต่อในฐานะผู้ดูแล' : 'Continue as admin')}</div>
              ${n.event === 'car.cancelreq' && n.cancel_pending ? `
-               <button class="btn primary" id="nOk" type="button">${esc(th ? 'อนุมัติให้ยกเลิก' : 'Approve cancellation')}</button>
+               <button class="btn primary" id="nOk" type="button">${esc(th ? 'อนุมัติคำขอ' : 'Approve the request')}</button>
                <button class="btn soft" id="nNo" type="button" style="margin-top:8px">${esc(th ? 'ไม่อนุมัติ ให้คนขับไปต่อ' : 'Decline, driver goes')}</button>` : ''}
-             ${(n.event === 'car.needdriver' || n.event === 'car.driver.off' || n.event === 'car.cancelreq.ok') && n.job_status === 'requested' && n.record_id ? `
-               <button class="btn primary" id="nAsg" type="button">${esc(th ? 'จัดคนขับใหม่' : 'Assign a driver')}</button>` : ''}
              ${n.driver_id ? `<button class="btn soft" id="nAsAdm" type="button" style="margin-top:8px">${esc(th ? 'ดูงานของคนขับคนนี้' : 'See this driver’s jobs')}</button>` : ''}
              <div class="section-title" style="margin-top:14px">${esc(th ? 'หรือดูในฐานะผู้ใช้' : 'Or view as a user')}</div>
              <button class="btn soft" id="nAsUsr" type="button">${esc(th ? 'ผู้ใช้: ดูรายการของฉัน' : 'User: my bookings')}</button>`
@@ -9406,7 +9462,6 @@ ROUTES.notifications = async () => {
     };
     if($('#nOk')) $('#nOk').onclick = () => decide(true);
     if($('#nNo')) $('#nNo').onclick = () => decide(false);
-    if($('#nAsg')) $('#nAsg').onclick = () => { closeSheet(); assignDriverSheet(n.record_id, () => go('notifications', {}, true)); };
     if($('#nAsUsr')) $('#nAsUsr').onclick = () => { closeSheet(); go('activity'); };
   });
   document.querySelectorAll('#list .nrow[data-go]').forEach(b => b.onclick = () => {
@@ -9805,7 +9860,6 @@ const MSG_INFO = {
   'car.changed':['รถและคนขับ','งานขับรถมีการเปลี่ยนแปลง','Driving job changed','เมื่อแก้กำหนดการ → คนขับ','When the schedule is edited → the driver'],
   'car.cancelled.pax':['รถและคนขับ','เที่ยวรถถูกยกเลิก','Trip cancelled','เมื่อเที่ยวถูกยกเลิก → ผู้จอง/ผู้โดยสาร','When a trip is cancelled → booker and passengers'],
   'car.driver.off':['รถและคนขับ','คนขับไม่สามารถปฏิบัติงาน','Driver unavailable','เมื่อคนขับแจ้งไปไม่ได้ → ผู้จอง','When the driver cannot go → the booker'],
-  'car.needdriver':['รถและคนขับ','ต้องหาคนขับแทน','Replacement driver needed','เมื่อไม่มีคนขับ → ผู้ดูแล','When no driver is available → the admins'],
   'car.cancelreq':['รถและคนขับ','คนขับขอยกเลิกงาน','Driver asks to cancel','เมื่อคนขับกดขอยกเลิก → ผู้ดูแล','When a driver asks to cancel → the admins'],
   'car.cancelreq.ok':['รถและคนขับ','อนุมัติให้ยกเลิกงาน','Cancellation approved','เมื่อผู้ดูแลอนุมัติ → คนขับ','When an admin approves → the driver'],
   'car.cancelreq.no':['รถและคนขับ','ไม่อนุมัติการยกเลิก','Cancellation declined','เมื่อผู้ดูแลไม่อนุมัติ → คนขับ','When an admin declines → the driver'],
@@ -10646,8 +10700,17 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.04';
+const APP_VER = '2026.12.05';
 const CHANGELOG = [
+  { v:'2026.12.05', th:'กุญแจรายวัน หน้าต่างซ้อน และตารางถึงเที่ยงคืน', en:'Daily key log, back button and bookings to midnight', items:[
+    ['คนขับ: เช้ารับกุญแจ (เช็กอิน) เย็นคืนกุญแจ (เช็กเอาต์) บันทึกเวลา และต้องถ่ายรูปกุญแจที่วางไว้ตอนคืน', 'Drivers: key pickup in the morning and key return in the evening, with a photo of the key where it was left'],
+    ['เอาแจ้งเตือนและปุ่ม "ไม่มีคนขับ / จัดคนขับ" ออกทั้งหมด เพราะทุกคันมีคนขับประจำ', 'Removed all "no driver / assign driver" alerts and actions: every car has a regular driver'],
+    ['ตารางจองรถและห้อง: แสดงถึง 24:00', 'Car and room calendars now run to 24:00'],
+    ['ปุ่มย้อนกลับ: ถ้ามีหน้าต่างซ้อนอยู่ ปิดหน้าต่างก่อน ไม่ถอยหน้าข้างหลัง', 'Back button closes the open sheet first instead of leaving the page behind it'],
+    ['ส่งกำลังใจ: ใส่คำอธิบายไว้ในปุ่มเลย ไม่มีบรรทัดอธิบายซ้ำ', 'Cheer buttons carry their own label, no duplicate legend'],
+    ['เปิดจากลิงก์ใน LINE: ถ้าเครื่องเปิดเบราว์เซอร์ไม่ได้ จะใช้ LINE ต่อและไม่ถามซ้ำ', 'Opening from LINE: if the phone cannot open a browser, it stays in LINE and stops asking'],
+    ['ไอคอนหน้ายิ้มของคนขับ: บอกงานถัดไป เวลาที่เหลือ เส้นทาง และวิธีรับมือเรื่องที่เจอบ่อย', 'Driver smiley helper: next job, time left, route and tips for common situations']
+  ]},
   { v:'2026.12.04', th:'เช็กอิน เช็กเอาต์คนขับ และแก้แจ้งเตือน', en:'Driver check-in/out and notification fixes', items:[
     ['คนขับ: เพิ่มเช็กอินเข้างาน (รับกุญแจ standby) และเช็กเอาต์ (คืนรถ คืนกุญแจ) พร้อมบันทึกเวลา', 'Drivers: added check-in (key pickup, standby) and check-out (car and key returned) with timestamps'],
     ['คนขับ: เปิดดูรายละเอียดงานที่จบแล้วได้ เห็นเวลาเช็กอิน ออกรถ ถึงแต่ละจุด กลับถึง และเช็กเอาต์', 'Drivers: finished jobs open to show the full timeline'],
@@ -12026,7 +12089,7 @@ function defSlot(hour){
   let h1, h2;
   if(hour){
     h1 = String(hour).padStart(2, '0') + ':00';
-    h2 = String(Math.min(Number(hour) + 1, 23)).padStart(2, '0') + ':00';
+    h2 = Number(hour) >= 23 ? '23:59' : String(Number(hour) + 1).padStart(2, '0') + ':00';
   }else{
     const n = new Date(), p = bkkParts(n), e = bkkParts(new Date(n.getTime() + 3600000));
     h1 = p.hour + ':' + p.minute; h2 = e.hour + ':' + e.minute;
@@ -12035,7 +12098,7 @@ function defSlot(hour){
   return { h1, h2 };
 }
 const hhmm = iso => { try{ const p = bkkParts(iso); return `${p.hour}:${p.minute}`; }catch(e){ return ''; } };
-const H0 = 8, H1 = 18, HPX = 44;            // ตาราง 08:00-18:00 ช่องละ 44px
+const H0 = 8, H1 = 24, HPX = 44;            // ตาราง 08:00-24:00 ช่องละ 44px (บางทีกลับดึก)
 const minsFrom8 = iso => { const p = bkkParts(iso);
   return (Number(p.hour) - H0) * 60 + Number(p.minute); };
 /* ในช่องแคบๆ ของตาราง เวลาเริ่มกับชื่อเต็มอ่านไม่ทัน
@@ -13773,7 +13836,6 @@ function carApprovalSheet(rec){
 
 ROUTES.cars = async (params = {}) => {
   setTitle(t('carTitle'));
-  if(params.rec && S.isOfficer && (S.today?.attention || []).some(a => a.kind === 'needDriver' && a.rec === params.rec)) setTimeout(() => assignDriverSheet(params.rec, () => go('home', {}, true)), 500);
   if(params.rec && (S.today?.approvals || []).some(a => a.record_id === params.rec)) setTimeout(() => carApprovalSheet(params.rec), 700);
   const today = new Date();
   const sel   = params.date || dayKey(today);
@@ -15041,7 +15103,7 @@ async function loadDriver(force){
     const r = await apiRetry('driverPortal', {}, 'GET');
     if(!r?.ok || !r.isDriver){ S.driverOff = !!r?.disabled; return false; }
     S.driver = r.driver; S.drvJobs = r.jobs || [];
-    S.drvVeh = r.vehicles || []; S.drvReports = r.reports || []; S.drvOffice = r.office || '';
+    S.drvVeh = r.vehicles || []; S.drvReports = r.reports || []; S.drvOffice = r.office || ''; S.drvKeys = r.keys || {};
     return true;
   }catch(e){ return false; }
 }
@@ -15288,7 +15350,6 @@ function drvHero(j, opt){
   const allHit = stops.length > 0 && !nextStop;
   const officeTo = S.drvOffice || (stops[0] && stops[0].from) || 'ออฟฟิศ';
   const navTo = nextStop ? (nextStop.to || nextStop.place || '') : (allHit ? officeTo : '');
-  const checked = !!j.checkin_at;
   const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
   const fr = drvPlace(from);
 
@@ -15330,11 +15391,7 @@ function drvHero(j, opt){
           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">${nextStop ? 'เปิดแผนที่ไปจุดที่ ' + (nextIx + 1) : 'เปิดแผนที่กลับออฟฟิศ'}</a>` : ''}
       ${(() => {
         if(live) return drvAct(j, true);
-        if(!checked) return `<div class="dhint">มาถึงออฟฟิศแล้วกดเช็กอิน เพื่อบันทึกเวลาว่ารับกุญแจและพร้อมออกรถ</div>
-          <button class="dbtn go" data-act="checkin" data-r="${esc(j.record_id)}"><span class="dbtn-d"></span>เช็กอินเข้างาน (รับกุญแจ)</button>
-          <button class="dlink dlink-n" data-act="depart" data-r="${esc(j.record_id)}">ออกรถเลย ไม่เช็กอิน</button>`;
-        return `<div class="dchk">✓ เช็กอินแล้ว ${esc(hhmm(j.checkin_at))} พร้อมออกรถ</div>
-          <div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
+        return `<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
       })()}`}
     ${opt.ro ? '' : j.cancel_req
       ? '<div class="dundo" style="margin-top:10px"><span>ส่งคำขอยกเลิกแล้ว รอผู้ดูแลยืนยัน</span></div>'
@@ -15356,6 +15413,26 @@ function drvDayWord(iso){
  *  หน้าแรกของคนขับ
  *  เปิดมาแล้วต้องรู้ทันทีว่า "งานต่อไปคืออะไร" โดยไม่ต้องอ่านอะไรเลย
  * ══════════════════════════════════════════════════════════════════ */
+/** กุญแจรายวัน: เช้ามารับกุญแจที่ออฟฟิศ (เช็กอิน) เย็นคืนกุญแจพร้อมรูปกุญแจที่วางไว้ (เช็กเอาต์) */
+function drvKeyCard(){
+  const K = S.drvKeys || {}, J = S.drvJobs || [];
+  const tk = dayKey(new Date());
+  const today = J.filter(j => j.status !== 'cancelled' && dayKey(j.start_at) === tk);
+  const live = J.some(j => j.status === 'in_use');
+  const left = today.filter(j => j.status !== 'returned').length;
+  if(!K.in_at && !today.length) return '';
+  if(!K.in_at) return `<div class="dkey"><b>เช้านี้: รับกุญแจ</b>
+      <span>มาถึงออฟฟิศแล้วรับกุญแจรถ กดเช็กอินเพื่อบันทึกเวลาว่าพร้อมออกรถ</span>
+      <button class="dbtn go" data-act="keyin"><span class="dbtn-d"></span>เช็กอิน รับกุญแจ</button></div>`;
+  if(!K.out_at) return `<div class="dkey ok"><div class="dchk">✓ รับกุญแจแล้ว ${esc(hhmm(K.in_at))}</div>
+      ${live ? '<span style="margin-top:8px">ตอนนี้กำลังเดินทาง ต้องกลับถึงออฟฟิศก่อน จึงจะคืนกุญแจได้</span>'
+        : left ? `<span style="margin-top:8px">วันนี้ยังมีงานอีก ${left} งาน คืนกุญแจเมื่อจบงานสุดท้าย</span>
+            <button class="dlink" data-act="keyout" type="button">เลิกงานแล้ว คืนกุญแจ</button>`
+        : `<span style="margin-top:8px">จบงานวันนี้แล้ว วางกุญแจที่เดิมแล้วถ่ายรูปกุญแจ</span>
+            <button class="dbtn ret" data-act="keyout"><span class="dbtn-d"></span>เลิกงาน คืนกุญแจ</button>`}</div>`;
+  return `<div class="dkey ok"><div class="dchk">✓ คืนกุญแจแล้ว ${esc(hhmm(K.out_at))} (รับกุญแจ ${esc(hhmm(K.in_at))})</div></div>`;
+}
+
 ROUTES['driver-portal'] = async () => {
   const seq0 = RENDER_SEQ;
   setTitle('งานของฉัน');
@@ -15380,7 +15457,6 @@ ROUTES['driver-portal'] = async () => {
   /* เพิ่งกด "กลับถึงออฟฟิศ" ไม่เกิน 30 นาที: ให้ย้อนได้ถ้ากดผิด */
   const justDone = done.find(j => j.finished_at && (Date.now() - Date.parse(j.finished_at)) < 30 * 60000 && !jobs.some(x => x.status === 'in_use'));
 
-  const pendingOut = (S.drvJobs || []).filter(j => j.status === 'returned' && !j.checkout_at && j.finished_at && (Date.now() - Date.parse(j.finished_at)) < 3 * 86400000).slice(-1)[0];
   const name = firstName(S.driver?.name || '');
   const myVeh = (S.drvVeh || []).map(v => v.name + (v.plate ? ', ' + v.plate : '')).join(', ');
 
@@ -15390,8 +15466,7 @@ ROUTES['driver-portal'] = async () => {
     ${justDone ? `<div class="dundo"><span>กลับถึงออฟฟิศ ${esc(hhmm(justDone.finished_at))} (${esc(justDone.title || '-')})</span>
       <button data-undo="${esc(justDone.record_id)}">กดผิด? ย้อนกลับ</button></div>` : ''}
 
-    ${pendingOut ? `<div class="dout"><b>คืนรถและกุญแจ</b><span>${esc(pendingOut.title || '-')}, กลับถึงออฟฟิศ ${esc(hhmm(pendingOut.finished_at))} แล้ว กดเมื่อคืนรถและกุญแจเรียบร้อย</span>
-      <button class="dbtn ret" data-act="checkout" data-r="${esc(pendingOut.record_id)}"><span class="dbtn-d"></span>เช็กเอาต์ คืนรถและกุญแจ</button></div>` : ''}
+    ${drvKeyCard()}
     ${next ? `<h3 class="dsec">${next.status === 'in_use' ? 'กำลังเดินทาง' : 'งานถัดไป'}</h3>${drvHero(next)}`
            : `<div class="dnone">${IC.car}<b>วันนี้ไม่มีงานที่ต้องออกรถ</b>
               <span>ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที</span></div>`}
@@ -15451,13 +15526,10 @@ ROUTES['driver-portal'] = async () => {
     sheet(`<h3>${esc(j.title || '-')}</h3><p class="sub">รหัสงาน ${esc(j.record_id)}, ${esc(fmtDate(j.start_at))}</p>
       ${tl('รถ', esc(j.vehicle || '') + (j.plate ? ', ' + esc(j.plate) : ''))}
       ${tl('ผู้สั่งงาน', esc(j.requester || ''))}
-      ${tl('เช็กอินเข้างาน', j.checkin_at ? esc(hhmm(j.checkin_at)) : '')}
       ${tl('ออกเดินทาง', j.started_at ? esc(hhmm(j.started_at)) : '')}
       ${(j.stops || []).map((sp, i) => tl('จุดที่ ' + (i + 1), esc(drvPlace(sp.to || sp.place || '-').name) + (hit[i] ? ', ถึง ' + esc(hhmm(hit[i])) : ''))).join('')}
       ${tl('กลับถึงออฟฟิศ', j.finished_at ? esc(hhmm(j.finished_at)) : '')}
-      ${tl('เช็กเอาต์ คืนรถและกุญแจ', j.checkout_at ? esc(hhmm(j.checkout_at)) : (j.status === 'returned' ? 'ยังไม่ได้เช็กเอาต์' : ''))}
       ${tl('ระยะทาง', km)}
-      ${j.status === 'returned' && !j.checkout_at ? `<button class="btn dbtn ret" data-act="checkout" data-r="${esc(j.record_id)}" style="margin-top:12px"><span class="dbtn-d"></span>เช็กเอาต์ คืนรถและกุญแจ</button>` : ''}
       <button class="btn ghost" id="ddx" style="margin-top:10px">ปิด</button>`, { wide:true });
     $('#ddx').onclick = closeSheet; wireDrvActions();
   });
@@ -15493,12 +15565,13 @@ ROUTES['driver-portal'] = async () => {
   function wireDrvActions(){
     document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
       const act = b.dataset.act;
-      if(act !== 'checkin' && act !== 'checkout') return odoSheet(act, b.dataset.r);
+      if(act === 'keyout') return keyOutSheet();
+      if(act !== 'keyin') return odoSheet(act, b.dataset.r);
       b.disabled = true;
       try{
-        const r = await apiRetry('driverJobAct', { record_id:b.dataset.r, act }, 'POST');
+        const r = await apiRetry('driverJobAct', { act:'keyin' }, 'POST');
         if(r?.ok === false) throw 0;
-        closeSheet(); toast(act === 'checkin' ? 'เช็กอินแล้ว บันทึกเวลารับกุญแจ' : 'เช็กเอาต์แล้ว บันทึกเวลาคืนรถและกุญแจ', 'ok'); go('driver-portal', {}, true);
+        toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
       }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
     document.querySelectorAll('[data-map]').forEach(a => a.onclick = e => { e.preventDefault(); openExternal(a.href); });
@@ -15519,6 +15592,30 @@ ROUTES['driver-portal'] = async () => {
         toast('บันทึกแล้ว', 'ok'); closeSheet(); go('driver-portal', {}, true);
       }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
+  }
+
+  /* เลิกงาน คืนกุญแจ: ต้องถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้ เพื่อให้เช้าวันต่อไปหาเจอและตรวจย้อนหลังได้ */
+  function keyOutSheet(){
+    const ph = { v:null };
+    sheet(`<h3>เลิกงาน คืนกุญแจ</h3>
+      <p class="sub">วางกุญแจไว้ที่เดิมที่ออฟฟิศ แล้วถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้ครับ</p>
+      ${photoField('kop', 'รูปกุญแจที่วางไว้', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
+      <button class="btn primary dbtn ret" id="kogo">ยืนยัน คืนกุญแจแล้ว</button>
+      <button class="btn ghost" id="kocx">ยกเลิก</button>`);
+    wirePhoto('kop', ph);
+    $('#kocx').onclick = closeSheet;
+    $('#kogo').onclick = async () => {
+      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
+      const g = $('#kogo'); g.disabled = true;
+      try{
+        const r = await apiRetry('driverJobAct', { act:'keyout', photo:ph.v.full }, 'POST');
+        if(r?.ok === false) throw r;
+        closeSheet(); toast('คืนกุญแจแล้ว บันทึกเวลาเรียบร้อย', 'ok'); go('driver-portal', {}, true);
+      }catch(e){
+        toast(e?.error === 'FINISH_FIRST' ? 'ยังมีงานที่กำลังเดินทางอยู่ กดกลับถึงออฟฟิศให้จบก่อนครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        g.disabled = false;
+      }
+    };
   }
 
   function odoSheet(act, rec){
@@ -16721,9 +16818,18 @@ async function __askOpenMode(){
     const url = 'https://liff.line.me/' + CFG.LIFF_ID + (q.toString() ? '?' + q.toString() : '');
     const toBrowser = () => {
       try{ sessionStorage.setItem('kn_open_asked', '1'); }catch(e){}
+      /* จดเวลาไว้ ถ้าลิงก์เด้งกลับมาเปิดใน LINE เองภายในไม่กี่นาที แปลว่าเครื่องนี้เปิดเบราว์เซอร์ไม่ได้ จะไม่ถามซ้ำอีก */
+      try{ localStorage.setItem('kn_open_try', String(Date.now())); }catch(e){}
       try{ liff.openWindow({ url, external:true }); }catch(e){ window.open(url, '_blank', 'noopener'); }
       setTimeout(() => { try{ liff.closeWindow(); }catch(e){} }, 600);
     };
+    /* เพิ่งสั่งเปิดเบราว์เซอร์ไป แต่ลิงก์เด้งกลับมาเปิดใน LINE เอง = เครื่องนี้เปิดเบราว์เซอร์ข้างนอกไม่ได้ ใช้ LINE ต่อและไม่ถามอีก */
+    { let tr = 0; try{ tr = Number(localStorage.getItem('kn_open_try') || 0); }catch(e){}
+      if(tr && Date.now() - tr < 40000){
+        try{ localStorage.removeItem('kn_open_try'); localStorage.setItem('kn_open_pref', 'line'); sessionStorage.setItem('kn_open_asked', '1'); }catch(e){}
+        toast(th ? 'เครื่องนี้เปิดเบราว์เซอร์จากลิงก์ไม่ได้ จึงเปิดต่อใน LINE และจะไม่ถามอีก' : 'This phone cannot open the link in a browser, so it stays in LINE and will not ask again', '');
+        return;
+      } }
     if(pref === 'browser'){ toBrowser(); return new Promise(() => {}); }
     return await new Promise(resolve => {
       sheet(`<h3>${esc(th ? 'เปิดหน้านี้แบบไหนดี' : 'How would you like to open this?')}</h3>
