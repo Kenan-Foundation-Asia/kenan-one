@@ -2168,7 +2168,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft'].includes(g) ? g : null;
+            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -5916,6 +5916,15 @@ function srvEn(v, d = 0){
   MOCK.publishNews = q => { const r = origPublish(q); if(r && r.ok !== false) addAnn(q); return r; };
   MOCK.getAnnouncements = q => { const b = cl(call('getAnnouncements', q)); b.items = cl(ANN).concat(b.items || []); return b; };
 
+  /* ───────── ผู้ใช้ที่รออนุมัติ (ข้อมูลสมมติ) ───────── */
+  const PEND = [
+    { kenan_user_id:'K-P01', name_th:'ตัวอย่าง ใจดี', name_en:'Tuayang Jaidee', nickname:'ตัว', email:'tuayang.j@kenan-asia.org', department:'Education Program', office:'BKK', imported:true, at:nowIso() },
+    { kenan_user_id:'K-P02', name_th:'ทดลอง ระบบ', name_en:'', nickname:'', email:'thodlong.r@kenan-asia.org', department:'IT', office:'BKK', imported:false, at:nowIso() }
+  ];
+  MOCK.getPendingUsers = () => ({ ok:true, items:cl(PEND) });
+  MOCK.decideUser = q => { const i = PEND.findIndex(x => x.kenan_user_id === q.kenan_user_id); if(i < 0) return { ok:false, error:'NOT_PENDING' }; PEND.splice(i, 1); return { ok:true }; };
+  const _gas = MOCK.getAdminSummary; MOCK.getAdminSummary = q => { const x = _gas(q); x.pendingUsers = PEND.length; return x; };
+
   /* ───────── สวิตช์ฟีเจอร์ในเดโม ───────── */
   const FT = { off:[], msg:'' };
   MOCK.bootstrap.features = FT;
@@ -6525,6 +6534,7 @@ const __HELP_DEF = {
   th:{ t:'ช่วยเหลือ', s:['ลูกศรด้านบนย้อนกลับ ไอคอนแว่นขยายใช้ค้นหา','แจ้งปัญหาหรือเสนอไอเดียได้ที่ "เกี่ยวกับ Kenan ONE"'] },
   en:{ t:'Help', s:['The arrow at the top goes back. The magnifier searches.','Report a problem or suggest an idea in "About Kenan ONE".'] } };
 Object.assign(__HELP, {
+  'admin-approve':{ th:{ t:'อนุมัติผู้ใช้ใหม่', s:['ตรวจชื่อและอีเมลว่าเป็นพนักงานจริง ป้ายสีเขียวคืออีเมลอยู่ในรายชื่อที่นำเข้าไว้','กด "อนุมัติ" แล้วยืนยัน เขาเข้าใช้งานได้ทันทีและได้ข้อความต้อนรับใน LINE','"ไม่อนุมัติ" ส่งข้อความแจ้งเขาและให้ลงทะเบียนใหม่ได้'] }, en:{ t:'Approve new users', s:['Check the name and email belong to a real colleague. Green means the email is in the imported list.','Tap "Approve" and confirm. They can use the app at once and get a welcome message on LINE.','"Decline" tells them and lets them register again.'] } },
   'admin-features':{ th:{ t:'เปิด/ปิดฟีเจอร์', s:['ปิดสวิตช์ของฟีเจอร์ที่ต้องปิดปรับปรุง แล้วกด "บันทึก"','เมนูนั้นเป็นสีเทามีป้าย "ปิดอยู่" พนักงานที่กดจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" ผู้ดูแลยังใช้ได้','ใส่ข้อความถึงพนักงานได้ เช่น ปิดถึงกี่โมง'] },
                      en:{ t:'Feature switches', s:['Switch off the feature you are working on, then tap "Save".','The menu entry turns grey with an "Off" tag, and staff who tap it see "Temporarily closed". Admins can still use it.','You can add a message for staff, for example until when.'] } }
 });
@@ -10280,6 +10290,7 @@ ROUTES.admin = async () => {
       </div>
       <div class="admgrp">${esc(thA ? 'จัดการข้อมูล' : 'Manage data')}</div>
       <div class="admgrid">
+        <button class="btn ghost" id="toApv">${esc(thA ? 'อนุมัติผู้ใช้ใหม่' : 'Approve new users')}</button>
         <button class="btn ghost" id="toPeople">${esc(t('admPeople'))}</button>
         <button class="btn ghost" id="toProj">${esc(t('admProj'))}</button>
         <button class="btn ghost" id="toDsr">${esc(t('admDsr'))}</button>
@@ -10313,6 +10324,7 @@ ROUTES.admin = async () => {
   if($('#toFb'))    $('#toFb').onclick    = () => go('admin-feedback');
   if($('#toDl'))    $('#toDl').onclick    = () => go('admin-devline');
   if($('#toFeat'))  $('#toFeat').onclick  = () => go('admin-features');
+  if($('#toApv'))   $('#toApv').onclick   = () => go('admin-approve');
 
   /* สถานะการสำรองข้อมูล, ระบบสำรองที่พังเงียบๆ แย่กว่าไม่มีระบบสำรองเลย
      เพราะทุกคนเชื่อว่ามีอยู่จนถึงวันที่ต้องใช้จริง จึงต้องเห็นได้ทุกครั้งที่เข้าหน้านี้ */
@@ -10359,11 +10371,69 @@ ROUTES.admin = async () => {
     `;
 
   { const qn = $x('#sum').querySelector('.note'); if(qn && $('#quota')) $('#quota').appendChild(qn); }
+  if(Number(s.pendingUsers) > 0 && $('#toApv')){ $('#toApv').innerHTML += ` <span class="pill wait" style="margin-left:6px">${Number(s.pendingUsers)}</span>`; $('#toApv').style.borderColor = 'var(--warn)'; }
   if($('#rc')) $('#rc').onclick = async () => {
     const b = $('#rc'); b.disabled = true; b.textContent = t('loading');
     try{ await apiRetry('recountPush', {}, 'POST'); go('admin', {}, true); }
     catch(e){ toast(t('netErr'),'bad'); b.disabled = false; b.textContent = t('admQuotaCount'); }
   };
+};
+
+ROUTES['admin-approve'] = async () => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'อนุมัติผู้ใช้ใหม่' : 'Approve new users');
+  if(!S.isAdmin){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
+  $x('#main').innerHTML = `<div class="view"><div id="al">${skeleton(3)}</div></div>`;
+  const paint = async () => {
+    let r = null;
+    try{ r = await apiRetry('getPendingUsers', {}, 'GET'); }catch(e){}
+    if(!r?.ok){ $x('#al').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+    const items = r.items || [];
+    $x('#al').innerHTML = `<div class="note info">${IC.info}<div>${esc(th
+        ? 'ระหว่างที่ระบบยังส่งอีเมลยืนยันไม่ได้ พนักงานที่ลงทะเบียนจะรอตรงนี้ ตรวจชื่อกับอีเมลให้ตรงกับพนักงานจริงก่อนกดอนุมัติ ผู้ที่อนุมัติจะเข้าใช้งานได้ทันทีและได้ข้อความต้อนรับใน LINE'
+        : 'While email confirmation is not available, people who register wait here. Check the name and email belong to a real colleague before approving. Approved people can use the app straight away and get a welcome message on LINE.')}</div></div>
+      ${items.length ? `<div class="rows" style="margin-top:12px">${items.map(u => `
+        <div class="card" style="margin-bottom:10px">
+          <div style="font-size:16px;font-weight:700">${esc(u.name_th || u.name_en || '-')}${u.nickname ? ' (' + esc(u.nickname) + ')' : ''}</div>
+          <div style="font-size:var(--fs-sec);color:var(--ink-2);margin-top:3px;word-break:break-all">${esc(u.email)}</div>
+          <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:3px">${esc([u.department, u.office].filter(Boolean).join(', ') || '-')}</div>
+          <div style="font-size:var(--fs-meta);margin-top:6px;font-weight:700;color:${u.imported ? 'var(--ok)' : 'var(--warn)'}">${esc(u.imported
+            ? (th ? '✓ อีเมลนี้อยู่ในรายชื่อพนักงานที่นำเข้าไว้' : '✓ This email is in the imported staff list')
+            : (th ? '⚠ ไม่อยู่ในรายชื่อที่นำเข้า ตรวจสอบให้ดีก่อนอนุมัติ' : '⚠ Not in the imported list. Check carefully before approving'))}</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn primary" data-ok="${esc(u.kenan_user_id)}" style="flex:1;margin:0">${esc(th ? 'อนุมัติ' : 'Approve')}</button>
+            <button class="btn soft" data-no="${esc(u.kenan_user_id)}" style="flex:1;margin:0;color:var(--bad)">${esc(th ? 'ไม่อนุมัติ' : 'Decline')}</button></div>
+        </div>`).join('')}</div>` : emptyState(IC.info, th ? 'ไม่มีคำขอที่รออนุมัติ' : 'Nothing waiting for approval', th ? 'เมื่อมีพนักงานลงทะเบียนใหม่ จะขึ้นที่นี่ และคุณจะได้ข้อความใน LINE' : 'New registrations show up here and you get a LINE message')}`;
+    const find = id => items.find(x => x.kenan_user_id === id);
+    const decide = async (u, ok, note) => {
+      try{
+        const x = await apiRetry('decideUser', { kenan_user_id:u.kenan_user_id, decide:ok ? 'ok' : 'no', note:note || '' }, 'POST');
+        if(x?.error === 'NOT_PENDING'){ toast(th ? 'คำขอนี้ถูกดำเนินการไปแล้ว' : 'Already handled', 'bad'); }
+        else if(x?.ok === false) throw 0;
+        else toast(ok ? (th ? 'อนุมัติแล้ว ส่งข้อความต้อนรับทาง LINE แล้ว' : 'Approved. A welcome message was sent on LINE') : (th ? 'ไม่อนุมัติ แจ้งผู้ขอทาง LINE แล้ว' : 'Declined. The person was told on LINE'), 'ok');
+        closeSheet(); paint();
+      }catch(e){ toast(t('netErr'), 'bad'); }
+    };
+    document.querySelectorAll('#al [data-ok]').forEach(b => b.onclick = () => {
+      const u = find(b.dataset.ok); if(!u) return;
+      sheet(`<h3>${esc(th ? 'ยืนยันอนุมัติ?' : 'Approve this person?')}</h3>
+        <p class="sub" style="white-space:normal">${esc((u.name_th || u.name_en) + ' (' + u.email + ')')}</p>
+        <div class="note info">${IC.info}<div>${esc(th ? 'เขาจะเข้าใช้งานได้ทันที ตรวจให้แน่ใจว่าเป็นพนักงานคีนันจริง' : 'They can use the app straight away. Make sure they are really Kenan staff.')}</div></div>
+        <button class="btn primary" id="apGo" style="margin-top:12px">${esc(th ? 'ยืนยันอนุมัติ' : 'Confirm approval')}</button>
+        <button class="btn ghost" id="apX">${esc(t('cancel'))}</button>`);
+      $('#apX').onclick = closeSheet; $('#apGo').onclick = () => { $('#apGo').disabled = true; decide(u, true); };
+    });
+    document.querySelectorAll('#al [data-no]').forEach(b => b.onclick = () => {
+      const u = find(b.dataset.no); if(!u) return;
+      sheet(`<h3>${esc(th ? 'ไม่อนุมัติ?' : 'Decline this person?')}</h3>
+        <p class="sub" style="white-space:normal">${esc((u.name_th || u.name_en) + ' (' + u.email + ')')}</p>
+        <div class="field"><label>${esc(th ? 'บอกเหตุผลสั้นๆ ให้เขา (ไม่บังคับ)' : 'A short reason for them (optional)')}</label><input id="apN" maxlength="120"></div>
+        <button class="btn primary" id="apGo" style="background:var(--bad)">${esc(th ? 'ยืนยันไม่อนุมัติ' : 'Confirm decline')}</button>
+        <button class="btn ghost" id="apX">${esc(t('cancel'))}</button>`);
+      $('#apX').onclick = closeSheet; $('#apGo').onclick = () => { $('#apGo').disabled = true; decide(u, false, $('#apN').value.trim()); };
+    });
+  };
+  await paint();
 };
 
 ROUTES['admin-features'] = async () => {
@@ -15401,7 +15471,9 @@ ROUTES.register = async () => {
   const wireDriverEscape = () => { const b = $('#regDrv'); if(b) b.onclick = () => { S.regRole = null; render('register', {}); }; };
   if(S.regStatus === 'pending'){
     $x('#main').innerHTML = `<div class="view" style="padding-top:40px">
-      ${emptyState(IC.bellBig, t('regPending'), t('regPendingBody'))}</div>`;
+      ${emptyState(IC.bellBig, t('regPending'), t('regPendingBody'))}
+      <button class="btn primary" id="regChk" style="margin-top:16px">${S.lang === 'th' ? 'ตรวจสอบสถานะอีกครั้ง' : 'Check status again'}</button></div>`;
+    const rc = document.getElementById('regChk'); if(rc) rc.onclick = () => boot();
     return;
   }
   /* ต้องเลือกบทบาทก่อนเสมอ, กันคนขับ/คนนอกกรอกฟอร์มพนักงานผิดทาง */
@@ -15487,6 +15559,14 @@ ROUTES.register = async () => {
     try{
       const r = await apiRetry('requestOtp', { email }, 'POST');
       if(r?.error === 'EMAIL_TAKEN'){ $('#eEmail').textContent = t('emailTaken'); $('#eEmail').hidden = false; throw 0; }
+      if(r?.error === 'NO_MAIL'){
+        const a = await apiRetry('requestApproval', Object.assign({}, S.regDraft, { consent_version:CFG.CONSENT_VERSION }), 'POST');
+        if(a?.error === 'EMAIL_TAKEN'){ $('#eEmail').textContent = t('emailTaken'); $('#eEmail').hidden = false; throw 0; }
+        if(a?.ok === false) throw 0;
+        S.regStatus = a?.status === 'approved' ? 'approved' : 'pending'; S.regDraft = null;
+        if(S.regStatus === 'approved'){ boot(); return; }
+        render('register', {}); return;
+      }
       if(r?.ok === false) throw 0;
       go('otp');
     }catch(e){
