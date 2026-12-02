@@ -5886,7 +5886,7 @@ function srvEn(v, d = 0){
   MOCK.addAnnouncement = q => { addAnn(q); return { ok:true, images:0 }; };
   const origPublish = ORIG.publishNews;
   MOCK.publishNews = q => { const r = origPublish(q); if(r && r.ok !== false) addAnn(q); return r; };
-  MOCK.getAnnouncements = () => { const b = cl(ORIG.getAnnouncements); b.items = cl(ANN).concat(b.items || []); return b; };
+  MOCK.getAnnouncements = q => { const b = cl(call('getAnnouncements', q)); b.items = cl(ANN).concat(b.items || []); return b; };
 
   /* ปฏิทินอื่นที่อ้างถึงรหัสการจอง (หน้าแรก "สัปดาห์นี้") ให้ตรงกับสถานะ */
   syncToday();
