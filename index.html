@@ -449,7 +449,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
   background:rgba(0,0,0,.6);color:#fff;font-size:var(--fs-meta);line-height:20px}
 .paxrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
 .paxchip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;
-  border-radius:99px;background:#EEF3FF;border:1px solid #D6E1FF;
+  border-radius:99px;background:var(--brand-50,#EEF3FF);border:1px solid var(--brand-300,#D6E1FF);
   font-size:12px;font-weight:600;color:var(--primary)}
 .paxchip button{font-size:13px;line-height:1;color:var(--primary);opacity:.6}
 /* รูปอยู่ซ้ายเต็มความสูงการ์ด ข้อมูลอยู่ขวา
@@ -458,7 +458,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .vcard{display:flex;width:100%;text-align:left;align-items:stretch;
   border:1.5px solid var(--line);border-radius:14px;overflow:hidden;
   background:var(--surface);margin-bottom:11px}
-.vcard.on{border-color:var(--primary);box-shadow:0 0 0 3px #EEF3FF}
+.vcard.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--brand-50,#EEF3FF)}
 .vpic{flex:0 0 42%;max-width:210px;min-height:132px;background:var(--neutral);position:relative}
 .vphoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   display:grid;place-items:center;color:var(--ink-3)}
@@ -472,12 +472,12 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .vdrv{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:10px;
   border-top:1px solid var(--line)}
 .dav{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto;
-  background:#EEF3FF;color:var(--primary);display:grid;place-items:center;
+  background:var(--brand-50,#EEF3FF);color:var(--primary);display:grid;place-items:center;
   font-size:15px;font-weight:800}
 .dnm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dco{font-size:var(--fs-meta);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dtel{font-size:var(--fs-meta);font-weight:800;color:var(--primary);white-space:nowrap;flex:0 0 auto;
-  border:1px solid #D6E1FF;background:#EEF3FF;border-radius:8px;padding:6px 9px}
+  border:1px solid var(--brand-300,#D6E1FF);background:var(--brand-50,#EEF3FF);border-radius:8px;padding:6px 9px}
 .vfree{font-size:var(--fs-meta);font-weight:800;margin-top:9px}
 @media(max-width:520px){
   .vpic{flex:0 0 38%;min-height:118px}
@@ -858,6 +858,10 @@ body[data-acc="room"]{ --brand:#0F7A5A; --brand-700:#0A5A42; --brand-300:#9AD6C0
 body[data-acc="car"] { --brand:#A85A00; --brand-700:#7F4300; --brand-300:#F2C58A; --brand-50:#FDF0DE; --primary:#A85A00; --primary-dark:#7F4300; --secondary:#C27010 }
 body[data-acc="zoom"]{ --brand:#0B3D91; --brand-700:#082B66; --brand-300:#A9BFEA; --brand-50:#E6EDFA; --primary:#0B3D91; --primary-dark:#082B66; --secondary:#1550B8 }
 body[data-acc="equip"]{ --brand:#6240B8; --brand-700:#48299A; --brand-300:#CBBDF0; --brand-50:#EFEAFB; --primary:#6240B8; --primary-dark:#48299A; --secondary:#7752CC }
+/* ปุ่มรอง กล่องข้อมูล ป้ายใหม่ ในหน้าจอง ใช้สีของการจองนั้น ไม่ใช่น้ำเงินกลาง */
+body[data-acc] .btn.soft{ background:var(--brand-50); color:var(--primary) }
+body[data-acc] .note.info{ background:var(--brand-50); border-color:var(--brand-300); color:var(--brand-700) }
+body[data-acc] .pill.new{ background:var(--brand-50); color:var(--primary) }
 body[data-acc] #main{ border-top:5px solid var(--brand); background:linear-gradient(var(--brand-50), transparent 260px) }
 /* คำอธิบายที่ถูกตัดออกแล้ว (ข้อความว่าง) ไม่ต้องเหลือกล่อง/ช่องว่างไว้ */
 .hint:empty, .sub:empty, .nsec-s:empty{ display:none }
@@ -5756,7 +5760,7 @@ function srvEn(v, d = 0){
 
   /* ───────── เรื่องแจ้ง ───────── */
   const ISTL = { reported:'รอรับเรื่อง', triaged:'รับเรื่องแล้ว', in_progress:'กำลังดำเนินการ', resolved:'ดำเนินการเสร็จแล้ว', closed:'ปิดเรื่อง', sent_to_building:'ส่งต่อฝ่ายอาคาร/กองช่าง' };
-  const ISNEXT = { reported:['triaged', 'in_progress', 'resolved'], triaged:['in_progress', 'resolved'], in_progress:['resolved'], resolved:[], closed:[] };
+  const ISNEXT = { reported:['triaged', 'in_progress', 'resolved', 'closed'], triaged:['in_progress', 'resolved', 'closed'], in_progress:['resolved', 'closed'], resolved:['closed', 'in_progress'], closed:[] };
   const ISU = [
     { record_id:'ISU-9', detail:'เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ', dept:'General Administration', category:'General Administration', status:'triaged', urgency:'normal', location:'ชั้น 3 ข้างห้อง Leadership',
       requester_id:'K-1049', requester_name:'มณฑา ใจดี', assignee_id:ME, assignee_name:MEN, created_at:'2026-11-20T03:10:00Z', mine:true,
@@ -5780,11 +5784,12 @@ function srvEn(v, d = 0){
       tl:[{ label:'แจ้งเรื่อง', at:nowIso(), actor:MEN, note:'' }] });
     return { ok:true, record_id:id };
   };
-  const stamp = (i, label, note) => i.tl.push({ label, at:nowIso(), actor:MEN, note:note || '' });
+  const stamp = (i, label, note, pid) => i.tl.push({ label, at:nowIso(), actor:MEN, note:note || '', photo_id:pid || '' });
   MOCK.updateIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
     if(q.take === 'true' || q.take === true){ i.assignee_id = ME; i.assignee_name = MEN; }
-    if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note); }
-    else if(q.take){ stamp(i, ISTL[i.status] || i.status, q.note); }
+    const pid = q.photo ? nid('ph') : ''; if(pid){ PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.photo; }
+    if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note, pid); }
+    else if(q.take || q.note || pid){ stamp(i, ISTL[i.status] || i.status, q.note, pid); }
     syncToday(); return { ok:true }; };
   MOCK.forwardIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
     i.dept = q.department; i.category = q.department; stamp(i, 'ส่งต่อ ' + q.department); return { ok:true }; };
@@ -6568,7 +6573,7 @@ async function render(name, params){
     name = 'driver-portal'; params = {};
   }
   chrome(name); try{ __helpFor(name); }catch(e){}
-  document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car', equipment:'equip' })[name] || (ADMIN_PAGES.test(String(name)) ? 'admin' : '');
+  document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', 'room-qr':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car', equipment:'equip', item:'equip' })[(/^(rooms|room-new)$/.test(name) && params && params.kind === 'zoom') ? 'zoom' : name] || (ADMIN_PAGES.test(String(name)) ? 'admin' : '');
   { const fk = ROUTE_FEATURE[name];
     if(fk && featOff(fk)){
       if(!S.isAdmin){ $x('#main').innerHTML = maintenanceHtml(); const h = document.getElementById('mtHome'); if(h) h.onclick = () => go('home'); return; }
@@ -10980,7 +10985,7 @@ ROUTES.issues = async (params = {}) => {
       <div id="cats">${itExtRow(7)}${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           i===0?'var(--primary)':'var(--line)'};border-radius:12px;margin-bottom:7px;
-          background:${i===0?'#EEF3FF':'#fff'};padding:9px 10px">
+          background:${i===0?'var(--brand-50,#EEF3FF)':'#fff'};padding:9px 10px">
           <div class="body"><div class="t" style="font-size:13.5px">${esc(c.l)}</div>
             <div class="s" style="font-size:var(--fs-meta)">${esc(c.s)}</div></div>
           <span class="ck" style="color:var(--primary);font-weight:800;${i===0?'':'visibility:hidden'}">✓</span>
@@ -11156,6 +11161,77 @@ ROUTES['issue-queue'] = async () => {
     b.onclick = () => go('issue-detail', { id:b.dataset.id }));
 };
 
+/** อัปเดต/รับเรื่อง: เลือกสถานะ + หมายเหตุ + รูป แล้วค่อยกดบันทึก (ปิดงานต้องยืนยันอีกชั้น) */
+function issueUpdateSheet(d, i, id, opt){
+  const th = S.lang === 'th';
+  const INFO = {
+    triaged:[th ? 'รับเรื่องแล้ว' : 'Received', th ? 'รับเรื่องไว้แล้ว กำลังดูแล' : 'We have it and are looking into it'],
+    in_progress:[th ? 'กำลังดำเนินการ' : 'In progress', th ? 'กำลังแก้ไขหรือติดตามอยู่' : 'Being worked on'],
+    resolved:[th ? 'ดำเนินการเสร็จแล้ว' : 'Done', th ? 'แก้ไขหรือตอบเรียบร้อยแล้ว' : 'Fixed or answered'],
+    closed:[th ? 'ปิดเรื่อง' : 'Close', th ? 'ปิดเรื่องนี้ ไม่มีอะไรต้องทำต่อ' : 'Close this, nothing more to do'],
+    sent_to_building:[th ? 'ส่งต่อฝ่ายอาคาร/กองช่าง' : 'Pass to building/maintenance', th ? 'ส่งให้ฝ่ายอาคาร/กองช่างดูแล (ผ่าน GA)' : 'Hand it to the building/maintenance team (via GA)']
+  };
+  const opts = (d.next || []).filter(s2 => !opt.only || opt.only.includes(s2));
+  let sel = (opt.pre && opts.includes(opt.pre)) ? opt.pre : (opts.includes('in_progress') ? 'in_progress' : opts[0]);
+  const img = { v:null };
+  const body = () => `<h3>${esc(opt.take ? (th ? 'รับเรื่องนี้' : 'Take this report') : (th ? 'อัปเดตเรื่อง' : 'Update this report'))}</h3>
+    <p class="sub" style="white-space:normal">${esc(String(i.detail || '').slice(0, 90))}</p>
+    <div class="field"><label>${esc(th ? 'สถานะใหม่' : 'New status')}</label>
+      <div id="usOpts">${opts.map(s2 => `
+        <button type="button" class="row" data-s="${esc(s2)}" style="border:1.5px solid ${s2 === sel ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;background:${s2 === sel ? 'var(--brand-50,#EEF3FF)' : '#fff'}">
+          <div class="body"><div class="t">${esc((INFO[s2] || [issueStLabel(s2)])[0])}</div>
+            ${INFO[s2] ? `<div class="s" style="white-space:normal">${esc(INFO[s2][1])}</div>` : ''}</div>
+          <span style="color:var(--primary);font-weight:800;visibility:${s2 === sel ? 'visible' : 'hidden'}">✓</span></button>`).join('')}</div></div>
+    <div class="field"><label>${esc(th ? 'บอกผู้แจ้งเพิ่มเติม (ไม่บังคับ)' : 'Message to the reporter (optional)')}</label>
+      <textarea id="usN" rows="3" style="width:100%;resize:vertical" placeholder="${esc(th ? 'เช่น ช่างจะเข้าดูพรุ่งนี้ 10:00 / เปลี่ยนตลับหมึกแล้ว ลองใช้ดูอีกครั้ง' : 'e.g. technician comes tomorrow at 10:00 / cartridge replaced, please try again')}"></textarea></div>
+    ${photoField('usPh', th ? 'แนบรูป (ไม่บังคับ)' : 'Attach a photo (optional)', img.v?.full || null, { optional:true, max:'200px', prompt:th ? 'ถ่ายรูปหรือเลือกรูป เช่น รูปหลังซ่อม' : 'Take or pick a photo, e.g. after the repair' })}
+    <div class="note info" style="margin-bottom:12px">${IC.info}<div>${esc(th ? 'ผู้แจ้ง (' + (i.requester_name || '-') + ') จะได้ข้อความใน LINE และเห็นข้อความกับรูปนี้ที่ไทม์ไลน์ของเรื่อง' : 'The reporter (' + (i.requester_name || '-') + ') gets a LINE message and sees this note and photo in the timeline.')}</div></div>
+    <button class="btn primary" id="usGo">${esc(th ? 'บันทึกและแจ้งผู้แจ้ง' : 'Save and notify the reporter')}</button>
+    <button class="btn ghost" id="usX">${esc(t('cancel'))}</button>`;
+  const wire = () => {
+    $('#usX').onclick = closeSheet;
+    document.querySelectorAll('#usOpts [data-s]').forEach(b => b.onclick = () => {
+      sel = b.dataset.s;
+      document.querySelectorAll('#usOpts [data-s]').forEach(x => {
+        const on = x === b;
+        x.style.borderColor = on ? 'var(--primary)' : 'var(--line)'; x.style.background = on ? 'var(--brand-50,#EEF3FF)' : '#fff';
+        x.lastElementChild.style.visibility = on ? 'visible' : 'hidden';
+      });
+    });
+    wirePhoto('usPh', img);
+    $('#usGo').onclick = () => {
+      const note = $('#usN').value.trim();
+      if(sel === 'resolved' || sel === 'closed') return confirmStep(note);
+      send(note);
+    };
+  };
+  const send = async note => {
+    const b = $('#usGo') || $('#cfGo'); if(b) b.disabled = true;
+    try{
+      const r = await apiRetry('updateIssue', { record_id:id, status:sel, note, take:opt.take ? 'true' : '', photo:img.v?.full || '' }, 'POST');
+      if(r?.error === 'BAD_TRANSITION'){ toast(th ? 'เปลี่ยนเป็นสถานะนี้ไม่ได้ เปิดหน้านี้ใหม่แล้วลองอีกครั้ง' : 'That status change is not allowed. Reopen this page and try again', 'bad'); if(b) b.disabled = false; return; }
+      if(r?.ok === false) throw 0;
+      closeSheet();
+      toast(th ? 'บันทึกแล้ว ผู้แจ้งได้รับแจ้งทาง LINE แล้ว' : 'Saved. The reporter has been notified on LINE', 'ok');
+      go('issue-detail', { id }, true);
+    }catch(e){ toast(t('netErr'), 'bad'); if(b) b.disabled = false; }
+  };
+  const confirmStep = note => {
+    const closing = sel === 'closed';
+    $x('#sheetBody').innerHTML = `<h3>${esc(closing ? (th ? 'ยืนยันปิดเรื่องนี้?' : 'Close this report?') : (th ? 'ยืนยันว่าดำเนินการเสร็จแล้ว?' : 'Confirm it is done?'))}</h3>
+      <p class="sub" style="white-space:normal">${esc(String(i.detail || '').slice(0, 90))}</p>
+      <div class="note ${closing ? 'warn' : 'info'}">${IC.info}<div>${esc(closing
+        ? (th ? 'เมื่อปิดเรื่องแล้วเปิดกลับมาไม่ได้ ผู้แจ้งจะได้ข้อความใน LINE ว่าปิดเรื่องแล้ว' : 'A closed report cannot be reopened. The reporter gets a LINE message that it is closed.')
+        : (th ? 'ผู้แจ้งจะได้ข้อความใน LINE ว่าเรื่องนี้เสร็จแล้ว ถ้าเผลอกดหรือยังไม่เรียบร้อย คุณเปิดกลับมาดำเนินการได้ภายหลัง (เลือก "กำลังดำเนินการ")' : 'The reporter gets a LINE message that it is done. If it was a mistake or not finished, you can reopen it later ("In progress").'))}</div></div>
+      <button class="btn primary" id="cfGo" style="margin-top:12px">${esc(th ? 'ยืนยัน' : 'Confirm')}</button>
+      <button class="btn ghost" id="cfBack">${esc(th ? 'กลับไปแก้' : 'Go back')}</button>`;
+    $('#cfGo').onclick = () => send(note);
+    $('#cfBack').onclick = () => { sheet(body(), { wide:true }); wire(); $('#usN').value = note; };
+  };
+  sheet(body(), { wide:true });
+  wire();
+}
+
 ROUTES['issue-detail'] = async ({ id } = {}) => {
   setTitle(t('mIssue'));
   $x('#main').innerHTML = `<div class="view"><div id="dv">${skeleton(3)}</div></div>`;
@@ -11184,8 +11260,10 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
         <div class="t">${esc(issueStLabel(e.to, e.label))}</div>
         <div class="s">${esc(fmtDate(e.at))}${e.actor ? ', ' + esc(e.actor) : ''}${
           e.note ? '<br>' + esc(e.note) : ''}</div>
+        ${e.photo_id ? `<img class="tlph" data-ph="${esc(e.photo_id)}" alt="" style="display:block;margin-top:8px;width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">` : ''}
       </div></div>`).join('')}</div>
-    ${d.canManage && d.next.length ? `<div style="margin-top:16px">
+    ${!d.canManage ? `<div class="note info" style="margin-top:14px">${IC.info}<div>${esc(S.lang === 'th' ? 'ทีมที่รับเรื่องอัปเดตเมื่อไหร่ คุณจะได้ข้อความใน LINE และเห็นที่ไทม์ไลน์ด้านบนนี้' : 'Whenever the team updates this, you get a LINE message and see it in the timeline above.')}</div></div>` : ''}
+    ${d.canManage && d.next.length ? `<div class="note info" style="margin-top:14px">${IC.info}<div>${esc(S.lang === 'th' ? 'ทุกครั้งที่คุณบันทึกการอัปเดต ผู้แจ้ง (' + (i.requester_name || '-') + ') จะได้ข้อความใน LINE และเห็นที่ไทม์ไลน์ของเรื่องนี้' : 'Every time you save an update, the reporter (' + (i.requester_name || '-') + ') gets a LINE message and sees it in the timeline.')}</div></div><div style="margin-top:12px">
       ${!i.assignee_id ? `<button class="btn soft" id="take">${esc(t('isuTake'))}</button>
         <div style="height:9px"></div>` : ''}
       <button class="btn primary" id="upd">${esc(t('isuUpdate'))}</button>
@@ -11210,17 +11288,15 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
     });
   };
 
+  paintPhotos($('#dv'));
+  document.querySelectorAll('#dv .tlph').forEach(im => im.onclick = () => openPhoto(im.dataset.ph, ''));
   if($('#ip')){
     loadPhoto(i.photo_id || i.thumb_id, $('#ip'));
     $('#ip').onclick = () => openPhoto(i.photo_id || i.thumb_id, i.category);
   }
-  if($('#take')) $('#take').onclick = async () => {
-    try{ await apiRetry('updateIssue',
-          { record_id:id, status:i.status === 'reported' ? 'triaged' : i.status, take:'true' }, 'POST');
-         toast(t('isuUpdated'), 'ok'); go('issue-detail', { id }, true); }
-    catch(e){ toast(t('netErr'), 'bad'); }
-  };
-  if($('#upd')) $('#upd').onclick = () => {
+  if($('#take')) $('#take').onclick = () => issueUpdateSheet(d, i, id, { take:true, only:['triaged', 'in_progress'], pre:i.status === 'reported' ? 'triaged' : 'in_progress' });
+  if($('#upd')) $('#upd').onclick = () => issueUpdateSheet(d, i, id, {});
+  if($('#upd_old')) $('#upd_old').onclick = () => {
     sheet(`<h3>${esc(t('isuUpdate'))}</h3>
       ${d.next.map(s => `<button class="row" data-s="${esc(s)}"
         style="border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px">
@@ -11579,11 +11655,39 @@ ROUTES.rooms = async (params = {}) => {
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${
           esc([rm.capacity ? t('rmSeats')(rm.capacity) : '', rm.category, rm.note].filter(Boolean).join(', '))}</div>
       </div><span class="go">${IC.chev}</span>
-    </button>`).join('');
+    </button>${kind === 'zoom' ? `<button type="button" class="mini zreq" data-z="${esc(rm.resource_id)}" style="display:block;margin:-4px 0 12px auto">🔑 ${esc(S.lang === 'th' ? 'ขอรหัสผ่านบัญชีนี้' : 'Ask IT for this password')}</button>` : ''}`).join('');
   paintPhotos($('#rooms'));
   document.querySelectorAll('#rooms .rcard').forEach(b =>
     b.onclick = () => go('room-new', { date:sel, room:b.dataset.r, kind }));
+  document.querySelectorAll('#rooms .zreq').forEach(b => b.onclick = () => zoomCodeSheet(r.rooms.find(x => x.resource_id === b.dataset.z)));
 };
+
+/** ขอรหัสผ่านบัญชี Zoom: ส่งเป็นเรื่องแจ้งถึง IT (ไม่ส่งรหัสผ่านผ่านแอป ให้ IT ติดต่อกลับเอง) */
+function zoomCodeSheet(rm){
+  if(!rm) return;
+  const th = S.lang === 'th';
+  sheet(`<h3>${esc(th ? 'ขอรหัสผ่านบัญชี Zoom' : 'Ask IT for the Zoom password')}</h3>
+    <div class="rows" style="margin-bottom:12px"><div class="row"><div class="body">
+      <div class="t">${esc(rm.name_th)}</div><div class="s">${esc(rm.note || '')}</div></div></div></div>
+    <p class="sub">${esc(th ? 'ระบบจะส่งเรื่องนี้ถึงทีม IT ให้ติดต่อกลับหาคุณ (รหัสผ่านไม่ถูกส่งผ่านแอป) ความคืบหน้าดูได้ที่ "เรื่องที่ฉันแจ้ง" และมีแจ้งเตือนใน LINE ทุกครั้งที่ IT อัปเดต' : 'This goes to the IT team as a request and they will contact you (the password is never sent through the app). Follow it under "My reports"; you get a LINE message every time IT updates it.')}</p>
+    <div class="field"><label>${esc(th ? 'ใช้เมื่อไหร่ / เพื่ออะไร (ไม่บังคับ)' : 'When and what for (optional)')}</label>
+      <input id="zrN" maxlength="120" placeholder="${esc(th ? 'เช่น อบรมออนไลน์วันพฤหัส 13:00' : 'e.g. online training on Thursday 13:00')}"></div>
+    <button class="btn primary" id="zrGo">${esc(th ? 'ส่งคำขอถึง IT' : 'Send request to IT')}</button>
+    <button class="btn ghost" id="zrX">${esc(t('cancel'))}</button>`);
+  $('#zrX').onclick = closeSheet;
+  $('#zrGo').onclick = async () => {
+    const b = $('#zrGo'); b.disabled = true;
+    const use = $('#zrN').value.trim();
+    try{
+      const r = await apiRetry('createIssue', { department:'IT',
+        detail:'ขอรหัสผ่านบัญชี Zoom: ' + rm.name_th + (rm.note ? ' (' + rm.note + ')' : '') + (use ? '\nการใช้งาน: ' + use : ''),
+        location:'', urgency:'normal', photo:'', thumb:'' }, 'POST');
+      if(r?.ok === false) throw 0;
+      closeSheet();
+      toast(th ? 'ส่งคำขอถึง IT แล้ว IT จะติดต่อกลับ' : 'Request sent to IT. They will get back to you', 'ok');
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+}
 
 ROUTES['room-qr'] = async ({ tag } = {}) => {
   const th = S.lang === 'th';
@@ -11646,7 +11750,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
       <div id="rp">${rooms.map((rm, i) => `
         <button class="row" data-v="${esc(rm.resource_id)}" style="border:1.5px solid ${
           (preRoom?rm.resource_id===preRoom:i===0)?'var(--primary)':'var(--line)'};border-radius:12px;
-          margin-bottom:8px;background:${(preRoom?rm.resource_id===preRoom:i===0)?'#EEF3FF':'#fff'}">
+          margin-bottom:8px;background:${(preRoom?rm.resource_id===preRoom:i===0)?'var(--brand-50,#EEF3FF)':'#fff'}">
           ${phImg(rm,'rphoto','width:52px;height:40px') || `<div class="rphoto" style="width:52px;height:40px">${IC.cal}</div>`}
           <div class="body"><div class="t">${esc(rm.name_th)}</div>
             <div class="s">${esc([rm.capacity?t('rmSeats')(rm.capacity):'', rm.note].filter(Boolean).join(', '))}</div></div>
@@ -11670,10 +11774,10 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
       </div>
     </div>
     <div class="card">
-      <div class="field"><label>${esc(t('rmSubject'))}<span class="req">*</span></label>
-        <input id="ti" placeholder="${esc(t('rmSubjectPh'))}"></div>
+      <div class="field"><label>${esc(kind === 'zoom' ? (S.lang === 'th' ? 'หัวข้อประชุม / อบรมออนไลน์' : 'Meeting or webinar subject') : t('rmSubject'))}<span class="req">*</span></label>
+        <input id="ti" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น อบรมออนไลน์ MSME รุ่น 3' : 'e.g. MSME online training, batch 3') : t('rmSubjectPh'))}"></div>
       ${projSelect('rpj', projs)}
-      <div class="field"><label>${esc(S.lang === 'th' ? 'จำนวนผู้เข้าร่วม' : 'Attendees')}</label>
+      <div class="field"><label>${esc(S.lang === 'th' ? (kind === 'zoom' ? 'จำนวนผู้เข้าร่วม (โดยประมาณ)' : 'จำนวนผู้เข้าร่วม') : (kind === 'zoom' ? 'Attendees (approx.)' : 'Attendees'))}</label>
         <div class="cnt">
           <button id="atM" type="button" aria-label="${esc(S.lang === 'th' ? 'ลด' : 'Fewer')}">−</button>
           <div class="cntv" id="atV" aria-live="polite">2</div>
@@ -11681,9 +11785,9 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
           <button id="atP" type="button" aria-label="${esc(S.lang === 'th' ? 'เพิ่ม' : 'More')}">＋</button>
         </div></div>
       <div class="field" style="margin:0"><label>${esc(S.lang === 'th' ? 'รายละเอียดเพิ่มเติม (ถ้ามี)' : 'More details (optional)')}</label>
-        <textarea id="rnote" rows="2" placeholder="${esc(S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์ จัดโต๊ะแบบเรียนหนังสือ' : 'e.g. projector needed, classroom layout')}"></textarea></div>
+        <textarea id="rnote" rows="2" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น คาดว่ามีผู้เข้าร่วมประมาณ 100 คน ต้องการเปิดโหมด Webinar' : 'e.g. about 100 attendees, webinar mode needed') : (S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์ จัดโต๊ะแบบเรียนหนังสือ' : 'e.g. projector needed, classroom layout'))}"></textarea></div>
     </div>
-    <div class="note info">${IC.info}<div>${esc(t('rmIcsHint'))}</div></div>
+    ${t('rmIcsHint') ? `<div class="note info">${IC.info}<div>${esc(t('rmIcsHint'))}</div></div>` : ''}
     <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('rmGo'))}</button></div>
   </div>`;
 
@@ -11697,8 +11801,9 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
   let room = preRoom || rooms[0]?.resource_id || '';
   let attendees = 2;
   const paintAt = () => { $x('#atV').textContent = attendees; $('#atM').disabled = attendees <= 1; };
-  $('#atP').onclick = () => { attendees = Math.min(attendees + 1, 99); paintAt(); };
-  $('#atM').onclick = () => { attendees = Math.max(attendees - 1, 1); paintAt(); };
+  const atStep = n => kind === 'zoom' && n >= 10 ? 10 : 1;
+  $('#atP').onclick = () => { attendees = Math.min(attendees + atStep(attendees), kind === 'zoom' ? 1000 : 99); paintAt(); };
+  $('#atM').onclick = () => { attendees = Math.max(attendees - (kind === 'zoom' && attendees > 10 ? 10 : 1), 1); paintAt(); };
   paintAt();
   paintPhotos($('#rp'));
   document.querySelectorAll('#rp .row').forEach(b => b.onclick = () => {
