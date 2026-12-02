@@ -1194,6 +1194,13 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dpt-x small{ font-size:13px; color:var(--ink-3); line-height:1.4 }
 .dpt-x .dpt-s{ color:var(--ok); font-weight:700 }
 .dpt.hit .dpt-x b{ color:var(--ink-3); font-weight:700 }
+.dchk{ margin-top:12px; padding:8px 12px; border-radius:12px; background:var(--ok-bg); color:var(--ok); font-weight:800; font-size:14.5px; text-align:center }
+.dlink-n{ color:var(--ink-3); font-weight:600 }
+.dout{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--ok); background:var(--ok-bg) }
+.dout b{ display:block; font-size:17px }
+.dout span{ display:block; margin-top:2px; font-size:13.5px; color:var(--ink-2) }
+.dtl{ display:flex; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:15px }
+.dtl b{ flex:0 0 120px; color:var(--ink-3); font-size:13.5px } .dtl span{ flex:1; font-weight:600 }
 .dhint{ margin-top:12px; font-size:13.5px; line-height:1.45; color:var(--ink-3); text-align:center }
 .dstop-u{ flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3); font-size:12.5px; font-weight:700; cursor:pointer }
 .dstop-t{ flex:0 0 auto; font-size:13px; color:var(--ok); font-weight:700; font-variant-numeric:tabular-nums }
@@ -5009,6 +5016,8 @@ const MOCK = {
       if(J.some(x => x !== j && x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
       j.status = 'in_use'; j.started_at = now; j.odo_out = q.odo || '';
     }
+    else if(q.act === 'checkin'){ j.checkin_at = j.checkin_at || now; }
+    else if(q.act === 'checkout'){ if(j.status === 'returned') j.checkout_at = now; }
     else if(q.act === 'unstop'){ j.stop_log = (j.stop_log || []).filter(x => Number(x.i) !== Number(q.stop_index)); }
     else if(q.act === 'undo'){ if(j.status === 'returned'){ j.status = 'in_use'; j.finished_at = ''; } }
     else if(q.act === 'return'){ j.status = 'returned'; j.finished_at = now; j.odo_in = q.odo || ''; }
@@ -5252,6 +5261,7 @@ const MOCK = {
     { event:'issue.new',      bucket:'action', at:'2026-08-30T01:10:00Z',
       record_id:'ISU-260830-002', go:'issues' },
     { event:'car.cancelreq',   bucket:'action', at:'2026-08-30T00:50:00Z', record_id:'CAR-260830-007',
+      driver_id:'DRV-A1', cancel_pending:true, job_status:'assigned',
       body:'พี่สมชาย ขอยกเลิกงาน CAR-260830-007\nเหตุผล: รถมีปัญหา เบรกมีเสียงผิดปกติ ขอส่งซ่อมก่อน\nงาน: ไปรับวิทยากรที่สนามบิน 14:30 วันนี้' },
     { event:'car.booked',     bucket:'update', at:'2026-08-29T09:20:00Z',
       record_id:'CAR-260829-003', go:'cars' },
@@ -6826,6 +6836,7 @@ Object.assign(__HELP, {
   unidentified:{ th:{ t:"พัสดุไม่ทราบผู้รับ", s:["แตะพัสดุเพื่อระบุเจ้าของ","ผู้รับได้รับแจ้งทาง LINE ทันที"] }, en:{ t:"Unknown recipient", s:["Tap a parcel to identify its owner.","The recipient gets a LINE message straight away."] } },
   labels:{ th:{ t:"พิมพ์ป้าย QR", s:["เลือกรายการแล้วพิมพ์ป้าย QR","ติดที่อุปกรณ์หรือประตูห้อง สแกนแล้วเปิดหน้ารายการนั้น"] }, en:{ t:"Print QR labels", s:["Choose items and print their QR labels.","Stick them on equipment or room doors. Scanning opens that item."] } },
   'alert-history':{ th:{ t:"ประวัติเหตุฉุกเฉิน", s:["แตะเหตุเพื่อดูว่าใครตอบแล้ว ใครยังไม่ตอบ","ตัวเลขข้อมูลติดต่อฉุกเฉินแตะดูรายชื่อได้"] }, en:{ t:"Emergency incident history", s:["Tap an incident to see who replied and who did not.","Tap an emergency-contact number to see the names."] } },
+  'driver-report':{ th:{ t:"แจ้งเรื่อง", s:["เลือกประเภท เช่น รถมีปัญหา ลา หรือเหตุระหว่างเดินทาง แล้วพิมพ์รายละเอียด","แนบรูปได้ ผู้ดูแลจะเห็นทันที","ถ้าฉุกเฉินจริงๆ ให้โทรหาผู้ดูแลก่อน"] }, en:{ t:"Report", s:["Pick a type, then describe it","You can attach a photo"] } },
   'driver-portal':{ th:{ t:"หน้าคนขับ", s:["กด \"ถึงแล้ว\" เมื่อถึงแต่ละจุด กดผิดย้อนกลับได้","ต้องจบงานแรกก่อนเริ่มงานถัดไป","ขอยกเลิกงานต้องรอผู้ดูแลอนุมัติ"] }, en:{ t:"Driver page", s:["Tap \"Arrived\" at each stop. Tapped by mistake? Use undo.","Finish the first job before starting the next.","A cancel request needs the admin to approve."] } }
 });
 const __HELP_DEF = {
@@ -6839,19 +6850,46 @@ Object.assign(__HELP, {
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
 function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
+/** ผู้ช่วยของคนขับ: บอก "ตอนนี้ต้องทำอะไรต่อ" ตามสถานะงานจริง แล้วค่อยสรุปขั้นตอนทั้งหมด */
+function __drvHelp(){
+  const J = S.drvJobs || [];
+  const live = J.find(j => j.status === 'in_use');
+  const out  = J.find(j => j.status === 'returned' && !j.checkout_at);
+  const nxt  = J.filter(j => !['returned', 'cancelled'].includes(j.status)).sort((a, b) => String(a.start_at).localeCompare(String(b.start_at)))[0];
+  let now;
+  if(live){
+    const stops = live.stops || [], hit = new Set((live.stop_log || []).map(x => Number(x.i)));
+    const left = stops.filter((sp, i) => !hit.has(i)).length;
+    now = left ? `ตอนนี้: กำลังเดินทาง เหลืออีก ${left} จุด ถึงจุดไหนให้กด "ถึงจุดนี้" ถ้าแผนที่ไม่ขึ้น กดปุ่มแผนที่อีกครั้งหรือเปิดแอปแผนที่เอง`
+                : 'ตอนนี้: ถึงครบทุกจุดแล้ว กดปุ่มแผนที่เพื่อกลับออฟฟิศ แล้วกด "ถึงแล้ว, กลับถึงออฟฟิศ"';
+  }else if(out) now = 'ตอนนี้: กลับถึงออฟฟิศแล้ว กด "เช็กเอาต์ คืนรถและกุญแจ" เมื่อคืนเรียบร้อย';
+  else if(nxt) now = nxt.checkin_at ? 'ตอนนี้: เช็กอินแล้ว พร้อมออกรถ กด "เริ่มออกเดินทาง" เมื่อรถออก แล้วแผนที่จะขึ้น'
+                                    : 'ตอนนี้: ถึงออฟฟิศแล้วกด "เช็กอินเข้างาน" แล้วรับกุญแจ รอเวลาออกรถ';
+  else now = 'ตอนนี้ยังไม่มีงาน ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที';
+  return { t:'ให้ผมช่วยครับ', s:[
+    '<b>' + now + '</b>',
+    'ลำดับงาน: 1) เช็กอินรับกุญแจ  2) เริ่มออกเดินทาง  3) กด "ถึงจุดนี้" ทุกจุด  4) ถึงแล้ว กลับออฟฟิศ  5) เช็กเอาต์ คืนรถและกุญแจ',
+    'กดผิด? ย้อนจุดแวะได้ที่ปุ่ม "ยังไม่ถึง" และย้อน "ถึงแล้ว" ได้ภายใน 30 นาที',
+    'ไปงานไม่ได้: กด "ขอยกเลิกงานนี้" เลือกเหตุผล งานยังเป็นของคุณจนกว่าผู้ดูแลจะอนุมัติ',
+    'รถเสีย เกิดเหตุ หรืออยากลา: ไปที่แท็บ "แจ้งเรื่อง" ด้านล่าง'
+  ], btns:[{ l:'แจ้งเรื่อง / รถมีปัญหา', go:'driver-report' }] };
+}
 function __helpOpen(name){
   var h = __HELP[name] || __HELP_DEF; if(!h) return;
   var th = (S.lang === 'th'); var c = th ? h.th : h.en;
+  if(name === 'driver-portal' && S.driverMode){ try{ c = __drvHelp(); }catch(e){} }
   var old = document.getElementById('helpPop'); if(old) old.remove();
   var o = document.createElement('div'); o.id = 'helpPop';
   o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
   o.innerHTML = '<div style="background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto">' +
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">' + __mascot(56) + '<div style="font-size:18px;font-weight:700">' + c.t + '</div></div>' +
     '<ol style="margin:0 0 14px 20px;padding:0;font-size:15px;line-height:1.55">' + c.s.map(function(x){ return '<li style="margin-bottom:8px">' + x + '</li>'; }).join('') + '</ol>' +
+    ((c.btns || []).map(function(b, i){ return '<button class="btn soft" data-hgo="' + b.go + '" style="width:100%;margin-bottom:8px">' + b.l + '</button>'; }).join('')) +
     '<button id="helpOk" class="btn primary" style="width:100%">' + (th ? 'เข้าใจแล้ว' : 'Got it') + '</button></div>';
   document.body.appendChild(o);
   o.onclick = function(e){ if(e.target === o) o.remove(); };
   document.getElementById('helpOk').onclick = function(){ o.remove(); };
+  o.querySelectorAll('[data-hgo]').forEach(function(b){ b.onclick = function(){ o.remove(); go(b.getAttribute('data-hgo')); }; });
 }
 function __helpFor(name){
   var h = __HELP[name] || (['offline','gate','otp'].indexOf(name) < 0 ? __HELP_DEF : null); var fab = document.getElementById('helpFab');
@@ -9251,6 +9289,21 @@ ROUTES.search = async ({ kw } = {}) => {
  *  "พัสดุมาถึงแล้ว" (ต้องลุกไปทำ) กับ "การจองได้รับอนุมัติ" (รู้ไว้เฉยๆ)
  *  จึงอยู่ปนกัน แล้วเรื่องที่ต้องทำก็จมอยู่กลางกองเรื่องที่ไม่ต้องทำ
  * ══════════════════════════════════════════════════════════════════ */
+/** ผู้ดูแลจัดคนขับให้ใบจองรถที่ยังไม่มีคนขับ (ใช้จากหน้าแรกและจากแจ้งเตือน) */
+async function assignDriverSheet(rec, done){
+  let L = [];
+  try{ const r = await apiRetry('getCarDay', {}, 'GET'); L = (r?.drivers || []).map(d => ({ id:d.id || d.driver_id, name:d.name, sub:[d.company, d.phone].filter(Boolean).join(', ') })); }catch(e){}
+  if(!L.length){ try{ const r = await apiRetry('getDriversAdmin', {}, 'GET'); L = (r?.items || []).filter(d => d.is_active !== false).map(d => ({ id:d.driver_id, name:d.name, sub:[d.company, d.phone].filter(Boolean).join(', ') })); }catch(e){} }
+  if(!L.length){ toast('ไม่พบรายชื่อคนขับ', 'bad'); return; }
+  const pk = await pickFromList({ title:'เลือกคนขับให้งานนี้', items:L, label:d => d.name, sub:d => d.sub });
+  if(!pk) return;
+  try{
+    const r = await apiRetry('editBooking', { record_id:rec, driver_id:pk.id }, 'POST');
+    if(r?.ok === false){ toast(r.error === 'CLASH' ? 'คนขับคนนี้ติดงานช่วงเวลาเดียวกัน เลือกคนอื่นครับ' : 'จัดคนขับไม่สำเร็จ', 'bad'); return; }
+    toast('จัดคนขับแล้ว ส่งแจ้งเตือนให้คนขับเรียบร้อย', 'ok'); if(done) done();
+  }catch(e){ toast(t('netErr'), 'bad'); }
+}
+
 ROUTES.notifications = async () => {
   setTitle(t('notifTitle'));
   $x('#main').innerHTML = `<div class="view"><div id="list">${skeleton(3)}</div></div>`;
@@ -9331,15 +9384,29 @@ ROUTES.notifications = async () => {
         ? `<div class="note ${isAlert ? 'warn' : 'info'}" style="display:block;white-space:pre-wrap">${esc(n.body || n.detail)}</div>`
         : `<div class="note info" style="display:block">${esc(th ? 'ข้อความนี้ไม่มีรายละเอียดเพิ่มเติม' : 'No further details for this message.')}</div>`}
       ${DRV_DET.test(String(n.event)) ? ((S.isAdmin || S.isOfficer)
-          ? `<div class="section-title" style="margin-top:14px">${esc(th ? 'ต้องการทำต่อในฐานะ' : 'Continue as')}</div>
-             <button class="btn primary" id="nAsAdm" type="button">${esc(th ? 'ผู้ดูแล: ดูคำขอและตัดสินใจ' : 'Admin: review and decide')}</button>
-             <button class="btn soft" id="nAsUsr" type="button" style="margin-top:8px">${esc(th ? 'ผู้ใช้: ดูรายการของฉัน' : 'User: my bookings')}</button>`
+          ? `<div class="section-title" style="margin-top:14px">${esc(th ? 'ทำต่อในฐานะผู้ดูแล' : 'Continue as admin')}</div>
+             ${n.event === 'car.cancelreq' && n.cancel_pending ? `
+               <button class="btn primary" id="nOk" type="button">${esc(th ? 'อนุมัติให้ยกเลิก' : 'Approve cancellation')}</button>
+               <button class="btn soft" id="nNo" type="button" style="margin-top:8px">${esc(th ? 'ไม่อนุมัติ ให้คนขับไปต่อ' : 'Decline, driver goes')}</button>` : ''}
+             ${(n.event === 'car.needdriver' || n.event === 'car.driver.off' || n.event === 'car.cancelreq.ok') && n.job_status === 'requested' && n.record_id ? `
+               <button class="btn primary" id="nAsg" type="button">${esc(th ? 'จัดคนขับใหม่' : 'Assign a driver')}</button>` : ''}
+             ${n.driver_id ? `<button class="btn soft" id="nAsAdm" type="button" style="margin-top:8px">${esc(th ? 'ดูงานของคนขับคนนี้' : 'See this driver’s jobs')}</button>` : ''}
+             <div class="section-title" style="margin-top:14px">${esc(th ? 'หรือดูในฐานะผู้ใช้' : 'Or view as a user')}</div>
+             <button class="btn soft" id="nAsUsr" type="button">${esc(th ? 'ผู้ใช้: ดูรายการของฉัน' : 'User: my bookings')}</button>`
           : `<button class="btn primary" id="nAsUsr" type="button" style="margin-top:12px">${esc(th ? 'ดูรายการของฉัน' : 'My bookings')}</button>`) : ''}
       ${isAlert ? `<button class="btn primary" id="nGoSos" style="margin-top:12px" type="button">${esc(th ? 'ไปหน้าเบอร์ฉุกเฉิน / ตอบกลับ' : 'Open emergency page / respond')}</button>` : ''}
       <button class="btn ghost" id="nX" style="margin-top:9px" type="button">${esc(t('close'))}</button>`);
     $('#nX').onclick = closeSheet;
     if($('#nGoSos')) $('#nGoSos').onclick = () => { closeSheet(); go('calltree'); };
-    if($('#nAsAdm')) $('#nAsAdm').onclick = () => { closeSheet(); go('driver-jobs'); };
+    if($('#nAsAdm')) $('#nAsAdm').onclick = () => { closeSheet(); go('driver-jobs', { id:n.driver_id }); };
+    const decide = async ok => {
+      try{ const r = await apiRetry('decideDriverCancel', { record_id:n.record_id, approve:ok }, 'POST'); if(r?.ok === false) throw 0;
+           closeSheet(); toast(ok ? 'อนุมัติแล้ว ระบบแจ้งคนขับและคนจองให้' : 'ไม่อนุมัติ แจ้งคนขับให้ไปงานต่อแล้ว', 'ok'); go('notifications', {}, true);
+      }catch(e){ toast(t('netErr'), 'bad'); }
+    };
+    if($('#nOk')) $('#nOk').onclick = () => decide(true);
+    if($('#nNo')) $('#nNo').onclick = () => decide(false);
+    if($('#nAsg')) $('#nAsg').onclick = () => { closeSheet(); assignDriverSheet(n.record_id, () => go('notifications', {}, true)); };
     if($('#nAsUsr')) $('#nAsUsr').onclick = () => { closeSheet(); go('activity'); };
   });
   document.querySelectorAll('#list .nrow[data-go]').forEach(b => b.onclick = () => {
@@ -10579,8 +10646,16 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.03';
+const APP_VER = '2026.12.04';
 const CHANGELOG = [
+  { v:'2026.12.04', th:'เช็กอิน เช็กเอาต์คนขับ และแก้แจ้งเตือน', en:'Driver check-in/out and notification fixes', items:[
+    ['คนขับ: เพิ่มเช็กอินเข้างาน (รับกุญแจ standby) และเช็กเอาต์ (คืนรถ คืนกุญแจ) พร้อมบันทึกเวลา', 'Drivers: added check-in (key pickup, standby) and check-out (car and key returned) with timestamps'],
+    ['คนขับ: เปิดดูรายละเอียดงานที่จบแล้วได้ เห็นเวลาเช็กอิน ออกรถ ถึงแต่ละจุด กลับถึง และเช็กเอาต์', 'Drivers: finished jobs open to show the full timeline'],
+    ['แผนที่: ถึงครบทุกจุดแล้วมีปุ่มนำทางกลับออฟฟิศ และเปิดผ่านเบราว์เซอร์ได้ถูกต้อง', 'Map: navigate back to the office after the last stop; opens in the browser reliably'],
+    ['แจ้งเตือนคนขับยกเลิก: เห็นเหตุผลครบ ผู้ดูแลอนุมัติ/ไม่อนุมัติหรือจัดคนขับใหม่ได้จากแจ้งเตือนเลย', 'Driver cancel alerts show the reason; admins can approve, decline or assign a driver right from the alert'],
+    ['หน้าแรก: ปุ่ม "จัดคนขับ" เปิดหน้าเลือกคนขับให้ทันที', 'Home: "Assign driver" now opens a driver picker'],
+    ['ไอคอนหน้ายิ้มบนหน้าคนขับ: บอกว่าตอนนี้ต้องทำอะไรต่อตามสถานะงานจริง', 'Smiley helper on the driver page tells you the next step for the current job']
+  ]},
   { v:'2026.12.03', th:'หน้างานคนขับอ่านง่ายขึ้น และแจ้งเตือนชัดขึ้น', en:'Clearer driver jobs and notifications', items:[
     ['หน้างานคนขับ: จัดใหม่ให้อ่านง่าย แยกข้อมูลงาน ผู้สั่งงาน และเส้นทางเป็นส่วนๆ มีรหัสงานกำกับ', 'Driver job page: redesigned into clear sections with job code, requester and route'],
     ['แผนที่นำทางจะขึ้นหลังกด "เริ่มออกเดินทาง" เท่านั้น ตรงกับขั้นตอนจริงของคนขับ', 'The navigation map appears only after the driver taps Start'],
@@ -13698,6 +13773,7 @@ function carApprovalSheet(rec){
 
 ROUTES.cars = async (params = {}) => {
   setTitle(t('carTitle'));
+  if(params.rec && S.isOfficer && (S.today?.attention || []).some(a => a.kind === 'needDriver' && a.rec === params.rec)) setTimeout(() => assignDriverSheet(params.rec, () => go('home', {}, true)), 500);
   if(params.rec && (S.today?.approvals || []).some(a => a.record_id === params.rec)) setTimeout(() => carApprovalSheet(params.rec), 700);
   const today = new Date();
   const sel   = params.date || dayKey(today);
@@ -14965,7 +15041,7 @@ async function loadDriver(force){
     const r = await apiRetry('driverPortal', {}, 'GET');
     if(!r?.ok || !r.isDriver){ S.driverOff = !!r?.disabled; return false; }
     S.driver = r.driver; S.drvJobs = r.jobs || [];
-    S.drvVeh = r.vehicles || []; S.drvReports = r.reports || [];
+    S.drvVeh = r.vehicles || []; S.drvReports = r.reports || []; S.drvOffice = r.office || '';
     return true;
   }catch(e){ return false; }
 }
@@ -15209,7 +15285,10 @@ function drvHero(j, opt){
   const hit   = new Set((j.stop_log || []).map(x => Number(x.i)));
   const nextStop = stops.find((sp, i) => !hit.has(i));
   const nextIx = nextStop ? stops.indexOf(nextStop) : -1;
-  const navTo = nextStop ? (nextStop.to || nextStop.place || '') : '';
+  const allHit = stops.length > 0 && !nextStop;
+  const officeTo = S.drvOffice || (stops[0] && stops[0].from) || 'ออฟฟิศ';
+  const navTo = nextStop ? (nextStop.to || nextStop.place || '') : (allHit ? officeTo : '');
+  const checked = !!j.checkin_at;
   const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
   const fr = drvPlace(from);
 
@@ -15247,10 +15326,16 @@ function drvHero(j, opt){
     </ol>
 
     ${opt.ro ? '<div class="dundo" style="margin-top:10px"><span>ต้องจบงานก่อนหน้าให้เรียบร้อยก่อน ถึงจะเริ่มงานนี้ได้</span></div>' : `
-      ${live && navTo ? `<a class="dbtn map" target="_blank" rel="noopener"
-          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">เปิดแผนที่ไปจุดที่ ${nextIx + 1}</a>` : ''}
-      ${!live ? '<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>' : ''}
-      ${drvAct(j, live)}`}
+      ${live && navTo ? `<a class="dbtn map" data-map="1" target="_blank" rel="noopener"
+          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">${nextStop ? 'เปิดแผนที่ไปจุดที่ ' + (nextIx + 1) : 'เปิดแผนที่กลับออฟฟิศ'}</a>` : ''}
+      ${(() => {
+        if(live) return drvAct(j, true);
+        if(!checked) return `<div class="dhint">มาถึงออฟฟิศแล้วกดเช็กอิน เพื่อบันทึกเวลาว่ารับกุญแจและพร้อมออกรถ</div>
+          <button class="dbtn go" data-act="checkin" data-r="${esc(j.record_id)}"><span class="dbtn-d"></span>เช็กอินเข้างาน (รับกุญแจ)</button>
+          <button class="dlink dlink-n" data-act="depart" data-r="${esc(j.record_id)}">ออกรถเลย ไม่เช็กอิน</button>`;
+        return `<div class="dchk">✓ เช็กอินแล้ว ${esc(hhmm(j.checkin_at))} พร้อมออกรถ</div>
+          <div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
+      })()}`}
     ${opt.ro ? '' : j.cancel_req
       ? '<div class="dundo" style="margin-top:10px"><span>ส่งคำขอยกเลิกแล้ว รอผู้ดูแลยืนยัน</span></div>'
       : `<button class="dlink" data-cancel="${esc(j.record_id)}">ขอยกเลิกงานนี้</button>`}
@@ -15295,6 +15380,7 @@ ROUTES['driver-portal'] = async () => {
   /* เพิ่งกด "กลับถึงออฟฟิศ" ไม่เกิน 30 นาที: ให้ย้อนได้ถ้ากดผิด */
   const justDone = done.find(j => j.finished_at && (Date.now() - Date.parse(j.finished_at)) < 30 * 60000 && !jobs.some(x => x.status === 'in_use'));
 
+  const pendingOut = (S.drvJobs || []).filter(j => j.status === 'returned' && !j.checkout_at && j.finished_at && (Date.now() - Date.parse(j.finished_at)) < 3 * 86400000).slice(-1)[0];
   const name = firstName(S.driver?.name || '');
   const myVeh = (S.drvVeh || []).map(v => v.name + (v.plate ? ', ' + v.plate : '')).join(', ');
 
@@ -15304,6 +15390,8 @@ ROUTES['driver-portal'] = async () => {
     ${justDone ? `<div class="dundo"><span>กลับถึงออฟฟิศ ${esc(hhmm(justDone.finished_at))} (${esc(justDone.title || '-')})</span>
       <button data-undo="${esc(justDone.record_id)}">กดผิด? ย้อนกลับ</button></div>` : ''}
 
+    ${pendingOut ? `<div class="dout"><b>คืนรถและกุญแจ</b><span>${esc(pendingOut.title || '-')}, กลับถึงออฟฟิศ ${esc(hhmm(pendingOut.finished_at))} แล้ว กดเมื่อคืนรถและกุญแจเรียบร้อย</span>
+      <button class="dbtn ret" data-act="checkout" data-r="${esc(pendingOut.record_id)}"><span class="dbtn-d"></span>เช็กเอาต์ คืนรถและกุญแจ</button></div>` : ''}
     ${next ? `<h3 class="dsec">${next.status === 'in_use' ? 'กำลังเดินทาง' : 'งานถัดไป'}</h3>${drvHero(next)}`
            : `<div class="dnone">${IC.car}<b>วันนี้ไม่มีงานที่ต้องออกรถ</b>
               <span>ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที</span></div>`}
@@ -15323,7 +15411,7 @@ ROUTES['driver-portal'] = async () => {
 
     ${done.length ? `<details class="dfold"><summary class="dsec" style="cursor:pointer">งานที่จบแล้ว (${done.length})</summary>
       <div class="dlist">${done.slice(0, 5).map(j => `
-        <div class="drow off">
+        <button class="drow off" data-done="${esc(j.record_id)}" type="button">
           <span class="drow-t">${esc(hhmm(j.start_at))}</span>
           <span class="drow-x">
             <span class="drow-n">${esc(j.title || '-')}</span>
@@ -15331,7 +15419,8 @@ ROUTES['driver-portal'] = async () => {
               j.odo_out && j.odo_in
                 ? ', ' + esc(String(Number(j.odo_in) - Number(j.odo_out))) + ' กม.' : ''}</span>
           </span>
-        </div>`).join('')}</div></details>` : ''}
+          <span class="drow-g">${IC.chev}</span>
+        </button>`).join('')}</div></details>` : ''}
   </div>`;
   if($('#dMore')) $('#dMore').onclick = () => {
     document.querySelectorAll('#main [data-more]').forEach(x => x.hidden = false);
@@ -15353,6 +15442,24 @@ ROUTES['driver-portal'] = async () => {
     sheet(drvHero(j, { ro:true }) + `<button class="btn ghost" id="dcx">ปิด</button>`, { wide:true });
     $('#dcx').onclick = closeSheet;
     wireDrvActions();
+  });
+  document.querySelectorAll('#main [data-done]').forEach(b => b.onclick = () => {
+    const j = (S.drvJobs || []).find(x => x.record_id === b.dataset.done); if(!j) return;
+    const hit = {}; (j.stop_log || []).forEach(x => { hit[Number(x.i)] = x.at; });
+    const tl = (k, v) => v ? `<div class="dtl"><b>${esc(k)}</b><span>${v}</span></div>` : '';
+    const km = j.odo_out && j.odo_in && Number(j.odo_in) > Number(j.odo_out) ? (Number(j.odo_in) - Number(j.odo_out)) + ' กม. (ไมล์ ' + esc(j.odo_out) + ' ถึง ' + esc(j.odo_in) + ')' : '';
+    sheet(`<h3>${esc(j.title || '-')}</h3><p class="sub">รหัสงาน ${esc(j.record_id)}, ${esc(fmtDate(j.start_at))}</p>
+      ${tl('รถ', esc(j.vehicle || '') + (j.plate ? ', ' + esc(j.plate) : ''))}
+      ${tl('ผู้สั่งงาน', esc(j.requester || ''))}
+      ${tl('เช็กอินเข้างาน', j.checkin_at ? esc(hhmm(j.checkin_at)) : '')}
+      ${tl('ออกเดินทาง', j.started_at ? esc(hhmm(j.started_at)) : '')}
+      ${(j.stops || []).map((sp, i) => tl('จุดที่ ' + (i + 1), esc(drvPlace(sp.to || sp.place || '-').name) + (hit[i] ? ', ถึง ' + esc(hhmm(hit[i])) : ''))).join('')}
+      ${tl('กลับถึงออฟฟิศ', j.finished_at ? esc(hhmm(j.finished_at)) : '')}
+      ${tl('เช็กเอาต์ คืนรถและกุญแจ', j.checkout_at ? esc(hhmm(j.checkout_at)) : (j.status === 'returned' ? 'ยังไม่ได้เช็กเอาต์' : ''))}
+      ${tl('ระยะทาง', km)}
+      ${j.status === 'returned' && !j.checkout_at ? `<button class="btn dbtn ret" data-act="checkout" data-r="${esc(j.record_id)}" style="margin-top:12px"><span class="dbtn-d"></span>เช็กเอาต์ คืนรถและกุญแจ</button>` : ''}
+      <button class="btn ghost" id="ddx" style="margin-top:10px">ปิด</button>`, { wide:true });
+    $('#ddx').onclick = closeSheet; wireDrvActions();
   });
   wireDrvActions();
 
@@ -15384,7 +15491,17 @@ ROUTES['driver-portal'] = async () => {
   })();
 
   function wireDrvActions(){
-    document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => odoSheet(b.dataset.act, b.dataset.r));
+    document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+      const act = b.dataset.act;
+      if(act !== 'checkin' && act !== 'checkout') return odoSheet(act, b.dataset.r);
+      b.disabled = true;
+      try{
+        const r = await apiRetry('driverJobAct', { record_id:b.dataset.r, act }, 'POST');
+        if(r?.ok === false) throw 0;
+        closeSheet(); toast(act === 'checkin' ? 'เช็กอินแล้ว บันทึกเวลารับกุญแจ' : 'เช็กเอาต์แล้ว บันทึกเวลาคืนรถและกุญแจ', 'ok'); go('driver-portal', {}, true);
+      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+    });
+    document.querySelectorAll('[data-map]').forEach(a => a.onclick = e => { e.preventDefault(); openExternal(a.href); });
     document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => cancelSheet(b.dataset.cancel));
     document.querySelectorAll('[data-unstop]').forEach(b => b.onclick = async () => {
       b.disabled = true;
