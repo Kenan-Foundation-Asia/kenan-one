@@ -1696,6 +1696,10 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
+.is-off{ opacity:.5; filter:grayscale(1) }
+.off-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:9px; background:var(--neutral,#e5e7eb); color:var(--ink-3,#6b7280); font-size:11px; font-weight:700; line-height:1.6; vertical-align:middle; white-space:nowrap }
+.slink .off-pill{ margin-left:auto; background:rgba(255,255,255,.18); color:#fff }
+.qa-b .off-pill{ display:block; margin:3px auto 0; width:max-content }
 .atc-fold{ display:flex; align-items:center; gap:8px; width:100%; margin:10px 0 0; padding:11px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--surface); color:var(--ink-2); font-weight:700; font-size:var(--fs-body); cursor:pointer }
 .atc-fold .fold-ch{ margin-left:auto; display:flex; transition:transform .15s } .atc-fold[aria-expanded="true"] .fold-ch{ transform:rotate(90deg) }
 #attWait .atc:first-child{ margin-top:8px }
@@ -6298,8 +6302,10 @@ const ROUTE_FEATURE = { rooms:'rooms', 'room-new':'rooms', 'room-qr':'rooms', zo
   equipment:'equipment', item:'equipment', 'my-parcels':'parcels', 'parcel-in':'parcels', unidentified:'parcels',
   issues:'issues', 'issue-new':'issues', news:'news', directory:'directory', 'other-systems':'links' };
 const featOff = k => !!k && (S.features?.off || []).includes(k);
-/** เมนูของฟีเจอร์ที่ปิดอยู่ซ่อนสำหรับพนักงาน (ผู้ดูแลยังเห็นเพื่อใช้ทดสอบ) */
-const featHide = go => !S.isAdmin && featOff(ROUTE_FEATURE[go]);
+/** เมนูของฟีเจอร์ที่ปิดอยู่ยังเห็นอยู่ แต่เป็นสีเทาและมีป้าย "ปิดอยู่" (กดแล้วขึ้นหน้าปิดปรับปรุง) */
+const featHide = () => false;
+const featIsOff = go => featOff(ROUTE_FEATURE[go]);
+const offPill = () => `<span class="off-pill">${S.lang === 'th' ? 'ปิดอยู่' : 'Off'}</span>`;
 function maintenanceHtml(){
   const th = S.lang === 'th';
   return `<div class="view" style="padding-top:36px">${emptyState(IC.info, th ? 'ปิดปรับปรุงชั่วคราว' : 'Temporarily closed for maintenance',
@@ -6332,8 +6338,8 @@ function paintSide(active){
   }
 
   const sRow = i => i.sub ? `<div class="ssub">${esc(i.sub)}</div>` : `
-      <button class="slink ${i.go === active ? 'on' : ''}" data-sgo="${i.go}">
-        ${i.ic}<span>${esc(i.label)}</span>
+      <button class="slink ${i.go === active ? 'on' : ''}${featIsOff(i.go) ? ' is-off' : ''}" data-sgo="${i.go}">
+        ${i.ic}<span>${esc(i.label)}</span>${featIsOff(i.go) ? offPill() : ''}
         ${i.badge && S.notifCount ? `<span class="sb">${S.notifCount}</span>` : ''}
       </button>`;
   /* กลุ่มผู้ดูแลพับไว้, เปิดเองเมื่อกำลังอยู่ในหน้าของกลุ่มนี้
@@ -6498,8 +6504,8 @@ const __HELP_DEF = {
   th:{ t:'ช่วยเหลือ', s:['ลูกศรด้านบนย้อนกลับ ไอคอนแว่นขยายใช้ค้นหา','แจ้งปัญหาหรือเสนอไอเดียได้ที่ "เกี่ยวกับ Kenan ONE"'] },
   en:{ t:'Help', s:['The arrow at the top goes back. The magnifier searches.','Report a problem or suggest an idea in "About Kenan ONE".'] } };
 Object.assign(__HELP, {
-  'admin-features':{ th:{ t:'เปิด/ปิดฟีเจอร์', s:['ปิดสวิตช์ของฟีเจอร์ที่ต้องปิดปรับปรุง แล้วกด "บันทึก"','พนักงานจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" และเมนูนั้นหายไป ผู้ดูแลยังใช้ได้','ใส่ข้อความถึงพนักงานได้ เช่น ปิดถึงกี่โมง'] },
-                     en:{ t:'Feature switches', s:['Switch off the feature you are working on, then tap "Save".','Staff see "Temporarily closed" and the menu entry disappears. Admins can still use it.','You can add a message for staff, for example until when.'] } }
+  'admin-features':{ th:{ t:'เปิด/ปิดฟีเจอร์', s:['ปิดสวิตช์ของฟีเจอร์ที่ต้องปิดปรับปรุง แล้วกด "บันทึก"','เมนูนั้นเป็นสีเทามีป้าย "ปิดอยู่" พนักงานที่กดจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" ผู้ดูแลยังใช้ได้','ใส่ข้อความถึงพนักงานได้ เช่น ปิดถึงกี่โมง'] },
+                     en:{ t:'Feature switches', s:['Switch off the feature you are working on, then tap "Save".','The menu entry turns grey with an "Off" tag, and staff who tap it see "Temporarily closed". Admins can still use it.','You can add a message for staff, for example until when.'] } }
 });
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
@@ -6985,9 +6991,9 @@ ROUTES.home = async () => {
     <section class="hz hz-quick">
       <div class="hz-h"><h3>${esc(t('hQuick'))}</h3></div>
       <div class="qa">${quickActions().map(q => `
-        <button class="qa-b" data-go="${q.go}"${q.tone ? ` data-tone="${q.tone}"` : ''}>
+        <button class="qa-b${featIsOff(q.go) ? ' is-off' : ''}" data-go="${q.go}"${q.tone ? ` data-tone="${q.tone}"` : ''}>
           <span class="qa-i">${q.ic}</span>
-          <span class="qa-l">${esc(q.label)}</span>
+          <span class="qa-l">${esc(q.label)}${featIsOff(q.go) ? offPill() : ''}</span>
         </button>`).join('')}</div>
       <button class="allsv" data-go="services">
         <span>${esc(t('hAllServices'))}</span>${IC.chev}
@@ -7146,10 +7152,10 @@ function SERVICE_GROUPS(){
 
 /** แถวบริการหนึ่งบรรทัด, ใช้ทั้งหน้าบริการและผลค้นหา หน้าตาจะได้ตรงกัน */
 const svRow = i => `
-  <button class="svi" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
-    <span class="svi-i">${i.ic}${i.badge ? `<span class="svi-b">${esc(i.badge)}</span>` : ''}</span>
+  <button class="svi${featIsOff(i.go) ? ' is-off' : ''}" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
+    <span class="svi-i">${i.ic}${i.badge && !featIsOff(i.go) ? `<span class="svi-b">${esc(i.badge)}</span>` : ''}</span>
     <span class="svi-x">
-      <span class="svi-n">${esc(i.label)}</span>
+      <span class="svi-n">${esc(i.label)}${featIsOff(i.go) ? ' ' + offPill() : ''}</span>
       ${i.sub ? `<span class="svi-s">${esc(i.sub)}</span>` : ''}
     </span>
     <span class="go">${IC.chev}</span>
@@ -10349,8 +10355,8 @@ ROUTES['admin-features'] = async () => {
   if(!r?.ok){ $x('#fl').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
   const off = new Set(r.off || []);
   $x('#fl').innerHTML = `<div class="note info">${IC.info}<div>${esc(th
-      ? 'ปิดสวิตช์ = พนักงานเห็นหน้า "ปิดปรับปรุงชั่วคราว" และเมนูของฟีเจอร์นั้นหายไป ผู้ดูแลยังใช้ได้เสมอ ฉุกเฉิน พัสดุที่ต้องรับ และการคืนอุปกรณ์ไม่มีสวิตช์ เพื่อไม่ให้ใครติดค้าง'
-      : 'Switch off = staff see a "Temporarily closed" page and the menu entries disappear. Admins can always use everything. Emergency, parcel collection and equipment returns have no switch so nobody gets stuck.')}</div></div>
+      ? 'ปิดสวิตช์ = เมนูของฟีเจอร์นั้นเป็นสีเทามีป้าย "ปิดอยู่" และพนักงานที่กดจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" ผู้ดูแลยังใช้ได้เสมอ ฉุกเฉิน พัสดุที่ต้องรับ และการคืนอุปกรณ์ไม่มีสวิตช์ เพื่อไม่ให้ใครติดค้าง'
+      : 'Switch off = the menu entry turns grey with an "Off" tag, and staff who tap it see a "Temporarily closed" page. Admins can always use everything. Emergency, parcel collection and equipment returns have no switch so nobody gets stuck.')}</div></div>
     <div class="rows" style="margin-top:12px">${FEATURES.map(f => `
       <label class="row" style="cursor:pointer">
         <div class="body"><div class="t">${esc(th ? f.th : f.en)}</div><div class="s" style="white-space:normal">${esc(th ? f.sub_th : f.sub_en)}</div></div>
@@ -10367,7 +10373,7 @@ ROUTES['admin-features'] = async () => {
       if(x?.ok === false) throw 0;
       S.features = { off:offKeys, msg:$('#fm').value.trim() };
       toast(th ? 'บันทึกแล้ว มีผลกับพนักงานทันที' : 'Saved. It applies to staff straight away', 'ok');
-      paintSide?.(S.stack?.[S.stack.length - 1]?.name || 'admin-features');
+      try{ paintSide(S.stack?.[S.stack.length - 1]?.name || 'admin-features'); }catch(e){}
     }catch(e){ toast(t('netErr'), 'bad'); }
     b.disabled = false;
   };
