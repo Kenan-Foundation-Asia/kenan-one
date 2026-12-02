@@ -1696,6 +1696,9 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
+.atc-fold{ display:flex; align-items:center; gap:8px; width:100%; margin:10px 0 0; padding:11px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--surface); color:var(--ink-2); font-weight:700; font-size:var(--fs-body); cursor:pointer }
+.atc-fold .fold-ch{ margin-left:auto; display:flex; transition:transform .15s } .atc-fold[aria-expanded="true"] .fold-ch{ transform:rotate(90deg) }
+#attWait .atc:first-child{ margin-top:8px }
 .dfmt{ position:relative; display:block } .dfmt[hidden]{ display:none }
 .dfmt > input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0 }
 .dfmt-v{ display:block; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--surface);
@@ -2306,11 +2309,11 @@ const T = {
     dirTitle:'ทำเนียบบุคลากร', dirTitleEn:'Staff Directory',
     dirEmpty:'ยังไม่มีใครลงทะเบียน', dirEmptyBody:'เมื่อเพื่อนร่วมงานลงทะเบียนแล้ว จะขึ้นที่นี่',
     dirNoPhone:'ไม่ได้เปิดเผยเบอร์',
-    actTitle:'ประวัติของฉัน', actOpen:'ยังไม่จบ', actDone:'จบแล้ว',
+    actTitle:'กิจกรรมของฉัน', actOpen:'ยังไม่จบ', actDone:'จบแล้ว',
     actEmpty:'ยังไม่มีรายการ', actEmptyBody:'พัสดุ ของที่ยืม เรื่องที่แจ้ง จะรวมอยู่ที่นี่',
     tParcel:'พัสดุ', tBorrow:'ยืมอุปกรณ์', tCar:'จองรถ', tIssue:'แจ้งเหตุ',
     mDir:'ทำเนียบบุคลากร', mDirEn:'Directory',
-    mAct:'ประวัติของฉัน', mActEn:'My Activity',
+    mAct:'กิจกรรมของฉัน', mActEn:'My Activity',
     mIssue:'แจ้งเรื่อง / สอบถาม', mIssueEn:'Requests & Issues',
     emgSafe:'ฉันปลอดภัย', emgSafeSub:'ออกจากอาคารแล้ว หรืออยู่ที่จุดรวมพล',
     emgHelp:'ต้องการความช่วยเหลือ', emgHelpSub:'ติดอยู่, บาดเจ็บ, ออกไม่ได้',
@@ -2405,7 +2408,7 @@ const T = {
     admProjEmptyBody:'ต้องมีอย่างน้อยหนึ่งโครงการ คนถึงจะจองรถได้ เพราะช่องโครงการเป็นช่องบังคับ',
     admProjWhy:'',
 
-    rmTitle:'จองห้องประชุม', rmBook:'จองห้อง', rmFree:'ว่าง', rmToday:'วันนี้',
+    rmTitle:'จองห้องประชุม', rmBook:'จองห้อง', rmBookZoom:'จอง Zoom', rmFree:'ว่าง', rmToday:'วันนี้',
     rmNoBook:'ยังไม่มีใครจองห้องนี้', rmPick:'เลือกห้อง', rmWhen:'วันและเวลา',
     rmSubject:'เรื่องที่ประชุม', rmSubjectPh:'เช่น ประชุมทีม WING ประจำสัปดาห์',
     rmFrom:'เริ่ม', rmTo:'ถึง', rmGo:'ยืนยันการจอง', rmOk:'จองเรียบร้อย, ส่งไฟล์ปฏิทินไปที่อีเมลแล้ว',
@@ -2732,7 +2735,7 @@ const T = {
     schNoneBody:k => 'ลองใช้คำสั้นลง หรือคำอื่นที่ใกล้เคียงกับ "' + k + '"',
 
     meAccount:'บัญชี', meProfile:'ข้อมูลส่วนตัว', meLang:'ภาษา',
-    meWork:'งานของฉัน', meHistory:'ประวัติของฉัน', meBookings:'การจองของฉัน',
+    meWork:'งานของฉัน', meHistory:'กิจกรรมของฉัน', meBookings:'การจองของฉัน',
     meLoans:'ของที่ยืมอยู่',
     mePrivacy:'ข้อมูลและความเป็นส่วนตัว',
     meWhatWeKeep:'ข้อมูลที่ระบบเก็บเกี่ยวกับฉัน',
@@ -3320,7 +3323,7 @@ const T = {
     actEmpty:'Nothing yet', actEmptyBody:'Parcels, loans and reports will all appear here.',
     tParcel:'Parcel', tBorrow:'Equipment', tCar:'Vehicle', tIssue:'Issue',
     mDir:'Directory', mDirEn:'ทำเนียบบุคลากร',
-    mAct:'My Activity', mActEn:'ประวัติของฉัน',
+    mAct:'My Activity', mActEn:'กิจกรรมของฉัน',
     mIssue:'Requests & Issues', mIssueEn:'แจ้งเรื่อง / สอบถาม',
     emgSafe:'I am safe', emgSafeSub:'Out of the building or at the assembly point',
     emgHelp:'I need help', emgHelpSub:'Trapped, injured, cannot get out',
@@ -3415,7 +3418,7 @@ const T = {
     admProjEmptyBody:'At least one project is needed before anyone can book a vehicle, the project field is required.',
     admProjWhy:'',
 
-    rmTitle:'Book a room', rmBook:'Book', rmFree:'Free', rmToday:'Today',
+    rmTitle:'Book a room', rmBook:'Book', rmBookZoom:'Book Zoom', rmFree:'Free', rmToday:'Today',
     rmNoBook:'No bookings for this room', rmPick:'Choose a room', rmWhen:'Date and time',
     rmSubject:'Meeting subject', rmSubjectPh:'e.g. WING team weekly',
     rmFrom:'From', rmTo:'To', rmGo:'Confirm booking', rmOk:'Booked, calendar file sent to your email',
@@ -3737,7 +3740,7 @@ const T = {
     schNoneBody:k => 'Try a shorter word, or something close to "' + k + '"',
 
     meAccount:'Account', meProfile:'Personal details', meLang:'Language',
-    meWork:'My work', meHistory:'My history', meBookings:'My bookings',
+    meWork:'My work', meHistory:'My activity', meBookings:'My bookings',
     meLoans:'On loan to me',
     mePrivacy:'Data and privacy',
     meWhatWeKeep:'What this system holds about me',
@@ -5888,6 +5891,12 @@ function srvEn(v, d = 0){
   MOCK.publishNews = q => { const r = origPublish(q); if(r && r.ok !== false) addAnn(q); return r; };
   MOCK.getAnnouncements = q => { const b = cl(call('getAnnouncements', q)); b.items = cl(ANN).concat(b.items || []); return b; };
 
+  /* ───────── สวิตช์ฟีเจอร์ในเดโม ───────── */
+  const FT = { off:[], msg:'' };
+  MOCK.bootstrap.features = FT;
+  MOCK.getFeatures = () => ({ ok:true, off:FT.off.slice(), msg:FT.msg });
+  MOCK.setFeatures = q => { FT.off = String(q.off || '').split(',').filter(Boolean); FT.msg = String(q.msg || ''); return { ok:true }; };
+
   /* ปฏิทินอื่นที่อ้างถึงรหัสการจอง (หน้าแรก "สัปดาห์นี้") ให้ตรงกับสถานะ */
   syncToday();
 })();
@@ -5984,6 +5993,12 @@ async function apiRaw(action, payload = {}, method = 'GET'){
   const text = await res.text();
   try {
     const j = JSON.parse(text);
+    if(j && j.error === 'FEATURE_OFF'){
+      S.features = S.features || { off:[], msg:'' };
+      if(j.feature && !S.features.off.includes(j.feature)) S.features.off.push(j.feature);
+      if(j.msg) S.features.msg = j.msg;
+      setTimeout(() => { try{ go('home', {}, true); toast(S.lang === 'th' ? 'ฟีเจอร์นี้ปิดปรับปรุงชั่วคราว' : 'This feature is temporarily closed', 'bad'); }catch(e){} }, 0);
+    }
     if(j && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ __sessClear(); try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
     // เก็บเวลาไว้ 12 รายการหลังสุด เอาไว้ดูว่าช้าที่เครือข่าย ที่ Apps Script หรือที่ชีท
     S.timings.unshift({ a:action, net:Math.round(performance.now()-t0),
@@ -6229,7 +6244,7 @@ const SIDE_GROUPS = () => {
     { go:'other-systems', ic:IC.link, label:t('svOther') },
     { go:'about',         ic:IC.chat, label:t('abTitle') }
   ]}
-  ];
+  ].map(g => Object.assign({}, g, { items:g.items.filter(i => !featHide(i.go)) })).filter(g => g.items.length);
 };
 
 /* ตัวเลขแจ้งเตือนที่ค้าง = จำนวนรายการ "ต้องดำเนินการ" ที่ยังไม่จบ, โชว์ที่กระดิ่งและเมนูแจ้งเตือน จนกว่าจะเคลียร์ครบ */
@@ -6264,6 +6279,33 @@ async function refreshNotifBadge(){
 }
 /* หน้าของผู้ดูแลทั้งหมดใช้สีเฉพาะ (ม่วงบานเย็น) แยกจากสีของหน้าบริการทั่วไป */
 const ADMIN_PAGES = /^(admin|labels|issue-queue|unidentified|safety-dash|msgs|alert-board)/;
+
+/* ───────── สวิตช์เปิด/ปิดฟีเจอร์ (ใช้ตอนปิดปรับปรุง) ─────────
+   ปิดแล้วพนักงานเห็นหน้า "ปิดปรับปรุงชั่วคราว" และเมนูของฟีเจอร์นั้นหายไป, ผู้ดูแลยังใช้ได้ตามปกติ
+   ฉุกเฉิน พัสดุที่ต้องรับ และการคืนอุปกรณ์ไม่มีสวิตช์ เพื่อไม่ให้ใครติดค้าง */
+const FEATURES = [
+  { k:'rooms',     th:'จองห้องประชุม',        en:'Meeting rooms',        sub_th:'ปฏิทินและการจองห้อง',                 sub_en:'Room calendar and booking' },
+  { k:'zoom',      th:'จอง Zoom',            en:'Zoom booking',         sub_th:'จองบัญชี Zoom',                       sub_en:'Book a Zoom account' },
+  { k:'cars',      th:'จองรถ',               en:'Car booking',          sub_th:'จองรถและส่งงานให้คนขับ',               sub_en:'Book a car and send the job to the driver' },
+  { k:'equipment', th:'ยืม/จองอุปกรณ์',       en:'Equipment loans',      sub_th:'ยืม จอง ดูสถานะอุปกรณ์',               sub_en:'Borrow, reserve, see equipment status' },
+  { k:'parcels',   th:'พัสดุ',               en:'Parcels',              sub_th:'พัสดุของฉัน และการบันทึกพัสดุเข้า',     sub_en:'My parcels and parcel logging' },
+  { k:'issues',    th:'แจ้งเรื่อง / สอบถาม',   en:'Report or ask',        sub_th:'แจ้งเรื่องใหม่ (การจัดการเรื่องเดิมยังทำได้)', sub_en:'New reports (existing ones can still be handled)' },
+  { k:'news',      th:'ข่าวสาร',             en:'News',                 sub_th:'หน้าข่าวและแถบข่าวหน้าแรก',            sub_en:'News page and the home news strip' },
+  { k:'directory', th:'ทำเนียบบุคลากร',       en:'Staff directory',      sub_th:'ค้นหาเพื่อนร่วมงาน',                   sub_en:'Find colleagues' },
+  { k:'links',     th:'ระบบอื่นๆ ของคีนัน',    en:'Other Kenan systems',  sub_th:'ลิงก์ไประบบอื่น',                      sub_en:'Links to other systems' }
+];
+const ROUTE_FEATURE = { rooms:'rooms', 'room-new':'rooms', 'room-qr':'rooms', zoom:'zoom', 'zoom-new':'zoom', cars:'cars', 'car-new':'cars',
+  equipment:'equipment', item:'equipment', 'my-parcels':'parcels', 'parcel-in':'parcels', unidentified:'parcels',
+  issues:'issues', 'issue-new':'issues', news:'news', directory:'directory', 'other-systems':'links' };
+const featOff = k => !!k && (S.features?.off || []).includes(k);
+/** เมนูของฟีเจอร์ที่ปิดอยู่ซ่อนสำหรับพนักงาน (ผู้ดูแลยังเห็นเพื่อใช้ทดสอบ) */
+const featHide = go => !S.isAdmin && featOff(ROUTE_FEATURE[go]);
+function maintenanceHtml(){
+  const th = S.lang === 'th';
+  return `<div class="view" style="padding-top:36px">${emptyState(IC.info, th ? 'ปิดปรับปรุงชั่วคราว' : 'Temporarily closed for maintenance',
+    (S.features?.msg || '') || (th ? 'ฟีเจอร์นี้ปิดให้บริการชั่วคราว ขออภัยในความไม่สะดวก ลองใหม่อีกครั้งภายหลัง' : 'This feature is switched off for a short while. Sorry for the inconvenience, please try again later.'))}
+    <button class="btn primary" id="mtHome" style="margin-top:14px">${esc(th ? 'กลับหน้าแรก' : 'Back to home')}</button></div>`;
+}
 function paintSide(active){
   if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
@@ -6437,7 +6479,7 @@ Object.assign(__HELP, {
   'issue-new':{ th:{ t:"แจ้งเรื่องใหม่", s:["เลือกแผนก","เล่ารายละเอียด ระบุสถานที่ และแนบรูปได้","ทำเครื่องหมายเร่งด่วนถ้าด่วนจริง"] }, en:{ t:"New report", s:["Choose the team.","Describe it, add the location and a photo.","Mark it urgent only if it really is."] } },
   'issue-queue':{ th:{ t:"เรื่องที่ต้องจัดการ", s:["แตะเรื่องเพื่อรับเรื่อง อัปเดตสถานะ หรือส่งต่อ","ผู้แจ้งได้รับแจ้งทาง LINE เมื่อมีการอัปเดต"] }, en:{ t:"Issues to handle", s:["Tap an issue to accept it, update its status or forward it.","The reporter gets a LINE message when you update."] } },
   notifications:{ th:{ t:"แจ้งเตือน", s:["รวมการแจ้งเตือนจากระบบ","แตะรายการเพื่อไปทำต่อ"] }, en:{ t:"Alerts", s:["All notifications from the app.","Tap one to continue the task."] } },
-  activity:{ th:{ t:"ประวัติของฉัน", s:["รวมการจอง การยืม พัสดุ และเรื่องที่คุณแจ้ง","แตะรายการเพื่อดูรายละเอียดหรือจัดการ"] }, en:{ t:"My history", s:["Your bookings, loans, parcels and reports.","Tap one to see details or manage it."] } },
+  activity:{ th:{ t:"กิจกรรมของฉัน", s:["รวมการจอง การยืม พัสดุ และเรื่องที่คุณแจ้ง","แตะรายการเพื่อดูรายละเอียดหรือจัดการ"] }, en:{ t:"My activity", s:["Your bookings, loans, parcels and reports.","Tap one to see details or manage it."] } },
   directory:{ th:{ t:"ทำเนียบบุคลากร", s:["พิมพ์ชื่อ ชื่อเล่น หรือแผนกเพื่อค้นหา","แตะชื่อเพื่อดูเบอร์และอีเมลที่เจ้าตัวเปิดให้เห็น"] }, en:{ t:"Staff directory", s:["Type a name, nickname or department to search.","Tap a name to see the phone and email they share."] } },
   news:{ th:{ t:"ข่าวสาร", s:["แตะประกาศเพื่ออ่านเต็มและเปิดไฟล์แนบ"] }, en:{ t:"News", s:["Tap an announcement to read it in full and open attachments."] } },
   calltree:{ th:{ t:"ฉุกเฉิน", s:["มีเหตุ: กด \"ปลอดภัย\" หรือ \"ขอความช่วยเหลือ\"","ขอความช่วยเหลือแนบตำแหน่ง รูป หรือเสียงได้","แตะเบอร์ฉุกเฉินเพื่อโทร"] }, en:{ t:"Emergency", s:["In an incident: tap \"I am safe\" or \"I need help\".","A help request can include location, photo or voice.","Tap an emergency number to call."] } },
@@ -6455,6 +6497,10 @@ Object.assign(__HELP, {
 const __HELP_DEF = {
   th:{ t:'ช่วยเหลือ', s:['ลูกศรด้านบนย้อนกลับ ไอคอนแว่นขยายใช้ค้นหา','แจ้งปัญหาหรือเสนอไอเดียได้ที่ "เกี่ยวกับ Kenan ONE"'] },
   en:{ t:'Help', s:['The arrow at the top goes back. The magnifier searches.','Report a problem or suggest an idea in "About Kenan ONE".'] } };
+Object.assign(__HELP, {
+  'admin-features':{ th:{ t:'เปิด/ปิดฟีเจอร์', s:['ปิดสวิตช์ของฟีเจอร์ที่ต้องปิดปรับปรุง แล้วกด "บันทึก"','พนักงานจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" และเมนูนั้นหายไป ผู้ดูแลยังใช้ได้','ใส่ข้อความถึงพนักงานได้ เช่น ปิดถึงกี่โมง'] },
+                     en:{ t:'Feature switches', s:['Switch off the feature you are working on, then tap "Save".','Staff see "Temporarily closed" and the menu entry disappears. Admins can still use it.','You can add a message for staff, for example until when.'] } }
+});
 const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
 function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
@@ -6501,6 +6547,11 @@ async function render(name, params){
   }
   chrome(name); try{ __helpFor(name); }catch(e){}
   document.body.dataset.acc = ({ rooms:'room', 'room-new':'room', zoom:'zoom', 'zoom-new':'zoom', cars:'car', 'car-new':'car', equipment:'equip' })[name] || (ADMIN_PAGES.test(String(name)) ? 'admin' : '');
+  { const fk = ROUTE_FEATURE[name];
+    if(fk && featOff(fk)){
+      if(!S.isAdmin){ $x('#main').innerHTML = maintenanceHtml(); const h = document.getElementById('mtHome'); if(h) h.onclick = () => go('home'); return; }
+      toast(S.lang === 'th' ? 'ฟีเจอร์นี้ปิดสำหรับพนักงานอยู่ (คุณเป็นผู้ดูแลจึงยังใช้ได้)' : 'This feature is off for staff (you can still use it as an admin)');
+    } }
   const fn = ROUTES[name] || ROUTES.home;
   $x('#main').innerHTML = `<div class="view"><p class="ld-note" role="status">${esc(t('loading'))}</p>${skeleton(2)}</div>`;
   /* โหลดนานเกิน 8 วินาที = ไม่ปล่อยให้นั่งมอง skeleton เฉยๆ ให้ปุ่มลองใหม่โผล่ขึ้นมา */
@@ -6665,7 +6716,7 @@ function quickActions(){
   ];
   if(isDriverNow()) q.unshift({ ic:IC.car, label:t('drvTitle'), go:'driver', tone:'car' });
   if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in', tone:'zoom' });
-  return q.slice(0, 4);
+  return q.filter(x => !featHide(x.go)).slice(0, 4);
 }
 
 /* หัวข้อของวัน, คนอ่าน "วันนี้/พรุ่งนี้" เร็วกว่าอ่านวันที่ */
@@ -6872,25 +6923,33 @@ ROUTES.home = async () => {
         <h3>${esc(t('hAttention'))}</h3>
         ${att.length ? `<span class="hz-n">${att.length}</span>` : ''}
       </div>
-      ${att.length ? `<div class="attn">${att.slice().sort((x, y) => (y.urg || 0) - (x.urg || 0)).map(a => {
-        const key = (a.rec || '') + '|' + a.go + '|' + (a.title || '');
-        const fresh = ATT_SEEN && !ATT_SEEN.has(key);
-        /* สามขั้นตามคะแนนความเร่งด่วนที่ระบบส่งมา (urg) ไม่ใช่ตามสีที่ระบบแปะมา
-           ขั้น 1 สีแดง, ขั้น 2 สีเหลืองอำพัน, ขั้น 3 กระดาษขาว, ไม่ให้ห้าใบเป็นสีเดียวกันหมด */
-        const tier = (a.tone === 'bad' || (a.urg || 0) >= 100) ? 1 : (a.urg || 0) >= 90 ? 2 : 3;
-        const tierHead = tier !== TIER_PREV
-          ? `<div class="atc-tier t${tier}">${esc(S.lang === 'th'
-              ? ['', 'ด่วนที่สุด', 'ควรทำก่อน', 'รอได้'][tier]
-              : ['', 'Most urgent', 'Do next', 'Can wait'][tier])}</div>` : '';
-        TIER_PREV = tier;
-        return tierHead + `
-        <article class="atc ${esc(a.tone || 'info')} tier-${tier}${fresh ? ' fresh' : ''}" data-att="${esc(a.go)}" data-rec="${esc(a.rec || '')}" data-key="${esc(key)}" tabindex="0" role="button">
+      ${att.length ? `<div class="attn">${(() => {
+        const th = S.lang === 'th';
+        const sorted = att.slice().sort((x, y) => (y.urg || 0) - (x.urg || 0));
+        /* สามขั้นตามคะแนนความเร่งด่วน (urg): 1 แดง, 2 เหลืองอำพัน, 3 รอได้
+           ขั้น "รอได้" พับเก็บไว้ใต้แถบที่มีตัวเลข แตะแล้วค่อยกางออก ไม่ให้ดันสัปดาห์นี้ลงไปไกล */
+        const tierOf = a => (a.tone === 'bad' || (a.urg || 0) >= 100) ? 1 : (a.urg || 0) >= 90 ? 2 : 3;
+        const card = a => {
+          const key = (a.rec || '') + '|' + a.go + '|' + (a.title || '');
+          const fresh = ATT_SEEN && !ATT_SEEN.has(key);
+          return `
+        <article class="atc ${esc(a.tone || 'info')} tier-${tierOf(a)}${fresh ? ' fresh' : ''}" data-att="${esc(a.go)}" data-rec="${esc(a.rec || '')}" data-key="${esc(key)}" tabindex="0" role="button">
           <div class="atc-b">
-            <h4>${esc(a.title)}${fresh ? `<span class="atc-new">${esc(S.lang === 'th' ? 'ใหม่' : 'New')}</span>` : ''}</h4>
+            <h4>${esc(a.title)}${fresh ? `<span class="atc-new">${esc(th ? 'ใหม่' : 'New')}</span>` : ''}</h4>
             ${a.sub ? `<p>${esc(a.sub)}</p>` : ''}
           </div>
           <span class="atc-cta">${esc(a.cta || t('open'))} ${IC.chev}</span>
-        </article>`; }).join('')}
+        </article>`; };
+        const top = sorted.filter(a => tierOf(a) < 3), wait = sorted.filter(a => tierOf(a) === 3);
+        let prev = 0;
+        const head = a => { const tr = tierOf(a); if(tr === prev) return ''; prev = tr;
+          return `<div class="atc-tier t${tr}">${esc(th ? ['', 'ด่วนที่สุด', 'ควรทำก่อน'][tr] : ['', 'Most urgent', 'Do next'][tr])}</div>`; };
+        const topHtml = top.map(a => head(a) + card(a)).join('');
+        const waitHtml = wait.length ? `<button type="button" class="atc-fold" id="attFold" aria-expanded="${top.length ? 'false' : 'true'}" aria-controls="attWait">
+            <span>${esc(th ? 'รอได้' : 'Can wait')}</span><b class="hz-n">${wait.length}</b><i class="fold-ch">${IC.chev}</i></button>
+          <div id="attWait"${top.length ? ' hidden' : ''}>${wait.map(card).join('')}</div>` : '';
+        return topHtml + waitHtml;
+      })()}
         ${(d.attentionTotal || 0) > att.length
           ? `<div class="hz-more">${esc(t('hMore')((d.attentionTotal || 0) - att.length))}</div>` : ''}
       </div>` : `<div class="allclear">
@@ -6940,6 +6999,8 @@ ROUTES.home = async () => {
   wireDevBox();
 
   /* การ์ด "ต้องทำตอนนี้" กดที่ไหนก็ได้ทั้งใบ, ไม่ใช่ต้องเล็งปุ่มเล็กๆ */
+  { const fb = document.getElementById('attFold'), wb = document.getElementById('attWait');
+    if(fb && wb) fb.onclick = () => { const open = wb.hidden; wb.hidden = !open; fb.setAttribute('aria-expanded', String(open)); }; }
   document.querySelectorAll('[data-att]').forEach(b => {
     const open = () => {
       try{ const s = new Set(JSON.parse(localStorage.getItem('kn_seen_att') || '[]'));
@@ -7063,8 +7124,10 @@ function SERVICE_GROUPS(){
         kw:'history ประวัติ รายการของฉัน การจองของฉัน' }
     ]}
   ];
+  G.forEach(g => { g.items = g.items.filter(i => !featHide(i.go)); });
   if(isDriverNow()) G.unshift({ g:t('drvTitle'), items:[
     { ic:IC.car, label:t('drvTitle'), sub:t('svDriveS'), go:'driver', kw:'driver ขับรถ งานขับ' }]});
+  for(let gi = G.length - 1; gi >= 0; gi--) if(!G[gi].items.length) G.splice(gi, 1);
   if(off) G.push({ g:t('sgAdmin'), admin:true, items:[
     { ic:IC.user,   label:t('adminTitle'), sub:t('svAdminS'), go:'admin', kw:'admin ผู้ดูแล' },
     { ic:IC.chart,  label:t('prcTitle'),   sub:t('svPrcS'),   go:'admin-parcels', kw:'พัสดุทั้งหมด' },
@@ -10197,6 +10260,7 @@ ROUTES.admin = async () => {
       </div>` : ''}
 
     <div class="admgrp">${esc(thA ? 'สถานะระบบ' : 'System status')}</div>
+    ${S.isAdmin ? `<button class="btn ghost" id="toFeat" style="margin-bottom:10px">⚙ ${esc(thA ? 'เปิด/ปิดฟีเจอร์ (ปิดปรับปรุง)' : 'Feature switches (maintenance)')}</button>` : ''}
     <div id="quota"></div>
     ${S.isAdmin ? `<div id="bk" style="margin-top:10px">${skeleton(1)}</div>` : ''}
 
@@ -10221,6 +10285,7 @@ ROUTES.admin = async () => {
   if($('#toMsgs'))  $('#toMsgs').onclick  = () => go('admin-msgs');
   if($('#toFb'))    $('#toFb').onclick    = () => go('admin-feedback');
   if($('#toDl'))    $('#toDl').onclick    = () => go('admin-devline');
+  if($('#toFeat'))  $('#toFeat').onclick  = () => go('admin-features');
 
   /* สถานะการสำรองข้อมูล, ระบบสำรองที่พังเงียบๆ แย่กว่าไม่มีระบบสำรองเลย
      เพราะทุกคนเชื่อว่ามีอยู่จนถึงวันที่ต้องใช้จริง จึงต้องเห็นได้ทุกครั้งที่เข้าหน้านี้ */
@@ -10271,6 +10336,40 @@ ROUTES.admin = async () => {
     const b = $('#rc'); b.disabled = true; b.textContent = t('loading');
     try{ await apiRetry('recountPush', {}, 'POST'); go('admin', {}, true); }
     catch(e){ toast(t('netErr'),'bad'); b.disabled = false; b.textContent = t('admQuotaCount'); }
+  };
+};
+
+ROUTES['admin-features'] = async () => {
+  setTitle(S.lang === 'th' ? 'เปิด/ปิดฟีเจอร์' : 'Feature switches');
+  const th = S.lang === 'th';
+  if(!S.isAdmin){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
+  $x('#main').innerHTML = `<div class="view"><div id="fl">${skeleton(4)}</div></div>`;
+  let r = null;
+  try{ r = await apiRetry('getFeatures', {}, 'GET'); }catch(e){}
+  if(!r?.ok){ $x('#fl').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+  const off = new Set(r.off || []);
+  $x('#fl').innerHTML = `<div class="note info">${IC.info}<div>${esc(th
+      ? 'ปิดสวิตช์ = พนักงานเห็นหน้า "ปิดปรับปรุงชั่วคราว" และเมนูของฟีเจอร์นั้นหายไป ผู้ดูแลยังใช้ได้เสมอ ฉุกเฉิน พัสดุที่ต้องรับ และการคืนอุปกรณ์ไม่มีสวิตช์ เพื่อไม่ให้ใครติดค้าง'
+      : 'Switch off = staff see a "Temporarily closed" page and the menu entries disappear. Admins can always use everything. Emergency, parcel collection and equipment returns have no switch so nobody gets stuck.')}</div></div>
+    <div class="rows" style="margin-top:12px">${FEATURES.map(f => `
+      <label class="row" style="cursor:pointer">
+        <div class="body"><div class="t">${esc(th ? f.th : f.en)}</div><div class="s" style="white-space:normal">${esc(th ? f.sub_th : f.sub_en)}</div></div>
+        <span class="switch" style="margin:0"><input type="checkbox" data-f="${f.k}" ${off.has(f.k) ? '' : 'checked'}></span>
+      </label>`).join('')}</div>
+    <div class="field" style="margin-top:14px"><label>${esc(th ? 'ข้อความที่พนักงานเห็นเมื่อปิด (ไม่บังคับ)' : 'Message staff see when a feature is off (optional)')}</label>
+      <textarea id="fm" rows="3" maxlength="200" style="width:100%;resize:vertical" placeholder="${esc(th ? 'เช่น ปิดปรับปรุงระบบจองรถถึง 14:00 น.' : 'e.g. Car booking is closed for maintenance until 14:00')}">${esc(r.msg || '')}</textarea></div>
+    <button class="btn primary" id="fs">${esc(th ? 'บันทึก' : 'Save')}</button>`;
+  $('#fs').onclick = async () => {
+    const b = $('#fs'); b.disabled = true;
+    const offKeys = [...document.querySelectorAll('#fl [data-f]')].filter(x => !x.checked).map(x => x.dataset.f);
+    try{
+      const x = await apiRetry('setFeatures', { off:offKeys.join(','), msg:$('#fm').value.trim() }, 'POST');
+      if(x?.ok === false) throw 0;
+      S.features = { off:offKeys, msg:$('#fm').value.trim() };
+      toast(th ? 'บันทึกแล้ว มีผลกับพนักงานทันที' : 'Saved. It applies to staff straight away', 'ok');
+      paintSide?.(S.stack?.[S.stack.length - 1]?.name || 'admin-features');
+    }catch(e){ toast(t('netErr'), 'bad'); }
+    b.disabled = false;
   };
 };
 
@@ -11309,7 +11408,7 @@ ROUTES.rooms = async (params = {}) => {
         <div id="rooms"></div>
       </div>
     </div>
-    <div class="sticky-cta"><button class="btn primary" id="bk">＋ ${esc(t('rmBook'))}</button></div>
+    <div class="sticky-cta"><button class="btn primary" id="bk">＋ ${esc(kind === 'zoom' ? t('rmBookZoom') : t('rmBook'))}</button></div>
   </div>`;
   $('#bk').onclick = () => go('room-new', { date:sel, kind });
   document.querySelectorAll('#sg button').forEach(b =>
@@ -15581,7 +15680,7 @@ async function boot(){
     S.profile = { displayName:'พิพัฒน์ ส.', pictureUrl:'' };
     const a0 = MOCK.bootstrap || MOCK.getAuthState;
     const a = (S.lang === 'en') ? demoEn(a0) : a0;
-    S.me = a.user; S.isAdmin = a.isAdmin; S.isOfficer = a.isOfficer; S.isSuper = !!a.isSuper;
+    S.me = a.user; S.isAdmin = a.isAdmin; S.isOfficer = a.isOfficer; S.isSuper = !!a.isSuper; S.features = a.features || { off:[], msg:'' };
     S.isExec = hasExecRole(a.user) || /[?&]exec\b/.test(location.search);   // เดโม: ?demo&exec = มุมผู้บริหาร
     S.regStatus = a.registrationStatus; S.notifCount = a.notificationCount;
     S.today = a.today || null; S.bootNews = a.announcements || null;
