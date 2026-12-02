@@ -2838,13 +2838,18 @@ const T = {
     lkWhy2:'ทางเข้าระบบอื่นที่คีนันใช้อยู่ กดแล้วจะออกไปนอก ' + APP_NAME + ' บางระบบอาจต้องเข้าสู่ระบบแยกอีกครั้ง',
     devCheer:'ส่งกำลังใจให้ผู้พัฒนา', devThanks:'ขอบคุณครับ เห็นแล้ว 🙌',
     devLines:[
-      'ระบบนี้ทำโดยคนไม่กี่คน ถ้าเจออะไรแปลกๆ บอกได้เลยนะครับ',
-      'ตรงไหนใช้ยาก บอกมาได้ ไม่ต้องเกรงใจ แก้ให้ทุกอาทิตย์',
-      'ถ้ามีของที่อยากให้ระบบทำได้ ลองบอกดู บางอย่างใช้เวลาแค่ครึ่งวัน',
-      'ยังไม่สมบูรณ์หรอก แต่ทุกครั้งที่มีคนบอก มันดีขึ้นจริง',
-      'อยากได้ปุ่มอะไรเพิ่ม เขียนมาได้เลย อ่านทุกข้อความ',
-      'ถ้าใช้แล้วประหยัดเวลาไปได้บ้าง กดรูปข้างล่างให้หน่อยก็ดีใจแล้ว',
-      'เจอบั๊กไม่ต้องเกรงใจ ถือว่าช่วยกันจับก่อนคนอื่นเจอ'
+      'อยากให้ Kenan ONE ช่วยเรื่องอะไรอีก บอกกันได้นะครับ',
+      'หวังว่าระบบนี้จะช่วยให้วันทำงานของทุกคนง่ายขึ้นอีกนิดนะครับ',
+      'มีไอเดียดี ๆ หรืออยากให้ปรับตรงไหน เสนอมาได้เลยครับ',
+      'ขอบคุณทุกคนที่เข้ามาใช้งานและช่วยกันพัฒนาระบบนี้นะครับ',
+      'ถ้ามีงานอะไรที่ต้องทำซ้ำ ๆ หรือเสียเวลาบ่อย ๆ ลองมาเล่าให้ฟังนะครับ',
+      'ถ้าวันนี้ Kenan ONE ช่วยแบ่งเบางานได้บ้าง คนทำก็ดีใจแล้วครับ',
+      'เจอปัญหาในการใช้งาน แจ้งมาได้เลยนะครับ ขอบคุณที่ช่วยกันดู',
+      'อยากให้ที่นี่เป็นพื้นที่ที่ช่วยให้พวกเราทำงานได้สะดวกขึ้นจริง ๆ',
+      'หลาย ๆ ไอเดียในระบบนี้ อาจเริ่มจากข้อเสนอเล็ก ๆ ของคุณก็ได้',
+      'ขอบคุณที่แวะมาใช้ Kenan ONE ขอให้วันนี้เป็นวันทำงานที่ดีนะครับ',
+      'มีอะไรอยากฝากถึงคนทำระบบ ฝากไว้ได้เลยนะครับ',
+      'อะไรที่ทำให้งานของทุกคนง่ายขึ้นได้ ก็อยากลองทำดูครับ'
     ],
     carNeedRoute:'ต้องมีอย่างน้อย 2 จุดที่ใส่ชื่อแล้ว',
     carRouteSome:'บางช่วงคำนวณไม่ได้ ลองแก้ชื่อสถานที่ให้ชัดขึ้น',
@@ -3843,13 +3848,18 @@ const T = {
     lkWhy2:'Ways into the other systems Kenan uses. These lead outside ' + APP_NAME + ' and some may ask you to sign in again.',
     devCheer:'Send the developer some cheer', devThanks:'Thank you, noted 🙌',
     devLines:[
-      'A very small team builds this. If something looks odd, just say so.',
-      'Anything awkward to use? Tell us. Fixes go out most weeks.',
-      'If there is something you wish this could do, say it, some things take half a day.',
-      'Not finished yet, but it genuinely gets better every time someone speaks up.',
-      'Want another button somewhere? Write in. Every message gets read.',
-      'If this saved you any time today, one tap below would make someone happy.',
-      'Found a bug? No need to be polite about it, you caught it before everyone else did.'
+      'What else would you like Kenan ONE to help with? Let us know.',
+      'We hope this makes your workday a little easier.',
+      'Have an idea or suggestion? We\'d love to hear it.',
+      'Thank you for using Kenan ONE and helping us improve it.',
+      'If there\'s a repetitive or time-consuming task, tell us about it.',
+      'If Kenan ONE made your work a little easier today, that makes our day too.',
+      'Found something that isn\'t working? Let us know. Thanks for looking out for us.',
+      'We want this to be a place that genuinely makes work easier for all of us.',
+      'Your suggestion could be the start of our next feature.',
+      'Thanks for stopping by. Have a great workday!',
+      'Anything you\'d like to share with the people behind Kenan ONE? We\'d love to hear it.',
+      'If it makes work easier for everyone, it\'s worth exploring.'
     ],
     carNeedRoute:'At least 2 points need a place',
     carRouteSome:'Some legs could not be calculated, try clearer place names',
@@ -5808,6 +5818,12 @@ function srvEn(v, d = 0){
     t.issues = ISU.filter(i => i.mine && isOpen(i)).length;
     t.unidentified = PCL.filter(p => !p.recipient_id && p.status !== 'claimed').length;
   }
+  MOCK.bootstrap.today.attention = (MOCK.bootstrap.today.attention || []).filter(a => a.kind !== 'needDriver');
+  MOCK.bootstrap.today.approvals.forEach(a => { Object.assign(a, { alt_action:'grab', note:'ต้องไปรับเอกสารก่อน 16:00 รถทั้งสองคันไม่ว่าง' }); });
+  MOCK.decideAltTransport = q => { const t = MOCK.bootstrap.today;
+    t.approvals = (t.approvals || []).filter(x => x.record_id !== q.record_id);
+    t._att0 = (t._att0 || t.attention).filter(a => !(a.kind === 'approval' && a.rec === q.record_id));
+    syncToday(); return { ok:true }; };
   (MOCK.bootstrap.today.attention || []).forEach(a => { if(a.kind === 'loan'){ a.id = 'BRW-0'; a.rec = 'BRW-0'; } if(a.kind === 'parcel'){ a.rec = 'PCL-260830-001'; a.id = 'PCL-260830-001'; } });
 
   /* ───────── รูป ───────── */
@@ -12794,8 +12810,55 @@ const isDriverNow = () => !S.viewStaff && /(^|,)\s*driver\s*(,|$)/.test(String(S
 const carStName   = k => (t('carSt') || {})[k] || k;
 const stopsOf     = tr => { try{ return Array.isArray(tr.stops) ? tr.stops : []; }catch(e){ return []; } };
 
+/** PM/ผู้ดูแลพิจารณาคำขอใช้รถรับจ้าง (ขึ้นเมื่อรถสำนักงานเต็ม) */
+function carApprovalSheet(rec){
+  const th = S.lang === 'th';
+  const a = (S.today?.approvals || []).find(x => x.record_id === rec);
+  if(!a){ toast(th ? 'คำขอนี้ถูกดำเนินการไปแล้ว' : 'This request has already been handled'); return; }
+  const modes = { grab:'Grab / แท็กซี่', lineman:'LINE MAN', taxi:th ? 'รถรับจ้างอื่น' : 'Other hired car', rental:th ? 'รถเช่า' : 'Rental car', public:th ? 'ขนส่งสาธารณะ' : 'Public transport' };
+  const row = (k, v) => v ? `<div class="row"><div class="body"><div class="s">${esc(k)}</div><div class="t" style="white-space:normal">${esc(v)}</div></div></div>` : '';
+  sheet(`<h3>${esc(th ? 'พิจารณาคำขอใช้รถรับจ้าง' : 'Review hired-transport request')}</h3>
+    <p class="sub">${esc(th ? 'รถสำนักงานไม่ว่างในช่วงที่ขอ ผู้ขอจึงขอใช้การเดินทางภายนอกแทน ต้องได้รับอนุมัติจากผู้จัดการโครงการก่อน' : 'No office car was free in that period, so the requester asks to travel another way. It needs the project manager’s approval first.')}</p>
+    <div class="rows" style="margin-bottom:12px">
+      ${row(th ? 'ผู้ขอ' : 'Requested by', a.who)}
+      ${row(th ? 'เรื่อง / วัตถุประสงค์' : 'Purpose', a.title)}
+      ${row(th ? 'โครงการ' : 'Project', a.project_code)}
+      ${row(th ? 'ช่วงเวลา' : 'When', a.wanted)}
+      ${row(th ? 'วิธีเดินทาง' : 'Travel by', modes[a.alt_action] || a.alt_action)}
+      ${row(th ? 'ค่าใช้จ่ายโดยประมาณ' : 'Estimated cost', a.est_cost ? a.est_cost + (th ? ' บาท' : ' THB') : '')}
+      ${row(th ? 'หมายเหตุจากผู้ขอ' : 'Note from requester', a.note)}
+    </div>
+    <div class="field"><label>${esc(th ? 'หมายเหตุถึงผู้ขอ (ไม่บังคับ)' : 'Note to the requester (optional)')}</label>
+      <input id="dcN" maxlength="120" placeholder="${esc(th ? 'เช่น อนุมัติไม่เกิน 500 บาท / ขอให้ลองจองเวลาอื่น' : 'e.g. approved up to 500 THB / please try another time')}"></div>
+    <button class="btn primary" id="dcOk">${esc(th ? 'อนุมัติ' : 'Approve')}</button>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:-4px 0 10px">${esc(th ? 'ผู้ขอได้รับข้อความใน LINE ว่าอนุมัติแล้ว เดินทางด้วยรถรับจ้างได้เลย รายการบันทึกเป็น "ใช้รถรับจ้าง" ในกิจกรรมของผู้ขอ' : 'The requester gets a LINE message that it is approved and can go. The trip is recorded as hired transport in their activity.')}</div>
+    <button class="btn soft" id="dcNo" style="color:var(--bad)">${esc(th ? 'ไม่อนุมัติ' : 'Decline')}</button>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:-4px 0 10px">${esc(th ? 'ผู้ขอได้รับข้อความใน LINE ว่าไม่อนุมัติ พร้อมหมายเหตุของคุณ รายการถูกยกเลิก ผู้ขอลองจองรถเวลาอื่นหรือคุยกับคุณต่อได้' : 'The requester gets a LINE message that it was declined, with your note. The request is cancelled; they can try another time or talk to you.')}</div>
+    <button class="btn ghost" id="dcX">${esc(t('cancel'))}</button>`);
+  $('#dcX').onclick = closeSheet;
+  const decide = ok => async () => {
+    const b = $(ok ? '#dcOk' : '#dcNo'); b.disabled = true;
+    try{
+      const r = await apiRetry('decideAltTransport', { record_id:rec, decide:ok ? 'ok' : 'no', note:$('#dcN').value.trim() }, 'POST');
+      if(r?.error === 'FORBIDDEN'){ toast(th ? 'คุณไม่ใช่ผู้อนุมัติของโครงการนี้' : 'You are not the approver for this project', 'bad'); b.disabled = false; return; }
+      if(r?.ok === false) throw 0;
+      if(S.today){
+        S.today.approvals = (S.today.approvals || []).filter(x => x.record_id !== rec);
+        const before = (S.today.attention || []).length;
+        S.today.attention = (S.today.attention || []).filter(x => !(x.kind === 'approval' && x.rec === rec));
+        if(S.today.attentionTotal) S.today.attentionTotal -= before - S.today.attention.length;
+      }
+      closeSheet();
+      toast(ok ? (th ? 'อนุมัติแล้ว แจ้งผู้ขอทาง LINE แล้ว' : 'Approved. The requester has been told on LINE') : (th ? 'ไม่อนุมัติ แจ้งผู้ขอทาง LINE แล้ว' : 'Declined. The requester has been told on LINE'), 'ok');
+      S.stack = []; go('home', {}, true);
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+  $('#dcOk').onclick = decide(true); $('#dcNo').onclick = decide(false);
+}
+
 ROUTES.cars = async (params = {}) => {
   setTitle(t('carTitle'));
+  if(params.rec && (S.today?.approvals || []).some(a => a.record_id === params.rec)) setTimeout(() => carApprovalSheet(params.rec), 700);
   const today = new Date();
   const sel   = params.date || dayKey(today);
   const mode  = params.mode || 'day';
@@ -13476,6 +13539,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
       <div class="field"><label>${esc(t('carAltMode'))}</label>
         <select id="am">
           <option value="grab">${S.lang === 'th' ? 'Grab / แท็กซี่' : 'Grab / taxi'}</option>
+          <option value="lineman">LINE MAN</option>
           <option value="taxi">${S.lang === 'th' ? 'รถรับจ้างอื่น' : 'Other hired car'}</option>
           <option value="rental">${S.lang === 'th' ? 'รถเช่า' : 'Rental car'}</option>
           <option value="public">${S.lang === 'th' ? 'ขนส่งสาธารณะ' : 'Public transport'}</option>
