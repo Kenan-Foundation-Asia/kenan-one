@@ -1201,6 +1201,11 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dkey > span{ display:block; margin:2px 0 8px; font-size:13.5px; color:var(--ink-2) }
 .dkey.ok{ border-color:var(--ok); background:var(--ok-bg) }
 .dkey .dchk{ margin-top:0 }
+.sugl{ margin-top:6px; border:1.5px solid var(--line); border-radius:var(--r-lg); overflow:hidden; background:var(--card) }
+.sug{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:52px; padding:9px 14px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font-size:15px; color:var(--ink) }
+.sug:last-child{ border-bottom:0 }
+.sug span{ font-size:13px; color:var(--ink-3); word-break:break-all }
+.sug:active{ background:var(--soft, rgba(0,0,0,.05)) }
 .dout{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--ok); background:var(--ok-bg) }
 .dout b{ display:block; font-size:17px }
 .dout span{ display:block; margin-top:2px; font-size:13.5px; color:var(--ink-2) }
@@ -2962,6 +2967,7 @@ const T = {
     nfCtas:{ 'parcel.arrived':'ไปรับพัสดุ', 'parcel.identified':'ไปรับพัสดุ',
       'parcel.reminder':'ไปรับพัสดุ', 'issue.new':'รับเรื่อง', 'loan.reminder':'คืนของ',
       'car.assigned':'เปิดงานขับรถ', 'car.nocar.req':'พิจารณาคำขอ', 'alert.help':'ดูกระดานเหตุ',
+      'reg.pending':'ตรวจและอนุมัติ', 'driver.codeRequest':'รับเรื่องขอรหัส', 'driver.codeRemind':'รับเรื่องขอรหัส', 'driver.pairAbuse':'ตรวจสอบ',
       'news.draft':'ตรวจและอนุมัติ' },
 
     dirEmgShow:'ดูผู้ติดต่อกรณีฉุกเฉิน',
@@ -3978,6 +3984,7 @@ const T = {
     nfCtas:{ 'parcel.arrived':'Collect it', 'parcel.identified':'Collect it',
       'parcel.reminder':'Collect it', 'issue.new':'Take it on', 'loan.reminder':'Return it',
       'car.assigned':'Open the job', 'car.nocar.req':'Review request', 'alert.help':'Open board',
+      'reg.pending':'Review & approve', 'driver.codeRequest':'Take the request', 'driver.codeRemind':'Take the request', 'driver.pairAbuse':'Check it',
       'news.draft':'Review & approve' },
 
     dirEmgShow:'Show emergency contact',
@@ -5598,6 +5605,10 @@ function __friendBar(){
   MOCK.getContactCheck = () => ({ ok:true, due:cc.due, missing:false, verified_at:'2025-09-01T00:00:00+07:00', ageDays:448, phone:'0812345678',
     emg:{ name:'มาลี ใจดี', phone:'0817776666', relation:'คู่สมรส' } });
   MOCK.confirmContacts = () => { cc.due = false; return { ok:true }; };
+  MOCK.suggestStaff = q => { const k = String(q.q || '').toLowerCase(); return { ok:true, items:[
+    { email:'somying.example@kenan-asia.org', name_th:'สมหญิง ตัวอย่าง', name_en:'Somying Example', nickname:'หญิง', department:'HR', office:'BKK' },
+    { email:'somchai.sample@kenan-asia.org', name_th:'สมชาย ตัวอย่าง', name_en:'Somchai Sample', nickname:'ชาย', department:'IT', office:'DEEPSOUTH' }
+  ].filter(p => (p.email + p.name_th + p.name_en).toLowerCase().includes(k)) }; };
   MOCK.getContactCheckReport = () => ({ ok:true, total:42, upToDate:25, due:17, missing:6, list:[], recheckDays:365 });
 }
 
@@ -7300,7 +7311,8 @@ function mountNewsLoop(list){
 ROUTES.home = async () => {
   const name = S.me?.name_th || S.me?.nickname || S.profile?.displayName || '';
   const d = S.today || {};
-  const att = d.attention || [];
+  /* เรื่องผู้ติดต่อฉุกเฉินมีแถบ "ตรวจและยืนยัน" (แผ่นสั้น 4 ช่อง) อยู่แล้ว ไม่ต้องมีการ์ดซ้ำที่พาไปฟอร์มโปรไฟล์ยาว */
+  const att = (d.attention || []).filter(a => a.kind !== 'noEmg');
   const week = d.week || [];
   /* เรื่องที่เพิ่งเข้ามาจะติดป้าย "ใหม่" จนกว่าจะเปิดดู (จำไว้ในเครื่องนี้)
      ครั้งแรกที่เปิดแอป ถือว่าของที่เห็นอยู่ทั้งหมดเห็นแล้ว ไม่ให้ทุกใบสว่างพร้อมกัน */
@@ -9019,7 +9031,10 @@ function contactSheet(c){
     try{
       const r = await apiRetry('confirmContacts', { emg_name, emg_phone, emg_relation:$('#ccR').value.trim(), phone:$('#ccM').value.trim() }, 'POST');
       if(!r?.ok) throw 0;
-      closeSheet(); document.getElementById('ccBn')?.remove(); toast(t('ccSaved'), 'ok');
+      /* จำไว้ในแอปด้วย ไม่งั้นหน้าโปรไฟล์ยังเห็นว่าว่างและบังคับกรอกอีกรอบ */
+      S.me = S.me || {}; Object.assign(S.me, { emg_name, emg_phone, emg_relation:$('#ccR').value.trim() }); { const mp = $('#ccM').value.trim(); if(mp) S.me.phone = mp; }
+      if(S.today && Array.isArray(S.today.attention)) S.today.attention = S.today.attention.filter(a => a.kind !== 'noEmg');
+      clearCache('dir'); closeSheet(); document.getElementById('ccBn')?.remove(); toast(t('ccSaved'), 'ok');
     }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
   };
 }
@@ -9376,12 +9391,16 @@ ROUTES.notifications = async () => {
 
   /* ทุกแจ้งเตือนต้องพาไปหน้าที่เกี่ยวข้อง, ถ้าเซิร์ฟเวอร์ไม่ระบุหน้ามา ให้เดาจากชนิดเหตุการณ์
      (เดิมกดแล้วขึ้นแค่ "ไม่มีรายละเอียดเพิ่มเติม") */
-  const EV_GO = [[/^parcel\./, 'my-parcels'], [/^issue\./, 'issues'], [/^car\./, 'cars'], [/^loan\./, 'equipment'],
+  const EV_GO = [[/^driver\.(codeRequest|codeRemind|pairAbuse)$/, 'admin-drvreq'], [/^reg\.pending$/, 'admin-approve'], [/^contact\./, 'home'], [/^parcel\./, 'my-parcels'], [/^issue\./, 'issues'], [/^car\./, 'cars'], [/^loan\./, 'equipment'],
     [/^room\./, 'rooms'], [/^book\./, 'activity'], [/^alert/, 'calltree'], [/^news\./, 'news'], [/^driver\./, 'admin-drv'],
     [/^role\./, 'profile'], [/^(birthday|welcome)/, 'home']];
   /* การจอง/ยืมของเราที่เสร็จแล้ว (รู้ไว้เฉยๆ) พาไป "ประวัติของฉัน" ซึ่งมีรายการนั้นอยู่ แทนที่จะพาไปหน้าจองเปล่าๆ */
   const ACT_EV = /^(room\.booked|car\.(booked|passenger|returned|departed|cancelled|nocar\.(ok|no))|loan\.reserved|book\.changed)$/;
   items.forEach(n => { if(ACT_EV.test(String(n.event))) n.go = 'activity'; });
+  /* เรื่องที่ผู้ดูแลต้องลงมือ: พาไปหน้าที่กดอนุมัติ/รับเรื่องได้เลย และนับเป็น "ต้องทำ" (เดิมไปหน้ารายชื่อคนขับ/หน้าของฉัน หรือไม่พาไปไหน) */
+  items.forEach(n => { const ev = String(n.event);
+    if(ev === 'issue.new') n.go = 'issue-queue';
+    if(/^(reg\.pending|driver\.(codeRequest|codeRemind|pairAbuse))$/.test(ev)) n.bucket = 'action'; });
   /* เรื่องคนขับยกเลิก/ไม่ว่าง: เปิดอ่านเหตุผลก่อน แล้วค่อยเลือกว่าจะไปทำต่อในฐานะผู้ใช้หรือผู้ดูแล */
   const DRV_DET = /^car\.(cancelreq(\.(ok|no))?|cancelled\.pax|driver\.off|needdriver)$/;
   items.forEach(n => { if(DRV_DET.test(String(n.event))) n.go = ''; });
@@ -9468,7 +9487,7 @@ ROUTES.notifications = async () => {
     const dest = b.dataset.go || 'my-parcels';
     const rec  = b.dataset.rec || '';
     { const nn = items.find(x => x.record_id === rec && x.go === dest && (x.bucket || 'update') === 'action'); if(nn) nMarkRead(nn); }
-    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue'].includes(dest)) ? { rec }
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq'].includes(dest)) ? { rec }
          : (rec && dest === 'news-draft') ? { id:rec } : {});
   });
   paintNotifBadge(items.filter(n => (n.bucket || 'update') === 'action').length);
@@ -10700,8 +10719,15 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.05';
+const APP_VER = '2026.12.06';
 const CHANGELOG = [
+  { v:'2026.12.06', th:'แจ้งเตือนพาไปทำต่อได้ และลงทะเบียนไม่ซ้ำซ้อน', en:'Notifications open the page where you can act, and sign-up without repeats', items:[
+    ['แจ้งเตือนที่ผู้ดูแลต้องลงมือ (คนขอเข้าใช้งาน คำขอรหัสคนขับ เรื่องแจ้งใหม่) กดแล้วเปิดหน้าที่อนุมัติหรือรับเรื่องได้เลย', 'Admin notifications (new sign-ups, driver code requests, new issues) now open the page where you approve or take them'],
+    ['คำขอรหัสคนขับ: รับเรื่องแล้วไปเลือกคนขับต่อในแผ่นเดิม ถ้ายังไม่มีคนขับในระบบจะบอกและพาไปเพิ่ม', 'Driver code requests: after taking one you pick the driver in the same sheet, and if no driver exists it says so and takes you to add one'],
+    ['ลงทะเบียน: เลือกชื่อหรืออีเมลจากรายชื่อพนักงานได้ เลือกแล้วเติมข้อมูลให้ทั้งชุด หรือพิมพ์เองก็ได้', 'Sign-up: pick your name or email from the staff list and the rest fills in, or type it yourself'],
+    ['ผู้ติดต่อฉุกเฉิน: ใส่ครั้งเดียวผ่านแผ่นสั้น ไม่ถูกถามซ้ำที่หน้าโปรไฟล์ และไม่มีการ์ดทวงซ้อนกับแถบเตือน', 'Emergency contact: enter it once in the short sheet, no repeat on the profile page and no duplicate reminder card'],
+    ['iPhone: เปิดลิงก์จาก LINE แล้วอยู่ใน LINE ต่อเลย ไม่ถามเปิดเบราว์เซอร์ (เบราว์เซอร์ต้องล็อกอิน LINE ใหม่)', 'iPhone: links opened from LINE stay in LINE with no browser prompt (a browser needs a fresh LINE sign-in)']
+  ]},
   { v:'2026.12.05', th:'กุญแจรายวัน หน้าต่างซ้อน และตารางถึงเที่ยงคืน', en:'Daily key log, back button and bookings to midnight', items:[
     ['คนขับ: เช้ารับกุญแจ (เช็กอิน) เย็นคืนกุญแจ (เช็กเอาต์) บันทึกเวลา และต้องถ่ายรูปกุญแจที่วางไว้ตอนคืน', 'Drivers: key pickup in the morning and key return in the evening, with a photo of the key where it was left'],
     ['เอาแจ้งเตือนและปุ่ม "ไม่มีคนขับ / จัดคนขับ" ออกทั้งหมด เพราะทุกคันมีคนขับประจำ', 'Removed all "no driver / assign driver" alerts and actions: every car has a regular driver'],
@@ -15735,7 +15761,7 @@ ROUTES['driver-pair'] = async () => {
 /* ── คำขอรหัสคนขับ (ฝั่งผู้ดูแล / GA / HR) ───────────────────────
    รับเรื่อง → ตรวจตัวตน → เลือกแถวคนขับ → ส่งรหัสเข้า LINE ของผู้ขอ
    คนแรกที่รับเรื่องล็อกไว้ คนอื่นเห็นว่าใครกำลังดูแล จะได้ไม่ออกรหัสซ้ำ */
-ROUTES['admin-drvreq'] = async () => {
+ROUTES['admin-drvreq'] = async (params = {}) => {
   setTitle(t('admDrvReq'));
   $x('#main').innerHTML = `<div class="view">
     <div class="note info">${IC.info}<div>${esc(t('admDrvReqWhy'))}</div></div>
@@ -15770,13 +15796,18 @@ ROUTES['admin-drvreq'] = async () => {
   document.querySelectorAll('#rq .rcard').forEach(b => b.onclick = () => {
     const x = items.find(i => i.req_id === b.dataset.id); if(x) reqSheet(x);
   });
+  /* มาจากแจ้งเตือน: เปิดใบคำขอนั้นให้เลย ไม่ต้องหาในรายการ */
+  if(params.rec){ const x0 = items.find(i => i.req_id === params.rec); if(x0 && x0.status !== 'done') setTimeout(() => reqSheet(x0), 150); }
 
   function reqSheet(x){
     if(x.status === 'done'){ toast(t('drqIssued'), 'ok'); return; }
     const claimed = x.status === 'claimed';
     sheet(`<h3>${esc(x.display_name || '-')}</h3>
       <p class="sub">${esc(t('drqWho'))}, ${esc(when(x.at))}</p>
-      ${claimed ? `
+      ${claimed && !drivers.length ? `
+        <div class="note warn">${IC.info}<div>${esc(S.lang === 'th' ? 'ยังไม่มีคนขับที่รอผูกบัญชีในระบบ ต้องเพิ่มรายชื่อคนขับก่อน แล้วค่อยกลับมาส่งรหัสให้เขา' : 'There is no driver waiting to be linked yet. Add the driver first, then come back to send the code.')}</div></div>
+        <button class="btn primary" id="rqAdd">${esc(S.lang === 'th' ? 'ไปเพิ่มคนขับ' : 'Add a driver')}</button>`
+      : claimed ? `
         <div class="field"><label>${esc(t('drqPick'))}</label>
           <select id="rqd"><option value="">-</option>${drivers.map(d =>
             `<option value="${esc(d.driver_id)}">${esc(d.name)}${d.phone ? ', ' + esc(d.phone) : ''}</option>`).join('')}
@@ -15788,10 +15819,12 @@ ROUTES['admin-drvreq'] = async () => {
       : `<button class="btn primary" id="rqc">${esc(t('drqClaim'))}</button>`}
       <button class="btn ghost" id="rqx">${esc(t('cancel'))}</button>`);
     $('#rqx').onclick = closeSheet;
+    if($('#rqAdd')) $('#rqAdd').onclick = () => { closeSheet(); go('admin-drv'); };
     if($('#rqc')) $('#rqc').onclick = async () => {
       $('#rqc').disabled = true;
       try{ const r = await apiRetry('claimDriverRequest', { req_id:x.req_id }, 'POST');
-           if(!r?.ok) throw 0; closeSheet(); clearCache(); go('admin-drvreq', {}, true); }
+           if(!r?.ok){ if(r?.error === 'TAKEN'){ toast((S.lang === 'th' ? 'มีคนรับเรื่องแล้ว: ' : 'Already taken by ') + (r.by || ''), 'bad'); closeSheet(); clearCache(); go('admin-drvreq', {}, true); return; } throw 0; }
+           clearCache(); x.status = 'claimed'; x.claimed_by = S.me?.nickname || S.me?.name_th || ''; reqSheet(x); }   // ไปต่อที่ขั้นเลือกคนขับในแผ่นเดิม
       catch(e){ toast(t('netErr'),'bad'); if($('#rqc')) $('#rqc').disabled = false; }
     };
     if($('#rqi')) $('#rqi').onclick = async () => {
@@ -16398,13 +16431,15 @@ ROUTES.register = async () => {
     <button class="btn ghost" id="regDrv" style="margin-bottom:14px">${S.lang === 'th' ? 'เปลี่ยนบทบาท (ไม่ใช่พนักงาน?)' : 'Change role (not staff?)'}</button>
     <div class="card">
       <div class="field"><label>${esc(t('fName'))}<span class="req">*</span><span class="en">${esc(t('fNameEn'))}</span></label>
-        <input id="rName" autocomplete="name"><div class="err" id="eName" hidden>${esc(t('errName'))}</div></div>
+        <input id="rName" autocomplete="off"><div class="sugl" id="rSugN" hidden></div><div class="err" id="eName" hidden>${esc(t('errName'))}</div></div>
       <div class="field"><label>${esc(t('fNameE'))}</label><input id="rNameEn" autocomplete="name"></div>
       <div class="field"><label>${esc(t('fNick'))}</label><input id="rNick">
         <div class="hint">${esc(t('fNickHint'))}</div></div>
       <div class="field"><label>${esc(t('fEmail'))}<span class="req">*</span></label>
-        <input id="rEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@kenan-asia.org">
+        <input id="rEmail" type="email" inputmode="email" autocomplete="off" placeholder="name@kenan-asia.org">
+        <div class="sugl" id="rSugE" hidden></div>
         <div class="hint">${esc(t('fEmailHint'))}</div>
+        <div class="hint">${esc(S.lang === 'th' ? 'พิมพ์ชื่อหรืออีเมลสัก 3 ตัวอักษร จะมีรายชื่อให้เลือก เลือกแล้วระบบเติมข้อมูลให้ หรือจะพิมพ์เองทั้งหมดก็ได้' : 'Type 3 letters of your name or email to pick from the staff list, and the rest fills in. You can also type everything yourself.')}</div>
         <div class="err" id="eEmail" hidden>${esc(t('errEmail'))}</div></div>
       <div class="field"><label>${esc(t('fDept'))}</label>
         <select id="rDept">
@@ -16420,6 +16455,31 @@ ROUTES.register = async () => {
     <div class="sticky-cta"><button class="btn primary" id="rSubmit">${esc(t('regSubmit'))}</button></div>
   </div>`;
   wireDriverEscape();
+  { /* รายการแนะนำจากรายชื่อพนักงานที่นำเข้าไว้ (เฉพาะคนที่ยังไม่ได้ผูก LINE) */
+    const fill = p => {
+      const set = (id, v) => { if(v){ $(id).value = v; } };
+      set('#rName', p.name_th); set('#rNameEn', p.name_en); set('#rNick', p.nickname); set('#rEmail', p.email);
+      if(p.department){ const o = [...$('#rDept').options].find(x => x.value.toLowerCase() === p.department.toLowerCase() || x.text.toLowerCase() === p.department.toLowerCase()); if(o) $('#rDept').value = o.value; }
+      if(p.office === 'BKK' || p.office === 'DEEPSOUTH') $('#rOffice').value = p.office;
+      $('#eName').hidden = true; $('#eEmail').hidden = true; $('#rSugE').hidden = true; $('#rSugN').hidden = true;
+    };
+    let tm = 0, seq = 0;
+    const ask = v => {
+      clearTimeout(tm);
+      const q = String(v || '').trim();
+      if(q.length < 3){ $('#rSugE').hidden = true; $('#rSugN').hidden = true; return; }
+      tm = setTimeout(async () => {
+        const my = ++seq; let r = null;
+        try{ r = await apiRetry('suggestStaff', { q }, 'GET'); }catch(e){}
+        if(my !== seq) return;
+        const list = (r?.ok && r.items) ? r.items : [];
+        const html = list.map((p, i) => `<button type="button" class="sug" data-i="${i}"><b>${esc(p.name_th || p.name_en || '-')}</b>${p.nickname ? ' (' + esc(p.nickname) + ')' : ''}<span>${esc(p.email)}${p.department ? ', ' + esc(p.department) : ''}</span></button>`).join('');
+        [$('#rSugE'), $('#rSugN')].forEach(box => { if(!box) return; box.innerHTML = html; box.hidden = !list.length; box.querySelectorAll('.sug').forEach(b => b.onclick = () => fill(list[Number(b.dataset.i)])); });
+      }, 300);
+    };
+    $('#rEmail').addEventListener('input', () => ask($('#rEmail').value));
+    $('#rName').addEventListener('input', () => ask($('#rName').value));
+  }
   // เติมค่าเดิมกลับ ถ้าเคยกรอกแล้วกด "แก้ไขข้อมูล"
   if(S.regDraft){
     $('#rName').value = S.regDraft.name_th; $('#rNameEn').value = S.regDraft.name_en;
@@ -16810,6 +16870,7 @@ async function __askOpenMode(){
     if(DEMO || !S.liffReady || typeof liff?.isInClient !== 'function' || !liff.isInClient()) return;
     if(!START_AT || START_AT === 'home') return;
     if(sessionStorage.getItem('kn_open_asked') === '1') return;
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) return;      // iPhone: เบราว์เซอร์ข้างนอกไม่มีเซสชัน LINE ต้องล็อกอินใหม่ทุกครั้ง ใช้ LINE ต่อเลย
     let pref = ''; try{ pref = localStorage.getItem('kn_open_pref') || ''; }catch(e){}
     if(pref === 'line') return;
     const th = S.lang === 'th';
@@ -16833,9 +16894,9 @@ async function __askOpenMode(){
     if(pref === 'browser'){ toBrowser(); return new Promise(() => {}); }
     return await new Promise(resolve => {
       sheet(`<h3>${esc(th ? 'เปิดหน้านี้แบบไหนดี' : 'How would you like to open this?')}</h3>
-        <p class="sub">${esc(th ? 'เบราว์เซอร์จอกว้างกว่า ดูแผนที่และรายละเอียดได้สะดวกกว่า แต่ต้องล็อกอิน LINE อีกครั้งในครั้งแรก' : 'A browser has more room and works better with maps, but you will need to sign in with LINE once.')}</p>
-        <button class="btn primary" id="omB" type="button">${esc(th ? 'เปิดในเบราว์เซอร์ (แนะนำ)' : 'Open in browser (recommended)')}</button>
-        <button class="btn soft" id="omL" type="button" style="margin-top:8px">${esc(th ? 'เปิดต่อใน LINE' : 'Continue in LINE')}</button>
+        <p class="sub">${esc(th ? 'ใน LINE เปิดได้ทันที ถ้าอยากได้จอกว้างกว่า (เช่นดูแผนที่) เปิดในเบราว์เซอร์ได้ แต่ต้องล็อกอิน LINE อีกครั้ง' : 'LINE opens it straight away. A browser has more room (good for maps) but you will need to sign in with LINE again.')}</p>
+        <button class="btn primary" id="omL" type="button">${esc(th ? 'เปิดต่อใน LINE (แนะนำ)' : 'Continue in LINE (recommended)')}</button>
+        <button class="btn soft" id="omB" type="button" style="margin-top:8px">${esc(th ? 'เปิดในเบราว์เซอร์ (ต้องล็อกอินใหม่)' : 'Open in browser (sign in again)')}</button>
         <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink-2)"><input type="checkbox" id="omR" style="width:18px;height:18px"> ${esc(th ? 'จำคำตอบนี้ ไม่ต้องถามอีก' : 'Remember my choice')}</label>`);
       const rem = v => { if($('#omR')?.checked){ try{ localStorage.setItem('kn_open_pref', v); }catch(e){} } };
       $('#omB').onclick = () => { rem('browser'); toBrowser(); };
