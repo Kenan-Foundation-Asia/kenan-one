@@ -6661,7 +6661,7 @@ function nMarkRead(n){
 }
 function nApplyRead(items){
   const s = nReadSet();
-  items.forEach(n => { if((n.bucket || 'update') === 'action' && s.has(nKey(n))) n.bucket = 'update'; });
+  items.forEach(n => { if((n.bucket || 'update') === 'action' && (s.has(nKey(n)) || n.resolved)) n.bucket = 'update'; });
   return items;
 }
 async function refreshNotifBadge(){
@@ -9419,7 +9419,11 @@ ROUTES.notifications = async () => {
   /* เรื่องที่เราจัดการไปแล้ว (เซิร์ฟเวอร์บอกมาใน n.resolved): ย้ายลงกลุ่มอัปเดต เปลี่ยนเป็นสีอ่านแล้ว และบอกว่าเราทำอะไรไป */
   const thL = S.lang === 'th';
   const RES_TX = { claimed: thL ? 'คุณรับพัสดุชิ้นนี้แล้ว' : 'You collected this parcel',
-                   notmine: thL ? 'คุณตอบแล้วว่าไม่ใช่ของฉัน' : 'You replied that it is not yours' };
+                   notmine: thL ? 'คุณตอบแล้วว่าไม่ใช่ของฉัน' : 'You replied that it is not yours',
+                   done:    thL ? 'ส่งรหัสให้คนขับแล้ว' : 'Code already sent',
+                   taken:   thL ? 'มีเพื่อนร่วมงานรับเรื่องนี้ไปแล้ว' : 'A colleague has taken this',
+                   decided: thL ? 'พิจารณาแล้ว' : 'Already decided',
+                   handled: thL ? 'มีคนรับดำเนินการแล้ว' : 'Already being handled' };
   items.forEach(n => { if(n.resolved && RES_TX[n.resolved]){ n.bucket = 'update'; } });
   const row = n => `
     <button class="nrow ${esc(n.bucket || 'update')}${n.resolved ? ' resolved' : ''}" ${n.go
@@ -10719,8 +10723,12 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.06';
+const APP_VER = '2026.12.07';
 const CHANGELOG = [
+  { v:'2026.12.07', th:'เรื่องที่จัดการแล้วออกจาก "ต้องดำเนินการ"', en:'Handled items leave "Action needed"', items:[
+    ['คำขอรหัสคนขับ คนขอเข้าใช้งาน และเรื่องแจ้งใหม่ ที่มีคนจัดการแล้ว จะย้ายออกจากหมวด "ต้องดำเนินการ" เองและบอกว่าใครทำไปแล้ว', 'Driver code requests, sign-ups and new issues that someone has handled now leave the Action list on their own'],
+    ['ตัวเลขแจ้งเตือนบนเมนูไม่นับเรื่องที่จัดการแล้ว', 'The notification badge no longer counts handled items']
+  ]},
   { v:'2026.12.06', th:'แจ้งเตือนพาไปทำต่อได้ และลงทะเบียนไม่ซ้ำซ้อน', en:'Notifications open the page where you can act, and sign-up without repeats', items:[
     ['แจ้งเตือนที่ผู้ดูแลต้องลงมือ (คนขอเข้าใช้งาน คำขอรหัสคนขับ เรื่องแจ้งใหม่) กดแล้วเปิดหน้าที่อนุมัติหรือรับเรื่องได้เลย', 'Admin notifications (new sign-ups, driver code requests, new issues) now open the page where you approve or take them'],
     ['คำขอรหัสคนขับ: รับเรื่องแล้วไปเลือกคนขับต่อในแผ่นเดิม ถ้ายังไม่มีคนขับในระบบจะบอกและพาไปเพิ่ม', 'Driver code requests: after taking one you pick the driver in the same sheet, and if no driver exists it says so and takes you to add one'],
