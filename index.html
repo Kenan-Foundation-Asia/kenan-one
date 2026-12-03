@@ -3001,7 +3001,7 @@ const T = {
     carCo2From:(f,v)=>`คำนวณจากค่า ${f} กก. CO₂e ต่อ กม. ที่ตั้งไว้ให้ ${v}, เป็นค่าประมาณ ไม่ใช่ตัวเลขที่ผ่านการทวนสอบ`,
     carCo2NoFactor:'ยังคำนวณคาร์บอนไม่ได้, ผู้ดูแลต้องใส่ค่าการปล่อยของรถคันนี้ก่อน (เมนูผู้ดูแล → จัดการห้อง/อุปกรณ์)',
  carBookedTime:'เวลาที่จอง', carActualTime:'เวลาจริง',
-    carSt:{ requested:'รอจัดคนขับ', assigned:'พร้อมออก', in_use:'กำลังเดินทาง', returned:'กลับถึงแล้ว' },
+    carSt:{ requested:'รอจัดคนขับ', assigned:'พร้อมออก', in_use:'กำลังเดินทาง', returned:'กลับถึงแล้ว', cancelled:'ยกเลิกแล้ว' },
     carEmpty:'ยังไม่มีรถในระบบ',
     carEmptyBody:'ผู้ดูแลเพิ่มรถได้ที่ เมนูผู้ดูแล → จัดการห้อง / อุปกรณ์ (เลือกประเภท "รถ")',
     carProjNone:'ยังไม่มีรายชื่อโครงการ',
@@ -4018,7 +4018,7 @@ const T = {
     carCo2From:(f,v)=>`Based on ${f} kg CO₂e per km set for ${v}, an estimate, not an audited figure`,
     carCo2NoFactor:'Carbon cannot be estimated yet, an admin needs to set this vehicle\'s emission factor (Admin → Rooms & equipment)',
  carBookedTime:'Booked', carActualTime:'Actual',
-    carSt:{ requested:'Awaiting driver', assigned:'Ready', in_use:'On the road', returned:'Back' },
+    carSt:{ requested:'Awaiting driver', assigned:'Ready', in_use:'On the road', returned:'Back', cancelled:'Cancelled' },
     carEmpty:'No vehicles listed yet',
     carEmptyBody:'An admin can add them under Admin → Rooms & equipment (type "vehicle").',
     carProjNone:'No projects listed yet',
@@ -10776,7 +10776,8 @@ const CHANGELOG = [
     ['วันที่ในตารางจองห้องและรถยึดเวลาไทยเสมอ แม้เครื่องตั้งโซนเวลาอื่น', 'Room and car calendars always follow Thai time, even if your phone uses another time zone'],
     ['ถ้าส่งข้อมูลไม่สำเร็จ แอปจะบอกและให้ลองใหม่ ไม่ขึ้นว่าสำเร็จ', 'If saving fails, the app now says so and lets you try again'],
     ['ปุ่ม "ปลอดภัย" ในเหตุฉุกเฉินกดซ้ำไม่ได้ระหว่างกำลังส่ง', 'The emergency "I am safe" button cannot be pressed twice while sending'],
-    ['หัวข้อข่าวแสดงตามภาษาที่เลือก', 'News titles follow the language you chose']
+    ['หัวข้อข่าวแสดงตามภาษาที่เลือก', 'News titles follow the language you chose'],
+    ['รายการที่ยกเลิกหรือไม่อนุมัติ ขึ้นสถานะ "ยกเลิกแล้ว" / "ไม่อนุมัติ" แทน "จบแล้ว"', 'Cancelled or rejected items now say "Cancelled" / "Not approved" instead of "Done"']
   ]},
   { v:'2026.12.07', th:'เรื่องที่จัดการแล้วออกจาก "ต้องดำเนินการ"', en:'Handled items leave "Action needed"', items:[
     ['คำขอรหัสคนขับ คนขอเข้าใช้งาน และเรื่องแจ้งใหม่ ที่มีคนจัดการแล้ว จะย้ายออกจากหมวด "ต้องดำเนินการ" เองและบอกว่าใครทำไปแล้ว', 'Driver code requests, sign-ups and new issues that someone has handled now leave the Action list on their own'],
@@ -11676,7 +11677,10 @@ ROUTES.activity = async () => {
   const BOOK_ST = ['booked', 'assigned', 'requested', 'reserved', 'approved'];
   const actState = r => {
     const st = String(r.status || ''), end = r.end_at ? Date.parse(r.end_at) : NaN;
-    if(['returned', 'closed', 'claimed', 'cancelled', 'resolved', 'rejected', 'declined'].includes(st)) return 'done';
+    // ยกเลิก/ไม่อนุมัติ ต้องบอกให้ชัด ไม่รวมเป็น "จบแล้ว" (ผู้ใช้เข้าใจว่าใช้งานไปแล้ว)
+    if(st === 'cancelled') return 'cancelled';
+    if(st === 'rejected' || st === 'declined') return 'rejected';
+    if(['returned', 'closed', 'claimed', 'resolved'].includes(st)) return 'done';
     if(st === 'in_use' || st === 'issued') return 'live';
     if(st === 'checked_in') return (!isNaN(end) && end < Date.now()) ? 'used' : 'live';
     if(BOOK_ST.includes(st)){
@@ -11693,6 +11697,8 @@ ROUTES.activity = async () => {
     expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
     nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
     used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
+    cancelled:[th ? 'ยกเลิกแล้ว' : 'Cancelled', 'done'],
+    rejected:[th ? 'ไม่อนุมัติ' : 'Not approved', 'done'],
     done:    [th ? 'จบแล้ว' : 'Done', 'done']
   };
   const ACT_IC = { parcel:[IC.box, '#EEF3FF', 'var(--primary)'], car:[IC.wheel, '#FDF0DE', '#A85A00'],
