@@ -4619,6 +4619,11 @@ const DEMO_EN = {
   'ไม่มีความเคลื่อนไหว 2 วัน, ผู้แจ้ง: มณฑา ใจดี':'No movement for 2 days, reported by Montha Jaidee',
   'ประตูเปิดไม่ออก':'The door will not open',
   'ซ้อมอพยพอาคาร':'Building evacuation drill',
+  'ซ้อมอพยพอาคารประจำปี':'Annual building evacuation drill',
+  'ขอสำเนาข้อมูลที่เก็บเกี่ยวกับฉันทั้งหมด':'Please send me a copy of all the data you hold about me',
+  'กล้อง Canon R6\nเกินกำหนด: 2 วัน\n\nกรุณาคืนอุปกรณ์ กดยืนยันการคืนในแอปและถ่ายรูป':'Canon R6 camera\nOverdue: 2 day(s)\n\nPlease return the equipment, confirm the return in the app and take a photo.',
+  'ประกาศปิดปรับปรุงลิฟต์':'Lift maintenance notice',
+  'เฝ้าระวังน้ำท่วมสำนักงานภาคใต้':'Flood watch, Southern office',
   'ซ้อมอพยพหนีไฟประจำปี 17 ธ.ค.':'Annual fire evacuation drill, 17 Dec',
   'วันพฤหัสบดีที่ 17 ธ.ค. เวลา 14:00 ทุกคนลงจุดรวมพลหน้าอาคาร':'Thursday 17 Dec at 14:00, everyone to the assembly point in front of the building.',
   'ปิดปรับปรุงห้องประชุม Focus 20-22 พ.ย.':'Focus meeting room closed for refurbishment, 20-22 Nov',
@@ -5248,8 +5253,8 @@ const MOCK = {
       requester_name:'มณฑา ใจดี', assignee_id:'K-4920', assignee_name:'พิพัฒน์ ส.',
       created_at:'2026-11-20T03:10:00Z', thumb_id:'', photo_id:'' },
     timeline:[
-      { label:'แจ้งเรื่อง', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' },
-      { label:'รับเรื่องแล้ว', at:'2026-11-20T04:00:00Z', actor:'พิพัฒน์ ส.', note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] }),
+      { label:'แจ้งเรื่อง', to:'reported', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' },
+      { label:'รับเรื่องแล้ว', to:'triaged', at:'2026-11-20T04:00:00Z', actor:'พิพัฒน์ ส.', note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] }),
   getAnnouncements:{ items:[
     { id:'N-4', title_th:'ปรับเวลาทำความสะอาดห้องประชุม',
       body_th:'แม่บ้านจะทำความสะอาดห้องประชุมช่วงเช้าก่อน 08:30 น. หากต้องใช้ห้องเช้ามาก กรุณาแจ้งล่วงหน้า',
@@ -5275,6 +5280,10 @@ const MOCK = {
       at:'2026-11-16T03:00:00Z', tags:['อาคาร/สถานที่'], image_ids:[],
       due_at:'2026-11-22T23:59:00+07:00', expired:true, author:'มณฑา ใจดี' }]},
   getNotifications:{ items:[
+    /* ข้อความเตือนคืนของ ตัวเดียวกับที่ส่งเข้า LINE ทุกวัน (ในเดโมไม่มี LINE จึงให้เห็นในหน้าแจ้งเตือนแทน) */
+    { event:'loan.reminder',  bucket:'action', at:'2026-08-30T02:30:00Z',
+      record_id:'BRW-1', go:'equipment',
+      body:'กล้อง Canon R6\nเกินกำหนด: 2 วัน\n\nกรุณาคืนอุปกรณ์ กดยืนยันการคืนในแอปและถ่ายรูป' },
     { event:'parcel.arrived', bucket:'action', at:'2026-08-30T02:15:00Z',
       record_id:'PCL-260830-001', go:'my-parcels' },
     { event:'car.nocar.req',  bucket:'action', at:'2026-08-30T01:40:00Z',
@@ -5929,10 +5938,10 @@ function srvEn(v, d = 0){
   const ISU = [
     { record_id:'ISU-9', detail:'เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ', dept:'General Administration', category:'General Administration', status:'triaged', urgency:'normal', location:'ชั้น 3 ข้างห้อง Leadership',
       requester_id:'K-1049', requester_name:'มณฑา ใจดี', assignee_id:ME, assignee_name:MEN, created_at:'2026-11-20T03:10:00Z', mine:true,
-      tl:[{ label:'แจ้งเรื่อง', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' }, { label:'รับเรื่องแล้ว', at:'2026-11-20T04:00:00Z', actor:MEN, note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] },
+      tl:[{ label:'แจ้งเรื่อง', to:'reported', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' }, { label:'รับเรื่องแล้ว', to:'triaged', at:'2026-11-20T04:00:00Z', actor:MEN, note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] },
     { record_id:'ISU-7', detail:'ขอเอกสารรับรองการทำงาน', dept:'HR', category:'HR', status:'resolved', urgency:'normal', location:'', requester_id:ME, requester_name:MEN,
       assignee_id:'K-1035', assignee_name:'อารยา พงษ์ไพบูลย์', created_at:'2026-11-10T02:00:00Z', mine:true,
-      tl:[{ label:'แจ้งเรื่อง', at:'2026-11-10T02:00:00Z', actor:MEN, note:'' }, { label:'ดำเนินการเสร็จแล้ว', at:'2026-11-11T07:00:00Z', actor:'อารยา พงษ์ไพบูลย์', note:'ออกเอกสารแล้ว รับได้ที่ HR' }] }
+      tl:[{ label:'แจ้งเรื่อง', to:'reported', at:'2026-11-10T02:00:00Z', actor:MEN, note:'' }, { label:'ดำเนินการเสร็จแล้ว', to:'resolved', at:'2026-11-11T07:00:00Z', actor:'อารยา พงษ์ไพบูลย์', note:'ออกเอกสารแล้ว รับได้ที่ HR' }] }
   ];
   const isOpen = i => !['resolved', 'closed'].includes(i.status);
   const isuRow = i => ({ record_id:i.record_id, detail:i.detail, dept:i.dept, category:i.category, status:i.status, status_label:ISTL[i.status] || i.status, urgency:i.urgency,
@@ -5946,18 +5955,18 @@ function srvEn(v, d = 0){
     if(pid){ PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.thumb || q.photo; }
     ISU.unshift({ record_id:id, detail:q.detail, dept:q.department, category:q.department, status:'reported', urgency:q.urgency || 'normal', location:q.location || '',
       requester_id:ME, requester_name:MEN, assignee_id:'', assignee_name:'', created_at:nowIso(), mine:true, photo_id:pid, thumb_id:pid ? pid + '-t' : '',
-      tl:[{ label:'แจ้งเรื่อง', at:nowIso(), actor:MEN, note:'' }] });
+      tl:[{ label:'แจ้งเรื่อง', to:'reported', at:nowIso(), actor:MEN, note:'' }] });
     return { ok:true, record_id:id };
   };
-  const stamp = (i, label, note, pid) => i.tl.push({ label, at:nowIso(), actor:MEN, note:note || '', photo_id:pid || '' });
+  const stamp = (i, label, note, pid, to) => i.tl.push({ label, to:to || '', at:nowIso(), actor:MEN, note:note || '', photo_id:pid || '' });
   MOCK.updateIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
     if(q.take === 'true' || q.take === true){ i.assignee_id = ME; i.assignee_name = MEN; }
     const pid = q.photo ? nid('ph') : ''; if(pid){ PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.photo; }
-    if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note, pid); }
-    else if(q.take || q.note || pid){ stamp(i, ISTL[i.status] || i.status, q.note, pid); }
+    if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note, pid, q.status); }
+    else if(q.take || q.note || pid){ stamp(i, ISTL[i.status] || i.status, q.note, pid, i.status); }
     syncToday(); return { ok:true }; };
   MOCK.forwardIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
-    i.dept = q.department; i.category = q.department; stamp(i, 'ส่งต่อ ' + q.department); return { ok:true }; };
+    const from = i.dept; i.dept = q.department; i.category = q.department; stamp(i, 'ส่งต่อแผนกอื่น', from + ' → ' + q.department + (q.note ? ', ' + q.note : ''), '', 'forwarded'); return { ok:true }; };
 
   /* ───────── ประวัติของฉัน (สร้างจากสถานะทั้งหมดข้างบน) ───────── */
   MOCK.getMyActivity = () => {
@@ -6098,8 +6107,13 @@ function srvEn(v, d = 0){
   /* ═════════ สถานการณ์ "ไม่เป็นไปตามแผน" (เดโมให้ลองได้ครบ) ═════════ */
   const ref = k => { const v = MOCK[k]; return typeof v === 'function' ? v : (() => cl(v)); };
   const DXK = 'kn_demo_x';
-  const dxLoad = () => { try{ return JSON.parse(sessionStorage.getItem(DXK) || '{}'); }catch(e){ return {}; } };
-  const dxSave = o => { try{ sessionStorage.setItem(DXK, JSON.stringify(o)); }catch(e){} };
+  /* เก็บใน localStorage (ไม่ใช่ sessionStorage) เพื่อให้สลับมุมคนขับ ↔ ผู้ดูแลข้ามแท็บ/หน้าต่างได้
+     เช่น อัดคลิปฉากคนขับในหน้าหนึ่งแล้วเปิดมุมผู้ดูแลอีกหน้า คำขอยังตามไปถึง
+     หมดอายุเองใน 6 ชม. และล้างได้ด้วย ?demo&reset */
+  const DXTTL = 6 * 3600000;
+  try{ if(/[?&]reset\b/.test(location.search)) localStorage.removeItem(DXK); }catch(e){}
+  const dxLoad = () => { try{ const o = JSON.parse(localStorage.getItem(DXK) || '{}'); return (o.ts && Date.now() - o.ts > DXTTL) ? {} : o; }catch(e){ return {}; } };
+  const dxSave = o => { try{ o.ts = o.ts || Date.now(); localStorage.setItem(DXK, JSON.stringify(o)); }catch(e){} };
   const fmtW = x => { try{ return new Date(x).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } };
 
   /* 1) รถเต็ม: พรุ่งนี้ 08:30-16:00 ทั้งสองคันไม่ว่าง (ลองจองรถพรุ่งนี้เช้า จะเจอทางเลือกรถรับจ้าง) */
@@ -6165,7 +6179,8 @@ function srvEn(v, d = 0){
     if(q.act === 'cancel' && r && r.ok){ const x = dxLoad(); x.cancels = (x.cancels || []).filter(c => c.record_id !== q.record_id).concat([{ record_id:q.record_id, key:q.reason, note:q.note || '', at:nowIso() }]); dxSave(x);
       const j = MOCK.driverPortal.jobs.find(i => i.record_id === q.record_id); if(j && j.cancel_req) j.cancel_req.note = q.note || ''; }
     return r; };
-  const CXL = { sick:'ไม่สบาย', vehicle:'รถมีปัญหา', family:'ธุระด่วนของครอบครัว', other:'เหตุอื่น' };
+  /* ป้ายเหตุผลต้องมาจากชุดเดียวกับที่คนขับเลือก (DRV_CANCEL_REASONS) ไม่งั้นผู้ดูแลเห็นรหัสดิบ เช่น urgent_job */
+  const CXL = new Proxy({}, { get:(_, k) => ((typeof DRV_CANCEL_REASONS !== 'undefined' ? DRV_CANCEL_REASONS : []).find(x => x.k === k) || {}).th });
   { const x0 = dxLoad(); (x0.cancels || []).forEach(c => { const j = MOCK.driverPortal.jobs.find(i => i.record_id === c.record_id); if(!j) return;
       const dd = (x0.decided || {})[c.record_id]; if(dd === 'ok') j.status = 'cancelled'; else if(dd !== 'no') j.cancel_req = { key:c.key, note:c.note, at:c.at }; });
     (x0.reports || []).forEach(rp => MOCK.driverPortal.reports.unshift(rp)); }
@@ -6175,6 +6190,15 @@ function srvEn(v, d = 0){
       r.upcoming.unshift({ record_id:j.record_id, status:'assigned', title:j.title, start_at:j.start_at, end_at:j.end_at, resource_id:'V1', vehicle:(j.vehicle || '') + ' ' + (j.plate || ''), project:j.project_code,
         trip:'', route:(j.stops || []).map(s => s.to).join(', '), who:j.requester, km:'', upcoming:true, cancel_req:{ key:c.key, th:CXL[c.key] || c.key, note:c.note } }); });
     return r; };
+  const gn0 = ref('getNotifications');
+  MOCK.getNotifications = q => { const r = gn0(q), x = dxLoad(), dec = x.decided || {}, th = S.lang === 'th';
+    const add = (x.cancels || []).filter(c => !dec[c.record_id]).map(c => {
+      const j = MOCK.driverPortal.jobs.find(i => i.record_id === c.record_id) || {}, why = drvCancelLabel(c.key);
+      return { event:'car.cancelreq', bucket:'action', at:c.at, record_id:c.record_id, driver_id:'DRV-A1', cancel_pending:true, job_status:j.status || 'assigned',
+        body:(th ? 'พี่สมพงษ์ ขอยกเลิกงาน ' : 'Somphong asked to cancel job ') + c.record_id + '\n' + (th ? 'เหตุผล: ' : 'Reason: ') + why + (c.note ? ', ' + c.note : '') +
+             '\n' + (th ? 'งาน: ' : 'Job: ') + (j.title || '-') + (j.start_at ? ', ' + hhmm(j.start_at) : '') };
+    });
+    r.items = add.concat(r.items || []); return r; };
   MOCK.decideDriverCancel = q => { const x = dxLoad(); x.decided = x.decided || {}; x.decided[q.record_id] = (q.approve === true || q.approve === 'true') ? 'ok' : 'no'; dxSave(x);
     const j = MOCK.driverPortal.jobs.find(i => i.record_id === q.record_id); if(j){ if(x.decided[q.record_id] === 'ok') j.status = 'cancelled'; delete j.cancel_req; } return { ok:true }; };
   MOCK.driverReport = q => { const x = dxLoad(); x.reports = x.reports || []; const rp = { report_id:'DRP-' + (x.reports.length + 10), at:nowIso(), kind:q.kind, driver:'สมพงษ์ ขับดี', body:q.body, photo_id:'', status:'open' };
@@ -6186,7 +6210,7 @@ function srvEn(v, d = 0){
 
   /* 6) คำขอสิทธิ PDPA: ยื่นแล้วไปขึ้นที่หน้าผู้ดูแล ปิดเรื่องแล้วสถานะเปลี่ยน (มีตัวอย่างเกินกำหนดให้เห็นด้วย) */
   const DSRL = cl(call('dsrList', {}).items);
-  DSRL.unshift({ request_id:'DSR-260801-9D3E', at:at(-35), kind:'access', note:'ขอสำเนาข้อมูลที่เก็บเกี่ยวกับฉันทั้งหมด', who:'กัลยา มณีรัตน์', email:'staff14@kenan-asia.org', status:'open', due_at:at(-5).slice(0, 10), outcome:'', overdue:true });
+  DSRL.unshift({ request_id:'DSR-260801-9D3E', at:'2026-08-01T03:00:00Z', kind:'access', note:'ขอสำเนาข้อมูลที่เก็บเกี่ยวกับฉันทั้งหมด', who:'กัลยา มณีรัตน์', email:'staff14@kenan-asia.org', status:'open', due_at:'2026-08-31', outcome:'', overdue:true });
   MOCK.dsrCreate = q => { const id = 'DSR-' + nowIso().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(), due = new Date(Date.now() + 30 * 86400000);
     DSRL.unshift({ request_id:id, at:nowIso(), kind:q.kind, note:q.note || '', who:MEN, email:'pipat@example.org', status:'open', due_at:due.toISOString().slice(0, 10), outcome:'', overdue:false });
     return { ok:true, request_id:id, due:due.toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }) }; };
@@ -6830,7 +6854,7 @@ const __HELP = {
   'driver-pair': { auto:true,
     th:{ t:'เข้าสู่ระบบคนขับ', s:[
       'ขอรหัส 6 หลักจากทีม GA หรือผู้ดูแลระบบ',
-      'พิมพ์รหัสแล้วกด "Sign in" ทำครั้งเดียวพอ',
+      'พิมพ์รหัสแล้วกด "เข้าใช้งาน" ทำครั้งเดียวพอ',
       'หลังจากนี้เปิดแอปจาก LINE เครื่องนี้จะเข้าหน้างานของคนขับทันที'] },
     en:{ t:'Driver sign-in', s:[
       'Ask the GA team or a system admin for a 6-digit code.',
@@ -10769,8 +10793,13 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.08';
+const APP_VER = '2026.12.09';
 const CHANGELOG = [
+  { v:'2026.12.09', th:'คำขอยกเลิกของคนขับและข้อมูลของฉันชัดขึ้น', en:'Clearer driver cancel requests and My data', items:[
+    ['หน้า "ข้อมูลของฉัน" แสดงผู้ติดต่อฉุกเฉินที่กรอกไว้ ไม่ขึ้น "-"', 'My data now shows the emergency contact you saved instead of "-"'],
+    ['ผู้ดูแลที่ใช้ภาษาอังกฤษเห็นคำขอยกเลิกของคนขับและเหตุผลเป็นภาษาอังกฤษ', 'Admins using English see driver cancel requests and reasons in English'],
+    ['คำแนะนำหน้าเข้าใช้งานของคนขับเรียกปุ่มตรงกับบนจอ ("เข้าใช้งาน")', 'The driver sign-in tip now names the button exactly as shown on screen']
+  ]},
   { v:'2026.12.08', th:'แก้จุดเล็กๆ ให้ใช้งานลื่นและปลอดภัยขึ้น', en:'Small fixes for a smoother, safer app', items:[
     ['ลงทะเบียน: รายชื่อพนักงานจะขึ้นให้เลือกเมื่อพิมพ์อีเมลคีนันครบแล้วเท่านั้น เพื่อปกป้องข้อมูลส่วนบุคคล', 'Sign-up: the staff list only appears once you type your full Kenan email, to protect personal data'],
     ['วันที่ในตารางจองห้องและรถยึดเวลาไทยเสมอ แม้เครื่องตั้งโซนเวลาอื่น', 'Room and car calendars always follow Thai time, even if your phone uses another time zone'],
@@ -15342,11 +15371,11 @@ ROUTES['driver-jobs'] = async ({ id } = {}) => {
   const reqs = [...r.upcoming, ...r.past].filter(j => j.cancel_req);
   $x('#dj').innerHTML = `
     ${reqs.map(j => `<div class="note warn" style="display:block;margin-bottom:12px">
-      <b>คนขับขอยกเลิกงาน</b>
-      <p style="margin:6px 0 10px">${esc(hhmm(j.start_at))}, ${esc(j.title || '-')}<br>เหตุผล: ${esc(j.cancel_req.th || j.cancel_req.key || '')}${j.cancel_req.note ? ', ' + esc(j.cancel_req.note) : ''}</p>
+      <b>${esc(S.lang === 'th' ? 'คนขับขอยกเลิกงาน' : 'The driver asked to cancel this job')}</b>
+      <p style="margin:6px 0 10px">${esc(hhmm(j.start_at))}, ${esc(j.title || '-')}<br>${esc(S.lang === 'th' ? 'เหตุผล' : 'Reason')}: ${esc(drvCancelLabel(j.cancel_req.key, j.cancel_req.th))}${j.cancel_req.note ? ', ' + esc(j.cancel_req.note) : ''}</p>
       <div style="display:flex;gap:8px">
-        <button class="btn primary" data-dc="1" data-r="${esc(j.record_id)}" style="flex:1">อนุมัติ ยกเลิกงาน</button>
-        <button class="btn ghost" data-dc="0" data-r="${esc(j.record_id)}" style="flex:1">ไม่อนุมัติ</button>
+        <button class="btn primary" data-dc="1" data-r="${esc(j.record_id)}" style="flex:1">${esc(S.lang === 'th' ? 'อนุมัติ ยกเลิกงาน' : 'Approve, cancel the job')}</button>
+        <button class="btn ghost" data-dc="0" data-r="${esc(j.record_id)}" style="flex:1">${esc(S.lang === 'th' ? 'ไม่อนุมัติ' : 'Decline')}</button>
       </div></div>`).join('')}
     <div class="card">
       <div style="font-size:17px;font-weight:800">${esc(r.driver.name)}</div>
@@ -15782,13 +15811,16 @@ ROUTES['driver-portal'] = async () => {
 
 /* ต้องตรงกับ DRV_CANCEL ใน Code.gs, ฝั่งเซิร์ฟเวอร์เป็นตัวตัดสินว่าใบจบหรือไปต่อ */
 const DRV_CANCEL_REASONS = [
-  { k:'pax_cancel', th:'ผู้โดยสารแจ้งยกเลิก' },
-  { k:'urgent_job', th:'มีงานด่วนแทรก' },
-  { k:'vehicle',    th:'รถมีปัญหา / เข้าอู่' },
-  { k:'sick',       th:'ป่วย / ลากะทันหัน' },
-  { k:'traffic',    th:'ติดภารกิจก่อนหน้า ไปไม่ทัน' },
-  { k:'other',      th:'อื่นๆ' }
+  { k:'pax_cancel', th:'ผู้โดยสารแจ้งยกเลิก',        en:'Passenger cancelled' },
+  { k:'urgent_job', th:'มีงานด่วนแทรก',             en:'An urgent job came up' },
+  { k:'vehicle',    th:'รถมีปัญหา / เข้าอู่',          en:'Vehicle problem / in the garage' },
+  { k:'sick',       th:'ป่วย / ลากะทันหัน',           en:'Sick / sudden leave' },
+  { k:'traffic',    th:'ติดภารกิจก่อนหน้า ไปไม่ทัน',   en:'Previous job running late' },
+  { k:'other',      th:'อื่นๆ',                       en:'Something else' }
 ];
+/** ป้ายเหตุผลขอยกเลิกตามภาษาของผู้ดู (ผู้ดูแลอาจใช้ EN) ไม่รู้จักรหัสค่อยใช้ป้ายจากเซิร์ฟเวอร์ */
+const drvCancelLabel = (key, fallback) => { const x = DRV_CANCEL_REASONS.find(r => r.k === key);
+  return x ? (S.lang === 'th' ? x.th : x.en) : (fallback || key || ''); };
 
 ROUTES['driver-pair'] = async () => {
   setTitle(t('dpPair'));
@@ -16309,6 +16341,9 @@ ROUTES['my-data'] = async () => {
   if(!d?.ok){ errorScreen(new Error('load'), () => render('my-data', {})); return; }
 
   const p = d.profile, c = d.counts;
+  /* หลังบ้านรุ่นก่อน patch35 ไม่ส่งผู้ติดต่อฉุกเฉินมาในก้อนนี้ หน้าจึงขึ้น "-" ทั้งที่กรอกไว้แล้ว
+     ถ้าก้อนนี้ไม่มี ใช้ค่าจากโปรไฟล์ที่แอปโหลดไว้แล้ว (S.me) ซึ่งเป็นข้อมูลชุดเดียวกัน */
+  const em = p.emg_name !== undefined ? p : (S.me || {});
   const row = (k, v) => `<div class="row"><div class="body">
     <div class="s">${esc(k)}</div><div class="t">${esc(v === '' || v == null ? '-' : String(v))}</div>
   </div></div>`;
@@ -16329,9 +16364,9 @@ ROUTES['my-data'] = async () => {
       ${row(t('mdPosition'), p.position)}
       ${row(t('admDrvPhone'), p.phone + (p.phone ? ', ' + (p.show_phone ? t('mdShown') : t('mdHidden')) : ''))}
       ${row(t('prBirthday'), p.birthday)}
-      ${row(t('prEmgTitle'), p.emg_name
-        ? p.emg_name + (p.emg_relation ? ', ' + p.emg_relation : '') +
-          (p.emg_phone ? ', ' + p.emg_phone : '') : '')}
+      ${row(t('prEmgTitle'), em.emg_name
+        ? em.emg_name + (em.emg_relation ? ', ' + em.emg_relation : '') +
+          (em.emg_phone ? ', ' + em.emg_phone : '') : '')}
       ${row(t('mdPhoto'), yn(p.has_photo))}
       ${row(t('mdRoles'), p.roles)}
       ${row(t('mdLineLinked'), yn(p.line_linked))}
