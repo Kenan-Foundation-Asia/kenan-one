@@ -4725,7 +4725,7 @@ function demoRelang(){
     const d = MOCK.driverPortal;
     const dv = (S.lang === 'en') ? demoEn(d) : d;
     S.driver = dv.driver; S.drvJobs = dv.jobs || [];
-    S.drvVeh = dv.vehicles || []; S.drvReports = dv.reports || []; S.drvKeys = dv.keys || {};
+    S.drvVeh = dv.vehicles || []; S.drvFleet = dv.fleet || []; S.drvReports = dv.reports || []; S.drvKeys = dv.keys || {};
   }
   /* แถบพรีวิวถูกวาดครั้งเดียวตอนบูต จึงต้องมาแก้ข้อความเองตอนสลับภาษา */
   const bt = document.getElementById('dmTx');
@@ -4994,6 +4994,8 @@ const MOCK = {
                company:'Kenan', thumb:'', licence_no:'12••••789',
                licence_expiry:'2027-10-15', has_licence_photo:true },
       vehicles:[{ resource_id:'V1-A', name:'Toyota Commuter', plate:'ฮค-1234', color:'ขาว' }],
+      fleet:[{ resource_id:'V1-A', name:'Toyota Commuter', plate:'ฮค-1234' },
+             { resource_id:'V2-A', name:'Toyota Fortuner', plate:'กข-5678' }],
       jobs:[
         { record_id:'CAR-1', status:'assigned', title:'ส่งทีมไปโรงเรียนวัดสุทธิ',
           vehicle:'Toyota Commuter', plate:'ฮค-1234',
@@ -5035,6 +5037,17 @@ const MOCK = {
         K.out_at = K.out_at || new Date().toISOString();
       }
       return { ok:true };
+    }
+    if(q.act === 'unbooked'){
+      const v = (MOCK.driverPortal.fleet || []).find(x => x.resource_id === q.resource_id);
+      if(!v) return { ok:false, error:'NO_VEHICLE' };
+      if(J.some(x => x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
+      const t = new Date().toISOString(), id = 'CAR-U' + (J.length + 1);
+      J.push({ record_id:id, status:'in_use', title:q.purpose || 'เที่ยวที่ไม่ได้จองล่วงหน้า', unbooked:true,
+               vehicle:v.name, plate:v.plate, start_at:t, end_at:t, started_at:t, project_code:'',
+               requester:'', requester_phone:'', requester_dept:'', passengers:'', items:'', note:'',
+               stops:[], total_km:0, total_mins:0, odo_out:q.odo || '', stop_log:[] });
+      return { ok:true, record_id:id };
     }
     const j = J.find(x => x.record_id === q.record_id);
     if(!j) return { ok:false, error:'NOT_FOUND' };
@@ -10793,8 +10806,12 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.09';
+const APP_VER = '2026.12.10';
 const CHANGELOG = [
+  { v:'2026.12.10', th:'คนขับบันทึกเที่ยวที่ไม่ได้จองได้เอง', en:'Drivers can log unbooked trips', items:[
+    ['หน้าคนขับมีปุ่ม "ออกรถงานที่ไม่ได้จองไว้" บันทึกได้เองโดยไม่ต้องโทรแจ้ง', 'Drivers have an "unbooked trip" button so every trip is recorded'],
+    ['ไทม์ไลน์ของเรื่องที่ถูกส่งต่อแผนก อ่านเป็นภาษาอังกฤษได้ครบในโหมดอังกฤษ', 'Forwarded issues read fully in English in the timeline']
+  ]},
   { v:'2026.12.09', th:'คำขอยกเลิกของคนขับและข้อมูลของฉันชัดขึ้น', en:'Clearer driver cancel requests and My data', items:[
     ['หน้า "ข้อมูลของฉัน" แสดงผู้ติดต่อฉุกเฉินที่กรอกไว้ ไม่ขึ้น "-"', 'My data now shows the emergency contact you saved instead of "-"'],
     ['ผู้ดูแลที่ใช้ภาษาอังกฤษเห็นคำขอยกเลิกของคนขับและเหตุผลเป็นภาษาอังกฤษ', 'Admins using English see driver cancel requests and reasons in English'],
@@ -12134,7 +12151,7 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
       <div class="row"><div class="body">
         <div class="t">${esc(issueStLabel(e.to, e.label))}</div>
         <div class="s">${esc(fmtDate(e.at))}${e.actor ? ', ' + esc(e.actor) : ''}${
-          e.note ? '<br>' + esc(e.note) : ''}</div>
+          e.note ? '<br>' + esc(S.lang === 'th' ? e.note : String(e.note).replace(/^ส่งต่อจาก /, '')) : ''}</div>
         ${e.photo_id ? `<img class="tlph" data-ph="${esc(e.photo_id)}" alt="" style="display:block;margin-top:8px;width:120px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in">` : ''}
       </div></div>`).join('')}</div>
     ${!d.canManage ? `<div class="note info" style="margin-top:14px">${IC.info}<div>${esc(S.lang === 'th' ? 'ทีมที่รับเรื่องอัปเดตเมื่อไหร่ คุณจะได้ข้อความใน LINE และเห็นที่ไทม์ไลน์ด้านบนนี้' : 'Whenever the team updates this, you get a LINE message and see it in the timeline above.')}</div></div>` : ''}
@@ -15235,7 +15252,7 @@ async function loadDriver(force){
     const r = await apiRetry('driverPortal', {}, 'GET');
     if(!r?.ok || !r.isDriver){ S.driverOff = !!r?.disabled; return false; }
     S.driver = r.driver; S.drvJobs = r.jobs || [];
-    S.drvVeh = r.vehicles || []; S.drvReports = r.reports || []; S.drvOffice = r.office || ''; S.drvKeys = r.keys || {};
+    S.drvVeh = r.vehicles || []; S.drvFleet = r.fleet || []; S.drvReports = r.reports || []; S.drvOffice = r.office || ''; S.drvKeys = r.keys || {};
     return true;
   }catch(e){ return false; }
 }
@@ -15527,7 +15544,7 @@ function drvHero(j, opt){
         if(live) return drvAct(j, true);
         return `<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
       })()}`}
-    ${opt.ro ? '' : j.cancel_req
+    ${opt.ro || j.unbooked ? '' : j.cancel_req
       ? '<div class="dundo" style="margin-top:10px"><span>ส่งคำขอยกเลิกแล้ว รอผู้ดูแลยืนยัน</span></div>'
       : `<button class="dlink" data-cancel="${esc(j.record_id)}">ขอยกเลิกงานนี้</button>`}
   </section>`;
@@ -15618,6 +15635,9 @@ ROUTES['driver-portal'] = async () => {
         </button>`).join('')}</div>
       ${rest.length > 2 ? `<button class="dmore" id="dMore">ดูอีก ${rest.length - 2} งาน</button>` : ''}` : ''}
 
+    ${!jobs.some(j => j.status === 'in_use') ? `<button class="btn ghost" id="dUnb" type="button" style="margin-top:14px">
+      ${IC.car} ออกรถงานที่ไม่ได้จองไว้</button>` : ''}
+
     ${done.length ? `<details class="dfold"><summary class="dsec" style="cursor:pointer">งานที่จบแล้ว (${done.length})</summary>
       <div class="dlist">${done.slice(0, 5).map(j => `
         <button class="drow off" data-done="${esc(j.record_id)}" type="button">
@@ -15668,6 +15688,40 @@ ROUTES['driver-portal'] = async () => {
     $('#ddx').onclick = closeSheet; wireDrvActions();
   });
   wireDrvActions();
+  if($('#dUnb')) $('#dUnb').onclick = unbookedSheet;
+
+  /* เที่ยวที่ไม่ได้จองล่วงหน้า: บันทึกเป็นงานที่กำลังเดินทาง แล้วกด "กลับถึงออฟฟิศ" ตามปกติ
+     ถ้อยคำเป็นกลาง คนขับไม่ได้กำลังฟ้องใคร แค่ให้ทุกเที่ยวมีบันทึก */
+  function unbookedSheet(){
+    const fleet = (S.drvFleet && S.drvFleet.length ? S.drvFleet : (S.drvVeh || []));
+    const mine = (S.drvVeh || [])[0]?.resource_id || '';
+    if(!fleet.length){ toast('ยังไม่มีรถในระบบ แจ้งผู้ดูแลได้ครับ', 'bad'); return; }
+    sheet(`<h3>ออกรถงานที่ไม่ได้จองไว้</h3>
+      <p class="sub">ใช้ตอนต้องออกรถทั้งที่ไม่มีงานในแอป ระบบจะบันทึกเป็นงานที่กำลังเดินทาง กลับมาแล้วกด "กลับถึงออฟฟิศ" ตามปกติครับ</p>
+      <div class="field"><label>รถคันไหน</label>
+        <select id="uv" class="dbig">${fleet.map(v =>
+          `<option value="${esc(v.resource_id)}" ${v.resource_id === mine ? 'selected' : ''}>${esc(v.name || v.name_th || '')}${v.plate ? ', ' + esc(v.plate) : ''}</option>`).join('')}</select></div>
+      <div class="field"><label>ไปทำอะไร (ไม่ใส่ก็ได้)</label>
+        <input id="upp" class="dbig" placeholder="เช่น ไปรับเอกสารด่วน"></div>
+      <div class="field"><label>เลขไมล์ตอนออก (ไม่ใส่ก็ได้)</label>
+        <input id="uod" class="dbig" inputmode="numeric" placeholder="เช่น 128450"></div>
+      <button class="btn primary dbtn go" id="usv">ยืนยัน ออกเดินทาง</button>
+      <button class="btn ghost" id="ucx">ยกเลิก</button>`);
+    $('#ucx').onclick = closeSheet;
+    $('#usv').onclick = async () => {
+      const g = $('#usv'); g.disabled = true;
+      try{
+        const r = await apiRetry('driverJobAct', { act:'unbooked', resource_id:$('#uv').value,
+          purpose:$('#upp').value.trim(), odo:$('#uod').value.trim() }, 'POST');
+        if(r?.ok === false) throw r;
+        closeSheet(); toast('บันทึกว่าออกเดินทางแล้ว', 'ok'); go('driver-portal', {}, true);
+      }catch(e){
+        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อนครับ'
+            : e?.error === 'NO_VEHICLE' ? 'ไม่พบรถคันนี้ เลือกใหม่อีกครั้งครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        g.disabled = false;
+      }
+    };
+  }
 
   /* เหตุฉุกเฉิน: คนขับอยู่นอกตารางพนักงานแต่ต้องถูกนับ, แถบแดงบนสุดพาไปกดตอบสถานะ
      ดึงแยกหลังวาดหน้าเสร็จ ถ้าช้าหรือพังก็ไม่กระทบหน้างานปกติ */
