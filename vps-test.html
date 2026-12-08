@@ -2238,8 +2238,8 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 </div>
 
 <script>
-/* หน้าทดสอบ VPS: แยกที่เก็บข้อมูลในเครื่องออกจากแอปจริง (คนละชื่อ key) จะได้ไม่ปนกัน */
-(function(){var P='vpsT_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.textContent='สำเนาทดสอบ (VPS) · ข้อมูลในหน้านี้ไม่ใช่ของจริง ไม่มีผลกับแอปจริง';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 sans-serif;text-align:center;padding:3px 6px;pointer-events:none';document.body.appendChild(b);});})();
+/* หน้าทดสอบ VPS: แยกที่เก็บข้อมูลในเครื่อง (localStorage) ของแอปออกจากแอปจริง แต่ไม่แตะ key ของ LIFF และ sessionStorage เพราะ LINE เปิดหน้าแอปจริงก่อนแล้วค่อยส่งต่อมาหน้านี้ ต้องอ่านค่าล็อกอินที่หน้าแรกเก็บไว้ได้ */
+(function(){var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;var K=function(st,k){k=String(k);return (st===window.localStorage&&k.indexOf('LIFF_STORE')!==0)?'vpsT_'+k:k};S.getItem=function(k){return g.call(this,K(this,k))};S.setItem=function(k,v){return s.call(this,K(this,k),v)};S.removeItem=function(k){return r.call(this,K(this,k))};document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.textContent='สำเนาทดสอบ (VPS) · ข้อมูลในหน้านี้ไม่ใช่ของจริง ไม่มีผลกับแอปจริง';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#c62828;color:#fff;font:600 12px/1.6 sans-serif;text-align:center;padding:3px 6px;pointer-events:none';document.body.appendChild(b);});})();
 </script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
