@@ -5045,8 +5045,8 @@ const MOCK = {
       const t = new Date().toISOString(), id = 'CAR-U' + (J.length + 1);
       J.push({ record_id:id, status:'in_use', title:q.purpose || 'เที่ยวที่ไม่ได้จองล่วงหน้า', unbooked:true,
                vehicle:v.name, plate:v.plate, start_at:t, end_at:t, started_at:t, project_code:'',
-               requester:'', requester_phone:'', requester_dept:'', passengers:'', items:'', note:'',
-               stops:[], total_km:0, total_mins:0, odo_out:q.odo || '', stop_log:[] });
+               requester:q.ordered_by || '', requester_phone:'', requester_dept:'', passengers:'', items:'', note:'',
+               stops:q.dest ? [{ to:q.dest }] : [], total_km:0, total_mins:0, odo_out:q.odo || '', stop_log:[] });
       return { ok:true, record_id:id };
     }
     const j = J.find(x => x.record_id === q.record_id);
@@ -6972,7 +6972,7 @@ function __drvHelp(){
     now = left.length ? `กำลังเดินทาง ไปต่อที่ "${esc(placeName(left[0]))}" เหลืออีก ${left.length} จุด ถึงจุดไหนให้กด "ถึงจุดนี้" ทันที เวลาจะได้ตรงจริง`
                       : 'ถึงครบทุกจุดแล้ว กดปุ่มแผนที่เพื่อกลับออฟฟิศ แล้วกด "ถึงแล้ว, กลับถึงออฟฟิศ"';
   }else if(todayJobs.length && !K.in_at){
-    now = 'ยังไม่ได้รับกุญแจ ไปรับกุญแจที่ออฟฟิศ แล้วกด "เช็กอิน รับกุญแจ" (การ์ดเขียวด้านบนของหน้างาน)';
+    now = 'ยังไม่ได้รับกุญแจ ไปรับกุญแจที่ออฟฟิศ แล้วกด "รับกุญแจแล้ว เริ่มงานวันนี้" (การ์ดบนสุดของหน้างาน)';
   }else if(nxt){
     now = gap > 0 ? `งานถัดไปเริ่ม ${esc(hhmm(nxt.start_at))} อีก ${span(gap)} ถึงเวลาแล้วกด "เริ่มออกเดินทาง" แผนที่จะขึ้นให้เอง`
                   : `งานถัดไปเลยเวลานัดมา ${span(gap)} แล้ว ถ้าจะไปช้าให้โทรบอกผู้สั่งงาน แล้วกด "เริ่มออกเดินทาง" เมื่อรถออก`;
@@ -10806,8 +10806,12 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.10';
+const APP_VER = '2026.12.11';
 const CHANGELOG = [
+  { v:'2026.12.11', th:'หน้าคนขับเริ่มวันจากรับกุญแจ', en:'Driver day starts with key pickup', items:[
+    ['คนขับเห็นปุ่มรับกุญแจเป็นขั้นแรกของทุกวัน ปุ่มเริ่มออกเดินทางขึ้นหลังรับกุญแจแล้ว', 'Drivers see key pickup as the first step each day; Start trip appears after it'],
+    ['เที่ยวที่ไม่ได้จองไว้ ใส่ชื่อผู้สั่งงานและปลายทางได้', 'Unbooked trips now record who asked for the trip and where it goes']
+  ]},
   { v:'2026.12.10', th:'คนขับบันทึกเที่ยวที่ไม่ได้จองได้เอง', en:'Drivers can log unbooked trips', items:[
     ['หน้าคนขับมีปุ่ม "ออกรถงานที่ไม่ได้จองไว้" บันทึกได้เองโดยไม่ต้องโทรแจ้ง', 'Drivers have an "unbooked trip" button so every trip is recorded'],
     ['ไทม์ไลน์ของเรื่องที่ถูกส่งต่อแผนก อ่านเป็นภาษาอังกฤษได้ครบในโหมดอังกฤษ', 'Forwarded issues read fully in English in the timeline']
@@ -15542,6 +15546,7 @@ function drvHero(j, opt){
           href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">${nextStop ? 'เปิดแผนที่ไปจุดที่ ' + (nextIx + 1) : 'เปิดแผนที่กลับออฟฟิศ'}</a>` : ''}
       ${(() => {
         if(live) return drvAct(j, true);
+        if(!(S.drvKeys || {}).in_at) return `<div class="dundo" style="margin-top:10px"><span>กดรับกุญแจด้านบนก่อน แล้วปุ่มเริ่มออกเดินทางจะขึ้นตรงนี้</span></div>`;
         return `<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
       })()}`}
     ${opt.ro || j.unbooked ? '' : j.cancel_req
@@ -15571,10 +15576,11 @@ function drvKeyCard(){
   const today = J.filter(j => j.status !== 'cancelled' && dayKey(j.start_at) === tk);
   const live = J.some(j => j.status === 'in_use');
   const left = today.filter(j => j.status !== 'returned').length;
-  if(!K.in_at && !today.length) return '';
-  if(!K.in_at) return `<div class="dkey"><b>เช้านี้: รับกุญแจ</b>
-      <span>มาถึงออฟฟิศแล้วรับกุญแจรถ กดเช็กอินเพื่อบันทึกเวลาว่าพร้อมออกรถ</span>
-      <button class="dbtn go" data-act="keyin"><span class="dbtn-d"></span>เช็กอิน รับกุญแจ</button></div>`;
+  /* ขั้นแรกของทุกวันทำงาน: รับกุญแจ ต้องขึ้นเสมอแม้วันนั้นยังไม่มีงานในแอป
+     เพราะงานด่วนที่ไม่ได้จองก็ต้องเริ่มจากรับกุญแจเหมือนกัน */
+  if(!K.in_at) return `<div class="dkey"><b>ขั้นแรกของวันนี้: รับกุญแจรถ</b>
+      <span>มาถึงออฟฟิศแล้ว รับกุญแจแล้วกดปุ่มนี้ก่อน ปุ่มเริ่มออกเดินทางจะขึ้นหลังจากนี้</span>
+      <button class="dbtn go" data-act="keyin"><span class="dbtn-d"></span>รับกุญแจแล้ว เริ่มงานวันนี้</button></div>`;
   if(!K.out_at) return `<div class="dkey ok"><div class="dchk">✓ รับกุญแจแล้ว ${esc(hhmm(K.in_at))}</div>
       ${live ? '<span style="margin-top:8px">ตอนนี้กำลังเดินทาง ต้องกลับถึงออฟฟิศก่อน จึงจะคืนกุญแจได้</span>'
         : left ? `<span style="margin-top:8px">วันนี้ยังมีงานอีก ${left} งาน คืนกุญแจเมื่อจบงานสุดท้าย</span>
@@ -15635,7 +15641,7 @@ ROUTES['driver-portal'] = async () => {
         </button>`).join('')}</div>
       ${rest.length > 2 ? `<button class="dmore" id="dMore">ดูอีก ${rest.length - 2} งาน</button>` : ''}` : ''}
 
-    ${!jobs.some(j => j.status === 'in_use') ? `<button class="btn ghost" id="dUnb" type="button" style="margin-top:14px">
+    ${!jobs.some(j => j.status === 'in_use') && (S.drvKeys || {}).in_at ? `<button class="btn ghost" id="dUnb" type="button" style="margin-top:14px">
       ${IC.car} ออกรถงานที่ไม่ได้จองไว้</button>` : ''}
 
     ${done.length ? `<details class="dfold"><summary class="dsec" style="cursor:pointer">งานที่จบแล้ว (${done.length})</summary>
@@ -15701,6 +15707,10 @@ ROUTES['driver-portal'] = async () => {
       <div class="field"><label>รถคันไหน</label>
         <select id="uv" class="dbig">${fleet.map(v =>
           `<option value="${esc(v.resource_id)}" ${v.resource_id === mine ? 'selected' : ''}>${esc(v.name || v.name_th || '')}${v.plate ? ', ' + esc(v.plate) : ''}</option>`).join('')}</select></div>
+      <div class="field"><label>ใครสั่งงาน<span class="req">*</span></label>
+        <input id="uwo" class="dbig" maxlength="80" placeholder="ชื่อ-นามสกุล เช่น วราภรณ์ ทองดี"></div>
+      <div class="field"><label>ไปที่ไหน<span class="req">*</span></label>
+        <input id="uds" class="dbig" maxlength="200" placeholder="เช่น กระทรวงศึกษาธิการ"></div>
       <div class="field"><label>ไปทำอะไร (ไม่ใส่ก็ได้)</label>
         <input id="upp" class="dbig" placeholder="เช่น ไปรับเอกสารด่วน"></div>
       <div class="field"><label>เลขไมล์ตอนออก (ไม่ใส่ก็ได้)</label>
@@ -15709,10 +15719,13 @@ ROUTES['driver-portal'] = async () => {
       <button class="btn ghost" id="ucx">ยกเลิก</button>`);
     $('#ucx').onclick = closeSheet;
     $('#usv').onclick = async () => {
+      const who = $('#uwo').value.trim(), dest = $('#uds').value.trim();
+      if(!who){ toast('ใส่ชื่อคนที่สั่งงานด้วยครับ', 'bad'); $('#uwo').focus(); return; }
+      if(!dest){ toast('ใส่ปลายทางด้วยครับ', 'bad'); $('#uds').focus(); return; }
       const g = $('#usv'); g.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', { act:'unbooked', resource_id:$('#uv').value,
-          purpose:$('#upp').value.trim(), odo:$('#uod').value.trim() }, 'POST');
+          ordered_by:who, dest, purpose:$('#upp').value.trim(), odo:$('#uod').value.trim() }, 'POST');
         if(r?.ok === false) throw r;
         closeSheet(); toast('บันทึกว่าออกเดินทางแล้ว', 'ok'); go('driver-portal', {}, true);
       }catch(e){
