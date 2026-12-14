@@ -10846,7 +10846,10 @@ const CHANGELOG = [
     ['ประกาศแสดงภาษาต้นฉบับก่อน กดดูอีกภาษาได้ และเห็นรูปในอีเมลครบทุกรูป', 'Announcements show the original language first with a button for the other language, and every image from the email'],
     ['ผู้ดูแลแก้ไขหรือนำประกาศที่เผยแพร่แล้วออกได้ และเลือกแท็กด้วยการกดปุ่ม', 'Admins can edit or remove published announcements and pick tags by tapping'],
     ['GA ตอบเรื่องที่คนขับแจ้งได้ (อนุมัติ/ไม่อนุมัติ พร้อมหมายเหตุ) คนขับได้รับแจ้งทางไลน์', 'GA can answer driver reports (approve/decline with a note) and the driver gets a LINE message'],
-    ['ทีม GA/HR ปิดเหตุฉุกเฉินได้ ทุกคนได้รับข้อความว่าเหตุการณ์คลี่คลายแล้ว', 'GA/HR can close an emergency and everyone gets an all-clear message']
+    ['ทีม GA/HR ปิดเหตุฉุกเฉินได้ ทุกคนได้รับข้อความว่าเหตุการณ์คลี่คลายแล้ว', 'GA/HR can close an emergency and everyone gets an all-clear message'],
+    ['คนขับไปไม่ได้ ระบบยกเลิกการจองและบอกผู้จองทันที พร้อมทางเลือกจองใหม่หรือใช้แท็กซี่', 'If the driver cannot go, the booking is cancelled and the booker is told right away, with options to rebook or take a taxi'],
+    ['ผู้ดูแลปฏิเสธคำขอรหัสคนขับ และปิดบัญชีคนที่ลาออกได้', 'Admins can reject driver code requests and deactivate staff who have left'],
+    ['จองรถที่ไม่มีคนขับ ระบบแจ้ง GA และ PM ทันที พร้อมเก็บสถิติและเหตุผล', 'Car bookings with no driver alert GA and the PM right away, and are logged with the reason']
   ]},
   { v:'2026.12.12', th:'ย้ายระบบไปเซิร์ฟเวอร์ของมูลนิธิ', en:'Moved to the Foundation’s own server', items:[
     ['Kenan ONE ย้ายไปทำงานบนเซิร์ฟเวอร์ของมูลนิธิ ใช้งานได้เหมือนเดิม ไม่ต้องทำอะไรเพิ่ม', 'Kenan ONE now runs on the Foundation’s own server. Everything works as before, nothing to do on your side.'],
@@ -11617,6 +11620,7 @@ ROUTES['admin-roles'] = async () => {
 
   const badge = u => {
     const r = String(u.roles || 'staff');
+    if(u.status === 'inactive') return `<span class="pill" style="background:var(--neutral);color:var(--bad)">${esc(S.lang === 'th' ? 'ปิดบัญชีแล้ว' : 'Deactivated')}</span>`;
     if(u.is_super)            return `<span class="pill new">${esc(t('roleSuper'))}</span>`;
     if(r.includes('admin'))   return `<span class="pill new">${esc(t('roleAdmin'))}</span>`;
     const rl = r.split(',').map(s => s.trim());
@@ -11672,8 +11676,21 @@ ROUTES['admin-roles'] = async () => {
       ${tagBtn('rExec', isExec, t('roleExec'), t('roleExecSub'))}
       <div class="section-title">${esc(t('tmHead'))}</div>
       <button class="row" id="rTeam" type="button" style="border-radius:12px;border:1.5px solid var(--line);margin-bottom:8px;background:#fff"><div class="body"><div class="t">${esc(u.team || t('tmByDept'))}</div><div class="s">${esc(u.team ? t('tmChange') : (u.department || '-'))}</div></div><span class="go">${IC.chev}</span></button>
+      <div class="section-title">${esc(S.lang === 'th' ? 'บัญชี' : 'Account')}</div>
+      <button class="btn ghost" id="rAcc" type="button" style="color:${u.status === 'inactive' ? 'var(--primary)' : 'var(--bad)'}">${esc(
+        u.status === 'inactive' ? (S.lang === 'th' ? 'เปิดบัญชีคืน' : 'Reactivate account')
+                                : (S.lang === 'th' ? 'ปิดบัญชี (ลาออก/พ้นสภาพ)' : 'Deactivate (left the organisation)'))}</button>
       <button class="btn ghost" id="cx" style="margin-top:6px">${esc(t('cancel'))}</button>`);
     $('#cx').onclick = closeSheet;
+    $('#rAcc').onclick = async () => {
+      const off = u.status !== 'inactive', th = S.lang === 'th';
+      if(off && !window.confirm(th ? `ปิดบัญชี ${u.name_th}? จะเข้าแอปไม่ได้ หายจากทำเนียบและสายแจ้งเหตุ (เปิดคืนได้ภายหลัง)`
+                                   : `Deactivate ${u.name_th}? They lose access and leave the directory and call tree (can be undone).`)) return;
+      closeSheet();
+      try{ const r = await apiRetry('setUserStatus', { target_id:u.kenan_user_id, status: off ? 'inactive' : 'active' }, 'POST'); if(!r?.ok) throw 0;
+           u.status = r.status; toast(off ? (th ? 'ปิดบัญชีแล้ว' : 'Deactivated') : (th ? 'เปิดบัญชีคืนแล้ว' : 'Reactivated'), 'ok'); paint($('#rq').value); }
+      catch(e){ toast(t('netErr'), 'bad'); }
+    };
     const saveRoles = async roles => {
       closeSheet();
       try{
@@ -16022,8 +16039,9 @@ ROUTES['admin-drvreq'] = async (params = {}) => {
     items = a.items || []; drivers = (b?.items || []).filter(d => d.is_active && !d.paired);
   }catch(e){ $x('#rq').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
 
-  const stLbl = s => ({ pending:t('drqStPending'), claimed:t('drqStClaimed'), done:t('drqStDone') }[s] || s);
-  const stCol = s => s === 'done' ? 'var(--ok)' : s === 'claimed' ? 'var(--warn)' : 'var(--bad)';
+  const stLbl = s => ({ pending:t('drqStPending'), claimed:t('drqStClaimed'), done:t('drqStDone'),
+                        dismissed:(S.lang === 'th' ? 'ปฏิเสธแล้ว' : 'Rejected') }[s] || s);
+  const stCol = s => s === 'done' ? 'var(--ok)' : s === 'dismissed' ? 'var(--ink-3)' : s === 'claimed' ? 'var(--warn)' : 'var(--bad)';
   const when = iso => { try{ return new Date(iso).toLocaleString(S.lang === 'en' ? 'en-GB' : 'th-TH',
     { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }); }
     catch(e){ return ''; } };
@@ -16049,6 +16067,7 @@ ROUTES['admin-drvreq'] = async (params = {}) => {
 
   function reqSheet(x){
     if(x.status === 'done'){ toast(t('drqIssued'), 'ok'); return; }
+    if(x.status === 'dismissed'){ toast(S.lang === 'th' ? 'ปฏิเสธคำขอนี้แล้ว' : 'This request was rejected', 'ok'); return; }
     const claimed = x.status === 'claimed';
     sheet(`<h3>${esc(x.display_name || '-')}</h3>
       <p class="sub">${esc(t('drqWho'))}, ${esc(when(x.at))}</p>
@@ -16066,9 +16085,17 @@ ROUTES['admin-drvreq'] = async (params = {}) => {
         <div class="note info">${IC.info}<div>${esc(t('drqWhy'))}</div></div>
         <button class="btn primary" id="rqi">${esc(t('drqIssue'))}</button>`
       : `<button class="btn primary" id="rqc">${esc(t('drqClaim'))}</button>`}
+      <button class="btn ghost" id="rqn" style="color:var(--bad)">${esc(S.lang === 'th' ? 'ไม่ใช่คนขับของเรา / ปฏิเสธ' : 'Not our driver / reject')}</button>
       <button class="btn ghost" id="rqx">${esc(t('cancel'))}</button>`);
     $('#rqx').onclick = closeSheet;
     if($('#rqAdd')) $('#rqAdd').onclick = () => { closeSheet(); go('admin-drv'); };
+    $('#rqn').onclick = async () => {
+      if(!window.confirm(S.lang === 'th' ? 'ปฏิเสธคำขอนี้? ระบบจะไม่เตือนเรื่องนี้ซ้ำ ถ้าคนเดิมถูกปฏิเสธครบ 3 ครั้ง จะขอรหัสใหม่ไม่ได้ 7 วัน' : 'Reject this request? No more reminders for it. After 3 rejections, this person cannot ask again for 7 days.')) return;
+      $('#rqn').disabled = true;
+      try{ const r = await apiRetry('dismissDriverRequest', { req_id:x.req_id }, 'POST'); if(!r?.ok) throw 0;
+           closeSheet(); clearCache(); toast(S.lang === 'th' ? 'ปฏิเสธแล้ว' : 'Rejected', 'ok'); go('admin-drvreq', {}, true); }
+      catch(e){ toast(t('netErr'),'bad'); if($('#rqn')) $('#rqn').disabled = false; }
+    };
     if($('#rqc')) $('#rqc').onclick = async () => {
       $('#rqc').disabled = true;
       try{ const r = await apiRetry('claimDriverRequest', { req_id:x.req_id }, 'POST');
