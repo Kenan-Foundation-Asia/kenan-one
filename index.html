@@ -2292,7 +2292,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve'].includes(g) ? g : null;
+            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -6300,6 +6300,19 @@ function srvEn(v, d = 0){
     return out;
   })();
   MOCK.getUsersForAdmin = () => ({ ok:true, items:USR.map(u => ({ ...u })) });
+  MOCK.getStats = q => ({ ok:true, from:new Date(Date.now() - 29 * 864e5).toISOString(), to:new Date().toISOString(), office:q.office || '', workdays:22, offices:['BKK','HCMC','Pattani'],
+    overview:{ active_users:41, pending_users:2, inactive_users:1, new_users:6, used_in_range:33, line_sent:212, line_failed:3, line_quota:300,
+      by_office:[['BKK',30],['Pattani',7],['HCMC',4]], by_feature:[['ห้อง/Zoom',64],['พัสดุ',38],['จองรถ',21],['แจ้งเรื่อง',12],['ยืมอุปกรณ์',9]] },
+    car:{ trips:21, cancelled:3, unbooked:2, alt_transport:4, km:1340, co2_kg:241.2, util_pct:38.5, by_vehicle:[['แคมรี่',12],['รถตู้',9]], by_project:[['WING2026',8],['-',6],['GG',7]],
+      cancel_why:[['ผู้จองยกเลิกเอง',2],['คนขับไปไม่ได้',1]], driver_reports:[['ขอลา',2],['รถมีปัญหา',1]] },
+    unmet:{ total:7, by_kind:[['ไม่มีรถว่าง',5],['ไม่มีคนขับ',2]], by_reason:[['ไม่มีรถว่าง',5],['รถตู้ ยังไม่มีคนขับประจำ',2]], by_wanted:[['รถตู้',4],['แคมรี่',3]], by_project:[['WING2026',4],['-',3]],
+      by_weekday:[['อา',0],['จ',3],['อ',1],['พ',0],['พฤ',2],['ศ',1],['ส',0]] },
+    room:{ bookings:64, cancelled:5, zoom:18, hours:141, util_by_room:[['ห้องใหญ่',41.2],['ห้องเล็ก',22.5]], by_hour:[['8:00',2],['9:00',14],['10:00',12],['11:00',5],['12:00',1],['13:00',11],['14:00',10],['15:00',6],['16:00',3],['17:00',0]] },
+    issue:{ received:12, closed:9, open_now:4, open_over_7d:1, avg_hours_to_close:19.4, median_hours_to_close:6, by_dept:[['IT',6],['General Administration',5],['HR',1]], by_status:[['ปิดเรื่อง',9],['กำลังดำเนินการ',3]] },
+    parcel:{ parcels:38, claimed:35, avg_hours_to_claim:7.8, waiting_over_3d:1, unidentified_now:2, loans:9, loan_noshow:1, overdue_now:1, returned_late:2, top_items:[['โปรเจกเตอร์',4],['ไมค์ไร้สาย',3]] },
+    safety:{ news:14, news_from_email:9, news_removed:1, by_tag:[['HR',5],['อบรม',3],['สำคัญ',3]], contacts_checked_pct:72.5, emg_contact_pct:88,
+      alerts:[{ at:new Date(Date.now() - 5 * 864e5).toISOString(), title:'ซ้อมอพยพหนีไฟ', drill:true, status:'closed', responded_pct:92.7, need_help:1, median_min:3.5 }] } });
+  MOCK.issueSelfAct = q => ({ ok:true, status: q.act === 'withdraw' ? 'closed' : 'reported' });
   MOCK.setUserRoles = q => { const u = USR.find(x => x.kenan_user_id === q.target_id); if(u) u.roles = q.roles; return { ok:true }; };
   MOCK.setUserTeam = q => { let n = 0; String(q.target_id).split(',').forEach(id => { const u = USR.find(x => x.kenan_user_id === id); if(u){ u.team = String(q.team || '').trim(); n++; } }); return { ok:n > 0, updated:n }; };
   MOCK.getAlertDashboard = p => {
@@ -6332,7 +6345,7 @@ const VS_BLOCK = new Set(['getContactsAdmin','saveContact','getDevLines','saveDe
   'getDriversAdmin','getProjectsAdmin','getResourcesAdmin','getAlertBoard','getHelpMedia','getAlertDashboard',
   'createAlert','closeAlert','remindAlertNow','helpUpdate','getDriverRequests','claimDriverRequest','issueDriverRequest',
   'getAlertHistory','getAlertReport','getContactCheckReport','getSmsStatus','markByPhone',
-  'getNewsDrafts','publishNews','discardNews','getNewsPushPreview']);
+  'getNewsDrafts','publishNews','discardNews','getNewsPushPreview','getStats']);
 const VS_FLAGS = ['canDeclare','canSeeBoard','canDash','canClose','canHelp','canRemind','canManage','canBoard','isAdmin','isOfficer','isSuper'];
 function vsStrip(v, d = 0){
   if(d > 8 || v == null || typeof v !== 'object') return v;
@@ -6773,6 +6786,7 @@ function paintSide(active){
     /* ผู้ดูแลแบ่งเป็น 3 ชุดตามที่ทำจริง: คนขับ, ทรัพยากร, จัดการข้อมูล */
     const th = S.lang === 'th';
     const admin = [{ go:'admin', ic:IC.homeIc, label:t('adminTitle') }];
+    if(S.isAdmin || S.isSuper || S.isExec) admin.push({ go:'admin-stats', ic:IC.info, label: th ? 'สถิติ' : 'Statistics' });
     /* คนขับ: ไม่มีกลุ่มของตัวเองแล้ว, "เรื่องที่คนขับแจ้ง" อยู่ในหน้าจัดการคนขับ (แท็บคู่กัน) */
     if(!S.isAdmin) admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' }, { go:'admin-drv', ic:IC.car, label:t('admDrv') });
     if(isDriverNow()) admin.push({ go:'driver', ic:IC.car, label:t('drvTitle') });
@@ -6789,6 +6803,9 @@ function paintSide(active){
     groups.push({ g:t('sgAdmin'), items:admin, fold:true, adm:true });
   }else if(isDriverNow()){
     groups.push({ g:t('sgAdmin'), items:[{ go:'driver', ic:IC.car, label:t('drvTitle') }] });
+  }else if(S.isExec){
+    groups.push({ g: S.lang === 'th' ? 'ผู้บริหาร' : 'Executive', items:[{ go:'admin-stats', ic:IC.info, label: S.lang === 'th' ? 'สถิติ' : 'Statistics' },
+      { go:'safety-dash', ic:IC.info, label:t('dashTitle') }] });
   }
 
   const sRow = i => i.sub ? `<div class="ssub">${esc(i.sub)}</div>` : `
@@ -10840,8 +10857,15 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.15';
+const APP_VER = '2026.12.16';
 const CHANGELOG = [
+  { v:'2026.12.16', th:'หน้าสถิติ และเรื่องค้างได้รับแจ้งครบ', en:'Statistics page, and no request left hanging', items:[
+    ['หน้าสถิติสำหรับผู้ดูแลและผู้บริหาร: รถ ห้อง แจ้งเรื่อง พัสดุ ความต้องการที่ไม่ได้รับ ข่าว และความปลอดภัย', 'Statistics for admins and executives: cars, rooms, requests, parcels, unmet demand, news and safety'],
+    ['เจ้าหน้าที่ยกเลิกการจองของคุณ คุณได้รับไลน์พร้อมเหตุผล', 'If staff cancel your booking, you get a LINE message with the reason'],
+    ['คนขับแจ้งว่าอาจไปไม่ได้ ผู้จองรู้ทันที และ GA ได้รับการเตือนจนกว่าจะตัดสิน', 'If a driver may not go, the booker is told right away and GA is reminded until they decide'],
+    ['ถอนเรื่องที่แจ้งไว้ หรือเปิดเรื่องอีกครั้งภายใน 14 วันได้', 'Withdraw a request, or reopen it within 14 days'],
+    ['ระบบยกเลิกการจองอุปกรณ์ที่ไม่มีคนมารับ และปิดเที่ยวรถที่ไม่ได้ออกเดินทางให้เอง', 'Equipment not picked up and car trips that never started are closed automatically']
+  ]},
   { v:'2026.12.15', th:'ประกาศอ่านง่ายขึ้น และปลอดภัยขึ้น', en:'Clearer announcements, safer app', items:[
     ['ประกาศแสดงภาษาต้นฉบับก่อน กดดูอีกภาษาได้ และเห็นรูปในอีเมลครบทุกรูป', 'Announcements show the original language first with a button for the other language, and every image from the email'],
     ['ผู้ดูแลแก้ไขหรือนำประกาศที่เผยแพร่แล้วออกได้ และเลือกแท็กด้วยการกดปุ่ม', 'Admins can edit or remove published announcements and pick tags by tapping'],
@@ -11011,6 +11035,7 @@ ROUTES.admin = async () => {
       ${S.isOfficer ? `<button class="btn ghost" id="toQ">${esc(t('isuQueue'))}</button>` : ''}
       <button class="btn ghost" id="toDash">📊 ${esc(t('dashTitle'))}</button>
       <button class="btn ghost" id="toRep">📑 ${esc(t('repHistoryBtn'))}</button>
+      ${S.isAdmin || S.isSuper || S.isExec ? `<button class="btn ghost" id="toStats">📈 ${esc(thA ? 'สถิติ' : 'Statistics')}</button>` : ''}
     </div>
 
     ${S.isAdmin ? `
@@ -11050,6 +11075,7 @@ ROUTES.admin = async () => {
   if($('#toQ'))     $('#toQ').onclick     = () => go('issue-queue');
   if($('#toDash'))  $('#toDash').onclick  = () => go('safety-dash');
   if($('#toRep'))   $('#toRep').onclick   = () => go('alert-history');
+  if($('#toStats')) $('#toStats').onclick = () => go('admin-stats');
   if($('#toVs'))    $('#toVs').onclick    = () => setViewStaff(true);
   if($('#toNews'))  $('#toNews').onclick  = () => go('admin-news');
   if($('#toRes'))   $('#toRes').onclick   = () => go('admin-res');
@@ -11386,6 +11412,8 @@ ROUTES['admin-news'] = async () => {
         <textarea id="bTh" rows="6" placeholder="${esc(t('admBodyPh'))}"></textarea></div>
       <div class="field"><label>${esc(t('admTitleEn'))}</label>
         <input id="nEn" placeholder="(optional)"></div>
+      <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา (อังกฤษ)' : 'Body (English)')}</label>
+        <textarea id="bEn" rows="5" placeholder="(optional)"></textarea></div>
 
       <div class="field"><label>${esc(t('admNewsTags'))}</label>
         <div class="chips" id="tagPick" style="margin-bottom:7px"></div>
@@ -11471,7 +11499,7 @@ ROUTES['admin-news'] = async () => {
     try{
       const extra = $('#nTag').value.split(',').map(x => x.trim()).filter(Boolean);
       const ar = await apiRetry('addAnnouncement', {
-        title_th:title, title_en:$('#nEn').value.trim(), body_th:$('#bTh').value.trim(),
+        title_th:title, title_en:$('#nEn').value.trim(), body_th:$('#bTh').value.trim(), body_en:($('#bEn')?.value || '').trim(),
         tags: [...new Set(tp.get().concat(extra.map(tagTh)))].join(','),
         images: JSON.stringify(imgs.map(x => x.full)),
         card: imgs[0]?.card || '',
@@ -11523,6 +11551,21 @@ async function pickTeamName(users, cur){
   if(pk.k === '__new') return await askTeamName('');
   return pk.k;
 }
+
+/* patch41: เจ้าหน้าที่ยกเลิกการจอง ใส่เหตุผลได้ ระบบแจ้งผู้จอง */
+async function cancelWithNote(action, id){
+  let note = '';
+  if(S.isOfficer || S.isAdmin){
+    const v = window.prompt(S.lang === 'th' ? 'เหตุผลที่ยกเลิก (ไม่บังคับ)\nถ้าเป็นการจองของคนอื่น ระบบจะแจ้งผู้จองทางไลน์พร้อมเหตุผลนี้'
+                                            : 'Reason (optional)\nIf this is someone else’s booking, they get a LINE message with this reason.', '');
+    if(v === null) return null;
+    note = v.trim().slice(0, 200);
+  }
+  const r = await apiRetry(action, { record_id:id, note }, 'POST');
+  if(r?.ok === false) throw 0;
+  return r || {};
+}
+const toldBooker = r => r && r.booker_notified ? (S.lang === 'th' ? ' แจ้งผู้จองแล้ว' : ' The booker was told.') : '';
 
 ROUTES['admin-teams'] = async () => {
   setTitle(t('admTeams'));
@@ -11712,6 +11755,141 @@ ROUTES['admin-roles'] = async () => {
   }
 };
 
+
+
+/* ── patch41: สถิติ (ตัวเลขรวม ไม่มีชื่อคน) ─────────────────────────── */
+ROUTES['admin-stats'] = async () => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'สถิติ' : 'Statistics');
+  if(!(S.isAdmin || S.isSuper || S.isExec)){
+    $x('#main').innerHTML = `<div class="view" style="padding-top:36px">${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return;
+  }
+  const P = S.stP = S.stP || { range:'30', tab:'overview', office:'', from:'', to:'' };
+  const TABS = [['overview', th ? 'ภาพรวม' : 'Overview'], ['car', th ? 'รถและคนขับ' : 'Cars & drivers'], ['unmet', th ? 'ความต้องการที่ไม่ได้รับ' : 'Unmet demand'],
+                ['room', th ? 'ห้องและ Zoom' : 'Rooms & Zoom'], ['issue', th ? 'แจ้งเรื่อง' : 'Requests'], ['parcel', th ? 'พัสดุและอุปกรณ์' : 'Parcels & equipment'],
+                ['safety', th ? 'ข่าวและความปลอดภัย' : 'News & safety']];
+  const ON = 'background:var(--brand);color:#fff;border-color:var(--brand);white-space:nowrap', OFF = 'white-space:nowrap';
+  const ymd = d => new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+  const chip = (on, attr, label) => `<button class="mini" type="button" ${attr} style="${on ? ON : OFF}">${esc(label)}</button>`;
+  $x('#main').innerHTML = `<div class="view">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${[['7', th ? '7 วัน' : '7 days'], ['30', th ? '30 วัน' : '30 days'], ['90', th ? '90 วัน' : '90 days'], ['c', th ? 'กำหนดเอง' : 'Custom']].map(([k, l]) => chip(P.range === k, `data-rg="${k}"`, l)).join('')}
+      <select id="stOff" style="margin-left:auto;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px"><option value="">${esc(th ? 'ทุกสำนักงาน' : 'All offices')}</option></select>
+    </div>
+    <div id="stCus" style="display:${P.range === 'c' ? 'flex' : 'none'};gap:8px;margin-top:8px;align-items:center">
+      <input type="date" id="stF" value="${esc(P.from)}" style="flex:1"><span>–</span><input type="date" id="stT" value="${esc(P.to)}" style="flex:1">
+      <button class="mini" type="button" id="stGo">${esc(th ? 'ดู' : 'Show')}</button></div>
+    <div id="stTabs" style="display:flex;gap:6px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px">${TABS.map(([k, l]) => chip(P.tab === k, `data-tb="${k}"`, l)).join('')}</div>
+    <div id="stBody" style="margin-top:8px">${skeleton(3)}</div>
+    <button class="btn ghost" id="stCsv" type="button" style="margin-top:14px">⬇ ${esc(th ? 'ดาวน์โหลด CSV (แท็บนี้)' : 'Download CSV (this tab)')}</button>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:8px">${esc(th ? 'ตัวเลขรวมเท่านั้น ไม่แสดงชื่อบุคคล (PDPA)' : 'Totals only. No personal names are shown (PDPA).')}</div>
+  </div>`;
+  let D = null, rows = [];
+  const range = () => {
+    if(P.range === 'c' && P.from && P.to) return { from:P.from, to:P.to };
+    const n = Number(P.range === 'c' ? 30 : P.range) || 30, now = new Date();
+    return { from: ymd(new Date(now.getTime() - (n - 1) * 86400000)), to: ymd(now) };
+  };
+  const nf = v => (typeof v === 'number' ? v.toLocaleString(th ? 'th-TH' : 'en-GB') : esc(String(v ?? '-')));
+  const lbl = k => k === '-' ? (th ? 'ไม่ระบุ' : 'Not set') : k;
+  const tiles = (sec, list) => { list.forEach(([l, v, u]) => rows.push([sec, l, v + (u || '')]));
+    return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:6px">${list.map(([l, v, u]) => `
+      <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px">
+        <div style="font-size:24px;font-weight:800;line-height:1.1">${nf(v)}${u ? `<span style="font-size:14px;font-weight:700;margin-left:2px">${esc(u)}</span>` : ''}</div>
+        <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:4px">${esc(l)}</div></div>`).join('')}</div>`; };
+  const bars = (sec, title, list, unit) => {
+    list = list || []; list.forEach(([k, v]) => rows.push([sec + ': ' + title, lbl(k), v + (unit || '')]));
+    const mx = Math.max(1, ...list.map(x => Number(x[1]) || 0));
+    return `<div class="section-title">${esc(title)}</div>${list.length && list.some(x => x[1]) ? `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px">${list.map(([k, v]) => `
+      <div style="display:grid;grid-template-columns:minmax(70px,38%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13.5px">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(lbl(k))}">${esc(lbl(k))}</span>
+        <span style="background:var(--neutral,#eef0f4);border-radius:6px;height:12px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round((Number(v) || 0) / mx * 100)}%;background:var(--brand)"></span></span>
+        <b style="min-width:36px;text-align:right">${nf(v)}${esc(unit || '')}</b></div>`).join('')}</div>`
+      : `<div class="quiet">${esc(th ? 'ยังไม่มีข้อมูลในช่วงนี้' : 'No data in this period')}</div>`}`;
+  };
+  const why = txt => `<div class="note info" style="margin:4px 0 10px">${IC.info}<div>${esc(txt)}</div></div>`;
+  const H = th ? ' ชม.' : ' h';
+  const dOnly = iso => { try{ return new Date(iso).toLocaleDateString(th ? 'th-TH' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return ''; } };
+  const paint = () => {
+    rows = [];
+    const x = D, tb = P.tab, T = TABS.find(a => a[0] === tb)[1];
+    let h = '';
+    if(tb === 'overview'){ const o = x.overview;
+      h = tiles(T, [[th ? 'ผู้ใช้ที่เปิดใช้งาน' : 'Active users', o.active_users], [th ? 'ใช้งานในช่วงนี้' : 'Used in period', o.used_in_range],
+        [th ? 'ใช้งาน % ของทั้งหมด' : '% who used it', o.active_users ? Math.round(o.used_in_range / o.active_users * 100) : 0, '%'], [th ? 'ผู้ใช้ใหม่' : 'New users', o.new_users],
+        [th ? 'รออนุมัติ' : 'Waiting approval', o.pending_users], [th ? 'ปิดบัญชีแล้ว' : 'Deactivated', o.inactive_users],
+        [th ? 'ไลน์ที่ส่งสำเร็จ' : 'LINE messages sent', o.line_sent], [th ? 'ไลน์ที่ส่งไม่สำเร็จ' : 'LINE failed', o.line_failed]])
+        + why(th ? `โควตาไลน์ฟรี ${o.line_quota} ข้อความต่อเดือน ดูยอดเดือนนี้ได้ที่หน้าผู้ดูแล` : `Free LINE quota is ${o.line_quota} messages a month. See this month on the admin page.`)
+        + bars(T, th ? 'ใช้บริการอะไรบ้าง' : 'What people used', o.by_feature) + bars(T, th ? 'ผู้ใช้ตามสำนักงาน' : 'Users by office', o.by_office);
+    } else if(tb === 'car'){ const c = x.car;
+      h = tiles(T, [[th ? 'เที่ยวรถ' : 'Trips', c.trips], [th ? 'ระยะทาง' : 'Distance', c.km, ' km'], ['CO₂', c.co2_kg, ' kg'], [th ? 'อัตราการใช้รถ' : 'Car use', c.util_pct, '%'],
+        [th ? 'ยกเลิก' : 'Cancelled', c.cancelled], [th ? 'ออกโดยไม่จอง' : 'Unbooked', c.unbooked], [th ? 'ใช้รถรับจ้างแทน' : 'Taxi/Grab instead', c.alt_transport]])
+        + why(th ? 'อัตราการใช้รถ = ชั่วโมงที่จอง ÷ (จำนวนรถ × 9 ชม. × วันทำการ)' : 'Car use = booked hours ÷ (cars × 9 h × working days)')
+        + bars(T, th ? 'เที่ยวตามรถ' : 'Trips by car', c.by_vehicle) + bars(T, th ? 'เที่ยวตามโครงการ' : 'Trips by project', c.by_project)
+        + bars(T, th ? 'ยกเลิกเพราะอะไร' : 'Why trips were cancelled', c.cancel_why) + bars(T, th ? 'เรื่องที่คนขับแจ้ง' : 'Driver reports', c.driver_reports);
+    } else if(tb === 'unmet'){ const u = x.unmet;
+      h = tiles(T, [[th ? 'ครั้งที่ต้องการแต่ไม่ได้' : 'Times not met', u.total]])
+        + why(th ? 'ใช้ประกอบการตัดสินใจเพิ่มรถ คนขับ ห้อง หรืออุปกรณ์' : 'Use this to decide whether to add cars, drivers, rooms or equipment')
+        + bars(T, th ? 'ประเภท' : 'Type', u.by_kind) + bars(T, th ? 'เหตุผล' : 'Reason', u.by_reason) + bars(T, th ? 'สิ่งที่ต้องการ' : 'What was wanted', u.by_wanted)
+        + bars(T, th ? 'โครงการ' : 'Project', u.by_project) + bars(T, th ? 'วันในสัปดาห์' : 'Day of week', u.by_weekday);
+    } else if(tb === 'room'){ const r = x.room;
+      h = tiles(T, [[th ? 'การจอง' : 'Bookings', r.bookings], [th ? 'ชั่วโมงที่ใช้' : 'Hours used', r.hours], ['Zoom', r.zoom], [th ? 'ยกเลิก' : 'Cancelled', r.cancelled]])
+        + bars(T, th ? 'อัตราการใช้แต่ละห้อง' : 'Use by room', r.util_by_room, '%') + bars(T, th ? 'เริ่มประชุมกี่โมง' : 'Start time', r.by_hour);
+    } else if(tb === 'issue'){ const i = x.issue;
+      h = tiles(T, [[th ? 'เรื่องที่รับเข้า' : 'Received', i.received], [th ? 'ปิดแล้ว' : 'Closed', i.closed], [th ? 'ค้างอยู่ตอนนี้' : 'Open now', i.open_now],
+        [th ? 'ค้างเกิน 7 วัน' : 'Open over 7 days', i.open_over_7d], [th ? 'เวลาเฉลี่ยจนปิด' : 'Avg time to close', i.avg_hours_to_close, H],
+        [th ? 'ค่ากลางเวลาจนปิด' : 'Median time to close', i.median_hours_to_close, H]])
+        + bars(T, th ? 'แผนกที่รับเรื่อง' : 'By team', i.by_dept) + bars(T, th ? 'สถานะ' : 'Status', i.by_status);
+    } else if(tb === 'parcel'){ const p = x.parcel;
+      h = tiles(T, [[th ? 'พัสดุเข้า' : 'Parcels in', p.parcels], [th ? 'รับแล้ว' : 'Picked up', p.claimed], [th ? 'เวลาเฉลี่ยกว่าจะรับ' : 'Avg time to pick up', p.avg_hours_to_claim, H],
+        [th ? 'รอรับเกิน 3 วัน' : 'Waiting over 3 days', p.waiting_over_3d], [th ? 'ไม่ทราบผู้รับ' : 'Unidentified', p.unidentified_now],
+        [th ? 'ยืมอุปกรณ์' : 'Loans', p.loans], [th ? 'จองแล้วไม่มารับ' : 'Not picked up', p.loan_noshow], [th ? 'เกินกำหนดคืน' : 'Overdue now', p.overdue_now], [th ? 'คืนช้า' : 'Returned late', p.returned_late]])
+        + bars(T, th ? 'อุปกรณ์ที่ยืมบ่อย' : 'Most borrowed', p.top_items);
+    } else { const s2 = x.safety;
+      h = tiles(T, [[th ? 'ประกาศ' : 'Announcements', s2.news], [th ? 'มาจากอีเมล' : 'From email', s2.news_from_email], [th ? 'นำออกแล้ว' : 'Removed', s2.news_removed],
+        [th ? 'ทวนข้อมูลติดต่อแล้ว' : 'Contacts checked', s2.contacts_checked_pct, '%'], [th ? 'มีเบอร์ติดต่อฉุกเฉิน' : 'Have emergency contact', s2.emg_contact_pct, '%']])
+        + bars(T, th ? 'ประกาศตามแท็ก' : 'Announcements by tag', s2.by_tag)
+        + `<div class="section-title">${esc(th ? 'ซ้อม / เหตุฉุกเฉิน' : 'Drills and emergencies')}</div>`
+        + (s2.alerts.length ? `<div class="rows">${s2.alerts.map(a => { rows.push([T + ': ' + (th ? 'เหตุ' : 'Alert'), (a.title || '') + ' ' + (a.at || '').slice(0, 10), a.responded_pct + '%, ' + a.median_min + ' min']);
+            return `<div class="row"><div class="body"><div class="t">${esc(a.title || '-')} ${a.drill ? `<span class="pill wait">${esc(th ? 'ซ้อม' : 'Drill')}</span>` : ''}</div>
+              <div class="s">${esc(fmtDate(a.at))}, ${esc(th ? 'ตอบกลับ' : 'replied')} ${a.responded_pct}%, ${esc(th ? 'ค่ากลาง' : 'median')} ${a.median_min} ${esc(th ? 'นาที' : 'min')}${a.need_help ? ', ' + esc(th ? 'ขอความช่วยเหลือ ' : 'needed help ') + a.need_help : ''}</div></div></div>`; }).join('')}</div>`
+          : `<div class="quiet">${esc(th ? 'ไม่มีเหตุในช่วงนี้' : 'None in this period')}</div>`);
+    }
+    $x('#stBody').innerHTML = `<div style="font-size:var(--fs-meta);color:var(--ink-3);margin-bottom:8px">${esc(dOnly(x.from))} – ${esc(dOnly(x.to))}${x.office ? ', ' + esc(x.office) : ''}</div>` + h;
+  };
+  const load = async () => {
+    $x('#stBody').innerHTML = skeleton(3);
+    const rg = range();
+    try{ D = await apiRetry('getStats', { from:rg.from, to:rg.to, office:P.office }, 'GET'); }catch(e){ D = null; }
+    if(!D?.ok){ $x('#stBody').innerHTML = emptyState(IC.info, D?.error === 'FORBIDDEN' ? t('adminNo') : t('netErr'), ''); return; }
+    const so = $('#stOff'); if(so && so.options.length < 2){ (D.offices || []).forEach(o => so.insertAdjacentHTML('beforeend', `<option value="${esc(o)}">${esc(o)}</option>`)); so.value = P.office; }
+    paint();
+  };
+  document.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => {
+    P.range = b.dataset.rg;
+    document.querySelectorAll('[data-rg]').forEach(x => x.style.cssText = x === b ? ON : OFF);
+    if(P.range === 'c'){ $('#stCus').style.display = 'flex'; return; }
+    $('#stCus').style.display = 'none'; load();
+  });
+  document.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => {
+    P.tab = b.dataset.tb; document.querySelectorAll('[data-tb]').forEach(x => x.style.cssText = x === b ? ON : OFF);
+    if(D?.ok) paint();
+  });
+  $('#stOff').onchange = e => { P.office = e.target.value; load(); };
+  $('#stGo').onclick = () => { P.from = $('#stF').value; P.to = $('#stT').value; if(!P.from || !P.to || P.from > P.to){ toast(th ? 'เลือกวันเริ่มและวันสิ้นสุดให้ถูกต้อง' : 'Pick a valid start and end date', 'bad'); return; } load(); };
+  $('#stCsv').onclick = async () => {
+    if(!rows.length) return;
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const rg = range(), csv = [['section', 'item', 'value']].concat(rows).map(r => r.map(q).join(',')).join('\r\n');
+    try{
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
+      a.download = `kenan-one-stats-${P.tab}-${rg.from}_${rg.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    }catch(e){}
+    try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'ok'); }
+    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นในไลน์ ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
+  };
+  load();
+};
 
 /* ── ทำเนียบบุคลากร ─────────────────────────────────────────── */
 ROUTES.directory = async (dirP = {}) => {
@@ -12251,7 +12429,30 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
         <div style="height:9px"></div>` : ''}
       <button class="btn primary" id="upd">${esc(t('isuUpdate'))}</button>
       <div style="height:9px"></div>
-      <button class="btn ghost" id="fwd">${esc(t('isuFwd'))}</button></div>` : ''}`;
+      <button class="btn ghost" id="fwd">${esc(t('isuFwd'))}</button></div>` : ''}
+    ${d.canWithdraw ? `<button class="btn ghost" id="iWd" type="button" style="margin-top:12px;color:var(--bad)">${esc(S.lang === 'th' ? 'ถอนเรื่องนี้ (ไม่ต้องการแล้ว)' : 'Withdraw this request')}</button>` : ''}
+    ${d.canReopen ? `<button class="btn soft" id="iRo" type="button" style="margin-top:12px">${esc(S.lang === 'th' ? 'ยังไม่หาย / เปิดเรื่องอีกครั้ง' : 'Not fixed? Reopen')}</button>` : ''}`;
+
+  const selfAct = async (act, note) => {
+    try{ const r = await apiRetry('issueSelfAct', { record_id:id, act, note }, 'POST');
+         if(!r?.ok){ toast(r?.error === 'TOO_LATE' ? (S.lang === 'th' ? 'ทีมเริ่มดำเนินการแล้ว ถอนไม่ได้ ติดต่อทีมโดยตรง' : 'The team has started. Please contact them directly.')
+                                               : t('netErr'), 'bad'); return; }
+         clearCache(); toast(act === 'withdraw' ? (S.lang === 'th' ? 'ถอนเรื่องแล้ว' : 'Withdrawn') : (S.lang === 'th' ? 'เปิดเรื่องอีกครั้งแล้ว ทีมได้รับแจ้ง' : 'Reopened. The team has been told.'), 'ok');
+         go('issue-detail', { id }, true); }
+    catch(e){ toast(t('netErr'), 'bad'); }
+  };
+  if($('#iWd')) $('#iWd').onclick = () => {
+    if(!window.confirm(S.lang === 'th' ? 'ถอนเรื่องนี้? ทีมจะได้รับแจ้งว่าไม่ต้องดำเนินการแล้ว' : 'Withdraw this request? The team will be told.')) return;
+    selfAct('withdraw', '');
+  };
+  if($('#iRo')) $('#iRo').onclick = () => {
+    sheet(`<h3>${esc(S.lang === 'th' ? 'เปิดเรื่องอีกครั้ง' : 'Reopen request')}</h3>
+      <div class="field"><label>${esc(S.lang === 'th' ? 'ยังมีปัญหาอะไร' : 'What is still wrong?')}</label><textarea id="roN" rows="3"></textarea></div>
+      <button class="btn primary" id="roGo" type="button">${esc(S.lang === 'th' ? 'ส่งให้ทีม' : 'Send to the team')}</button>
+      <button class="btn ghost" id="roX" type="button">${esc(t('cancel'))}</button>`);
+    $('#roX').onclick = closeSheet;
+    $('#roGo').onclick = () => { const n = $('#roN').value.trim(); if(!n){ toast(S.lang === 'th' ? 'ช่วยบอกสั้นๆ ว่ายังมีปัญหาอะไร' : 'Please say briefly what is still wrong', 'bad'); return; } closeSheet(); selfAct('reopen', n); };
+  };
 
   if($('#fwd')) $('#fwd').onclick = () => {
     sheet(`<h3>${esc(t('isuFwd'))}</h3>
@@ -12656,8 +12857,8 @@ ROUTES.rooms = async (params = {}) => {
     };
     if($('#cx2')) $('#cx2').onclick = async () => {
       closeSheet();
-      try{ await apiRetry('cancelRoomBooking', { record_id:b.record_id }, 'POST');
-           toast(t('rmCancelled'),'ok'); go('rooms', { date:sel, mode, kind }, true); }
+      try{ const cr = await cancelWithNote('cancelRoomBooking', b.record_id); if(!cr) return;
+           toast(t('rmCancelled') + toldBooker(cr),'ok'); go('rooms', { date:sel, mode, kind }, true); }
       catch(e){ toast(t('netErr'),'bad'); }
     };
   });
@@ -13020,8 +13221,8 @@ function itemSheet(i){
   });
   document.querySelectorAll('[data-cr]').forEach(b => b.onclick = async () => {
     closeSheet();
-    try{ await apiRetry('cancelReservation', { record_id:b.dataset.cr }, 'POST');
-         toast(t('rmCancelled'),'ok'); (clearCache('eq'), go('equipment', {}, true)); }
+    try{ const cr = await cancelWithNote('cancelReservation', b.dataset.cr); if(!cr) return;
+         toast(t('rmCancelled') + toldBooker(cr),'ok'); (clearCache('eq'), go('equipment', {}, true)); }
     catch(e){ toast(t('netErr'),'bad'); }
   });
 }
@@ -14301,8 +14502,8 @@ function tripSheet(x, r, refresh){
   };
   if($('#cx')) $('#cx').onclick = async () => {
     closeSheet();
-    try{ await apiRetry('cancelCarBooking', { record_id:x.record_id }, 'POST');
-         toast(t('carCancelled'),'ok'); refresh(); }
+    try{ const cr = await cancelWithNote('cancelCarBooking', x.record_id); if(!cr) return;
+         toast(t('carCancelled') + toldBooker(cr),'ok'); refresh(); }
     catch(e){ toast(t('netErr'),'bad'); }
   };
 }
