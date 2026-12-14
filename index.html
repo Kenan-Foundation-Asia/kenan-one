@@ -4426,8 +4426,26 @@ const T = {
 const t = k => T[S.lang][k];
 /* แท็กข่าวเก็บเป็นคำไทยในฐานข้อมูล, แสดงเป็นอังกฤษเมื่อสลับภาษา (ค่าที่ไม่รู้จักแสดงตามเดิม) */
 const TAG_PAIR = [['สำคัญ','Important'], ['เร่งด่วน','Urgent'], ['ต้องดำเนินการ','Action required'], ['ทั้งองค์กร','All staff'],
-  ['กิจกรรม','Event'], ['อาคาร/สถานที่','Building'], ['นโยบาย','Policy'], ['อบรม','Training'], ['ข่าว','News']];
+  ['กิจกรรม','Event'], ['อาคาร/สถานที่','Building'], ['นโยบาย','Policy'], ['อบรม','Training'], ['ข่าว','News'],
+  ['HR','HR'], ['การเงิน','Finance'], ['IT','IT'], ['วันหยุด','Holiday'], ['สวัสดิการ','Benefits'],
+  ['สำนักงานกรุงเทพ','BKK office'], ['สำนักงานชายแดนใต้','Deep South office'], ['เวียดนาม','Vietnam']];
 const tgl = x => { const p = TAG_PAIR.find(([a, b]) => a === x || b === x); return p ? (S.lang === 'th' ? p[0] : p[1]) : x; };
+const tagTh = x => { const p = TAG_PAIR.find(([a, b]) => a === x || b === x); return p ? p[0] : x; };
+const NEWS_TAGS = ['สำคัญ','เร่งด่วน','ต้องดำเนินการ','ทั้งองค์กร','HR','การเงิน','IT','อาคาร/สถานที่','นโยบาย',
+  'กิจกรรม','อบรม','วันหยุด','สวัสดิการ','สำนักงานกรุงเทพ','สำนักงานชายแดนใต้','เวียดนาม'];
+/* ปุ่มเลือกแท็กได้หลายอัน (กดเปิด/ปิด) เก็บเป็นคำไทยเสมอ ภาษาอังกฤษจะได้ไม่แยกเป็นอีกแท็ก */
+function tagPicker(boxId, initial){
+  let sel = [...new Set((initial || []).map(tagTh))];
+  const paint = () => {
+    const box = document.getElementById(boxId); if(!box) return;
+    box.innerHTML = [...new Set(NEWS_TAGS.concat(sel))].map(x =>
+      `<button type="button" class="chip ${sel.includes(x) ? 'on' : ''}" data-tag="${esc(x)}">${esc(tgl(x))}</button>`).join('');
+    box.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
+      const v = b.dataset.tag; sel = sel.includes(v) ? sel.filter(y => y !== v) : sel.concat(v); paint(); });
+  };
+  paint();
+  return { get: () => sel.slice() };
+}
 
 /* ── 3.5 DEMO MODE, เปิดอัตโนมัติเมื่อยังไม่ได้ตั้งค่า GAS_URL
        ใช้ดู UI ทุกหน้าในเบราว์เซอร์ปกติได้เลย ไม่ต้องมี LINE
@@ -7972,8 +7990,14 @@ ROUTES.news = async ({ id } = {}) => {
     return;
   }
 
-  const ttl  = a => S.lang === 'th' ? (a.title_th || a.title_en) : (a.title_en || a.title_th);
-  const body = a => (S.lang === 'th' ? (a.body_th || a.body_en) : (a.body_en || a.body_th)) || '';
+  /* แสดงภาษาต้นฉบับของประกาศก่อน (ภาษาที่ HR เขียนมา) มีปุ่มสลับไปอีกภาษา */
+  const oL     = a => a.orig_lang || (a.translated === 'en' ? 'th' : a.translated === 'th' ? 'en' : ((a.title_th || a.body_th) ? 'th' : 'en'));
+  const ttlIn  = (a, L) => L === 'th' ? (a.title_th || a.title_en) : (a.title_en || a.title_th);
+  const bodyIn = (a, L) => (L === 'th' ? (a.body_th || a.body_en) : (a.body_en || a.body_th)) || '';
+  const both   = a => !!((a.title_th || a.body_th) && (a.title_en || a.body_en));
+  const nPic   = a => (a.image_ids || []).length + (a.files || []).filter(f => f.kind === 'image').length;
+  const ttl  = a => ttlIn(a, oL(a));
+  const body = a => bodyIn(a, oL(a));
   const hot  = x => /สำคัญ|เร่งด่วน|Urgent|Important|ดำเนินการ|Action/.test(x);
 
   /* หนึ่งประกาศ = สองบรรทัด: หัวเรื่อง แล้วบรรทัดล่างบอกว่าใครลง เมื่อไร กี่รูป
@@ -7984,7 +8008,7 @@ ROUTES.news = async ({ id } = {}) => {
         <span class="nwt">${esc(ttl(a))}</span>
         <span class="nws">${esc(body(a).replace(/\s+/g, ' ').slice(0, 120))}</span>
         <span class="nwm">${esc(fmtDate(a.at))}${a.author ? ', ' + esc(t('newsBy')(a.author)) : ''}${
-          (a.image_ids || []).length ? ', ' + esc(t('newsNPic')((a.image_ids || []).length)) : ''}</span>
+          nPic(a) ? ', ' + esc(t('newsNPic')(nPic(a))) : ''}</span>
       </span>
       <span class="nwr">
         ${(a.tags || []).filter(hot).length
@@ -8006,37 +8030,47 @@ ROUTES.news = async ({ id } = {}) => {
         ${a.due_at ? `<div class="nwdue2 ${a.expired ? 'off' : ''}">${
           esc(a.expired ? t('newsExpired') : t('newsDue')(fmtDate(a.due_at)))}</div>` : ''}
       </div>
+      ${both(a) ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="nwOrig" class="mini"></button>
+        <span id="nwGtTxt" style="visibility:hidden">🌐 ${esc(t('nwGt'))}</span></div>` : ''}
       <div class="nwbody" id="nwB">${linkify(body(a))}</div>
-      ${a.translated && a.translated === S.lang ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <span id="nwGtTxt">🌐 ${esc(t('nwGt'))}</span>
-        <button type="button" id="nwOrig" class="mini">${esc(S.lang === 'th' ? 'ดูต้นฉบับ (English)' : 'View original (ภาษาไทย)')}</button></div>` : ''}
       ${(a.image_ids || []).length ? `<div class="imggrid nwpics">${
         a.image_ids.map(id2 => `<div class="imgcell"><img data-ph="${esc(id2)}" alt=""></div>`).join('')}</div>` : ''}
       ${(a.files || []).filter(f => f.kind === 'image').length ? `<div class="imggrid nwpics">${
-        a.files.filter(f => f.kind === 'image').slice(0, 4).map(f => `<div class="imgcell"><img data-nf="${esc(f.id)}" alt="${esc(f.name)}"></div>`).join('')}</div>` : ''}
-      ${(a.files || []).length ? `<div class="section-title" style="margin-top:16px">${esc(t('nwAttach'))}</div>
-        <div class="rows">${a.files.map(f => `<button class="row" type="button" data-of="${esc(f.id)}">
+        a.files.filter(f => f.kind === 'image').map(f => `<div class="imgcell"><img data-nf="${esc(f.id)}" alt="${esc(f.name)}"></div>`).join('')}</div>` : ''}
+      ${(a.files || []).filter(f => f.kind !== 'image').length ? `<div class="section-title" style="margin-top:16px">${esc(t('nwAttach'))}</div>
+        <div class="rows">${a.files.filter(f => f.kind !== 'image').map(f => `<button class="row" type="button" data-of="${esc(f.id)}">
           <div class="body"><div class="t">📎 ${esc(f.name)}</div><div class="s">${esc(fmtBytes(f.size))}</div></div>
           <span class="go">${IC.chev}</span></button>`).join('')}</div>` : ''}
       ${a.cta_url && !a.expired ? `<a class="btn primary" href="${esc(a.cta_url)}" target="_blank"
         rel="noopener" style="margin-top:16px;text-decoration:none">${
-        esc(a.cta_label || t('admNewsCta'))}</a>` : ''}`,
+        esc(a.cta_label || t('admNewsCta'))}</a>` : ''}
+      ${S.isAdmin ? `<div style="display:flex;gap:8px;margin-top:20px">
+        <button class="btn ghost" type="button" id="nwEdit">✏️ ${esc(S.lang === 'th' ? 'แก้ไข' : 'Edit')}</button>
+        <button class="btn ghost" type="button" id="nwDel" style="color:var(--bad)">🗑 ${esc(S.lang === 'th' ? 'นำออก' : 'Remove')}</button></div>` : ''}`,
       /* หัวแผงใช้ชื่อหมวด ไม่ใช่ชื่อประกาศ, ไม่งั้นหัวเรื่องเดียวกันจะขึ้นซ้อนกันสองบรรทัด
          ตัวที่อยู่ในเนื้อหามีน้ำหนักถูกต้องกว่า และเป็นตัวที่คนอ่านจริง */
       t('news'));
-    /* ข้อความที่แปลด้วยเครื่อง: สลับไปอ่านต้นฉบับ (อีกภาษา) แล้วสลับกลับได้ */
+    /* สลับภาษา: เริ่มที่ต้นฉบับ กดดูอีกภาษา (ถ้าเป็นคำแปลจากเครื่องจะมีป้ายบอก) แล้วกดกลับได้ */
     if($('#nwOrig')){
-      let orig = false;
+      const o = oL(a), other = o === 'th' ? 'en' : 'th'; let cur = o;
+      const lab = () => cur === o ? (other === 'th' ? '🌐 ดูฉบับภาษาไทย' : '🌐 View in English')
+                                  : (o === 'th' ? '↩ ดูต้นฉบับ (ภาษาไทย)' : '↩ View original (English)');
+      $('#nwOrig').textContent = lab();
       $('#nwOrig').onclick = () => {
-        orig = !orig;
-        const th = S.lang === 'th';
-        const tt = orig ? (th ? (a.title_en || a.title_th) : (a.title_th || a.title_en)) : ttl(a);
-        const bb = orig ? (th ? (a.body_en || a.body_th) : (a.body_th || a.body_en)) : body(a);
-        $('#nwH').textContent = tt; $('#nwB').innerHTML = linkify(bb || '');
-        $('#nwGtTxt').style.visibility = orig ? 'hidden' : 'visible';
-        $('#nwOrig').textContent = orig ? (th ? 'ดูฉบับแปลภาษาไทย' : 'View translation') : (th ? 'ดูต้นฉบับ (English)' : 'View original (ภาษาไทย)');
+        cur = cur === o ? other : o;
+        $('#nwH').textContent = ttlIn(a, cur); $('#nwB').innerHTML = linkify(bodyIn(a, cur));
+        $('#nwGtTxt').style.visibility = (cur !== o && a.translated === cur) ? 'visible' : 'hidden';
+        $('#nwOrig').textContent = lab();
       };
     }
+    if($('#nwEdit')) $('#nwEdit').onclick = () => { S.nwEdit = a; closePanel(); go('news-edit', { id:a.id }); };
+    if($('#nwDel')) $('#nwDel').onclick = async () => {
+      if(!window.confirm(S.lang === 'th' ? 'นำประกาศนี้ออก? ทุกคนจะไม่เห็นประกาศนี้อีก' : 'Remove this announcement? Nobody will see it any more.')) return;
+      try{ const r = await apiRetry('archiveNews', { id:a.id }, 'POST'); if(!r?.ok) throw 0;
+           toast(S.lang === 'th' ? 'นำออกแล้ว' : 'Removed', 'ok'); closePanel(); go('news', {}, true); }
+      catch(e){ toast(t('netErr'), 'bad'); }
+    };
     paintPhotos($('#pnBody')).then(() => wireZoom($('#pnBody')));
     /* ไฟล์แนบจากอีเมลเก็บแบบส่วนตัว: ขอลิงก์ชั่วคราวตอนเปิดดูเท่านั้น */
     document.querySelectorAll('#pnBody img[data-nf]').forEach(async im => {
@@ -10806,8 +10840,14 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.12';
+const APP_VER = '2026.12.15';
 const CHANGELOG = [
+  { v:'2026.12.15', th:'ประกาศอ่านง่ายขึ้น และปลอดภัยขึ้น', en:'Clearer announcements, safer app', items:[
+    ['ประกาศแสดงภาษาต้นฉบับก่อน กดดูอีกภาษาได้ และเห็นรูปในอีเมลครบทุกรูป', 'Announcements show the original language first with a button for the other language, and every image from the email'],
+    ['ผู้ดูแลแก้ไขหรือนำประกาศที่เผยแพร่แล้วออกได้ และเลือกแท็กด้วยการกดปุ่ม', 'Admins can edit or remove published announcements and pick tags by tapping'],
+    ['GA ตอบเรื่องที่คนขับแจ้งได้ (อนุมัติ/ไม่อนุมัติ พร้อมหมายเหตุ) คนขับได้รับแจ้งทางไลน์', 'GA can answer driver reports (approve/decline with a note) and the driver gets a LINE message'],
+    ['ทีม GA/HR ปิดเหตุฉุกเฉินได้ ทุกคนได้รับข้อความว่าเหตุการณ์คลี่คลายแล้ว', 'GA/HR can close an emergency and everyone gets an all-clear message']
+  ]},
   { v:'2026.12.12', th:'ย้ายระบบไปเซิร์ฟเวอร์ของมูลนิธิ', en:'Moved to the Foundation’s own server', items:[
     ['Kenan ONE ย้ายไปทำงานบนเซิร์ฟเวอร์ของมูลนิธิ ใช้งานได้เหมือนเดิม ไม่ต้องทำอะไรเพิ่ม', 'Kenan ONE now runs on the Foundation’s own server. Everything works as before, nothing to do on your side.'],
   ]},
@@ -11203,6 +11243,48 @@ async function openNewsFile(annId, fileId, download){
   }catch(e){ toast(t('nwFileFail'), 'bad'); }
 }
 
+/* ช่องหัวเรื่อง/เนื้อหาสองภาษา เรียงภาษาต้นฉบับขึ้นก่อน และบอกว่าช่องไหนแปลด้วยเครื่อง
+   p = คำนำหน้า id: 'd' → dT dB dTE dBE */
+function newsLangFields(d, p){
+  const th = S.lang === 'th';
+  const orig = d.translated === 'th' ? 'en' : 'th';
+  const tag = L => L === orig ? (th ? ' · ต้นฉบับ' : ' · Original')
+                 : (d.translated === L ? (th ? ' · แปลอัตโนมัติ ตรวจก่อนเผยแพร่' : ' · Machine translation, please check') : '');
+  const thB = `<div class="field"><label>${esc(t('admTitleTh'))}${esc(tag('th'))}</label><input id="${p}T" value="${esc(d.title_th || '')}"></div>
+      <div class="field"><label>${esc(t('admBodyTh'))}</label><textarea id="${p}B" rows="9">${esc(d.body_th || '')}</textarea></div>`;
+  const enB = `<div class="field"><label>${esc(t('admTitleEn'))}${esc(tag('en'))}</label><input id="${p}TE" value="${esc(d.title_en || '')}"></div>
+      <div class="field"><label>${esc(t('nwBodyEn'))}</label><textarea id="${p}BE" rows="7">${esc(d.body_en || '')}</textarea></div>`;
+  return orig === 'en' ? enB + thB : thB + enB;
+}
+
+/* ── แก้ไขประกาศที่เผยแพร่แล้ว (ผู้ดูแล) ไม่ส่งแจ้งเตือนซ้ำ ── */
+ROUTES['news-edit'] = async ({ id } = {}) => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'แก้ไขประกาศ' : 'Edit announcement');
+  const a = (S.nwEdit && S.nwEdit.id === id) ? S.nwEdit : null;
+  if(!a){ S.stack = []; go('news'); return; }
+  $x('#main').innerHTML = `<div class="view">
+    <div class="card">
+      ${newsLangFields(a, 'e')}
+      <div class="field"><label>${esc(t('admNewsTags'))}</label><div class="chips" id="eTagPick"></div></div>
+      <div class="field" style="margin-bottom:0"><label>${esc(t('admNewsDue'))}</label><input id="eDue" type="date" value="${esc(String(a.due_at || '').slice(0, 10))}"></div>
+    </div>
+    <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:10px 2px">${esc(th ? 'บันทึกแล้วไม่ส่งแจ้งเตือนซ้ำ' : 'Saving does not send notifications again')}</div>
+    <button class="btn primary" id="eSave" type="button">${esc(th ? 'บันทึก' : 'Save')}</button></div>`;
+  const etp = tagPicker('eTagPick', a.tags || []);
+  $('#eSave').onclick = async () => {
+    const tt = $('#eT').value.trim(), te = $('#eTE').value.trim();
+    if(!tt && !te){ toast(t('admNeedTitle'), 'bad'); return; }
+    const b = $('#eSave'); b.disabled = true;
+    try{
+      const r = await apiRetry('editNews', { id:a.id, title_th:tt, body_th:$('#eB').value.trim(), title_en:te, body_en:$('#eBE').value.trim(),
+        tags:etp.get().join(','), due_at:$('#eDue').value ? $('#eDue').value + 'T23:59:00+07:00' : '' }, 'POST');
+      if(!r?.ok) throw 0;
+      toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok'); S.nwEdit = null; S.stack = []; go('news');
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+};
+
 /* ── ตรวจฉบับร่างจากอีเมล แล้วเผยแพร่ ─────────────────────────────── */
 ROUTES['news-draft'] = async ({ id } = {}) => {
   setTitle(t('nwDraftPage'));
@@ -11219,11 +11301,8 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
     <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:2px 2px 12px">${esc(t('nwDraftFrom'))} ${esc(d.from || '-')}, ${esc(fmtDate(d.at))}</div>
     ${d.translated ? `<div class="note warn" style="margin-bottom:12px">🌐<div>${esc(d.translated === 'en' ? t('nwMtEn') : t('nwMtTh'))}</div></div>` : ''}
     <div class="card">
-      <div class="field"><label>${esc(t('admTitleTh'))}<span class="req">*</span></label><input id="dT" value="${esc(d.title_th)}"></div>
-      <div class="field"><label>${esc(t('admBodyTh'))}</label><textarea id="dB" rows="9">${esc(d.body_th)}</textarea></div>
-      <div class="field"><label>${esc(t('admTitleEn'))}</label><input id="dTE" value="${esc(d.title_en)}"></div>
-      <div class="field"><label>${esc(t('nwBodyEn'))}</label><textarea id="dBE" rows="7">${esc(d.body_en)}</textarea></div>
-      <div class="field"><label>${esc(t('admNewsTags'))}</label><input id="dTag" value="${esc((d.tags || []).join(', '))}"></div>
+      ${newsLangFields(d, 'd')}
+      <div class="field"><label>${esc(t('admNewsTags'))}</label><div class="chips" id="dTagPick"></div></div>
       <div class="field"><label>${esc(t('admNewsCta'))}</label>
         <input id="dCL" placeholder="${esc(t('admNewsCtaLabelPh'))}" style="margin-bottom:7px"><input id="dCU" type="url" placeholder="https://…"></div>
       <div class="field" style="margin-bottom:0"><label>${esc(t('admNewsDue'))}</label><input id="dDue" type="date"></div>
@@ -11247,6 +11326,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
     <button class="btn primary" id="dGo" type="button">${esc(t('nwPublish'))}</button>
     <button class="btn ghost" id="dDel" type="button" style="color:var(--bad);margin-top:8px">${esc(t('nwDiscard'))}</button>`;
 
+  const dtp = tagPicker('dTagPick', d.tags || []);
   /* รูปในฉบับร่างโหลดผ่านลิงก์ชั่วคราว (ไฟล์เก็บแบบส่วนตัว) */
   const urlOf = async fid => { const r = await apiRetry('getNewsFileUrl', { id:d.id, file:fid }, 'GET'); return r?.ok ? r.url : ''; };
   document.querySelectorAll('#dr img[data-nf]').forEach(async im => { try{ const u = await urlOf(im.dataset.nf); if(u) im.src = u; }catch(e){} });
@@ -11275,7 +11355,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
       }
       const r = await apiRetry('publishNews', {
         id:d.id, title_th:title, body_th:$('#dB').value.trim(), title_en:titleEn, body_en:$('#dBE').value.trim(),
-        tags:$('#dTag').value.split(',').map(x => x.trim()).filter(Boolean).join(','),
+        tags:dtp.get().join(','),
         cta_label:$('#dCL').value.trim(), cta_url:$('#dCU').value.trim(),
         due_at:$('#dDue').value ? $('#dDue').value + 'T23:59:00+07:00' : '', card,
         keep_files:[...document.querySelectorAll('#dr [data-keep]:checked')].map(x => x.dataset.keep).join(','),
@@ -11343,20 +11423,7 @@ ROUTES['admin-news'] = async () => {
     document.querySelectorAll('#drafts [data-dr]').forEach(b => b.onclick = () => go('news-draft', { id:b.dataset.dr }));
   }).catch(() => {});
 
-  const TAGS = S.lang === 'th'
-    ? ['สำคัญ','เร่งด่วน','ต้องดำเนินการ','HR','ทั้งองค์กร','กิจกรรม','อาคาร/สถานที่','นโยบาย']
-    : ['Important','Urgent','Action required','HR','All staff','Event','Building','Policy'];
-  let tags = [];
-  function paintTags(){
-    $x('#tagPick').innerHTML = TAGS.map(x => `
-      <button class="chip ${tags.includes(x) ? 'on' : ''}" data-tag="${esc(x)}">${esc(x)}</button>`).join('');
-    document.querySelectorAll('#tagPick .chip').forEach(b => b.onclick = () => {
-      const v = b.dataset.tag;
-      tags = tags.includes(v) ? tags.filter(x => x !== v) : tags.concat(v);
-      paintTags();
-    });
-  }
-  paintTags();
+  const tp = tagPicker('tagPick', []);
 
   // รูปประกอบ สูงสุด 4 รูป
   let imgs = [];
@@ -11402,7 +11469,7 @@ ROUTES['admin-news'] = async () => {
       const extra = $('#nTag').value.split(',').map(x => x.trim()).filter(Boolean);
       const ar = await apiRetry('addAnnouncement', {
         title_th:title, title_en:$('#nEn').value.trim(), body_th:$('#bTh').value.trim(),
-        tags: [...new Set(tags.concat(extra))].join(','),
+        tags: [...new Set(tp.get().concat(extra.map(tagTh)))].join(','),
         images: JSON.stringify(imgs.map(x => x.full)),
         card: imgs[0]?.card || '',
         cta_label:$('#nCtaL').value.trim(), cta_url:$('#nCtaU').value.trim(),
@@ -16082,9 +16149,9 @@ ROUTES['driver-report'] = async () => {
     ${S.drvReports.length ? `<div class="section-title" style="margin-top:22px">${esc(t('dpRepMine'))}</div>
       <div class="rows">${S.drvReports.map(x => `<div class="row"><div class="body">
         <div class="t">${esc((K.find(k => k[0] === x.kind) || [,''])[1])}</div>
-        <div class="s">${esc(fmtDate(x.at))}, ${esc(String(x.body).slice(0,70))}</div></div>
-        <span class="pill ${x.status === 'done' ? 'done' : 'wait'}">${
-          esc(x.status === 'done' ? t('dpRepDone') : t('dpRepOpen'))}</span></div>`).join('')}</div>` : ''}
+        <div class="s">${esc(fmtDate(x.at))}, ${esc(String(x.body).slice(0,70))}</div>
+        ${x.note ? `<div class="s">💬 GA: ${esc(x.note)}</div>` : ''}</div>
+        <span class="pill ${(x.status || 'open') === 'open' ? 'wait' : 'done'}">${esc(drvRepLabel(x.status))}</span></div>`).join('')}</div>` : ''}
   </div>`;
   const ph = { v:null }; wirePhoto('rp3', ph);
   $('#rs2').onclick = async () => {
@@ -16100,6 +16167,14 @@ ROUTES['driver-report'] = async () => {
 };
 
 /** เรื่องที่คนขับแจ้ง, สำหรับ GA/เจ้าหน้าที่ */
+/* สถานะเรื่องที่คนขับแจ้ง: รอ / อนุมัติ / ไม่อนุมัติ / ดำเนินการแล้ว */
+function drvRepLabel(st){
+  const th = S.lang === 'th' || S.driverMode;
+  if(st === 'approved') return th ? 'อนุมัติแล้ว' : 'Approved';
+  if(st === 'declined') return th ? 'ไม่อนุมัติ' : 'Declined';
+  if(st === 'done') return t('dpRepDone');
+  return t('dpRepOpen');
+}
 ROUTES['admin-drvrep'] = async () => {
   setTitle(t('admDrv'));
   $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drvrep')}<div id="dr">${skeleton(3)}</div></div>`;
@@ -16120,18 +16195,24 @@ ROUTES['admin-drvrep'] = async () => {
           <div style="font-size:12px;color:var(--ink-2);margin-top:4px;white-space:pre-wrap">${esc(x.body)}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:4px">${esc(fmtDate(x.at))}</div>
         </div>
-        <span class="pill ${x.status === 'done' ? 'done' : 'wait'}" style="flex:0 0 auto">${
-          esc(x.status === 'done' ? t('dpRepDone') : t('dpRepOpen'))}</span>
+        <span class="pill ${(x.status || 'open') === 'open' ? 'wait' : 'done'}" style="flex:0 0 auto">${esc(drvRepLabel(x.status))}</span>
       </div>
       ${x.photo_id ? `<img class="sheet-photo" style="margin-top:9px" data-ph="${esc(x.photo_id)}" alt="">` : ''}
-      ${x.status === 'done' ? '' : `<button class="btn ghost" data-cl="${esc(x.report_id)}"
-        style="margin-top:9px">${esc(t('admDrvRepClose'))}</button>`}
+      ${x.note ? `<div style="font-size:12px;color:var(--ink-2);margin-top:6px">💬 ${esc(x.note)}</div>` : ''}
+      ${(x.status || 'open') !== 'open' ? '' : `<input data-nt="${esc(x.report_id)}" maxlength="300" style="margin-top:9px"
+        placeholder="${esc(S.lang === 'th' ? 'หมายเหตุถึงคนขับ (ถ้ามี)' : 'Note to the driver (optional)')}">
+        <div style="display:flex;gap:8px;margin-top:7px;flex-wrap:wrap">${x.kind === 'leave'
+          ? `<button class="btn primary" data-cl="${esc(x.report_id)}" data-oc="ok" style="flex:1">${esc(S.lang === 'th' ? 'อนุมัติ' : 'Approve')}</button>
+             <button class="btn ghost" data-cl="${esc(x.report_id)}" data-oc="no" style="flex:1;color:var(--bad)">${esc(S.lang === 'th' ? 'ไม่อนุมัติ' : 'Decline')}</button>`
+          : `<button class="btn ghost" data-cl="${esc(x.report_id)}" data-oc="done" style="flex:1">${esc(t('admDrvRepClose'))}</button>`}</div>`}
     </div>`).join('') : emptyState(IC.info, t('admDrvRepNone'), '');
   paintPhotos($('#dr'));
   document.querySelectorAll('#dr [data-cl]').forEach(b => b.onclick = async () => {
     b.disabled = true;
-    try{ await apiRetry('driverReportClose', { report_id:b.dataset.cl }, 'POST');
-         toast(t('admDrvRepClosed'),'ok'); go('admin-drvrep', {}, true); }
+    const nt = document.querySelector(`#dr [data-nt="${CSS.escape(b.dataset.cl)}"]`);
+    try{ const r = await apiRetry('driverReportClose', { report_id:b.dataset.cl, outcome:b.dataset.oc || 'done', note:nt ? nt.value.trim() : '' }, 'POST');
+         if(r?.ok === false) throw 0;
+         toast(t('admDrvRepClosed') + (r?.notified ? (S.lang === 'th' ? ' แจ้งคนขับทางไลน์แล้ว' : ', driver notified on LINE') : ''),'ok'); go('admin-drvrep', {}, true); }
     catch(e){ toast(t('netErr'),'bad'); b.disabled = false; }
   });
 };
