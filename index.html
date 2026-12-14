@@ -2247,7 +2247,7 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 /* ── 1. CONFIG, แก้แค่ตรงนี้ ─────────────────────────────────── */
 const CFG = {
   LIFF_ID : '2010937586-Ko0ID2zY',                   // LIFF "Kenan ONE" (Full)
-  GAS_URL : 'https://tjwhmgzlpqbeqvlihcxr.supabase.co/functions/v1/api',
+  GAS_URL : 'https://kenan-one.srv2096965.hstgr.cloud/functions/v1/api',   // หลังบ้านบน VPS ของมูลนิธิ (ย้ายจาก Supabase)
   LIFF_TIMEOUT_MS : 3500,
   CONSENT_VERSION : '2026-09-01',
   BUILD : '2026-09-06k'      // ต้องตรงกับ BUILD ใน Code.gs ที่ Deploy ไว้
@@ -10806,8 +10806,11 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.11';
+const APP_VER = '2026.12.12';
 const CHANGELOG = [
+  { v:'2026.12.12', th:'ย้ายระบบไปเซิร์ฟเวอร์ของมูลนิธิ', en:'Moved to the Foundation’s own server', items:[
+    ['Kenan ONE ย้ายไปทำงานบนเซิร์ฟเวอร์ของมูลนิธิ ใช้งานได้เหมือนเดิม ไม่ต้องทำอะไรเพิ่ม', 'Kenan ONE now runs on the Foundation’s own server. Everything works as before, nothing to do on your side.'],
+  ]},
   { v:'2026.12.11', th:'หน้าคนขับเริ่มวันจากรับกุญแจ', en:'Driver day starts with key pickup', items:[
     ['คนขับเห็นปุ่มรับกุญแจเป็นขั้นแรกของทุกวัน ปุ่มเริ่มออกเดินทางขึ้นหลังรับกุญแจแล้ว', 'Drivers see key pickup as the first step each day; Start trip appears after it'],
     ['เที่ยวที่ไม่ได้จองไว้ ใส่ชื่อผู้สั่งงานและปลายทางได้', 'Unbooked trips now record who asked for the trip and where it goes']
