@@ -11023,6 +11023,7 @@ ROUTES.profile = async () => {
     { g:t('meHelp'), items:[
       { label:t('meReport'), act:'fb' },
       { label:t('meHow'),    act:'how' },
+      { label:(S.lang === 'th' ? 'เพิ่มไอคอนบนหน้าจอโทรศัพท์' : 'Add to home screen'), act:'short' },
       { label:t('abTitle'),  go:'about' }
     ]}
   ];
@@ -11080,7 +11081,8 @@ ROUTES.profile = async () => {
     fix:  () => go('my-data', { act:'rectify' }),
     dsr:  () => go('my-data', { act:'rights' }),
     fb:   () => go('about',   { act:'feedback' }),
-    how:  () => go('help')
+    how:  () => go('help'),
+    short:() => go('help', { open:'short' })
   };
 
   $('#meVer').onclick = versionSheet;
@@ -11093,7 +11095,7 @@ ROUTES.profile = async () => {
 
 
 /* ── วิธีใช้งาน, เขียนจากคำถามที่คนถามจริงตอนเริ่มใช้ ไม่ใช่คู่มือเรียงตามเมนู ── */
-ROUTES.help = async () => {
+ROUTES.help = async (p = {}) => {
   setTitle(t('meHow'));
   const Q = t('helpList');
   $x('#main').innerHTML = `<div class="view">
@@ -11101,11 +11103,47 @@ ROUTES.help = async () => {
     ${Q.map(x => `<details class="fold"><summary><span>${esc(x.q)}</span></summary>
       <div class="fold-b"><p style="margin:0;font-size:var(--fs-body);color:var(--ink-2);
         line-height:1.68;white-space:pre-line">${esc(x.a)}</p></div></details>`).join('')}
+    ${shortcutFold()}
     <div style="height:12px"></div>
     <button class="btn soft" id="hFb">${esc(t('meReport'))}</button>
   </div>`;
   $('#hFb').onclick = () => go('about', { act:'feedback' });
+  shortcutWire(p.open === 'short');
 };
+
+/* patch47: เพิ่มไอคอนบนหน้าจอโทรศัพท์
+   LINE ให้ปุ่มสร้างทางลัดเฉพาะ LINE MINI App ที่ผ่านการรับรอง แอปเราใช้ไม่ได้
+   ทางที่ใช้ได้กับทุกเครื่อง: เปิดลิงก์ liff.line.me ในเบราว์เซอร์ แล้ว "เพิ่มไปยังหน้าจอโฮม" */
+const appLink = () => 'https://liff.line.me/' + CFG.LIFF_ID;
+function shortcutFold(){
+  const th = S.lang === 'th';
+  const body = th
+    ? `กดไอคอนแล้วเข้า Kenan ONE ได้เลย ไม่ต้องหาในแชต LINE
+1. กด "คัดลอกลิงก์" ด้านล่าง
+2. เปิด Safari (iPhone) หรือ Chrome (Android) แล้ววางลิงก์ในช่องที่อยู่เว็บ
+3. iPhone: กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"
+   Android: กด ⋮ มุมขวาบน แล้วเลือก "เพิ่มลงในหน้าจอหลัก"
+กดไอคอนนี้แล้วโทรศัพท์จะเปิด LINE และเข้า Kenan ONE ให้เอง`
+    : `Open Kenan ONE with one tap, without looking for it in LINE chats.
+1. Tap "Copy link" below.
+2. Open Safari (iPhone) or Chrome (Android) and paste the link into the address bar.
+3. iPhone: tap Share (square with an up arrow), then "Add to Home Screen".
+   Android: tap ⋮ at the top right, then "Add to Home screen".
+The icon opens LINE and goes straight to Kenan ONE.`;
+  return `<details class="fold" id="hShort"><summary><span>${esc(th ? '📱 เพิ่มไอคอน Kenan ONE บนหน้าจอโทรศัพท์' : '📱 Add Kenan ONE to your home screen')}</span></summary>
+    <div class="fold-b"><p style="margin:0;font-size:var(--fs-body);color:var(--ink-2);line-height:1.68;white-space:pre-line">${esc(body)}</p>
+      <p style="margin:10px 0 8px;font-size:13px;word-break:break-all;color:var(--ink-3)">${esc(appLink())}</p>
+      <button class="btn primary" id="hShortCopy">${esc(th ? 'คัดลอกลิงก์' : 'Copy link')}</button></div></details>`;
+}
+function shortcutWire(open){
+  const d = $('#hShort'); if(!d) return;
+  if(open){ d.open = true; setTimeout(() => d.scrollIntoView({ block:'start', behavior:'smooth' }), 60); }
+  $('#hShortCopy').onclick = async () => {
+    const th = S.lang === 'th';
+    try{ await navigator.clipboard.writeText(appLink()); toast(th ? 'คัดลอกลิงก์แล้ว เปิด Safari หรือ Chrome แล้ววางได้เลย' : 'Link copied. Paste it in Safari or Chrome.', 'ok'); }
+    catch(e){ toast(th ? 'คัดลอกไม่ได้ กดค้างที่ลิงก์ด้านบนเพื่อคัดลอกเอง' : 'Could not copy. Press and hold the link above to copy it.'); }
+  };
+}
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
 const APP_VER = '2026.12.23';
