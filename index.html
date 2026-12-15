@@ -11046,7 +11046,7 @@ ROUTES.profile = async () => {
     <div style="height:20px"></div>
     ${S.liffReady ? `<div style="height:9px"></div>
       <button class="btn ghost" id="meOut" style="color:var(--danger)">${esc(t('meLogout'))}</button>` : ''}
-    <p class="mever"><button type="button" id="meVer" class="verlink">${esc(APP_NAME)}, v${esc(APP_VER)} ›</button></p>
+    <p class="mever"><button type="button" id="meVer" class="verlink">${esc(APP_NAME)}, ${esc(APP_TAG())} ›</button></p>
   </div>`;
 
   document.querySelectorAll('#main .meli').forEach(b => b.onclick = () => {
@@ -11109,6 +11109,8 @@ ROUTES.help = async () => {
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
 const APP_VER = '2026.12.23';
+const APP_BUILD = 84;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
   { v:'2026.12.23', th:'คนขับ: ถามเรื่องกุญแจเมื่อวานตอนเช้า', en:'Drivers: morning question about yesterday\'s keys', items:[
     ['ถ้าเมื่อวานรับกุญแจแล้วไม่ได้กดคืน เช้านี้แอปจะถามสั้นๆ ว่าลืมคืน ทำงานต่อ หรือค้างคืน', 'If the keys were taken yesterday but not returned in the app, the app asks in the morning: forgot, worked late, or overnight'],
@@ -11239,7 +11241,7 @@ const CHANGELOG = [
 function versionSheet(){
   const th = S.lang === 'th';
   sheet(`<h3>${esc(APP_NAME)}</h3>
-    <p class="sub">${esc(th ? 'เวอร์ชัน' : 'Version')} ${esc(APP_VER)}</p>
+    <p class="sub">${esc(th ? 'เวอร์ชัน' : 'Version')} ${esc(APP_TAG())}</p>
     <div class="section-title" style="margin-top:4px">${esc(th ? 'สิ่งที่อัปเดต' : "What's new")}</div>
     ${CHANGELOG.map(c => `<div class="chlog"><b>${esc(c.v === 'ก่อนหน้า' ? (th ? 'ก่อนหน้านี้' : 'Earlier') : 'v' + c.v)}</b>
       <span>${esc(th ? c.th : c.en)}</span>
@@ -16588,7 +16590,7 @@ function drvKeyAskCard(){
   if(!S.drvKeyAsk) return '';
   return `<div class="dkey" style="border-color:#F59E0B;background:#FFFBEB">
     <b>🔑 เมื่อวานรับกุญแจแล้ว แต่ยังไม่ได้กดคืน</b>
-    <span>ตอบสั้นๆ ให้หน่อยครับ ไม่ได้จับผิด แค่อยากรู้ว่ากุญแจอยู่ที่ไหน</span>
+    <span>เลือกคำตอบที่ตรงที่สุด</span>
     <button class="dbtn ret" data-kask="forgot"><span class="dbtn-d"></span>ลืมกดคืน (ถ่ายรูปกุญแจตอนนี้)</button>
     <button class="btn ghost" data-kask="worked" style="margin-top:8px">เมื่อคืนทำงานต่อ กุญแจยังอยู่กับผม</button>
     <button class="btn ghost" data-kask="overnight" style="margin-top:8px">ค้างคืน / ไปต่างจังหวัด</button></div>`;
@@ -16679,7 +16681,12 @@ ROUTES['driver-portal'] = async () => {
      ดีกว่าเปิดหน้าใหม่ เพราะคนขับไม่ต้องหาทางกดย้อนกลับ */
   document.querySelectorAll('#main [data-open]').forEach(b => b.onclick = () => {
     const j = jobs.find(x => x.record_id === b.dataset.open); if(!j) return;
-    sheet(drvHero(j, { ro:true }) + `<button class="btn ghost" id="dcx">ปิด</button>`, { wide:true });
+    const canFirst = !jobs.some(x => x.status === 'in_use') && (S.drvKeys || {}).in_at && j.status !== 'in_use'
+      && dayKey(j.start_at) === dayKey(new Date());
+    sheet(drvHero(j, { ro:true }) + (canFirst ? `<button class="dbtn go" data-act="depart" data-r="${esc(j.record_id)}" style="margin-top:12px">
+        <span class="dbtn-d"></span>เริ่มงานนี้ก่อน</button>
+      <div class="dhint" style="margin-top:6px">ใช้เมื่อต้องสลับลำดับงาน งานอื่นยังอยู่ในรายการ</div>` : '')
+      + `<button class="btn ghost" id="dcx">ปิด</button>`, { wide:true });
     $('#dcx').onclick = closeSheet;
     wireDrvActions();
   });
