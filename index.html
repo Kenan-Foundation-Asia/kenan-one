@@ -8030,8 +8030,18 @@ ROUTES.news = async ({ id } = {}) => {
   const bodyIn = (a, L) => (L === 'th' ? (a.body_th || a.body_en) : (a.body_en || a.body_th)) || '';
   const both   = a => !!((a.title_th || a.body_th) && (a.title_en || a.body_en));
   const nPic   = a => (a.image_ids || []).length + (a.files || []).filter(f => f.kind === 'image').length;
-  const ttl  = a => ttlIn(a, oL(a));
-  const body = a => bodyIn(a, oL(a));
+  /* ภาษาที่เขียนจริง ตัดสินจากตัวอักษร (ไม่นับลิงก์/อีเมล) เผื่ออีเมลอังกฤษที่มีลายเซ็นไทยถูกจัดเป็นไทย */
+  const langOf = x => { const t = String(x || '').replace(/https?:\/\/\S+|\S+@\S+/g, '');
+    const th = (t.match(/[฀-๿]/g) || []).length, la = (t.match(/[A-Za-z]/g) || []).length;
+    return th + la < 4 ? '' : (th >= la * 0.5 ? 'th' : 'en'); };
+  const oSide = a => a.translated === 'en' ? 'th' : a.translated === 'th' ? 'en' : ((a.title_th || a.body_th) ? 'th' : 'en');
+  const sTxt  = (a, sd) => sd === 'th' ? [a.title_th || '', a.body_th || ''] : [a.title_en || '', a.body_en || ''];
+  const ttl  = a => sTxt(a, oSide(a))[0] || ttlIn(a, oSide(a));
+  const body = a => sTxt(a, oSide(a))[1] || bodyIn(a, oSide(a));
+  const realL = a => langOf(Array(5).fill(ttl(a)).join(' ') + ' ' + body(a)) || oSide(a);   // หัวข้อมีน้ำหนักกว่า ลายเซ็นไทยท้ายอีเมลจึงไม่ทำให้พลาด
+  /* มีอีกภาษาจริงไหม: อีกฝั่งต้องมีข้อความ และเป็นคนละภาษากับต้นฉบับ */
+  const hasOther = a => { const os = oSide(a) === 'th' ? 'en' : 'th', x = sTxt(a, os).join(' ').trim();
+    return !!x && langOf(x) !== realL(a); };
   const hot  = x => /สำคัญ|เร่งด่วน|Urgent|Important|ดำเนินการ|Action/.test(x);
 
   /* หนึ่งประกาศ = สองบรรทัด: หัวเรื่อง แล้วบรรทัดล่างบอกว่าใครลง เมื่อไร กี่รูป
@@ -8064,9 +8074,9 @@ ROUTES.news = async ({ id } = {}) => {
         ${a.due_at ? `<div class="nwdue2 ${a.expired ? 'off' : ''}">${
           esc(a.expired ? t('newsExpired') : t('newsDue')(fmtDate(a.due_at)))}</div>` : ''}
       </div>
-      ${both(a) ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      ${hasOther(a) ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button type="button" id="nwOrig" class="mini"></button>
-        <span id="nwGtTxt" style="visibility:hidden">🌐 ${esc(t('nwGt'))}</span></div>` : ''}
+        <span id="nwGtTxt" style="visibility:hidden">🌐 ${esc(t('nwGt'))}</span></div>` : `<div style="margin:0 0 10px"><button type="button" id="nwTr" class="mini"></button></div>`}
       <div class="nwbody" id="nwB">${linkify(body(a))}</div>
       ${(a.image_ids || []).length ? `<div class="imggrid nwpics">${
         a.image_ids.map(id2 => `<div class="imgcell"><img data-ph="${esc(id2)}" alt=""></div>`).join('')}</div>` : ''}
@@ -8087,16 +8097,22 @@ ROUTES.news = async ({ id } = {}) => {
       t('news'));
     /* สลับภาษา: เริ่มที่ต้นฉบับ กดดูอีกภาษา (ถ้าเป็นคำแปลจากเครื่องจะมีป้ายบอก) แล้วกดกลับได้ */
     if($('#nwOrig')){
-      const o = oL(a), other = o === 'th' ? 'en' : 'th'; let cur = o;
+      const os = oSide(a), xs = os === 'th' ? 'en' : 'th', o = realL(a), other = o === 'th' ? 'en' : 'th'; let cur = o;
       const lab = () => cur === o ? (other === 'th' ? '🌐 ดูฉบับภาษาไทย' : '🌐 View in English')
                                   : (o === 'th' ? '↩ ดูต้นฉบับ (ภาษาไทย)' : '↩ View original (English)');
       $('#nwOrig').textContent = lab();
       $('#nwOrig').onclick = () => {
         cur = cur === o ? other : o;
-        $('#nwH').textContent = ttlIn(a, cur); $('#nwB').innerHTML = linkify(bodyIn(a, cur));
-        $('#nwGtTxt').style.visibility = (cur !== o && a.translated === cur) ? 'visible' : 'hidden';
+        const sd = cur === o ? os : xs; $('#nwH').textContent = sTxt(a, sd)[0] || ttl(a); $('#nwB').innerHTML = linkify(sTxt(a, sd)[1] || body(a));
+        $('#nwGtTxt').style.visibility = (cur !== o && a.translated) ? 'visible' : 'hidden';
         $('#nwOrig').textContent = lab();
       };
+    }
+    if($('#nwTr')){
+      const tl = S.lang !== realL(a) ? S.lang : (realL(a) === 'th' ? 'en' : 'th');
+      $('#nwTr').textContent = S.lang === 'th' ? (tl === 'th' ? '🌐 แปลเป็นภาษาไทย' : '🌐 แปลเป็นภาษาอังกฤษ') : (tl === 'th' ? '🌐 Translate to Thai' : '🌐 Translate to English');
+      $('#nwTr').onclick = () => openExternal('https://translate.google.com/?sl=auto&tl=' + tl + '&op=translate&text=' +
+        encodeURIComponent((ttl(a) + '\n\n' + body(a)).slice(0, 4500)));
     }
     if($('#nwEdit')) $('#nwEdit').onclick = () => { S.nwEdit = a; closePanel(); go('news-edit', { id:a.id }); };
     if($('#nwDel')) $('#nwDel').onclick = async () => {
@@ -10874,8 +10890,11 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.17';
+const APP_VER = '2026.12.18';
 const CHANGELOG = [
+  { v:'2026.12.18', th:'ประกาศเปิดเป็นภาษาต้นฉบับ', en:'Announcements open in their original language', items:[
+    ['ประกาศจากอีเมลเปิดเป็นภาษาที่เขียนมา กดแปลเป็นอีกภาษาได้', 'Announcements from email open in the language they were written in, with a button to translate'],
+  ]},
   { v:'2026.12.17', th:'เลือกภาษาของประกาศได้', en:'Choose the announcement language', items:[
     ['ผู้ลงประกาศเลือกได้ว่าจะลงภาษาไทย อังกฤษ หรือสองภาษา', 'Choose Thai, English, or both when you post an announcement'],
     ['ที่อยู่ออฟฟิศสำหรับจองรถเป็นอาคารซีทีไอ ทาวเวอร์ ถนนรัชดาภิเษก', 'The office address for car trips is now CTI Tower, Ratchadapisek Road'],
