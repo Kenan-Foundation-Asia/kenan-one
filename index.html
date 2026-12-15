@@ -1828,6 +1828,9 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
+.fq-shot{margin:2px 0 6px}.fq-img{display:block;max-width:100%;max-height:230px;margin:0 auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fq-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.fbph{margin:4px 0 6px}.fb-big{display:block;max-width:100%;margin:0 auto 12px;border-radius:10px;border:1px solid var(--line)}
 .is-off{ opacity:.5; filter:grayscale(1) }
 .off-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:9px; background:var(--neutral,#e5e7eb); color:var(--ink-3,#6b7280); font-size:11px; font-weight:700; line-height:1.6; vertical-align:middle; white-space:nowrap }
 .slink .off-pill{ margin-left:auto; background:rgba(255,255,255,.18); color:#fff }
@@ -5472,6 +5475,8 @@ const MOCK = {
     tally:{ heart:0, clap:0, rocket:0, thanks:0, coffee:0 }, mine:{}, unread:1 },
   sendCheer:{ ok:true }, sendFeedback:{ ok:true },
   listFeedback:{ ok:true, items:[
+    { at:'2026-12-16T10:05:00+07:00', name:'ณัฐพร สุขใจ', kind:'bug', page:'rooms', photo_id:'FB-DEMO-1',
+      body:'กดจองห้องแล้วหมุนค้าง ต้องปิดแอปแล้วเปิดใหม่ (ตัวอย่าง)' },
     { at:'2026-09-05T14:22:00+07:00', name:'', kind:'idea', page:'rooms',
       body:'อยากให้จองห้องแล้วเลือกได้เลยว่าจะให้ส่งนัดใน Outlook ให้ใครบ้าง จะได้ไม่ต้องไปสร้างนัดซ้ำอีกรอบ' },
     { at:'2026-09-04T09:10:00+07:00', name:'ณัฐพร สุขใจ', kind:'praise', page:'my-parcels',
@@ -5849,13 +5854,30 @@ function srvEn(v, d = 0){
     return r1.concat(r2).concat(RB).filter(x => !CANC.has(x.record_id)).map(applyOvr);
   };
   MOCK.createRoomBooking = q => {
+    if(q.repeat){
+      const slots = repSlots(q.repeat, q.start_at, q.end_at, q.until);
+      if(slots.length < 2) return { ok:false, error:'BAD_REPEAT' };
+      const all = allRoomBookings(), clashes = [], free = [];
+      slots.forEach(x => { const c = all.find(y => y.resource_id === q.resource_id && overlap(y.start_at, y.end_at, x.start_at, x.end_at));
+        if(c) clashes.push({ start_at:x.start_at, end_at:x.end_at, title:c.title, who:c.who || '' }); else free.push(x); });
+      if(clashes.length && (q.skip_clash !== '1' || !free.length)) return { ok:false, error:'SERIES_CLASH', clashes, total:slots.length, free:free.length };
+      const sid = nid('SER');
+      const ids = free.map(x => { const id = nid('RB'); RB.push({ record_id:id, resource_id:q.resource_id, title:q.title || '', start_at:x.start_at, end_at:x.end_at,
+        requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', attendees:q.attendees, series_id:sid }); return id; });
+      return { ok:true, record_id:ids[0], series_id:sid, count:ids.length, skipped:clashes.length };
+    }
     const c = allRoomBookings().find(x => x.resource_id === q.resource_id && overlap(x.start_at, x.end_at, q.start_at, q.end_at));
     if(c) return { ok:false, error:'CLASH', clash:{ who:c.who || '', start_at:c.start_at, end_at:c.end_at } };
     RB.push({ record_id:nid('RB'), resource_id:q.resource_id, title:q.title || '', start_at:q.start_at, end_at:q.end_at,
       requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', attendees:q.attendees });
     return { ok:true, record_id:RB[RB.length - 1].record_id };
   };
-  MOCK.cancelRoomBooking = q => { CANC.add(q.record_id); const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) RB.splice(i, 1); return { ok:true }; };
+  MOCK.cancelRoomBooking = q => {
+    const b0 = q.scope === 'series' ? RB.find(x => x.record_id === q.record_id) : null;
+    if(b0 && b0.series_id){ const t0 = Date.parse(b0.start_at);
+      const hit = RB.filter(x => x.series_id === b0.series_id && Date.parse(x.start_at) >= t0);
+      hit.forEach(x => { CANC.add(x.record_id); RB.splice(RB.indexOf(x), 1); }); return { ok:true, count:hit.length }; }
+    CANC.add(q.record_id); const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) RB.splice(i, 1); return { ok:true }; };
   MOCK.checkInRoom = q => { OVR[q.record_id] = Object.assign({}, OVR[q.record_id], { status:'checked_in' }); return { ok:true }; };
 
   /* ───────── รถ ───────── */
@@ -7095,10 +7117,12 @@ function __helpOpen(name){
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">' + __mascot(56) + '<div style="font-size:18px;font-weight:700">' + c.t + '</div></div>' +
     '<ol style="margin:0 0 14px 20px;padding:0;font-size:15px;line-height:1.55">' + c.s.map(function(x){ return '<li style="margin-bottom:8px">' + x + '</li>'; }).join('') + '</ol>' +
     ((c.btns || []).map(function(b, i){ return '<button class="btn soft" data-hgo="' + b.go + '" style="width:100%;margin-bottom:8px">' + b.l + '</button>'; }).join('')) +
+    ((S.driverMode || !S.uid) ? '' : '<button class="btn soft" id="helpFb" style="width:100%;margin-bottom:8px">💬 ' + (th ? 'ส่งความเห็น / แจ้งปัญหา' : 'Send feedback / report a problem') + '</button>') +
     '<button id="helpOk" class="btn primary" style="width:100%">' + (th ? 'เข้าใจแล้ว' : 'Got it') + '</button></div>';
   document.body.appendChild(o);
   o.onclick = function(e){ if(e.target === o) o.remove(); };
   document.getElementById('helpOk').onclick = function(){ o.remove(); };
+  var hfb = document.getElementById('helpFb'); if(hfb) hfb.onclick = function(){ o.remove(); fbQuick(name); };
   o.querySelectorAll('[data-hgo]').forEach(function(b){ b.onclick = function(){ o.remove(); go(b.getAttribute('data-hgo')); }; });
 }
 function __helpFor(name){
@@ -10134,11 +10158,12 @@ function burst(el){
 
 ROUTES['admin-feedback'] = async () => {
   setTitle(t('fbRead'));
-  if(!S.isAdmin){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">
+  if(!S.isAdmin && !S.isOfficer){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">
     ${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
   $x('#main').innerHTML = `<div class="view"><div id="fl">${skeleton(3)}</div></div>`;
   let r = null;
   try{ r = await apiRetry('listFeedback', {}, 'GET'); }catch(e){}
+  if(r && r.error === 'FORBIDDEN'){ $x('#fl').innerHTML = emptyState(IC.info, t('adminNo'), t('adminNoBody')); return; }
   const items = r?.items || [];
   if(!items.length){ $x('#fl').innerHTML = emptyState(IC.chat, t('fbNone'), t('fbNoneBody')); return; }
   const KIND = { idea:t('fbIdea'), improve:t('fbImprove'), bug:t('fbBug'), praise:t('fbPraise'), other:t('fbOther') };
@@ -10149,8 +10174,17 @@ ROUTES['admin-feedback'] = async () => {
         <span class="fbc-t">${esc(fmtDate(f.at))}</span>
       </div>
       <p>${esc(f.body)}</p>
+      ${f.photo_id ? `<button type="button" class="mini fbph" data-ph="${esc(f.photo_id)}">🖼 ${esc(S.lang === 'th' ? 'ดูภาพหน้าจอ' : 'View screenshot')}</button>` : ''}
       <div class="fbc-w">${esc(f.name || t('fbAnon'))}${f.page ? ', ' + esc(f.page) : ''}</div>
     </article>`).join('');
+  document.querySelectorAll('#fl .fbph').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{ const p = await apiRetry('getPhoto', { file_id:b.dataset.ph }, 'GET'); if(!p?.data) throw 0;
+      sheet(`<img src="${p.data}" alt="" class="fb-big"><button class="btn ghost" id="fbX">${esc(t('close'))}</button>`, { wide:true });
+      $('#fbX').onclick = closeSheet;
+    }catch(e){ toast(t('netErr'), 'bad'); }
+    b.disabled = false;
+  });
 };
 
 
@@ -11040,8 +11074,12 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.20';
+const APP_VER = '2026.12.21';
 const CHANGELOG = [
+  { v:'2026.12.21', th:'จองห้องซ้ำ และส่งความเห็นพร้อมภาพหน้าจอ', en:'Repeating room bookings and feedback with a screenshot', items:[
+    ['จองห้องหรือ Zoom ซ้ำได้ ทุกสัปดาห์ ทุก 2 สัปดาห์ ทุกวันทำการ หรือทุกเดือน ยกเลิกเฉพาะบางครั้งได้', 'Book a room or Zoom account every week, every 2 weeks, every weekday or every month, and cancel single dates'],
+    ['แตะน้องผู้ช่วย แล้วเลือก "ส่งความเห็น / แจ้งปัญหา" แนบภาพหน้าจอได้ แจ้งปัญหาส่งถึงทีม GA ทันที', 'Tap the helper, then "Send feedback / report a problem". You can attach a screenshot. Problem reports go straight to the GA team'],
+  ]},
   { v:'2026.12.20', th:'ปรับตามความเห็นก่อนเปิดใช้', en:'Changes from pre-launch feedback', items:[
     ['เมนู "เบอร์ติดต่อฉุกเฉิน" เปลี่ยนชื่อเป็น "เหตุฉุกเฉิน" ผู้ดูแลแตะการ์ดเหตุเพื่อแก้ไขหรือจบประกาศได้', '"Emergency Contacts" is now "Emergency". Admins tap the alert card to edit or end it'],
     ['ทุกคนเห็นพัสดุไม่ทราบผู้รับ เผื่อเป็นของตัวเอง', 'Everyone can see unidentified parcels, in case one is theirs'],
@@ -11826,7 +11864,155 @@ async function pickTeamName(users, cur){
 }
 
 /* patch41: เจ้าหน้าที่ยกเลิกการจอง ใส่เหตุผลได้ ระบบแจ้งผู้จอง */
-async function cancelWithNote(action, id){
+/* patch46: วันเวลาของการจองซ้ำ คำนวณแบบเดียวกับเซิร์ฟเวอร์ (เวลาไทย ไม่มีเวลาออมแสง) */
+function repSlots(rp, sIso, eIso, until){
+  const H7 = 7 * 36e5, s0 = Date.parse(sIso), dur = Date.parse(eIso) - s0;
+  if(!(dur > 0) || dur > 864e5) return [];
+  const lim = Math.min(Date.parse(String(until || '') + 'T23:59:59+07:00') || 0, s0 + 183 * 864e5);
+  if(!(lim > s0)) return [];
+  const out = [], b = new Date(s0 + H7);
+  const dayMs = s0 - Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()) + H7;
+  if(rp === 'monthly'){
+    for(let k = 0; out.length < 60 && k < 7; k++){
+      const t0 = Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + k, b.getUTCDate());
+      if(new Date(t0).getUTCDate() !== b.getUTCDate()) continue;
+      const st = t0 + dayMs - H7; if(st > lim) break; out.push(st);
+    }
+  } else {
+    const step = { weekly:7, biweekly:14, weekdays:1 }[rp]; if(!step) return [];
+    for(let st = s0; st <= lim && out.length < 60; st += step * 864e5){
+      const wd = new Date(st + H7).getUTCDay();
+      if(rp === 'weekdays' && (wd === 0 || wd === 6)) continue;
+      out.push(st);
+    }
+  }
+  const iso = ms => new Date(ms + H7).toISOString().slice(0, 19) + '+07:00';
+  return out.map(x => ({ start_at:iso(x), end_at:iso(x + dur) }));
+}
+/* บางครั้งชนกับคนอื่น: ให้ผู้จองเลือกเองว่าจะจองเฉพาะวันที่ว่าง หรือกลับไปแก้ */
+function seriesClashAsk(r){
+  const th = S.lang === 'th', cs = r.clashes || [];
+  return new Promise(res => {
+    const list = cs.slice(0, 8).map(c => `<div class="row"><div class="body">
+      <div class="t">${esc(String(fmtDate(c.start_at)).split(' ')[0])}, ${esc(hhmm(c.start_at))}-${esc(hhmm(c.end_at))}</div>
+      <div class="s">${esc((c.title || '') + (c.who ? ', ' + c.who : ''))}</div></div></div>`).join('');
+    sheet(`<h3>${esc(th ? `มี ${cs.length} ครั้งที่ชนกับการจองอื่น` : `${cs.length} of the dates are already taken`)}</h3>
+      <div class="rows" style="margin-bottom:10px">${list}</div>
+      ${cs.length > 8 ? `<p class="sub">${esc(th ? `และอีก ${cs.length - 8} ครั้ง` : `and ${cs.length - 8} more`)}</p>` : ''}
+      ${r.free ? `<button class="btn primary" id="scY">${esc(th ? `จองเฉพาะวันที่ว่าง (${r.free} ครั้ง)` : `Book only the free dates (${r.free})`)}</button>`
+               : `<div class="note info">${IC.info}<div>${esc(th ? 'ชนทุกครั้ง ลองเลือกห้องหรือเวลาอื่น' : 'Every date is taken. Try another room or time.')}</div></div>`}
+      <button class="btn ghost" id="scN">${esc(th ? 'กลับไปแก้' : 'Go back and change')}</button>`);
+    let done = false; const fin = v => { if(done) return; done = true; closeSheet(); res(v); };
+    if($('#scY')) $('#scY').onclick = () => fin(true);
+    $('#scN').onclick = () => fin(false);
+  });
+}
+/* patch46: ถ่ายภาพหน้าจอของแอปเอง ไม่ต้องโหลดไลบรารีภายนอก
+   วาดหน้าเว็บปัจจุบันลงรูป SVG แล้วแปลงเป็น JPEG, เครื่องที่ไม่ยอม (บาง iPhone) ได้ null แล้วให้เลือกรูปจากเครื่องแทน
+   ไม่เก็บค่าในช่องรหัสผ่าน */
+async function __snap(){
+  const W = Math.round(innerWidth), H = Math.round(innerHeight), sx = scrollX, sy = scrollY;
+  const cl = document.body.cloneNode(true);
+  const sIn = document.body.querySelectorAll('input,textarea,select'), dIn = cl.querySelectorAll('input,textarea,select');
+  sIn.forEach((e, i) => { const d = dIn[i]; if(!d) return;
+    if(e.type === 'checkbox' || e.type === 'radio'){ if(e.checked) d.setAttribute('checked', ''); else d.removeAttribute('checked'); }
+    else if(e.tagName === 'TEXTAREA') d.textContent = e.value;
+    else if(e.tagName === 'SELECT') [...d.options].forEach((o, j) => { if(j === e.selectedIndex) o.setAttribute('selected', ''); else o.removeAttribute('selected'); });
+    else if(e.type === 'password' || e.type === 'file') d.setAttribute('value', '');
+    else d.setAttribute('value', e.value); });
+  const sCv = document.body.querySelectorAll('canvas'), dCv = cl.querySelectorAll('canvas');
+  sCv.forEach((c, i) => { try{ const im = document.createElement('img'); im.src = c.toDataURL(); im.style.cssText = c.style.cssText;
+    im.width = c.clientWidth; im.height = c.clientHeight; dCv[i] && dCv[i].replaceWith(im); }catch(e){} });
+  cl.querySelectorAll('script,noscript,video,iframe,#helpPop,#helpFab,#sheet,#scrim').forEach(n => n.remove());
+  cl.querySelectorAll('img').forEach(im => { const u = im.getAttribute('src') || ''; if(u && !/^data:/.test(u)) im.removeAttribute('src'); });
+  cl.style.cssText += `;margin:0;position:relative;top:${-sy}px;left:${-sx}px;width:${W}px;min-height:${H}px`;
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n')
+    .replace(/:root\b/g, '.__sr').replace(/\]\]>/g, '') +
+    '\n*,*::before,*::after{animation:none!important;transition:none!important}';
+  const rc = document.documentElement.className || '';
+  const xml = new XMLSerializer().serializeToString(cl);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml" class="__sr ${esc(rc)}" style="width:${W}px;height:${H}px;overflow:hidden;background:#fff"><style><![CDATA[${css}]]></style>${xml}</div></foreignObject></svg>`;
+  const img = new Image();
+  await new Promise((ok, no) => { const tm = setTimeout(no, 6000); img.onload = () => { clearTimeout(tm); ok(); };
+    img.onerror = () => { clearTimeout(tm); no(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const k = Math.min(Math.max(devicePixelRatio || 1, 1), 2, 900 / W);
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.62);   // เครื่องที่ถือว่ารูปนี้ไม่ปลอดภัยจะ throw ตรงนี้
+}
+function fqShrink(file){
+  return new Promise((ok, no) => {
+    const fr = new FileReader();
+    fr.onerror = no;
+    fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.7)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+/* patch46: ส่งความเห็นจากปุ่มน้องผู้ช่วย แนบภาพหน้าจอหน้าที่เปิดอยู่ได้ */
+async function fbQuick(page){
+  const th = S.lang === 'th';
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
+  let shot = null;
+  try{ shot = await __snap(); if(shot && shot.length > 1400000) shot = null; }catch(e){ shot = null; }
+  let photo = shot, kind = 'bug';
+  sheet(`<h3>${esc(th ? 'ส่งความเห็น / แจ้งปัญหา' : 'Send feedback / report a problem')}</h3>
+    <div class="chips" id="fqK" style="margin-bottom:10px">
+      <button type="button" class="chip on" data-k="bug">🛠 ${esc(th ? 'แจ้งปัญหา' : 'Problem')}</button>
+      <button type="button" class="chip" data-k="idea">💡 ${esc(th ? 'ข้อเสนอแนะ' : 'Idea')}</button>
+      <button type="button" class="chip" data-k="praise">👍 ${esc(th ? 'คำชม' : 'Praise')}</button>
+    </div>
+    <div class="field"><textarea id="fqB" rows="4" style="width:100%;resize:vertical"></textarea></div>
+    <div class="fq-shot" id="fqShot"></div>
+    <label class="switch" style="margin:10px 0"><input type="checkbox" id="fqN" checked>
+      <span><b>${esc(th ? 'ใส่ชื่อของฉัน' : 'Include my name')}</b><br>
+      <span style="font-size:var(--fs-meta);color:var(--ink-3)" id="fqNs"></span></span></label>
+    <div class="note info" id="fqHint">${IC.info}<div>${esc(th ? 'แจ้งปัญหาจะส่งถึงทีม GA ทันที' : 'Problem reports go straight to the GA team.')}</div></div>
+    <button class="btn primary" id="fqGo">${esc(th ? 'ส่ง' : 'Send')}</button>
+    <button class="btn ghost" id="fqX">${esc(t('close'))}</button>
+    <input type="file" id="fqF" accept="image/*" hidden>`);
+  const paintKind = () => {
+    document.querySelectorAll('#fqK .chip').forEach(c => c.classList.toggle('on', c.dataset.k === kind));
+    $('#fqB').placeholder = kind === 'bug' ? (th ? 'เกิดอะไรขึ้น กดอะไรอยู่ตอนนั้น' : 'What happened? What were you trying to do?')
+      : kind === 'idea' ? (th ? 'อยากให้แอปช่วยอะไรเพิ่ม' : 'What would make the app more useful?') : (th ? 'ส่วนไหนที่ใช้แล้วดี' : 'What works well for you?');
+    $('#fqHint').hidden = kind !== 'bug';
+    $x('#fqNs').textContent = kind === 'bug' ? (th ? 'ทีม GA จะติดต่อกลับเพื่อถามรายละเอียดได้' : 'So the GA team can follow up with you')
+      : (th ? 'ไม่ใส่ก็ได้ ส่งแบบไม่ระบุชื่อ' : 'Optional. Leave it off to send anonymously');
+  };
+  const paintShot = () => {
+    $x('#fqShot').innerHTML = photo
+      ? `<img src="${photo}" alt="${esc(th ? 'ภาพที่จะแนบ' : 'Image to attach')}" class="fq-img"><div class="fq-act">
+          <button type="button" class="mini" id="fqRm">${esc(th ? 'ไม่แนบภาพ' : 'Remove image')}</button>
+          <button type="button" class="mini" id="fqPick">${esc(th ? 'เลือกรูปอื่นจากเครื่อง' : 'Choose another image')}</button></div>`
+      : `<div class="fq-act">${shot ? `<button type="button" class="mini" id="fqUse">📸 ${esc(th ? 'แนบภาพหน้าจอหน้านี้' : 'Attach this screen')}</button>` : ''}
+          <button type="button" class="mini" id="fqPick">🖼 ${esc(th ? 'แนบภาพหน้าจอจากเครื่อง' : 'Attach a screenshot from your phone')}</button></div>`;
+    if($('#fqRm')) $('#fqRm').onclick = () => { photo = null; paintShot(); };
+    if($('#fqUse')) $('#fqUse').onclick = () => { photo = shot; paintShot(); };
+    $('#fqPick').onclick = () => $('#fqF').click();
+  };
+  $('#fqF').onchange = async e => { const f = e.target.files && e.target.files[0]; if(!f) return;
+    try{ photo = await fqShrink(f); paintShot(); }catch(err){ toast(th ? 'เปิดรูปนี้ไม่ได้' : 'Could not open that image', 'bad'); } };
+  document.querySelectorAll('#fqK .chip').forEach(c => c.onclick = () => {
+    kind = c.dataset.k; $('#fqN').checked = kind === 'bug'; paintKind(); });
+  paintKind(); paintShot();
+  $('#fqX').onclick = closeSheet;
+  $('#fqGo').onclick = async () => {
+    const body = $('#fqB').value.trim();
+    if(body.length < 2){ toast(t('fbNeed'), 'bad'); $('#fqB').focus(); return; }
+    const b = $('#fqGo'); b.disabled = true;
+    try{
+      const r = await apiRetry('sendFeedback', { body, kind, named:$('#fqN').checked, page:page || '', photo:photo || '' }, 'POST');
+      if(r?.ok === false) throw 0;
+      closeSheet();
+      toast(kind === 'bug' ? (th ? 'ส่งถึงทีม GA แล้ว ขอบคุณครับ' : 'Sent to the GA team. Thank you!') : t('fbSent'), 'ok');
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+}
+async function cancelWithNote(action, id, extra){
   let note = '';
   if(S.isOfficer || S.isAdmin){
     const v = window.prompt(S.lang === 'th' ? 'เหตุผลที่ยกเลิก (ไม่บังคับ)\nถ้าเป็นการจองของคนอื่น ระบบจะแจ้งผู้จองทางไลน์พร้อมเหตุผลนี้'
@@ -11834,7 +12020,7 @@ async function cancelWithNote(action, id){
     if(v === null) return null;
     note = v.trim().slice(0, 200);
   }
-  const r = await apiRetry(action, { record_id:id, note }, 'POST');
+  const r = await apiRetry(action, Object.assign({ record_id:id, note }, extra || {}), 'POST');
   if(r?.ok === false) throw 0;
   return r || {};
 }
@@ -13120,8 +13306,10 @@ ROUTES.rooms = async (params = {}) => {
         <span class="av">${esc(String(b.who||'?').trim().charAt(0))}</span>
         <div class="body"><div class="t">${esc(b.who)}</div>
           <div class="s">${esc(b.who_dept || '')}</div></div></div></div>
+      ${b.series_id ? `<div class="note info" style="margin-bottom:10px">${IC.cal}<div>${esc(S.lang === 'th' ? '🔁 การจองซ้ำ แก้หรือยกเลิกได้ทีละครั้ง' : '🔁 Repeating booking. Change or cancel one date at a time.')}</div></div>` : ''}
       ${mine ? `<button class="btn primary" id="ed2">${esc(t('ebEdit'))}</button>
-           <button class="btn danger" id="cx2" style="background:var(--bad);color:#fff">${esc(t('rmCancel'))}</button>`
+           <button class="btn danger" id="cx2" style="background:var(--bad);color:#fff">${esc(b.series_id ? (S.lang === 'th' ? 'ยกเลิกเฉพาะครั้งนี้' : 'Cancel this date only') : t('rmCancel'))}</button>
+           ${b.series_id ? `<button class="btn ghost" id="cx3" style="color:var(--bad)">${esc(S.lang === 'th' ? 'ยกเลิกครั้งนี้และครั้งถัดไปทั้งหมด' : 'Cancel this and all following dates')}</button>` : ''}`
         : `<div class="note info">${IC.info}<div>${esc(t('rmSwapHint'))}</div></div>
            ${b.who_phone?`<a class="btn primary" href="tel:${esc(b.who_phone)}" style="text-decoration:none;margin-top:10px">📞 ${esc(b.who_phone)}</a>`:''}
            ${b.who_email?`<a class="btn ghost" href="mailto:${esc(b.who_email)}" style="text-decoration:none;word-break:break-all">✉ ${esc(b.who_email)}</a>`:''}`}
@@ -13135,6 +13323,21 @@ ROUTES.rooms = async (params = {}) => {
         resources: r.rooms.map(x => ({ id:x.resource_id, name:x.name_th })),
         onDone: () => go('rooms', { date:sel, mode, kind }, true)
       }), 200);
+    };
+    if($('#cx3')) $('#cx3').onclick = () => {
+      const th = S.lang === 'th';
+      sheet(`<h3>${esc(th ? 'ยกเลิกครั้งนี้และครั้งถัดไปทั้งหมด?' : 'Cancel this and all following dates?')}</h3>
+        <p class="sub">${esc(th ? 'ตั้งแต่ ' : 'From ') + esc(String(fmtDate(b.start_at)).split(' ')[0])}, ${esc(b.title || '')}</p>
+        <button class="btn danger" id="cy3" style="background:var(--bad);color:#fff">${esc(th ? 'ยืนยันยกเลิก' : 'Yes, cancel them')}</button>
+        <button class="btn ghost" id="cn3">${esc(th ? 'ไม่ยกเลิก' : 'Keep them')}</button>`);
+      $('#cn3').onclick = closeSheet;
+      $('#cy3').onclick = async () => {
+        closeSheet();
+        try{ const cr = await cancelWithNote('cancelRoomBooking', b.record_id, { scope:'series' }); if(!cr) return;
+             toast((th ? `ยกเลิกแล้ว ${cr.count || ''} ครั้ง` : `Cancelled ${cr.count || ''} dates`) + toldBooker(cr), 'ok');
+             go('rooms', { date:sel, mode, kind }, true); }
+        catch(e){ toast(t('netErr'), 'bad'); }
+      };
     };
     if($('#cx2')) $('#cx2').onclick = async () => {
       closeSheet();
@@ -13273,6 +13476,21 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
       </div>
     </div>
     <div class="card">
+      <div class="field" style="margin:0"><label for="rRep">${esc(S.lang === 'th' ? 'ทำซ้ำ' : 'Repeat')}</label>
+        <select id="rRep">
+          <option value="none">${esc(S.lang === 'th' ? 'ไม่ทำซ้ำ' : 'Does not repeat')}</option>
+          <option value="weekly">${esc(S.lang === 'th' ? 'ทุกสัปดาห์' : 'Every week')}</option>
+          <option value="biweekly">${esc(S.lang === 'th' ? 'ทุก 2 สัปดาห์' : 'Every 2 weeks')}</option>
+          <option value="weekdays">${esc(S.lang === 'th' ? 'ทุกวันทำการ (จันทร์ถึงศุกร์)' : 'Every weekday (Mon to Fri)')}</option>
+          <option value="monthly">${esc(S.lang === 'th' ? 'ทุกเดือน (วันที่เดียวกัน)' : 'Every month (same date)')}</option>
+        </select></div>
+      <div id="rRepW" hidden style="margin-top:10px">
+        <div class="field" style="margin:0 0 8px"><label for="rUntil">${esc(S.lang === 'th' ? 'ถึงวันที่' : 'Until')}</label>
+          <input type="date" id="rUntil" class="tin"></div>
+        <div class="note info" style="margin:0">${IC.info}<div id="rRepN">${esc(S.lang === 'th' ? 'ทำซ้ำ' : 'Repeat')}</div></div>
+      </div>
+    </div>
+    <div class="card">
       <div class="field"><label>${esc(kind === 'zoom' ? (S.lang === 'th' ? 'หัวข้อประชุม / อบรมออนไลน์' : 'Meeting or webinar subject') : t('rmSubject'))}<span class="req">*</span></label>
         <input id="ti" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น อบรมออนไลน์ MSME รุ่น 3' : 'e.g. MSME online training, batch 3') : t('rmSubjectPh'))}"></div>
       ${projSelect('rpj', projs)}
@@ -13290,6 +13508,20 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
     <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('rmGo'))}</button></div>
   </div>`;
 
+  const repPaint = () => {
+    const th = S.lang === 'th', multi = $('#rmulti').checked;
+    $('#rRep').disabled = multi; if(multi) $('#rRep').value = 'none';
+    const rp = $('#rRep').value, on = rp !== 'none';
+    $('#rRepW').hidden = !on; if(!on) return;
+    const d = $('#dd').value; if(!d) return;
+    $('#rUntil').min = d; $('#rUntil').max = dayKey(bkDay(d, 183));
+    if(!$('#rUntil').value || $('#rUntil').value <= d) $('#rUntil').value = dayKey(bkDay(d, rp === 'monthly' ? 92 : 56));
+    const n = repSlots(rp, `${d}T${$('#t1').value}:00+07:00`, `${d}T${$('#t2').value}:00+07:00`, $('#rUntil').value).length;
+    $x('#rRepN').textContent = th ? `จะจองทั้งหมด ${n} ครั้ง (สูงสุด 60 ครั้ง ภายใน 6 เดือน) ยกเลิกเฉพาะบางครั้งได้ภายหลัง`
+                                  : `${n} bookings in total (up to 60, within 6 months). You can cancel single dates later.`;
+  };
+  ['#rRep', '#rUntil', '#dd', '#t1', '#t2'].forEach(x => $(x).addEventListener('change', repPaint));
+  $('#rmulti').addEventListener('change', repPaint);
   $('#rmulti').onchange = () => {
     $('#dd2').hidden = !$('#rmulti').checked;
     if($('#rmulti').checked && $('#dd2').value <= $('#dd').value){
@@ -13325,13 +13557,30 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
     if(!d || !a || !z){ toast(t('rmBadTime'), 'bad'); return; }
     const sIso = `${d}T${a}:00+07:00`, eIso = `${d2}T${z}:00+07:00`;
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'), 'bad'); return; }
+    const rp = $('#rmulti').checked ? 'none' : ($('#rRep').value || 'none');
+    if(rp !== 'none' && repSlots(rp, sIso, eIso, $('#rUntil').value).length < 2){
+      toast(S.lang === 'th' ? 'ช่วงวันที่ทำซ้ำสั้นไป ต้องได้อย่างน้อย 2 ครั้ง' : 'The repeat range is too short (at least 2 bookings)', 'bad'); return; }
     const b = $('#go'); b.disabled = true;
     try{
-      const r = await apiRetry('createRoomBooking', {
+      const payload = {
         resource_id:room, title:withProj(title, $('#rpj')?.value), start_at:sIso, end_at:eIso,
         project_code:$('#rpj')?.value || '', attendees:String(attendees),
         note:($('#rnote')?.value || '').trim()
-      }, 'POST');
+      };
+      if(rp !== 'none'){ payload.repeat = rp; payload.until = $('#rUntil').value; }
+      let r = await apiRetry('createRoomBooking', payload, 'POST');
+      if(r?.error === 'SERIES_CLASH'){
+        b.disabled = false;
+        if(!(await seriesClashAsk(r))) return;
+        b.disabled = true;
+        r = await apiRetry('createRoomBooking', Object.assign({}, payload, { skip_clash:'1' }), 'POST');
+      }
+      if(r?.ok && r.count){
+        const th = S.lang === 'th';
+        toast(th ? `จองซ้ำแล้ว ${r.count} ครั้ง` + (r.skipped ? ` ข้าม ${r.skipped} ครั้งที่ชน` : '')
+                 : `Booked ${r.count} dates` + (r.skipped ? `, skipped ${r.skipped} taken dates` : ''), 'ok');
+        S.stack = [{ name:'home', params:{} }]; go('rooms', { date:d, kind }); return;
+      }
       if(r?.error === 'CLASH'){
         clashSheet({ kind:(kind === 'zoom' ? 'zoom' : 'room'), c:r.clash });
         b.disabled = false; return;
