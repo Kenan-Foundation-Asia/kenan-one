@@ -692,6 +692,10 @@ details.sadm>summary:focus-visible{outline:2px solid #fff;outline-offset:-2px;bo
 .slink:hover{background:rgba(255,255,255,.07);color:#fff}
 .slink.on{background:var(--primary);color:#fff}
 .slink.on svg{opacity:1}
+.nbc{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;
+  background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;vertical-align:middle}
+details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
+.qa-i{position:relative}
 .slink .sb{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
   background:var(--bad);color:#fff;font-size:var(--fs-meta);font-weight:800;line-height:19px;text-align:center}
 .sfoot{margin-top:auto;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.1)}
@@ -6802,7 +6806,9 @@ function paintSide(active){
   if(S.isOfficer || S.isAdmin){
     /* ผู้ดูแลแบ่งเป็น 3 ชุดตามที่ทำจริง: คนขับ, ทรัพยากร, จัดการข้อมูล */
     const th = S.lang === 'th';
-    const admin = [{ go:'admin', ic:IC.homeIc, label:t('adminTitle') }];
+    const admin = [{ go:'admin', ic:IC.homeIc, label:t('adminTitle') },
+      { go:'admin-parcels', ic:IC.box, label:t('prcTitle') },
+      { go:'unidentified',  ic:IC.box, label:t('unTitle'), badge:unidN() }];
     if(S.isAdmin || S.isSuper || S.isExec) admin.push({ go:'admin-stats', ic:IC.info, label: th ? 'สถิติ' : 'Statistics' });
     /* คนขับ: ไม่มีกลุ่มของตัวเองแล้ว, "เรื่องที่คนขับแจ้ง" อยู่ในหน้าจัดการคนขับ (แท็บคู่กัน) */
     if(!S.isAdmin) admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' }, { go:'admin-drv', ic:IC.car, label:t('admDrv') });
@@ -6828,14 +6834,14 @@ function paintSide(active){
   const sRow = i => i.sub ? `<div class="ssub">${esc(i.sub)}</div>` : `
       <button class="slink ${i.go === active ? 'on' : ''}${featIsOff(i.go) ? ' is-off' : ''}" data-sgo="${i.go}">
         ${i.ic}<span>${esc(i.label)}</span>${featIsOff(i.go) ? offPill() : ''}
-        ${i.badge && S.notifCount ? `<span class="sb">${S.notifCount}</span>` : ''}
+        ${(i.badge === true ? S.notifCount : i.badge) ? `<span class="sb">${i.badge === true ? S.notifCount : i.badge}</span>` : ''}
       </button>`;
   /* กลุ่มผู้ดูแลพับไว้, เปิดเองเมื่อกำลังอยู่ในหน้าของกลุ่มนี้
      จำสถานะที่ผู้ใช้เปิดเองไว้ใน sessionStorage ให้เปิดค้างระหว่างเปลี่ยนหน้า */
   const admOpen = (() => { try{ return sessionStorage.getItem('kn_admopen') === '1'; }catch(e){ return false; } })();
   $x('#sNav').innerHTML = groups.map(gr => gr.fold
     ? `<details class="sadm sadm-c" ${(admOpen || gr.items.some(i => i.go === active)) ? 'open' : ''}>
-         <summary>${esc(gr.g)}</summary>${gr.items.map(sRow).join('')}</details>`
+         <summary><span>${esc(gr.g)}</span>${gr.adm ? nbc(unidN()) : ''}</summary>${gr.items.map(sRow).join('')}</details>`
     : `<div class="sgrp" data-fam="${gr.fam || ''}">${esc(gr.g)}</div>${gr.items.map(sRow).join('')}`).join('');
   document.querySelectorAll('#sNav details.sadm').forEach(d =>
     d.addEventListener('toggle', () => { try{ sessionStorage.setItem('kn_admopen', d.open ? '1' : '0'); }catch(e){} }));
@@ -7266,6 +7272,21 @@ const KMARK = (cls, style) => `<span class="kmark ${cls || ''}"${style ? ` style
    ตั้งใจยังไม่ทำเป็น "ที่ใช้บ่อยที่สุดของคนนั้นจริงๆ" เพราะยังไม่มีใครใช้ระบบเลย
    ยังไม่มีข้อมูลว่าใครใช้อะไรบ่อย เดาไปตอนนี้ก็ได้ของที่เดาผิด
    พอ pilot ผ่านสักเดือน ค่อยดึงจากตาราง records ว่าคนนี้กดอะไรบ่อยที่สุดสี่อัน */
+/** พัสดุไม่ทราบผู้รับที่ยังค้าง, ขึ้นเฉพาะเจ้าหน้าที่/ผู้ดูแล */
+const unidN = () => (S.isOfficer || S.isAdmin) ? (Number(S.today?.unidentified) || 0) : 0;
+const nbc = n => n ? `<span class="nbc">${n > 99 ? '99+' : n}</span>` : '';
+/** แถบลัดจากเมนูพัสดุของพนักงานไปเมนูพัสดุของผู้ดูแล */
+function admPrcLinks(){
+  if(!(S.isOfficer || S.isAdmin)) return '';
+  return `<div class="admgrid" style="margin-bottom:14px">
+    <button class="btn ghost" id="lkUn" type="button">${esc(t('unTitle'))}${nbc(unidN())}</button>
+    <button class="btn ghost" id="lkPrc" type="button">${esc(t('prcTitle'))}</button></div>`;
+}
+function wireAdmPrc(){
+  if($('#lkUn'))  $('#lkUn').onclick  = () => go('unidentified');
+  if($('#lkPrc')) $('#lkPrc').onclick = () => go('admin-parcels');
+}
+
 function quickActions(){
   const q = [
     { ic:IC.cal,    label:t('resvRoom'), go:'rooms',     tone:'room' },
@@ -7274,7 +7295,7 @@ function quickActions(){
     { ic:IC.qmark,   label:t('mIssue'),   go:'issue-new', tone:'zoom' }
   ];
   if(isDriverNow()) q.unshift({ ic:IC.car, label:t('drvTitle'), go:'driver', tone:'car' });
-  if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in', tone:'zoom' });
+  if(S.isOfficer)   q.push({ ic:IC.cam, label:t('inTitle'), go:'parcel-in', tone:'zoom', badge:unidN() });
   return q.filter(x => !featHide(x.go)).slice(0, 4);
 }
 
@@ -7415,6 +7436,13 @@ ROUTES.home = async () => {
   const d = S.today || {};
   /* เรื่องผู้ติดต่อฉุกเฉินมีแถบ "ตรวจและยืนยัน" (แผ่นสั้น 4 ช่อง) อยู่แล้ว ไม่ต้องมีการ์ดซ้ำที่พาไปฟอร์มโปรไฟล์ยาว */
   const att = (d.attention || []).filter(a => a.kind !== 'noEmg');
+  if(unidN() && !att.some(a => a.go === 'unidentified')){
+    const n = unidN(), th = S.lang === 'th';
+    att.push({ kind:'unid', go:'unidentified', urg:90, tone:'warn',
+      title: th ? `พัสดุไม่ทราบผู้รับ ${n} ชิ้น` : `${n} unidentified parcel${n > 1 ? 's' : ''}`,
+      sub: th ? 'ช่วยระบุผู้รับ หรือหาเจ้าของ' : 'Assign a recipient or find the owner',
+      cta: th ? 'ดูพัสดุ' : 'View parcels' });
+  }
   const week = d.week || [];
   /* เรื่องที่เพิ่งเข้ามาจะติดป้าย "ใหม่" จนกว่าจะเปิดดู (จำไว้ในเครื่องนี้)
      ครั้งแรกที่เปิดแอป ถือว่าของที่เห็นอยู่ทั้งหมดเห็นแล้ว ไม่ให้ทุกใบสว่างพร้อมกัน */
@@ -7546,7 +7574,7 @@ ROUTES.home = async () => {
       <div class="hz-h"><h3>${esc(t('hQuick'))}</h3></div>
       <div class="qa">${quickActions().map(q => `
         <button class="qa-b${featIsOff(q.go) ? ' is-off' : ''}" data-go="${q.go}"${q.tone ? ` data-tone="${q.tone}"` : ''}>
-          <span class="qa-i">${q.ic}</span>
+          <span class="qa-i">${q.ic}${q.badge ? `<span class="svi-b">${q.badge}</span>` : ''}</span>
           <span class="qa-l">${esc(q.label)}${featIsOff(q.go) ? offPill() : ''}</span>
         </button>`).join('')}</div>
       <button class="allsv" data-go="services">
@@ -7671,7 +7699,7 @@ function SERVICE_GROUPS(){
         kw:'parcel พัสดุ ของ กล่อง ไปรษณีย์ flash kerry ems',
         badge: d.parcels ? String(d.parcels) : '' },
       { ic:IC.cam,  label:t('inTitle'), sub:t('svLogS'), go:'parcel-in',
-        kw:'บันทึกพัสดุ ถ่ายรูป รับพัสดุแทน parcel log' },
+        kw:'บันทึกพัสดุ ถ่ายรูป รับพัสดุแทน parcel log', badge: unidN() ? String(unidN()) : '' },
       { ic:IC.qmark, label:t('sv2IssueT'), sub:t('sv2Issue'), go:'issue-new',
         kw:'issue ซ่อม เสีย แจ้ง ปัญหา it ga hr สอบถาม' }
     ]},
@@ -7689,8 +7717,11 @@ function SERVICE_GROUPS(){
     { ic:IC.car, label:t('drvTitle'), sub:t('svDriveS'), go:'driver', kw:'driver ขับรถ งานขับ' }]});
   for(let gi = G.length - 1; gi >= 0; gi--) if(!G[gi].items.length) G.splice(gi, 1);
   if(off) G.push({ g:t('sgAdmin'), admin:true, items:[
-    { ic:IC.user,   label:t('adminTitle'), sub:t('svAdminS'), go:'admin', kw:'admin ผู้ดูแล' },
+    { ic:IC.user,   label:t('adminTitle'), sub:t('svAdminS'), go:'admin', kw:'admin ผู้ดูแล',
+      badge: unidN() ? String(unidN()) : '' },
     { ic:IC.chart,  label:t('prcTitle'),   sub:t('svPrcS'),   go:'admin-parcels', kw:'พัสดุทั้งหมด' },
+    { ic:IC.box,    label:t('unTitle'), sub: S.lang === 'th' ? 'หาเจ้าของพัสดุที่ไม่มีชื่อผู้รับ' : 'Find owners for parcels with no name',
+      go:'unidentified', kw:'พัสดุไม่ทราบผู้รับ ไม่มีชื่อ unidentified', badge: unidN() ? String(unidN()) : '' },
     { ic:IC.tool,   label:t('isuQueue'),   sub:t('svQueueS'), go:'issue-queue', kw:'คิวงาน เรื่องแจ้ง' },
     ...(S.isAdmin ? [
       { ic:IC.laptop, label:t('admRes'),   sub:t('svResS'),   go:'admin-res',  kw:'ทรัพยากร รถ ห้อง อุปกรณ์' },
@@ -7726,7 +7757,7 @@ ROUTES.services = async () => {
 
     ${isWide() ? `
       <div class="hz-h" style="margin-top:20px"><h3>${esc(S.lang === 'th' ? 'ใช้บ่อย' : 'Quick start')}</h3></div>
-      <div class="svl">${quickActions().map(q => svRow({ go:q.go, ic:q.ic, label:q.label })).join('')}</div>
+      <div class="svl">${quickActions().map(q => svRow({ go:q.go, ic:q.ic, label:q.label, badge:q.badge ? String(q.badge) : '' })).join('')}</div>
       <details class="svall">
         <summary>${esc(S.lang === 'th' ? 'บริการทั้งหมด' : 'All services')}</summary>
         ${G.map(gr => `
@@ -8030,8 +8061,18 @@ ROUTES.news = async ({ id } = {}) => {
   const bodyIn = (a, L) => (L === 'th' ? (a.body_th || a.body_en) : (a.body_en || a.body_th)) || '';
   const both   = a => !!((a.title_th || a.body_th) && (a.title_en || a.body_en));
   const nPic   = a => (a.image_ids || []).length + (a.files || []).filter(f => f.kind === 'image').length;
-  const ttl  = a => ttlIn(a, oL(a));
-  const body = a => bodyIn(a, oL(a));
+  /* ภาษาที่เขียนจริง ตัดสินจากตัวอักษร (ไม่นับลิงก์/อีเมล) เผื่ออีเมลอังกฤษที่มีลายเซ็นไทยถูกจัดเป็นไทย */
+  const langOf = x => { const t = String(x || '').replace(/https?:\/\/\S+|\S+@\S+/g, '');
+    const th = (t.match(/[฀-๿]/g) || []).length, la = (t.match(/[A-Za-z]/g) || []).length;
+    return th + la < 4 ? '' : (th >= la * 0.5 ? 'th' : 'en'); };
+  const oSide = a => a.translated === 'en' ? 'th' : a.translated === 'th' ? 'en' : ((a.title_th || a.body_th) ? 'th' : 'en');
+  const sTxt  = (a, sd) => sd === 'th' ? [a.title_th || '', a.body_th || ''] : [a.title_en || '', a.body_en || ''];
+  const ttl  = a => sTxt(a, oSide(a))[0] || ttlIn(a, oSide(a));
+  const body = a => sTxt(a, oSide(a))[1] || bodyIn(a, oSide(a));
+  const realL = a => langOf(Array(5).fill(ttl(a)).join(' ') + ' ' + body(a)) || oSide(a);   // หัวข้อมีน้ำหนักกว่า ลายเซ็นไทยท้ายอีเมลจึงไม่ทำให้พลาด
+  /* มีอีกภาษาจริงไหม: อีกฝั่งต้องมีข้อความ และเป็นคนละภาษากับต้นฉบับ */
+  const hasOther = a => { const os = oSide(a) === 'th' ? 'en' : 'th', x = sTxt(a, os).join(' ').trim();
+    return !!x && langOf(x) !== realL(a); };
   const hot  = x => /สำคัญ|เร่งด่วน|Urgent|Important|ดำเนินการ|Action/.test(x);
 
   /* หนึ่งประกาศ = สองบรรทัด: หัวเรื่อง แล้วบรรทัดล่างบอกว่าใครลง เมื่อไร กี่รูป
@@ -8064,9 +8105,9 @@ ROUTES.news = async ({ id } = {}) => {
         ${a.due_at ? `<div class="nwdue2 ${a.expired ? 'off' : ''}">${
           esc(a.expired ? t('newsExpired') : t('newsDue')(fmtDate(a.due_at)))}</div>` : ''}
       </div>
-      ${both(a) ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      ${hasOther(a) ? `<div id="nwGtRow" style="font-size:var(--fs-meta);color:var(--ink-3);margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <button type="button" id="nwOrig" class="mini"></button>
-        <span id="nwGtTxt" style="visibility:hidden">🌐 ${esc(t('nwGt'))}</span></div>` : ''}
+        <span id="nwGtTxt" style="visibility:hidden">🌐 ${esc(t('nwGt'))}</span></div>` : `<div style="margin:0 0 10px"><button type="button" id="nwTr" class="mini"></button></div>`}
       <div class="nwbody" id="nwB">${linkify(body(a))}</div>
       ${(a.image_ids || []).length ? `<div class="imggrid nwpics">${
         a.image_ids.map(id2 => `<div class="imgcell"><img data-ph="${esc(id2)}" alt=""></div>`).join('')}</div>` : ''}
@@ -8087,16 +8128,22 @@ ROUTES.news = async ({ id } = {}) => {
       t('news'));
     /* สลับภาษา: เริ่มที่ต้นฉบับ กดดูอีกภาษา (ถ้าเป็นคำแปลจากเครื่องจะมีป้ายบอก) แล้วกดกลับได้ */
     if($('#nwOrig')){
-      const o = oL(a), other = o === 'th' ? 'en' : 'th'; let cur = o;
+      const os = oSide(a), xs = os === 'th' ? 'en' : 'th', o = realL(a), other = o === 'th' ? 'en' : 'th'; let cur = o;
       const lab = () => cur === o ? (other === 'th' ? '🌐 ดูฉบับภาษาไทย' : '🌐 View in English')
                                   : (o === 'th' ? '↩ ดูต้นฉบับ (ภาษาไทย)' : '↩ View original (English)');
       $('#nwOrig').textContent = lab();
       $('#nwOrig').onclick = () => {
         cur = cur === o ? other : o;
-        $('#nwH').textContent = ttlIn(a, cur); $('#nwB').innerHTML = linkify(bodyIn(a, cur));
-        $('#nwGtTxt').style.visibility = (cur !== o && a.translated === cur) ? 'visible' : 'hidden';
+        const sd = cur === o ? os : xs; $('#nwH').textContent = sTxt(a, sd)[0] || ttl(a); $('#nwB').innerHTML = linkify(sTxt(a, sd)[1] || body(a));
+        $('#nwGtTxt').style.visibility = (cur !== o && a.translated) ? 'visible' : 'hidden';
         $('#nwOrig').textContent = lab();
       };
+    }
+    if($('#nwTr')){
+      const tl = S.lang !== realL(a) ? S.lang : (realL(a) === 'th' ? 'en' : 'th');
+      $('#nwTr').textContent = S.lang === 'th' ? (tl === 'th' ? '🌐 แปลเป็นภาษาไทย' : '🌐 แปลเป็นภาษาอังกฤษ') : (tl === 'th' ? '🌐 Translate to Thai' : '🌐 Translate to English');
+      $('#nwTr').onclick = () => openExternal('https://translate.google.com/?sl=auto&tl=' + tl + '&op=translate&text=' +
+        encodeURIComponent((ttl(a) + '\n\n' + body(a)).slice(0, 4500)));
     }
     if($('#nwEdit')) $('#nwEdit').onclick = () => { S.nwEdit = a; closePanel(); go('news-edit', { id:a.id }); };
     if($('#nwDel')) $('#nwDel').onclick = async () => {
@@ -10311,9 +10358,9 @@ function parcelSheet(p){
 ROUTES['my-parcels'] = async (params = {}) => {
   setTitle(t('pcTitle'));
   $x('#main').innerHTML = `<div class="view">
-    ${S.isOfficer ? `<button class="btn soft" id="toUn" style="margin-bottom:14px">${esc(t('unTitle'))}</button>` : ''}
+    ${admPrcLinks()}
     <div id="list">${skeleton(3)}</div></div>`;
-  if($('#toUn')) $('#toUn').onclick = () => go('unidentified');
+  wireAdmPrc();
   let r = null;
   try{ r = await apiRetry('getMyParcels', {}, 'GET'); }
   catch(e){ $x('#list').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }   // ไม่ให้ค้างที่โครงหน้ารอโหลด
@@ -10498,6 +10545,7 @@ function parcelDone(id){
 ROUTES['parcel-in'] = async () => {
   setTitle(t('inTitle'));
   $x('#main').innerHTML = `<div class="view">
+    ${admPrcLinks()}
     <div class="shot" id="shot" role="button" tabindex="0">
       <input type="file" accept="image/*" capture="environment" id="file" hidden>
       <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p>
@@ -10525,6 +10573,7 @@ ROUTES['parcel-in'] = async () => {
     </div>
   </div>`;
 
+  wireAdmPrc();
   const fileEl = $('#file');
   const paintCamMode = () => { const nat = localStorage.getItem('kn_cammode') === 'native'; $('#camMode').textContent = S.lang === 'th' ? (nat ? 'ตอนนี้ใช้กล้องของเครื่อง (แตะเพื่อใช้กล้องในแอป)' : 'ถ้าถูกถามสิทธิ์กล้องบ่อย: ใช้กล้องของเครื่องแทน') : (nat ? 'Using the phone camera (tap to use in-app camera)' : 'Asked for camera permission too often? Use the phone camera'); };
   $('#camMode').onclick = () => { try{ localStorage.setItem('kn_cammode', localStorage.getItem('kn_cammode') === 'native' ? 'app' : 'native'); }catch(e){} paintCamMode(); };
@@ -10685,6 +10734,7 @@ ROUTES.unidentified = async () => {
   try{ r = await apiRetry('getUnidentifiedParcels', {}, 'GET'); }
   catch(e){ $x('#list').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
   const items = r?.items || [];
+  if(S.today && r?.items) S.today.unidentified = items.length;
   if(!items.length){ $x('#list').innerHTML = emptyState(IC.box, t('unEmpty'), t('unEmptyBody')); return; }
   $x('#list').innerHTML = `<div class="rows">${items.map(p => `
     <button class="row" data-id="${esc(p.record_id)}">
@@ -10874,8 +10924,15 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.17';
+const APP_VER = '2026.12.19';
 const CHANGELOG = [
+  { v:'2026.12.19', th:'ผู้ดูแลเข้าเมนูพัสดุของผู้ดูแลได้จากเมนูพัสดุปกติ', en:'Admins reach admin parcel menus from the regular parcel menus', items:[
+    ['หน้า "บันทึกพัสดุเข้า" และ "พัสดุและไปรษณีย์" มีปุ่มไป "พัสดุไม่ทราบผู้รับ" และ "พัสดุทั้งหมด" สำหรับเจ้าหน้าที่', '"Log a Parcel" and "Parcel & Mail" now link to "Unidentified Parcels" and "All parcels" for officers'],
+    ['พัสดุไม่ทราบผู้รับขึ้นเป็นตัวเลขแจ้งเตือนสีแดง และเป็นการ์ดในหน้าแรก', 'Unidentified parcels show a red count badge and a card on the home page']
+  ]},
+  { v:'2026.12.18', th:'ประกาศเปิดเป็นภาษาต้นฉบับ', en:'Announcements open in their original language', items:[
+    ['ประกาศจากอีเมลเปิดเป็นภาษาที่เขียนมา กดแปลเป็นอีกภาษาได้', 'Announcements from email open in the language they were written in, with a button to translate'],
+  ]},
   { v:'2026.12.17', th:'เลือกภาษาของประกาศได้', en:'Choose the announcement language', items:[
     ['ผู้ลงประกาศเลือกได้ว่าจะลงภาษาไทย อังกฤษ หรือสองภาษา', 'Choose Thai, English, or both when you post an announcement'],
     ['ที่อยู่ออฟฟิศสำหรับจองรถเป็นอาคารซีทีไอ ทาวเวอร์ ถนนรัชดาภิเษก', 'The office address for car trips is now CTI Tower, Ratchadapisek Road'],
@@ -11047,7 +11104,7 @@ ROUTES.admin = async () => {
     <button class="btn primary" id="toCam" style="padding:18px;font-size:16px;margin-top:12px">
       ${IC.cam}<span>${esc(t('inTitle'))}</span></button>
     <div class="admgrid" style="margin-top:9px">
-      <button class="btn ghost" id="toUn">${esc(t('unTitle'))}</button>
+      <button class="btn ghost" id="toUn">${esc(t('unTitle'))}${nbc(unidN())}</button>
       <button class="btn ghost" id="toPrc">${esc(t('prcTitle'))}</button>
     </div>
 
