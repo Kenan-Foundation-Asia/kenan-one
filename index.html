@@ -5101,6 +5101,8 @@ const MOCK = {
     x.status = 'done'; return { ok:true }; },
   driverUnpair:{ ok:true },
   driverReports:{ ok:true, items:[
+    { report_id:'DRP-2', at:new Date(Date.now() - 3 * 3600000).toISOString(), kind:'leave', driver:'ประยูร ทางไกล',
+      body:'ขอลาวันศุกร์นี้ 1 วัน พาแม่ไปหาหมอ', photo_id:'', status:'open' },
     { report_id:'DRP-1', at:'2026-09-05T07:10:00+07:00', kind:'vehicle', driver:'สมพงษ์ ขับดี',
       body:'ยางหน้าซ้ายลมอ่อน เติมแล้วแต่ควรให้ช่างดู', photo_id:'', status:'open' },
     { report_id:'DRP-0', at:'2026-09-02T18:40:00+07:00', kind:'leave', driver:'ประยูร ทางไกล',
@@ -5287,26 +5289,26 @@ const MOCK = {
       { label:'แจ้งเรื่อง', to:'reported', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' },
       { label:'รับเรื่องแล้ว', to:'triaged', at:'2026-11-20T04:00:00Z', actor:'พิพัฒน์ ส.', note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] }),
   getAnnouncements:{ items:[
-    { id:'N-4', title_th:'ปรับเวลาทำความสะอาดห้องประชุม',
+    { id:'N-4', title_en:'Meeting room cleaning times change', body_en:'Housekeeping will clean the meeting rooms before 08:30. If you need a room earlier, please tell GA.', title_th:'ปรับเวลาทำความสะอาดห้องประชุม',
       body_th:'แม่บ้านจะทำความสะอาดห้องประชุมช่วงเช้าก่อน 08:30 น. หากต้องใช้ห้องเช้ามาก กรุณาแจ้งล่วงหน้า',
       at:'2026-11-21T03:00:00Z', tags:['สำคัญ','อาคาร/สถานที่'], image_ids:[], expired:false, author:'มณฑา ใจดี' },
-    { id:'N-5', title_th:'อบรม PDPA สำหรับพนักงานใหม่ ลงชื่อภายในวันพุธ',
+    { id:'N-5', title_en:'PDPA training for new staff: sign up by Wednesday', body_en:'30 seats only. Sign up with the link below.', title_th:'อบรม PDPA สำหรับพนักงานใหม่ ลงชื่อภายในวันพุธ',
       body_th:'ที่นั่งจำกัด 30 คน ลงชื่อผ่านลิงก์ด้านล่าง',
       at:'2026-11-20T04:00:00Z', tags:['อบรม','ต้องดำเนินการ'], image_ids:[],
       cta_label:'ลงชื่ออบรม', cta_url:'https://example.org/form', expired:false, author:'อารยา พงษ์ไพบูลย์' },
-    { id:'N-6', title_th:'สรุปผลโครงการ WING ไตรมาสนี้พร้อมแล้ว',
+    { id:'N-6', title_en:'WING quarterly summary is ready', body_en:'Download the summary from the project system.', title_th:'สรุปผลโครงการ WING ไตรมาสนี้พร้อมแล้ว',
       body_th:'ดาวน์โหลดเอกสารสรุปได้ที่ระบบโครงการ',
       at:'2026-11-18T05:00:00Z', tags:['โครงการ'], image_ids:[], expired:false, author:'วราภรณ์ ทองดี' },
-    { id:'N-1', title_th:'อัปเดตนโยบายการเบิกค่าเดินทาง (Travel Expense Policy)',
+    { id:'N-1', title_en:'Travel Expense Policy update', body_en:'Effective 1 January 2027.\nTravel rates within Bangkok have changed. Please read the policy and confirm with the form below.', title_th:'อัปเดตนโยบายการเบิกค่าเดินทาง (Travel Expense Policy)',
       body_th:'มีผลตั้งแต่ 1 ม.ค. 2570\nอัตราค่าเดินทางในเขตกรุงเทพปรับใหม่ กรุณาอ่านเอกสารแนบและกรอกแบบฟอร์มรับทราบ',
       at:'2026-11-27T02:00:00Z', tags:['สำคัญ','ต้องดำเนินการ','นโยบาย'], image_ids:[],
       cta_label:'กรอกแบบฟอร์มรับทราบ', cta_url:'https://example.org/form',
       due_at:'2026-12-15T23:59:00+07:00', expired:false, author:'อารยา พงษ์ไพบูลย์' },
-    { id:'N-2', title_th:'ซ้อมอพยพหนีไฟประจำปี 17 ธ.ค.',
+    { id:'N-2', title_en:'Annual fire evacuation drill, 17 Dec', body_en:'Thursday 17 December at 14:00. Everyone please go to the assembly point in front of the building.', title_th:'ซ้อมอพยพหนีไฟประจำปี 17 ธ.ค.',
       body_th:'วันพฤหัสบดีที่ 17 ธ.ค. เวลา 14:00 ทุกคนลงจุดรวมพลหน้าอาคาร',
       at:'2026-11-24T06:30:00Z', tags:['ทั้งองค์กร','อาคาร/สถานที่'], image_ids:[],
       expired:false, author:'มณฑา ใจดี' },
-    { id:'N-3', title_th:'ปิดปรับปรุงห้องประชุม Focus 20-22 พ.ย.',
+    { id:'N-3', title_en:'Focus meeting room closed 20-22 Nov', body_en:'The Leadership room is closed for now. Please use the Partnership room instead.', title_th:'ปิดปรับปรุงห้องประชุม Focus 20-22 พ.ย.',
       body_th:'งดใช้ห้อง Leadership ชั่วคราว ใช้ห้อง Partnership แทนได้',
       at:'2026-11-16T03:00:00Z', tags:['อาคาร/สถานที่'], image_ids:[],
       due_at:'2026-11-22T23:59:00+07:00', expired:true, author:'มณฑา ใจดี' }]},
@@ -5609,7 +5611,7 @@ function __friendBar(){
   MOCK.discardNews = p => { drafts = drafts.filter(d => d.id !== p.id); return { ok:true }; };
   const a0 = MOCK.getAnnouncements;
   MOCK.getAnnouncements = () => { const r = JSON.parse(JSON.stringify(a0));
-    if(on()) r.items.unshift({ id:'N-HR1', at:new Date(Date.now() - 86400000).toISOString(), title_th:'ปฏิทินวันหยุด 2027', title_en:'2027 holiday calendar',
+    r.items.unshift({ id:'N-HR1', at:new Date(Date.now() - 86400000).toISOString(), title_th:'ปฏิทินวันหยุด 2027', title_en:'2027 holiday calendar',
       body_th:'ดูไฟล์แนบ หรือกรอกแบบฟอร์มที่ https://forms.office.com/r/abc123', body_en:'See the attachments, or fill in the form at https://forms.office.com/r/abc123',
       tags:['HR'], image_ids:[], thumb:'', cta_label:'', cta_url:'', due_at:'', expired:false, author:'HR', source:'email', translated:'en', files:FILES.filter(f => f.ok) });
     return r; }; }
@@ -5967,6 +5969,9 @@ function srvEn(v, d = 0){
   const ISTL = { reported:'รอรับเรื่อง', triaged:'รับเรื่องแล้ว', in_progress:'กำลังดำเนินการ', resolved:'ดำเนินการเสร็จแล้ว', closed:'ปิดเรื่อง', sent_to_building:'ส่งต่อฝ่ายอาคาร/กองช่าง' };
   const ISNEXT = { reported:['triaged', 'in_progress', 'resolved', 'closed'], triaged:['in_progress', 'resolved', 'closed'], in_progress:['resolved', 'closed'], resolved:['closed', 'in_progress'], closed:[] };
   const ISU = [
+    { record_id:'ISU-11', detail:'แอร์ห้องประชุมเล็กไม่เย็น', dept:'General Administration', category:'General Administration', status:'reported', urgency:'normal', location:'ห้องประชุมเล็ก ชั้น 2',
+      requester_id:ME, requester_name:MEN, assignee_id:'', assignee_name:'', created_at:new Date(Date.now() - 2 * 3600000).toISOString(), mine:true,
+      tl:[{ label:'แจ้งเรื่อง', to:'reported', at:new Date(Date.now() - 2 * 3600000).toISOString(), actor:MEN, note:'' }] },
     { record_id:'ISU-9', detail:'เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ', dept:'General Administration', category:'General Administration', status:'triaged', urgency:'normal', location:'ชั้น 3 ข้างห้อง Leadership',
       requester_id:'K-1049', requester_name:'มณฑา ใจดี', assignee_id:ME, assignee_name:MEN, created_at:'2026-11-20T03:10:00Z', mine:true,
       tl:[{ label:'แจ้งเรื่อง', to:'reported', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' }, { label:'รับเรื่องแล้ว', to:'triaged', at:'2026-11-20T04:00:00Z', actor:MEN, note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] },
@@ -5980,7 +5985,9 @@ function srvEn(v, d = 0){
   MOCK.getMyIssues = () => ({ ok:true, items:ISU.filter(i => i.mine).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).map(isuRow) });
   MOCK.getIssueQueue = () => ({ ok:true, items:ISU.filter(isOpen).map(isuRow) });
   MOCK.getIssueDetail = q => { const i = ISU.find(x => x.record_id === (q && q.record_id)); if(!i) return { ok:false, error:'NOT_FOUND' };
-    return { ok:true, canManage:true, next:ISNEXT[i.status] || [], issue:Object.assign(isuRow(i), { location:i.location || '', requester_name:i.requester_name, assignee_id:i.assignee_id || '' }), timeline:cl(i.tl) }; };
+    const mineI = i.requester_id === ME;
+    return { ok:true, canManage:!mineI, next:ISNEXT[i.status] || [],
+      canWithdraw: mineI && ['reported','triaged'].includes(i.status), canReopen: mineI && ['resolved','closed'].includes(i.status), issue:Object.assign(isuRow(i), { location:i.location || '', requester_name:i.requester_name, assignee_id:i.assignee_id || '' }), timeline:cl(i.tl) }; };
   MOCK.createIssue = q => {
     const id = nid('ISU'), pid = q.photo ? 'photo-' + id : '';
     if(pid){ PHOTOS[pid] = q.photo; PHOTOS[pid + '-t'] = q.thumb || q.photo; }
@@ -5996,6 +6003,10 @@ function srvEn(v, d = 0){
     if(q.status && q.status !== i.status){ i.status = q.status; stamp(i, ISTL[q.status] || q.status, q.note, pid, q.status); }
     else if(q.take || q.note || pid){ stamp(i, ISTL[i.status] || i.status, q.note, pid, i.status); }
     syncToday(); return { ok:true }; };
+  MOCK.issueSelfAct = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
+    if(q.act === 'withdraw'){ i.status = 'closed'; stamp(i, ISTL.closed || 'closed', (S.lang === 'th' ? 'ผู้แจ้งถอนเรื่อง' : 'Withdrawn by requester'), '', 'closed'); }
+    else { i.status = i.assignee_id ? 'in_progress' : 'reported'; stamp(i, ISTL[i.status], (S.lang === 'th' ? 'ผู้แจ้งเปิดเรื่องอีกครั้ง: ' : 'Reopened: ') + (q.note || ''), '', i.status); }
+    syncToday(); return { ok:true, status:i.status }; };
   MOCK.forwardIssue = q => { const i = ISU.find(x => x.record_id === q.record_id); if(!i) return { ok:false, error:'NOT_FOUND' };
     const from = i.dept; i.dept = q.department; i.category = q.department; stamp(i, 'ส่งต่อแผนกอื่น', from + ' → ' + q.department + (q.note ? ', ' + q.note : ''), '', 'forwarded'); return { ok:true }; };
 
@@ -6144,6 +6155,7 @@ function srvEn(v, d = 0){
   const DXTTL = 6 * 3600000;
   try{ if(/[?&]reset\b/.test(location.search)) localStorage.removeItem(DXK); }catch(e){}
   const dxLoad = () => { try{ const o = JSON.parse(localStorage.getItem(DXK) || '{}'); return (o.ts && Date.now() - o.ts > DXTTL) ? {} : o; }catch(e){ return {}; } };
+  if(/[?&]fresh\b/.test(location.search)){ try{ localStorage.removeItem(DXK); }catch(e){} }   // เดโม: ?demo&fresh = เริ่มใหม่ (อัดวิดีโอซ้ำได้)
   const dxSave = o => { try{ o.ts = o.ts || Date.now(); localStorage.setItem(DXK, JSON.stringify(o)); }catch(e){} };
   const fmtW = x => { try{ return new Date(x).toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; } };
 
@@ -6236,8 +6248,10 @@ function srvEn(v, d = 0){
     x.reports.unshift(rp); dxSave(x); MOCK.driverPortal.reports.unshift(rp); return { ok:true, report_id:rp.report_id }; };
   const drp0 = ref('driverReports');
   MOCK.driverReports = q => { const r = drp0(q), x = dxLoad(), cl2 = x.closed || {};
-    r.items = (x.reports || []).concat(r.items).map(i => cl2[i.report_id] ? Object.assign({}, i, { status:'done' }) : i); return r; };
-  MOCK.driverReportClose = q => { const x = dxLoad(); x.closed = x.closed || {}; x.closed[q.report_id] = 1; dxSave(x); return { ok:true }; };
+    r.items = (x.reports || []).concat(r.items).map(i => cl2[i.report_id] ? Object.assign({}, i, { status: typeof cl2[i.report_id] === 'string' ? cl2[i.report_id] : 'done', note: (x.notes || {})[i.report_id] || i.note || '' }) : i); return r; };
+  MOCK.driverReportClose = q => { const x = dxLoad(); x.closed = x.closed || {}; x.notes = x.notes || {};
+    const st = q.outcome === 'ok' ? 'approved' : q.outcome === 'no' ? 'declined' : 'done';
+    x.closed[q.report_id] = st; x.notes[q.report_id] = q.note || ''; dxSave(x); return { ok:true, status:st, notified:true }; };
 
   /* 6) คำขอสิทธิ PDPA: ยื่นแล้วไปขึ้นที่หน้าผู้ดูแล ปิดเรื่องแล้วสถานะเปลี่ยน (มีตัวอย่างเกินกำหนดให้เห็นด้วย) */
   const DSRL = cl(call('dsrList', {}).items);
@@ -6300,7 +6314,10 @@ function srvEn(v, d = 0){
     return out;
   })();
   MOCK.getUsersForAdmin = () => ({ ok:true, items:USR.map(u => ({ ...u })) });
-  MOCK.getStats = q => ({ ok:true, from:new Date(Date.now() - 29 * 864e5).toISOString(), to:new Date().toISOString(), office:q.office || '', workdays:22, offices:['BKK','HCMC','Pattani'],
+  MOCK.getStats = q => { const st = MOCK.getStats0(q); if(S.lang === 'th') return st;
+    const NM = { 'แคมรี่':'Camry', 'รถตู้':'Van', 'ห้องใหญ่':'Large meeting room', 'ห้องเล็ก':'Small meeting room', 'โปรเจกเตอร์':'Projector', 'ไมค์ไร้สาย':'Wireless mic', 'ซ้อมอพยพหนีไฟ':'Fire evacuation drill' };
+    let j = JSON.stringify(st); Object.keys(NM).forEach(k => { j = j.split(k).join(NM[k]); }); return JSON.parse(j); };
+  MOCK.getStats0 = q => ({ ok:true, from:new Date(Date.now() - 29 * 864e5).toISOString(), to:new Date().toISOString(), office:q.office || '', workdays:22, offices:['BKK','HCMC','Pattani'],
     overview:{ active_users:41, pending_users:2, inactive_users:1, new_users:6, used_in_range:33, line_sent:212, line_failed:3, line_quota:300,
       by_office:[['BKK',30],['Pattani',7],['HCMC',4]], by_feature:[['ห้อง/Zoom',64],['พัสดุ',38],['จองรถ',21],['แจ้งเรื่อง',12],['ยืมอุปกรณ์',9]] },
     car:{ trips:21, cancelled:3, unbooked:2, alt_transport:4, km:1340, co2_kg:241.2, util_pct:38.5, by_vehicle:[['แคมรี่',12],['รถตู้',9]], by_project:[['WING2026',8],['-',6],['GG',7]],
@@ -6312,7 +6329,6 @@ function srvEn(v, d = 0){
     parcel:{ parcels:38, claimed:35, avg_hours_to_claim:7.8, waiting_over_3d:1, unidentified_now:2, loans:9, loan_noshow:1, overdue_now:1, returned_late:2, top_items:[['โปรเจกเตอร์',4],['ไมค์ไร้สาย',3]] },
     safety:{ news:14, news_from_email:9, news_removed:1, by_tag:[['HR',5],['อบรม',3],['สำคัญ',3]], contacts_checked_pct:72.5, emg_contact_pct:88,
       alerts:[{ at:new Date(Date.now() - 5 * 864e5).toISOString(), title:'ซ้อมอพยพหนีไฟ', drill:true, status:'closed', responded_pct:92.7, need_help:1, median_min:3.5 }] } });
-  MOCK.issueSelfAct = q => ({ ok:true, status: q.act === 'withdraw' ? 'closed' : 'reported' });
   MOCK.setUserRoles = q => { const u = USR.find(x => x.kenan_user_id === q.target_id); if(u) u.roles = q.roles; return { ok:true }; };
   MOCK.setUserTeam = q => { let n = 0; String(q.target_id).split(',').forEach(id => { const u = USR.find(x => x.kenan_user_id === id); if(u){ u.team = String(q.team || '').trim(); n++; } }); return { ok:n > 0, updated:n }; };
   MOCK.getAlertDashboard = p => {
@@ -11791,7 +11807,15 @@ ROUTES['admin-stats'] = async () => {
     return { from: ymd(new Date(now.getTime() - (n - 1) * 86400000)), to: ymd(now) };
   };
   const nf = v => (typeof v === 'number' ? v.toLocaleString(th ? 'th-TH' : 'en-GB') : esc(String(v ?? '-')));
-  const lbl = k => k === '-' ? (th ? 'ไม่ระบุ' : 'Not set') : k;
+  const STX = { 'ห้อง/Zoom':'Rooms/Zoom', 'พัสดุ':'Parcels', 'จองรถ':'Car bookings', 'แจ้งเรื่อง':'Requests', 'ยืมอุปกรณ์':'Equipment loans',
+    'ระบบปิดอัตโนมัติ':'Closed automatically', 'คนขับไปไม่ได้':'Driver could not go', 'ผู้จองยกเลิกเอง':'Cancelled by booker', 'เจ้าหน้าที่ยกเลิก':'Cancelled by staff', 'อื่นๆ':'Other',
+    'ขอลา':'Leave request', 'รถมีปัญหา':'Vehicle problem', 'อุบัติเหตุ':'Accident', 'น้ำมัน/ค่าใช้จ่าย':'Fuel and costs',
+    'ไม่มีรถว่าง':'No car free', 'ไม่มีคนขับ':'No driver', 'ไม่มีห้องว่าง':'No room free', 'ไม่มีอุปกรณ์':'No equipment free', 'ไม่พบข้อมูลรถในระบบ':'Car not in the system',
+    'อา':'Sun', 'จ':'Mon', 'อ':'Tue', 'พ':'Wed', 'พฤ':'Thu', 'ศ':'Fri', 'ส':'Sat',
+    'รอรับเรื่อง':'Waiting', 'รับเรื่องแล้ว':'Received', 'กำลังดำเนินการ':'In progress', 'ส่งต่อนิติบุคคลอาคาร':'Sent to building management', 'ดำเนินการเสร็จแล้ว':'Done', 'ปิดเรื่อง':'Closed', 'ส่งต่อแผนกอื่น':'Forwarded' };
+  const lbl = k => { if(k === '-') return th ? 'ไม่ระบุ' : 'Not set'; if(th) return k;
+    if(STX[k]) return STX[k]; const tp = TAG_PAIR.find(p => p[0] === k); if(tp) return tp[1];
+    return String(k).replace(/^(.*) ยังไม่มีคนขับประจำ$/, '$1 has no assigned driver'); };
   const tiles = (sec, list) => { list.forEach(([l, v, u]) => rows.push([sec, l, v + (u || '')]));
     return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:6px">${list.map(([l, v, u]) => `
       <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px">
