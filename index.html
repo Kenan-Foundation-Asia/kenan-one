@@ -696,6 +696,21 @@ details.sadm>summary:focus-visible{outline:2px solid #fff;outline-offset:-2px;bo
   background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;vertical-align:middle}
 details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 .qa-i{position:relative}
+.emg-fyi{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--brand-50);border:2px solid var(--brand);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.emg-fyi-i{font-size:28px;line-height:1}
+.emg-fyi-t{flex:1 1 220px;min-width:0}
+.emg-fyi-t b{display:block;font-size:18px;font-weight:800;color:var(--brand)}
+.emg-fyi-t span{display:block;font-size:var(--fs-sec);color:var(--ink-2);margin-top:2px}
+.emg-fyi-r{flex:0 1 auto;display:flex;gap:8px;flex-wrap:wrap;font-size:var(--fs-meta);color:var(--ink-3)}
+.emg-adm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.emg-adm .btn{padding:10px 6px;font-size:14px;min-height:48px}
+.emg-fyi-r .btn{padding:9px 14px;font-size:14px;min-height:44px;background:#fff}
+.emg-adm .btn,.emg-fyi-r .btn{margin:0!important;width:auto}
+.alertbox.adm{cursor:pointer}
+.nwbtns{display:flex;gap:8px;margin-top:20px}
+.nwbtns .btn{flex:1 1 0;margin:0!important;width:auto}
+.nlbi{display:flex;align-items:center;gap:9px;font-weight:700;margin:4px 0 12px;cursor:pointer}
+.nlbi input{width:20px;height:20px}
 .slink .sb{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
   background:var(--bad);color:#fff;font-size:var(--fs-meta);font-weight:800;line-height:19px;text-align:center}
 .sfoot{margin-top:auto;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.1)}
@@ -1555,12 +1570,13 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 
 .mgrid{ border:1px solid var(--line); border-radius:var(--r); overflow:hidden;
   background:var(--surface) }
-.mdow{ display:grid; grid-template-columns:repeat(7,1fr); background:var(--bg);
+.mdow{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); background:var(--bg);
   border-bottom:1px solid var(--line) }
 .mdow span{ padding:7px 2px; text-align:center; font-size:var(--fs-meta); font-weight:700;
   color:var(--ink-3) }
 .mdow span.we{ color:var(--danger) }
-.mbody{ display:grid; grid-template-columns:repeat(7,1fr) }
+.mbody{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)) }
+.mbody .mc{ min-width:0; overflow:hidden }
 .mc{ min-height:56px; padding:5px 3px 6px; border-right:1px solid var(--line);
   border-bottom:1px solid var(--line); background:var(--surface); cursor:pointer;
   display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center }
@@ -1813,6 +1829,15 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
 .gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
+.rcard.eq-mine{background:#ECFDF3;border-color:#86EFAC;box-shadow:inset 4px 0 0 var(--ok)}
+.rcard.eq-resv{background:#FFF7ED;border-color:#FDBA74;box-shadow:inset 4px 0 0 #F97316}
+.pill.eqp-mine{background:var(--ok);color:#fff}.pill.eqp-resv{background:#EA580C;color:#fff}
+.btn.dash-btn{background:var(--primary);color:#fff;border:0;box-shadow:0 4px 12px rgba(10,60,140,.28);font-weight:800}
+.dstop-b.map{background:#fff;color:var(--brand);border:1.5px solid var(--brand);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.dbtn.step{flex-direction:column;gap:2px}.dbtn.step small{font-size:15px;font-weight:600;opacity:.92}
+.fq-shot{margin:2px 0 6px}.fq-img{display:block;max-width:100%;max-height:230px;margin:0 auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.fq-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.fbph{margin:4px 0 6px}.fb-big{display:block;max-width:100%;margin:0 auto 12px;border-radius:10px;border:1px solid var(--line)}
 .is-off{ opacity:.5; filter:grayscale(1) }
 .off-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:9px; background:var(--neutral,#e5e7eb); color:var(--ink-3,#6b7280); font-size:11px; font-weight:700; line-height:1.6; vertical-align:middle; white-space:nowrap }
 .slink .off-pill{ margin-left:auto; background:rgba(255,255,255,.18); color:#fff }
@@ -2311,7 +2336,7 @@ const START_ID = (function(){
 const START_REC = (function(){
   try{ return qp('rec'); }catch(e){ return null; }
 })();
-/* ?tag=KEN-0001 → มาจากการสแกน QR ที่แปะไว้บนตัวอุปกรณ์
+/* ?tag=KN001 → มาจากการสแกน QR ที่แปะไว้บนตัวอุปกรณ์
    ต้องอ่านไว้ตั้งแต่ต้นเหมือน ?go เพราะ query string จะโดนล้างทิ้งหลัง LIFF ล็อกอิน */
 const START_TAG = (function(){
   try{ return qp('tag'); }catch(e){ return null; }
@@ -2423,7 +2448,7 @@ const T = {
     offlineBody:'ยังโหลดข้อมูลของคุณไม่ได้ กดลองใหม่อีกครั้งครับ',
 
     mParcel:'พัสดุและไปรษณีย์', mParcelEn:'Parcel & Mail',
-    mCall:'เบอร์ติดต่อฉุกเฉิน',  mCallEn:'Emergency Call Tree',
+    mCall:'เหตุฉุกเฉิน',  mCallEn:'Emergency',
     mCar:'จองรถยนต์',           mCarEn:'Car Booking',
     mLoan:'ยืมอุปกรณ์',          mLoanEn:'Equipment Loan',
     mHelp:'แจ้งปัญหา',          mHelpEn:'Helpdesk',
@@ -2484,7 +2509,7 @@ const T = {
     rmSwap:'ติดต่อผู้จอง', rmSwapHint:'',
     rmBookedBy:'ผู้จอง', rmNoPhoto:'ยังไม่มีรูปห้อง',
     eqReserve:'จองล่วงหน้า', eqBorrowNow:'รับของเลยตอนนี้',
-    eqUpcoming:'คิวจองถัดไป', eqReserved:'จองไว้แล้ว', eqMyResv:'คิวของฉัน',
+    eqUpcoming:'คิวจองถัดไป', eqReserved:'จองไว้แล้ว', eqMyResv:'ของที่ฉันจองไว้',
     eqCancelResv:'ยกเลิกการจอง', eqResvOk:'จองอุปกรณ์เรียบร้อย',
     eqClash:'ช่วงเวลานี้มีคนจองไว้แล้ว', eqDue:'กำหนดคืน',
     admSettings:'ตั้งค่าระบบ',
@@ -2658,7 +2683,7 @@ const T = {
     objBrand:'ยี่ห้อ / รุ่น', objAll:'ดูอุปกรณ์ทั้งหมด', objReport:'แจ้งว่าของชิ้นนี้มีปัญหา',
     isuAbout:x => `เกี่ยวกับ: ${x}`,
 
-    carS1:'เรื่องที่ต้องรู้', carS2:'รายละเอียด',
+    carS1:'ข้อมูลการเดินทาง', carS2:'รถและผู้โดยสาร',
     carQWhen:'จะไปเมื่อไร', carQWhere:'จะไปที่ไหน',
     carQWhat:'ไปทำอะไร', carQWho:'ไปกี่คน',
     carDestHint:'',
@@ -3236,7 +3261,7 @@ const T = {
     eqTag:'รหัสอุปกรณ์', eqScan:'สแกน QR', eqScanManual:'พิมพ์รหัสเอง',
     eqScanHint:'สแกน QR ที่แปะไว้บนตัวอุปกรณ์ เพื่อยืมหรือคืนได้เลยโดยไม่ต้องไล่หาในรายการ',
     eqScanNo:'เครื่องนี้เปิดกล้องสแกนจากในแอปไม่ได้, ใช้กล้องสแกน QR ของ LINE แทน หรือพิมพ์รหัสที่อยู่ใต้ QR',
-    eqTagAsk:'พิมพ์รหัสที่อยู่ใต้ QR', eqTagPh:'เช่น KEN-0001',
+    eqTagAsk:'พิมพ์รหัสที่อยู่ใต้ QR', eqTagPh:'เช่น KN001',
     itemNotFound:'ไม่พบอุปกรณ์รหัสนี้',
     itemNotFoundBody:'อาจเป็นป้ายของระบบเก่า หรือของถูกลบออกจากระบบแล้ว, แจ้งผู้ดูแลได้',
     itemSpec:'สเปค', itemSerial:'Serial No.', itemYear:'ปีที่ได้มา',
@@ -3252,7 +3277,7 @@ const T = {
     /* ── ฟอร์มเพิ่มรายการ (ปรับใหม่) ── */
     admResSecWhat:'นี่คืออะไร', admResSecId:'รหัสและสเปค', admResSecCar:'รายละเอียดรถ',
     admResSecWhere:'เก็บไว้ที่ไหน', admResSecPic:'รูป',
-    admResCatPh:'กล้อง, ไมค์, จอภาพ',
+    admResCatPh:'กล้อง, โน้ตบุ๊ก, จอภาพ',
     admResBrand:'ยี่ห้อ', admResBrandPh:'Canon, Dell, Epson',
     admResModel:'รุ่น', admResModelPh:'EOS R6, Latitude 5440',
     admResSerial:'Serial No.', admResSerialPh:'เลข S/N ที่ป้ายใต้เครื่อง',
@@ -3266,7 +3291,7 @@ const T = {
     admResAiLow:'อ่านได้ไม่ค่อยชัด, ตรวจทุกช่องก่อนบันทึก',
     admResAiNoKey:'ยังไม่ได้ตั้งค่า GEMINI_KEY ใน Script Properties, กรอกเองไปก่อนได้',
     admResAiFail:'อ่านรูปไม่สำเร็จ, ลองถ่ายใหม่ให้ชัดขึ้นหรือกรอกเอง',
-    admResGuideEq:'ของที่ให้ยืม เช่น กล้อง โน้ตบุ๊ก โปรเจกเตอร์ ไมค์, แยกเป็นชิ้นๆ ไม่รวมเป็นชุด เพราะแต่ละชิ้นถูกยืมคนละเวลากัน',
+    admResGuideEq:'ของที่ให้ยืม เช่น กล้อง โน้ตบุ๊ก โปรเจกเตอร์, แยกเป็นชิ้นๆ ไม่รวมเป็นชุด เพราะแต่ละชิ้นถูกยืมคนละเวลากัน',
     admResGuideRoom:'ห้องประชุมจริงในออฟฟิศ, ใส่จำนวนที่นั่งให้ตรง เพราะคนเลือกห้องจากตัวเลขนี้',
     admResGuideCar:'รถของมูลนิธิหรือรถเช่าประจำ, ทะเบียนและสีช่วยให้คนที่จองหารถเจอที่จุดนัด',
     admResGuideZoom:'บัญชี Zoom หนึ่งบัญชี = หนึ่งรายการ, ห้ามใส่รหัสผ่านลงในระบบนี้เด็ดขาด',
@@ -3395,7 +3420,7 @@ const T = {
     unMine:'นี่ของฉัน', unKnow:'รู้ว่าเป็นของใคร',
     unEmpty:'ไม่มีพัสดุค้าง', unEmptyBody:'ตอนนี้ระบุผู้รับได้ครบทุกชิ้นแล้ว',
 
-    ctTitle:'เบอร์ติดต่อฉุกเฉิน', ctTitleEn:'Emergency Contacts',
+    ctTitle:'เหตุฉุกเฉิน', ctTitleEn:'Emergency',
     ctExternal:'เหตุฉุกเฉินภายนอก', ctInternal:'ติดต่อภายใน Kenan', ctLead:'หัวหน้าสายงาน',
     ctCall:'โทร',
 
@@ -3445,7 +3470,7 @@ const T = {
     offlineBody:'We could not load your data. Please try again.',
 
     mParcel:'Parcel & Mail', mParcelEn:'พัสดุและไปรษณีย์',
-    mCall:'Emergency Contacts', mCallEn:'เบอร์ติดต่อฉุกเฉิน',
+    mCall:'Emergency', mCallEn:'เหตุฉุกเฉิน',
     mCar:'Car Booking', mCarEn:'จองรถยนต์',
     mLoan:'Equipment Loan', mLoanEn:'ยืมอุปกรณ์',
     mHelp:'Helpdesk', mHelpEn:'แจ้งปัญหา',
@@ -3678,7 +3703,7 @@ const T = {
     objBrand:'Brand / model', objAll:'All equipment', objReport:'Report a problem with this item',
     isuAbout:x => `About: ${x}`,
 
-    carS1:'The essentials', carS2:'Details',
+    carS1:'Trip basics', carS2:'Car and passengers',
     carQWhen:'When are you going?', carQWhere:'Where to?',
     carQWhat:'What for?', carQWho:'How many people?',
     carDestHint:'',
@@ -4253,7 +4278,7 @@ const T = {
     eqTag:'Asset tag', eqScan:'Scan QR', eqScanManual:'Type the code instead',
     eqScanHint:'Scan the QR sticker on the item to borrow or return it without hunting through the list.',
     eqScanNo:'This device cannot open the scanner from inside the app, use the LINE QR scanner instead, or type the code printed under the QR.',
-    eqTagAsk:'Type the code printed under the QR', eqTagPh:'e.g. KEN-0001',
+    eqTagAsk:'Type the code printed under the QR', eqTagPh:'e.g. KN001',
     itemNotFound:'No item with that code',
     itemNotFoundBody:'It may be a label from the old system, or the item was removed. Let an admin know.',
     itemSpec:'Specification', itemSerial:'Serial No.', itemYear:'Year acquired',
@@ -4269,7 +4294,7 @@ const T = {
     /* ── Add-resource form (rebuilt) ── */
     admResSecWhat:'What is it', admResSecId:'Code and specification', admResSecCar:'Vehicle details',
     admResSecWhere:'Where is it kept', admResSecPic:'Photo',
-    admResCatPh:'camera, microphone, monitor',
+    admResCatPh:'camera, laptop, monitor',
     admResBrand:'Brand', admResBrandPh:'Canon, Dell, Epson',
     admResModel:'Model', admResModelPh:'EOS R6, Latitude 5440',
     admResSerial:'Serial No.', admResSerialPh:'the S/N on the label underneath',
@@ -4283,7 +4308,7 @@ const T = {
     admResAiLow:'The photo was hard to read, check every field before saving',
     admResAiNoKey:'GEMINI_KEY is not set in Script Properties, fill the fields in by hand for now',
     admResAiFail:'Could not read the photo, try a sharper shot or type it in',
-    admResGuideEq:'Things people borrow, cameras, laptops, projectors, microphones. List each unit separately, not as a set, because each one goes out at a different time.',
+    admResGuideEq:'Things people borrow, cameras, laptops, projectors. List each unit separately, not as a set, because each one goes out at a different time.',
     admResGuideRoom:'A real meeting room in the office. Get the seat count right, people pick a room by that number.',
     admResGuideCar:'A Foundation vehicle or a regular rental. Plate and colour help whoever booked it find the car at the pickup point.',
     admResGuideZoom:'One Zoom account = one entry. Never put the password into this system.',
@@ -4412,7 +4437,7 @@ const T = {
     unMine:'This is mine', unKnow:'I know whose it is',
     unEmpty:'Nothing pending', unEmptyBody:'Every parcel currently has an identified recipient.',
 
-    ctTitle:'Emergency Contacts', ctTitleEn:'เบอร์ติดต่อฉุกเฉิน',
+    ctTitle:'Emergency', ctTitleEn:'เหตุฉุกเฉิน',
     ctExternal:'External emergency', ctInternal:'Inside Kenan', ctLead:'Line managers',
     ctCall:'Call',
 
@@ -4535,8 +4560,8 @@ const DEMO_EN = {
   'ฝ่ายไอที':'IT Support',
   'นิติบุคคลอาคาร':'Building Management',
   'ผู้ประสานงานเหตุฉุกเฉิน':'Emergency coordinator',
-  'เหตุฉุกเฉินแห่งชาติ':'National Emergency',
-  'การแพทย์ฉุกเฉิน':'Emergency Medical',
+  'แจ้งเหตุด่วนเหตุร้าย':'Police emergency',
+  'เจ็บป่วยฉุกเฉิน':'Medical emergency',
   'ดับเพลิง':'Fire',
   'ไทยรุ่งเรืองขนส่ง':'Thai Rungruang Transport',
   'บริษัทรถเช่า ABC':'ABC Car Rental',
@@ -4587,8 +4612,8 @@ const DEMO_EN = {
   'กล้อง':'Camera',
   '20MP, 4K60, เมาท์ RF':'20MP, 4K60, RF mount',
   'แบต 2 ก้อน, สายชาร์จ':'2 batteries, charging cable',
-  'ไมค์ลอย Shure':'Shure wireless mic',
-  'ไมค์ลอย Shure 2 ตัว':'2 Shure wireless mics',
+  'โน้ตบุ๊ก Dell':'Dell laptop',
+  'โน้ตบุ๊ก Dell Latitude':'Dell Latitude laptop',
   'โปรเจกเตอร์ Epson':'Epson projector',
   'โปรเจกเตอร์ Epson EB-992F':'Epson EB-992F projector',
   'เสียง':'Audio',
@@ -4996,14 +5021,14 @@ const MOCK = {
   createRoomBooking:{ ok:true }, cancelRoomBooking:{ ok:true },
   getEquipment:{ ok:true, items:[
     { resource_id:'EQ-1', name_th:'กล้อง Canon R6', category:'กล้อง', storage_location:'ตู้ AV ชั้น 2',
-      asset_tag:'KEN-0001', brand:'Canon', model:'EOS R6', serial:'042021000123',
+      asset_tag:'KN001', brand:'Canon', model:'EOS R6', serial:'042021000123',
       spec:'20MP, 4K60, เมาท์ RF', purchase_year:'2566',
       note:'แบต 2 ก้อน, สายชาร์จ', available:true, reservations:[] },
-    { resource_id:'EQ-2', name_th:'ไมค์ลอย Shure 2 ตัว', category:'เสียง', storage_location:'ตู้ AV ชั้น 2',
-      asset_tag:'KEN-0002', brand:'Shure', model:'BLX288',
+    { resource_id:'EQ-2', name_th:'โน้ตบุ๊ก Dell Latitude', category:'คอมพิวเตอร์', storage_location:'ตู้ AV ชั้น 2',
+      asset_tag:'KN002', brand:'Dell', model:'Latitude 5440',
       available:false, holder:'วราภรณ์ ท.', since:'2026-08-28T02:00:00Z', reservations:[] },
     { resource_id:'EQ-3', name_th:'โปรเจกเตอร์ Epson', category:'ภาพ', storage_location:'ห้องเก็บของ ชั้น 1',
-      asset_tag:'KEN-0003', brand:'Epson', model:'EB-992F', spec:'4000 lumens, Full HD',
+      asset_tag:'KN003', brand:'Epson', model:'EB-992F', spec:'4000 lumens, Full HD',
       available:true, reservations:[] }] },
 
   /* ── ของเล่นสำหรับโหมดพรีวิว: พอร์ทัลคนขับ, QR, AI อ่านสเปค ── */
@@ -5084,7 +5109,7 @@ const MOCK = {
     else if(q.act === 'undo'){ if(j.status === 'returned'){ j.status = 'in_use'; j.finished_at = ''; } }
     else if(q.act === 'return'){ j.status = 'returned'; j.finished_at = now; j.odo_in = q.odo || ''; }
     else if(q.act === 'stop'){
-      j.stop_log = (j.stop_log || []).concat([{ i:Number(q.stop_index) || 0, at:now }]);
+      j.stop_log = (j.stop_log || []).concat([{ i:Number(q.stop_index) || 0, at:now, note:q.note || '' }]);
     }else if(q.act === 'cancel'){
       j.cancel_req = { key:q.reason, at:now };
       return { ok:true, pending:true };
@@ -5113,11 +5138,11 @@ const MOCK = {
     { report_id:'DRP-0', at:'2026-09-02T18:40:00+07:00', kind:'leave', driver:'ประยูร ทางไกล',
       body:'ขอลาวันที่ 10 ก.ย. ไปต่อใบขับขี่', photo_id:'', status:'done' }] },
   driverReportClose:{ ok:true },
-  /* คืนสองสถานะให้เห็นทั้งคู่ในพรีวิว: KEN-0001 ว่าง, รหัสอื่นมีคนถืออยู่
+  /* คืนสองสถานะให้เห็นทั้งคู่ในพรีวิว: KN001 ว่าง, รหัสอื่นมีคนถืออยู่
      หน้าอุปกรณ์เปลี่ยนหน้าตาไปเลยระหว่างสองกรณีนี้ ต้องดูได้ทั้งสองแบบ */
   getItemByTag:(function(){
     const soon = n => new Date(Date.now() + n * 86400000).toISOString();
-    const free = { resource_id:'EQ-1', asset_tag:'KEN-0001', kind:'equipment',
+    const free = { resource_id:'EQ-1', asset_tag:'KN001', kind:'equipment',
       name_th:'กล้อง Canon R6', category:'กล้อง', brand:'Canon', model:'EOS R6',
       serial:'042021000123', spec:'20MP, 4K60, เมาท์ RF', purchase_year:'2566',
       storage_location:'ตู้ AV ชั้น 2 ช่อง 1', note:'แบต 2 ก้อน, สายชาร์จ',
@@ -5125,13 +5150,13 @@ const MOCK = {
       available:true, holder:'', since:'', due:'', loan_id:'', mine:false, my_reservation:'',
       next_resv:{ start_at: soon(3), end_at: soon(4), who:'ณัฐพร ส.', mine:false } };
     const held = Object.assign({}, free, {
-      resource_id:'EQ-3', asset_tag:'KEN-0003', name_th:'โปรเจกเตอร์ Epson EB-992F',
+      resource_id:'EQ-3', asset_tag:'KN003', name_th:'โปรเจกเตอร์ Epson EB-992F',
       category:'ภาพ', brand:'Epson', model:'EB-992F', serial:'X4KE2900891',
       spec:'4000 ANSI, Full HD, WiFi', storage_location:'ห้องเก็บของ ชั้น 1',
       manual_url:'', available:false, holder:'กัลยา ม.', since: soon(-2), due: soon(1),
       loan_id:'BRW-260904-011', mine:false, next_resv:null });
     return q => ({ ok:true,
-      item: String((q && q.tag) || '').toUpperCase() === 'KEN-0001' ? free : held });
+      item: String((q && q.tag) || '').toUpperCase() === 'KN001' ? free : held });
   })(),
   getEquipMonth:(function(){
     /* การยืมกินหลายวัน หน้าปฏิทินจะกางออกเป็นวันๆ ให้เอง ตรงนี้ส่งแค่ช่วงเริ่ม-จบ */
@@ -5139,26 +5164,26 @@ const MOCK = {
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
     const iso = (n, h) => `${key(n)}T${String(h).padStart(2,'0')}:00:00+07:00`;
     return { ok:true, from:key(-8), days:42,
-      resources:[{ resource_id:'EQ-1', name_th:'กล้อง Canon R6', asset_tag:'KEN-0001' },
-                 { resource_id:'EQ-2', name_th:'ไมค์ลอย Shure', asset_tag:'KEN-0002' },
-                 { resource_id:'EQ-3', name_th:'โปรเจกเตอร์ Epson', asset_tag:'KEN-0003' }],
+      resources:[{ resource_id:'EQ-1', name_th:'กล้อง Canon R6', asset_tag:'KN001' },
+                 { resource_id:'EQ-2', name_th:'โน้ตบุ๊ก Dell', asset_tag:'KN002' },
+                 { resource_id:'EQ-3', name_th:'โปรเจกเตอร์ Epson', asset_tag:'KN003' }],
       items:[
-        { record_id:'BRW-1', resource_id:'EQ-3', name:'โปรเจกเตอร์ Epson', asset_tag:'KEN-0003',
+        { record_id:'BRW-1', resource_id:'EQ-3', name:'โปรเจกเตอร์ Epson', asset_tag:'KN003',
           status:'issued',   start_at:iso(-2, 9), end_at:iso(1, 17), who:'กัลยา มณีรัตน์', mine:false },
-        { record_id:'BRW-2', resource_id:'EQ-1', name:'กล้อง Canon R6', asset_tag:'KEN-0001',
+        { record_id:'BRW-2', resource_id:'EQ-1', name:'กล้อง Canon R6', asset_tag:'KN001',
           status:'reserved', start_at:iso(3, 8),  end_at:iso(4, 18), who:'ณัฐพร สุขใจ',   mine:false },
-        { record_id:'BRW-3', resource_id:'EQ-2', name:'ไมค์ลอย Shure', asset_tag:'KEN-0002',
+        { record_id:'BRW-3', resource_id:'EQ-2', name:'โน้ตบุ๊ก Dell', asset_tag:'KN002',
           status:'reserved', start_at:iso(6, 9),  end_at:iso(6, 17), who:'พิพัฒน์ ส.',    mine:true },
-        { record_id:'BRW-4', resource_id:'EQ-1', name:'กล้อง Canon R6', asset_tag:'KEN-0001',
+        { record_id:'BRW-4', resource_id:'EQ-1', name:'กล้อง Canon R6', asset_tag:'KN001',
           status:'reserved', start_at:iso(11, 8), end_at:iso(13, 18), who:'สมชาย กิตติวงศ์', mine:false },
-        { record_id:'BRW-5', resource_id:'EQ-3', name:'โปรเจกเตอร์ Epson', asset_tag:'KEN-0003',
+        { record_id:'BRW-5', resource_id:'EQ-3', name:'โปรเจกเตอร์ Epson', asset_tag:'KN003',
           status:'reserved', start_at:iso(17, 9), end_at:iso(17, 16), who:'พิพัฒน์ ส.',   mine:true }] };
   })(),
   getLabels:{ ok:true, items:[
-    { resource_id:'EQ-1', asset_tag:'KEN-0001', name_th:'กล้อง Canon R6', category:'กล้อง',
+    { resource_id:'EQ-1', asset_tag:'KN001', name_th:'กล้อง Canon R6', category:'กล้อง',
       brand:'Canon', model:'EOS R6', storage_location:'ตู้ AV ชั้น 2 ช่อง 1', is_active:true },
-    { resource_id:'EQ-2', asset_tag:'KEN-0002', name_th:'ไมค์ลอย Shure 2 ตัว', category:'เสียง',
-      brand:'Shure', model:'BLX288', storage_location:'ตู้ AV ชั้น 2 ช่อง 3', is_active:true },
+    { resource_id:'EQ-2', asset_tag:'KN002', name_th:'โน้ตบุ๊ก Dell Latitude', category:'คอมพิวเตอร์',
+      brand:'Dell', model:'Latitude 5440', storage_location:'ตู้ AV ชั้น 2 ช่อง 3', is_active:true },
     { resource_id:'EQ-3', asset_tag:'', name_th:'โปรเจกเตอร์ Epson', category:'ภาพ',
       brand:'Epson', model:'EB-992F', storage_location:'ห้องเก็บของ ชั้น 1', is_active:true }] },
   backfillAssetTags:{ ok:true, filled:1 },
@@ -5265,9 +5290,9 @@ const MOCK = {
   getPhotos: q => { const o = {}; String((q && q.ids) || '').split(',').filter(Boolean)
     .forEach(id => { o[id] = demoParcelImg(id); }); return { ok:true, photos:o }; },
   getContacts:{ items:[
-    { group:'external', name_th:'เหตุฉุกเฉินแห่งชาติ', name_en:'National Emergency', phone:'191' },
-    { group:'external', name_th:'การแพทย์ฉุกเฉิน',     name_en:'Emergency Medical',  phone:'1669' },
-    { group:'external', name_th:'ดับเพลิง',             name_en:'Fire',               phone:'199' },
+    { group:'external', name_th:'แจ้งเหตุด่วนเหตุร้าย', name_en:'Police emergency', phone:'191' },
+    { group:'external', name_th:'เจ็บป่วยฉุกเฉิน',     name_en:'Medical emergency',  phone:'1669' },
+    { group:'external', name_th:'ไฟไหม้/เรียกกู้ภัย',             name_en:'Fire / rescue',               phone:'199' },
     { group:'internal', name_th:'ฝ่ายบุคคล (HR)',       name_en:'Human Resources',    phone:'020000000' },
     { group:'internal', name_th:'ฝ่ายไอที',             name_en:'IT Support',         phone:'020000001' },
     { group:'internal', name_th:'แม่บ้าน',        name_en:'Housekeeping',phone:'020000002' }]},
@@ -5372,8 +5397,8 @@ const MOCK = {
   saveLink:{ ok:true }, deleteLink:{ ok:true },
 
   getContactsAdmin:{ ok:true, items:[
-    { contact_id:'CT-1', group:'external', name_th:'เหตุฉุกเฉินแห่งชาติ',
-      name_en:'National Emergency', phone:'191', sort_order:1, is_active:true },
+    { contact_id:'CT-1', group:'external', name_th:'แจ้งเหตุด่วนเหตุร้าย',
+      name_en:'Police emergency', phone:'191', sort_order:1, is_active:true },
     { contact_id:'CT-2', group:'internal', name_th:'ฝ่ายไอที', name_en:'IT Support',
       phone:'021234567', sort_order:10, is_active:true },
     { contact_id:'CT-3', group:'lead', name_th:'ผู้ประสานงานเหตุฉุกเฉิน',
@@ -5457,6 +5482,8 @@ const MOCK = {
     tally:{ heart:0, clap:0, rocket:0, thanks:0, coffee:0 }, mine:{}, unread:1 },
   sendCheer:{ ok:true }, sendFeedback:{ ok:true },
   listFeedback:{ ok:true, items:[
+    { at:'2026-12-16T10:05:00+07:00', name:'ณัฐพร สุขใจ', kind:'bug', page:'rooms', photo_id:'FB-DEMO-1',
+      body:'กดจองห้องแล้วหมุนค้าง ต้องปิดแอปแล้วเปิดใหม่ (ตัวอย่าง)' },
     { at:'2026-09-05T14:22:00+07:00', name:'', kind:'idea', page:'rooms',
       body:'อยากให้จองห้องแล้วเลือกได้เลยว่าจะให้ส่งนัดใน Outlook ให้ใครบ้าง จะได้ไม่ต้องไปสร้างนัดซ้ำอีกรอบ' },
     { at:'2026-09-04T09:10:00+07:00', name:'ณัฐพร สุขใจ', kind:'praise', page:'my-parcels',
@@ -5578,12 +5605,13 @@ function __sess(){ try{ const j = JSON.parse(localStorage.getItem(SESS_KEY) || '
 function __sessClear(){ try{ localStorage.removeItem(SESS_KEY); }catch(e){} }
 async function __sessEnsure(){
   try{
-    if(!(window.liff && liff.isLoggedIn()) || !S.uid) return;
+    if(!S.uid) return;
     const cur = __sess();
-    if(cur && cur.uid === S.uid && cur.exp - Date.now() > 12 * 3600000) return;     // ยังเหลือเกิน 12 ชม. ไม่ต้องออกใหม่
+    if(!(window.liff && liff.isLoggedIn()) && !(cur && cur.uid === S.uid)) return;
+    if(cur && cur.uid === S.uid && cur.exp - Date.now() > 24 * 3600000) return;     // patch45: ต่ออายุทุกวันที่เปิดใช้ (เหลือไม่ถึง 24 ชม.)
     const r = await apiRetry('issueSession', {}, 'POST');
     if(r?.ok && r.st) localStorage.setItem(SESS_KEY, JSON.stringify({ uid:S.uid, st:r.st, exp:r.exp,
-      profile:{ userId:S.uid, displayName:S.profile?.displayName || '', pictureUrl:S.profile?.pictureUrl || '' } }));
+      profile:{ userId:S.uid, displayName:S.profile?.displayName || cur?.profile?.displayName || '', pictureUrl:S.profile?.pictureUrl || cur?.profile?.pictureUrl || '' } }));
   }catch(e){}
 }
 function __friendBar(){
@@ -5788,10 +5816,10 @@ function srvEn(v, d = 0){
   const eqBase = {}; ORIG.getEquipment.items.forEach(x => { eqBase[x.resource_id] = x; });
   RES.forEach(r => { if(r.kind === 'equipment' && eqBase[r.resource_id]) Object.assign(r, { asset_tag:eqBase[r.resource_id].asset_tag, brand:eqBase[r.resource_id].brand,
     model:eqBase[r.resource_id].model, serial:eqBase[r.resource_id].serial, spec:eqBase[r.resource_id].spec, note:eqBase[r.resource_id].note }); });
-  RES.push({ resource_id:'EQ-2', kind:'equipment', name_th:'ไมค์ลอย Shure 2 ตัว', category:'เสียง', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KEN-0002', brand:'Shure', model:'BLX288', is_active:true });
-  RES.push({ resource_id:'EQ-3', kind:'equipment', name_th:'โปรเจกเตอร์ Epson', category:'ภาพ', storage_location:'ห้องเก็บของ ชั้น 1', asset_tag:'KEN-0003', brand:'Epson', model:'EB-992F', spec:'4000 lumens, Full HD', is_active:true });
-  addEq('EQ-4', { name_th:'แท็บเล็ต Samsung Galaxy Tab S9', category:'แท็บเล็ต', storage_location:'ตู้ IT ชั้น 2', asset_tag:'KEN-0004', brand:'Samsung', model:'Galaxy Tab S9', spec:'11 นิ้ว, 128GB, ปากกา S Pen', note:'ซองและที่ชาร์จ' });
-  addEq('EQ-5', { name_th:'เครื่องบันทึกเสียง Zoom H5', category:'เสียง', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KEN-0005', brand:'Zoom', model:'H5', spec:'4 แทร็ก, SD card', note:'' });
+  RES.push({ resource_id:'EQ-2', kind:'equipment', name_th:'โน้ตบุ๊ก Dell Latitude', category:'คอมพิวเตอร์', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KN002', brand:'Dell', model:'Latitude 5440', is_active:true });
+  RES.push({ resource_id:'EQ-3', kind:'equipment', name_th:'โปรเจกเตอร์ Epson', category:'ภาพ', storage_location:'ห้องเก็บของ ชั้น 1', asset_tag:'KN003', brand:'Epson', model:'EB-992F', spec:'4000 lumens, Full HD', is_active:true });
+  addEq('EQ-4', { name_th:'แท็บเล็ต Samsung Galaxy Tab S9', category:'แท็บเล็ต', storage_location:'ตู้ IT ชั้น 2', asset_tag:'KN004', brand:'Samsung', model:'Galaxy Tab S9', spec:'11 นิ้ว, 128GB, ปากกา S Pen', note:'ซองและที่ชาร์จ' });
+  addEq('EQ-5', { name_th:'เครื่องบันทึกเสียง Zoom H5', category:'เสียง', storage_location:'ตู้ AV ชั้น 2', asset_tag:'KN005', brand:'Zoom', model:'H5', spec:'4 แทร็ก, SD card', note:'' });
   const seen = new Set(); for(let i = RES.length - 1; i >= 0; i--){ if(seen.has(RES[i].resource_id)) RES.splice(i, 1); else seen.add(RES[i].resource_id); }
   const PHOTOS = {};
   const activeRes = r => r.is_active !== false;
@@ -5833,13 +5861,30 @@ function srvEn(v, d = 0){
     return r1.concat(r2).concat(RB).filter(x => !CANC.has(x.record_id)).map(applyOvr);
   };
   MOCK.createRoomBooking = q => {
+    if(q.repeat){
+      const slots = repSlots(q.repeat, q.start_at, q.end_at, q.until);
+      if(slots.length < 2) return { ok:false, error:'BAD_REPEAT' };
+      const all = allRoomBookings(), clashes = [], free = [];
+      slots.forEach(x => { const c = all.find(y => y.resource_id === q.resource_id && overlap(y.start_at, y.end_at, x.start_at, x.end_at));
+        if(c) clashes.push({ start_at:x.start_at, end_at:x.end_at, title:c.title, who:c.who || '' }); else free.push(x); });
+      if(clashes.length && (q.skip_clash !== '1' || !free.length)) return { ok:false, error:'SERIES_CLASH', clashes, total:slots.length, free:free.length };
+      const sid = nid('SER');
+      const ids = free.map(x => { const id = nid('RB'); RB.push({ record_id:id, resource_id:q.resource_id, title:q.title || '', start_at:x.start_at, end_at:x.end_at,
+        requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', attendees:q.attendees, series_id:sid }); return id; });
+      return { ok:true, record_id:ids[0], series_id:sid, count:ids.length, skipped:clashes.length };
+    }
     const c = allRoomBookings().find(x => x.resource_id === q.resource_id && overlap(x.start_at, x.end_at, q.start_at, q.end_at));
     if(c) return { ok:false, error:'CLASH', clash:{ who:c.who || '', start_at:c.start_at, end_at:c.end_at } };
     RB.push({ record_id:nid('RB'), resource_id:q.resource_id, title:q.title || '', start_at:q.start_at, end_at:q.end_at,
       requester_id:ME, who:MEN, who_dept:MEDEPT, status:'booked', attendees:q.attendees });
     return { ok:true, record_id:RB[RB.length - 1].record_id };
   };
-  MOCK.cancelRoomBooking = q => { CANC.add(q.record_id); const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) RB.splice(i, 1); return { ok:true }; };
+  MOCK.cancelRoomBooking = q => {
+    const b0 = q.scope === 'series' ? RB.find(x => x.record_id === q.record_id) : null;
+    if(b0 && b0.series_id){ const t0 = Date.parse(b0.start_at);
+      const hit = RB.filter(x => x.series_id === b0.series_id && Date.parse(x.start_at) >= t0);
+      hit.forEach(x => { CANC.add(x.record_id); RB.splice(RB.indexOf(x), 1); }); return { ok:true, count:hit.length }; }
+    CANC.add(q.record_id); const i = RB.findIndex(x => x.record_id === q.record_id); if(i >= 0) RB.splice(i, 1); return { ok:true }; };
   MOCK.checkInRoom = q => { OVR[q.record_id] = Object.assign({}, OVR[q.record_id], { status:'checked_in' }); return { ok:true }; };
 
   /* ───────── รถ ───────── */
@@ -5912,7 +5957,7 @@ function srvEn(v, d = 0){
       thumb:r.thumb || '', thumb_id:r.thumb_id || '', photo_id:r.photo_id || '', gallery:r.gallery || [],
       available:!loan, holder:loan ? loan.holder : '', since:loan ? loan.since : '', due:loan ? loan.due : '', loan_id:loan ? loan.record_id : '', mine:!!(loan && loan.mine),
       my_reservation:'', next_resv:rv[0] ? { start_at:rv[0].start_at, end_at:rv[0].end_at, who:rv[0].who, mine:rv[0].mine } : null,
-      reservations:rv.map(x => ({ record_id:x.record_id, start_at:x.start_at, end_at:x.end_at, who:x.who, mine:x.mine })) };
+      reservations:rv.map(x => ({ record_id:x.record_id, start_at:x.start_at, end_at:x.end_at, who:x.who, mine:x.mine, series_id:x.series_id || '' })) };
   };
   const eqList = () => RES.filter(r => r.kind === 'equipment' && activeRes(r)).map(eqItem);
   MOCK.getEquipment = () => ({ ok:true, items:eqList() });
@@ -5943,6 +5988,28 @@ function srvEn(v, d = 0){
     return { ok:true };
   };
   MOCK.cancelReservation = q => { CANC.add(q.record_id); return { ok:true }; };
+  const mkSeries = (create, store) => q => {
+    if(!q.repeat || q.repeat === 'none') return create(q);
+    const slots = repSlots(q.repeat, q.start_at, q.end_at, q.until);
+    if(slots.length < 2) return { ok:false, error:'BAD_REPEAT' };
+    const sid = nid('SER'), made = [], clashes = [];
+    slots.forEach(x => { const r = create(Object.assign({}, q, { start_at:x.start_at, end_at:x.end_at, repeat:'' }));
+      if(r && r.ok){ const rec = store[store.length - 1]; rec.series_id = sid; made.push(rec); }
+      else if(r && r.error === 'CLASH') clashes.push({ start_at:x.start_at, end_at:x.end_at, title:'', who:(r.clash || {}).who || '' }); });
+    if(clashes.length && (q.skip_clash !== '1' || !made.length)){ made.forEach(m => store.splice(store.indexOf(m), 1));
+      return { ok:false, error:'SERIES_CLASH', clashes, total:slots.length, free:made.length }; }
+    return { ok:true, record_id:made[0].record_id, series_id:sid, count:made.length, skipped:clashes.length };
+  };
+  const mkSeriesCancel = (cancel, store) => q => {
+    const b0 = q.scope === 'series' ? store.find(x => x.record_id === q.record_id) : null;
+    if(!b0 || !b0.series_id) return cancel(q);
+    const hit = store.filter(x => x.series_id === b0.series_id && Date.parse(x.start_at) >= Date.parse(b0.start_at) && !CANC.has(x.record_id));
+    hit.forEach(x => CANC.add(x.record_id)); return { ok:true, count:hit.length };
+  };
+  MOCK.createCarBooking = mkSeries(MOCK.createCarBooking, CARS);
+  MOCK.reserveItem = mkSeries(MOCK.reserveItem, RESV);
+  MOCK.cancelCarBooking = mkSeriesCancel(MOCK.cancelCarBooking, CARS);
+  MOCK.cancelReservation = mkSeriesCancel(MOCK.cancelReservation, RESV);
 
   /* ───────── พัสดุ ───────── */
   const mkP = (id, o) => Object.assign({ record_id:id, title:'', tracking_no:'', status:'notified', created_at:nowIso(), thumb_id:'', photo_id:'', recipient_id:ME, location:'เคาน์เตอร์หน้าออฟฟิศ' }, o);
@@ -6069,7 +6136,7 @@ function srvEn(v, d = 0){
     if(!r){
       const pre = q.kind === 'room' ? 'RM' : q.kind === 'vehicle' ? 'VEH' : q.kind === 'zoom' ? 'ZM' : 'EQ';
       r = { resource_id:nid(pre), kind:q.kind || 'equipment', is_active:true, gallery:[] };
-      if(r.kind === 'equipment') r.asset_tag = 'KEN-' + pad(RES.filter(x => x.kind === 'equipment').length + 1).padStart(4, '0');
+      if(r.kind === 'equipment') r.asset_tag = 'KN' + String(RES.filter(x => x.kind === 'equipment').length + 1).padStart(3, '0');
       RES.push(r);
     }
     ['name_th', 'category', 'storage_location', 'note', 'plate', 'color', 'fuel_type', 'co2_per_km', 'brand', 'model', 'serial', 'spec', 'purchase_year'].forEach(k => { if(q[k] !== undefined) r[k] = q[k]; });
@@ -6135,6 +6202,9 @@ function srvEn(v, d = 0){
   const origPublish = ORIG.publishNews;
   MOCK.publishNews = q => { const r = origPublish(q); if(r && r.ok !== false) addAnn(q); return r; };
   MOCK.getAnnouncements = q => { const b = cl(call('getAnnouncements', q)); b.items = cl(ANN).concat(b.items || []); return b; };
+  MOCK.getNewsArchive = () => ({ ok:true, admin:true, items:[
+    { id:'N-ARC1', at:'2025-11-02T09:00:00+07:00', title_th:'ปิดสำนักงานช่วงปีใหม่ 2025', title_en:'', body_th:'สำนักงานปิด 31 ธ.ค. 2024 – 1 ม.ค. 2025', body_en:'', tags:['ประกาศทั่วไป'], image_ids:[], author:'ทีม HR' },
+    { id:'N-ARC2', at:'2026-12-01T10:00:00+07:00', title_th:'ทดสอบประกาศ (นำออกแล้ว)', title_en:'', body_th:'ประกาศนี้ถูกนำออก ผู้ดูแลนำกลับมาแสดงได้', body_en:'', tags:[], image_ids:[], author:'Admin', removed:true }] });
 
   /* ───────── ผู้ใช้ที่รออนุมัติ (ข้อมูลสมมติ) ───────── */
   const PEND = [
@@ -6320,7 +6390,7 @@ function srvEn(v, d = 0){
   })();
   MOCK.getUsersForAdmin = () => ({ ok:true, items:USR.map(u => ({ ...u })) });
   MOCK.getStats = q => { const st = MOCK.getStats0(q); if(S.lang === 'th') return st;
-    const NM = { 'แคมรี่':'Camry', 'รถตู้':'Van', 'ห้องใหญ่':'Large meeting room', 'ห้องเล็ก':'Small meeting room', 'โปรเจกเตอร์':'Projector', 'ไมค์ไร้สาย':'Wireless mic', 'ซ้อมอพยพหนีไฟ':'Fire evacuation drill' };
+    const NM = { 'แคมรี่':'Camry', 'รถตู้':'Van', 'ห้องใหญ่':'Large meeting room', 'ห้องเล็ก':'Small meeting room', 'โปรเจกเตอร์':'Projector', 'กล้อง':'Camera', 'ซ้อมอพยพหนีไฟ':'Fire evacuation drill' };
     let j = JSON.stringify(st); Object.keys(NM).forEach(k => { j = j.split(k).join(NM[k]); }); return JSON.parse(j); };
   MOCK.getStats0 = q => ({ ok:true, from:new Date(Date.now() - 29 * 864e5).toISOString(), to:new Date().toISOString(), office:q.office || '', workdays:22, offices:['BKK','HCMC','Pattani'],
     overview:{ active_users:41, pending_users:2, inactive_users:1, new_users:6, used_in_range:33, line_sent:212, line_failed:3, line_quota:300,
@@ -6331,7 +6401,7 @@ function srvEn(v, d = 0){
       by_weekday:[['อา',0],['จ',3],['อ',1],['พ',0],['พฤ',2],['ศ',1],['ส',0]] },
     room:{ bookings:64, cancelled:5, zoom:18, hours:141, util_by_room:[['ห้องใหญ่',41.2],['ห้องเล็ก',22.5]], by_hour:[['8:00',2],['9:00',14],['10:00',12],['11:00',5],['12:00',1],['13:00',11],['14:00',10],['15:00',6],['16:00',3],['17:00',0]] },
     issue:{ received:12, closed:9, open_now:4, open_over_7d:1, avg_hours_to_close:19.4, median_hours_to_close:6, by_dept:[['IT',6],['General Administration',5],['HR',1]], by_status:[['ปิดเรื่อง',9],['กำลังดำเนินการ',3]] },
-    parcel:{ parcels:38, claimed:35, avg_hours_to_claim:7.8, waiting_over_3d:1, unidentified_now:2, loans:9, loan_noshow:1, overdue_now:1, returned_late:2, top_items:[['โปรเจกเตอร์',4],['ไมค์ไร้สาย',3]] },
+    parcel:{ parcels:38, claimed:35, avg_hours_to_claim:7.8, waiting_over_3d:1, unidentified_now:2, loans:9, loan_noshow:1, overdue_now:1, returned_late:2, top_items:[['โปรเจกเตอร์',4],['กล้อง',3]] },
     safety:{ news:14, news_from_email:9, news_removed:1, by_tag:[['HR',5],['อบรม',3],['สำคัญ',3]], contacts_checked_pct:72.5, emg_contact_pct:88,
       alerts:[{ at:new Date(Date.now() - 5 * 864e5).toISOString(), title:'ซ้อมอพยพหนีไฟ', drill:true, status:'closed', responded_pct:92.7, need_help:1, median_min:3.5 }] } });
   MOCK.setUserRoles = q => { const u = USR.find(x => x.kenan_user_id === q.target_id); if(u) u.roles = q.roles; return { ok:true }; };
@@ -6362,7 +6432,7 @@ function srvEn(v, d = 0){
    + ตัดคำขอที่เป็นของผู้ดูแลทิ้ง และลบธง can* ออกจากคำตอบของเซิร์ฟเวอร์ (เช่น canDeclare ของหน้าเหตุฉุกเฉิน)
    เป็นการจำลองหน้าจอเท่านั้น: สิทธิ์จริงยังตรวจที่เซิร์ฟเวอร์ตามบัญชีจริงเสมอ ไม่ได้ลดสิทธิ์ของบัญชี */
 const VS_BLOCK = new Set(['getContactsAdmin','saveContact','getDevLines','saveDevLines','getLinksAdmin','listFeedback',
-  'getUnidentifiedParcels','getAdminSummary','recountPush','getUsersForAdmin','setUserRoles','setUserTeam','getIssueQueue',
+  'getAdminSummary','editAlert','restoreNews','recountPush','getUsersForAdmin','setUserRoles','setUserTeam','getIssueQueue',
   'getDriversAdmin','getProjectsAdmin','getResourcesAdmin','getAlertBoard','getHelpMedia','getAlertDashboard',
   'createAlert','closeAlert','remindAlertNow','helpUpdate','getDriverRequests','claimDriverRequest','issueDriverRequest',
   'getAlertHistory','getAlertReport','getContactCheckReport','getSmsStatus','markByPhone',
@@ -6457,7 +6527,7 @@ async function apiRaw(action, payload = {}, method = 'GET'){
       if(j.msg) S.features.msg = j.msg;
       setTimeout(() => { try{ go('home', {}, true); toast(S.lang === 'th' ? 'ฟีเจอร์นี้ปิดปรับปรุงชั่วคราว' : 'This feature is temporarily closed', 'bad'); }catch(e){} }, 0);
     }
-    if(j && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ __sessClear(); try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
+    if(j && action !== 'issueSession' && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ __sessClear(); try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
     // เก็บเวลาไว้ 12 รายการหลังสุด เอาไว้ดูว่าช้าที่เครือข่าย ที่ Apps Script หรือที่ชีท
     S.timings.unshift({ a:action, net:Math.round(performance.now()-t0),
                         srv:j?.ms ?? null, db:j?.dbMs ?? null });
@@ -7076,10 +7146,12 @@ function __helpOpen(name){
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">' + __mascot(56) + '<div style="font-size:18px;font-weight:700">' + c.t + '</div></div>' +
     '<ol style="margin:0 0 14px 20px;padding:0;font-size:15px;line-height:1.55">' + c.s.map(function(x){ return '<li style="margin-bottom:8px">' + x + '</li>'; }).join('') + '</ol>' +
     ((c.btns || []).map(function(b, i){ return '<button class="btn soft" data-hgo="' + b.go + '" style="width:100%;margin-bottom:8px">' + b.l + '</button>'; }).join('')) +
+    ((S.driverMode || !S.uid) ? '' : '<button class="btn soft" id="helpFb" style="width:100%;margin-bottom:8px">💬 ' + (th ? 'ส่งความเห็น / แจ้งปัญหา' : 'Send feedback / report a problem') + '</button>') +
     '<button id="helpOk" class="btn primary" style="width:100%">' + (th ? 'เข้าใจแล้ว' : 'Got it') + '</button></div>';
   document.body.appendChild(o);
   o.onclick = function(e){ if(e.target === o) o.remove(); };
   document.getElementById('helpOk').onclick = function(){ o.remove(); };
+  var hfb = document.getElementById('helpFb'); if(hfb) hfb.onclick = function(){ o.remove(); fbQuick(name); };
   o.querySelectorAll('[data-hgo]').forEach(function(b){ b.onclick = function(){ o.remove(); go(b.getAttribute('data-hgo')); }; });
 }
 function __helpFor(name){
@@ -7239,7 +7311,7 @@ const EV = {
 const evLabel = n => (EV[S.lang] || {})[n?.event]
   || (S.lang === 'th' ? n?.title : '') || n?.message
   || (S.lang === 'th' ? '' : (EV.en[String(n?.event || '').replace(/\.[^.]+$/, '')] || ''))
-  || n?.title || '';
+  || n?.title || (S.lang === 'th' ? 'ข้อความจากระบบ' : 'System message');
 
 const mmddToDdmm = v => {
   const m = String(v || '').match(/^(\d{2})-(\d{2})$/);
@@ -7274,10 +7346,12 @@ const KMARK = (cls, style) => `<span class="kmark ${cls || ''}"${style ? ` style
    พอ pilot ผ่านสักเดือน ค่อยดึงจากตาราง records ว่าคนนี้กดอะไรบ่อยที่สุดสี่อัน */
 /** พัสดุไม่ทราบผู้รับที่ยังค้าง, ขึ้นเฉพาะเจ้าหน้าที่/ผู้ดูแล */
 const unidN = () => (S.isOfficer || S.isAdmin) ? (Number(S.today?.unidentified) || 0) : 0;
+const unidAll = () => Number(S.today?.unidentified) || 0;        // patch45: ทุกคนเห็น
 const nbc = n => n ? `<span class="nbc">${n > 99 ? '99+' : n}</span>` : '';
 /** แถบลัดจากเมนูพัสดุของพนักงานไปเมนูพัสดุของผู้ดูแล */
 function admPrcLinks(){
-  if(!(S.isOfficer || S.isAdmin)) return '';
+  if(!(S.isOfficer || S.isAdmin)) return unidAll() ? `<button class="btn soft" id="lkUn" type="button" style="margin-bottom:14px">${
+    esc(S.lang === 'th' ? 'พัสดุไม่ทราบผู้รับ ดูว่ามีของคุณไหม' : 'Unidentified parcels: is one yours?')}${nbc(unidAll())}</button>` : '';
   return `<div class="admgrid" style="margin-bottom:14px">
     <button class="btn ghost" id="lkUn" type="button">${esc(t('unTitle'))}${nbc(unidN())}</button>
     <button class="btn ghost" id="lkPrc" type="button">${esc(t('prcTitle'))}</button></div>`;
@@ -7436,11 +7510,12 @@ ROUTES.home = async () => {
   const d = S.today || {};
   /* เรื่องผู้ติดต่อฉุกเฉินมีแถบ "ตรวจและยืนยัน" (แผ่นสั้น 4 ช่อง) อยู่แล้ว ไม่ต้องมีการ์ดซ้ำที่พาไปฟอร์มโปรไฟล์ยาว */
   const att = (d.attention || []).filter(a => a.kind !== 'noEmg');
-  if(unidN() && !att.some(a => a.go === 'unidentified')){
-    const n = unidN(), th = S.lang === 'th';
-    att.push({ kind:'unid', go:'unidentified', urg:90, tone:'warn',
+  if(unidAll() && !att.some(a => a.go === 'unidentified')){
+    const n = unidAll(), th = S.lang === 'th', off = !!unidN();
+    att.push({ kind:'unid', go:'unidentified', urg: off ? 90 : 45, tone: off ? 'warn' : 'info',
       title: th ? `พัสดุไม่ทราบผู้รับ ${n} ชิ้น` : `${n} unidentified parcel${n > 1 ? 's' : ''}`,
-      sub: th ? 'ช่วยระบุผู้รับ หรือหาเจ้าของ' : 'Assign a recipient or find the owner',
+      sub: off ? (th ? 'ช่วยระบุผู้รับ หรือหาเจ้าของ' : 'Assign a recipient or find the owner')
+               : (th ? 'ลองดูว่ามีของคุณไหม' : 'Check whether one is yours'),
       cta: th ? 'ดูพัสดุ' : 'View parcels' });
   }
   const week = d.week || [];
@@ -7690,7 +7765,7 @@ function SERVICE_GROUPS(){
       { ic:IC.cal,    label:t('resvRoom'), sub:t('sv2Room'), go:'rooms', tone:'room',
         kw:'room meeting ห้อง ประชุม จองห้อง ว่าง' },
       { ic:IC.laptop, label:t('resvEq'),   sub:t('sv2Eq'),   go:'equipment', tone:'equip',
-        kw:'equipment กล้อง ไมค์ โปรเจกเตอร์ โน้ตบุ๊ก ยืม คืน อุปกรณ์' },
+        kw:'equipment กล้อง โปรเจกเตอร์ โน้ตบุ๊ก ยืม คืน อุปกรณ์' },
       { ic:IC.chat,   label:t('resvZoom'), sub:t('sv2Zoom'), go:'zoom', tone:'zoom',
         kw:'zoom online meeting ออนไลน์ อบรม webinar' }
     ]},
@@ -7700,6 +7775,8 @@ function SERVICE_GROUPS(){
         badge: d.parcels ? String(d.parcels) : '' },
       { ic:IC.cam,  label:t('inTitle'), sub:t('svLogS'), go:'parcel-in',
         kw:'บันทึกพัสดุ ถ่ายรูป รับพัสดุแทน parcel log', badge: unidN() ? String(unidN()) : '' },
+      ...((S.isOfficer || S.isAdmin) ? [] : [{ ic:IC.box, label:t('unTitle'), sub: S.lang === 'th' ? 'พัสดุที่ไม่มีชื่อผู้รับ อาจเป็นของคุณ' : 'Parcels with no name, one may be yours',
+        go:'unidentified', kw:'พัสดุไม่ทราบผู้รับ ไม่มีชื่อ unidentified', badge: unidAll() ? String(unidAll()) : '' }]),
       { ic:IC.qmark, label:t('sv2IssueT'), sub:t('sv2Issue'), go:'issue-new',
         kw:'issue ซ่อม เสีย แจ้ง ปัญหา it ga hr สอบถาม' }
     ]},
@@ -8040,18 +8117,27 @@ function wireZoom(scope){
  *  ของใหม่: รายการเป็นหัวข้อย่อ อ่านทั้งหน้าได้ในหน้าจอเดียว
  *  กดแล้วเนื้อความเต็มไปเปิดในแผงด้านข้าง (บนจอคอม) หรือเต็มจอ (มือถือ)
  * ══════════════════════════════════════════════════════════════════ */
-ROUTES.news = async ({ id } = {}) => {
-  setTitle(t('news'));
+const kfix = x => String(x || '').replace(/เค(?:แนนท์|แนน|นัน|นนท์|แนนด์)/g, 'คีนัน');   // patch45: Kenan = คีนัน
+ROUTES['news-archive'] = () => ROUTES.news({ archive:true });
+ROUTES.news = async ({ id, archive } = {}) => {
+  const arc = !!archive;
+  setTitle(arc ? (S.lang === 'th' ? 'คลังประกาศ' : 'Announcement archive') : t('news'));
   $x('#main').innerHTML = `<div class="view">
-    ${S.isAdmin ? `<button class="btn primary" id="nAdd">${esc(t('newsAdd'))}</button>
+    ${arc ? `<div class="note info" style="margin:0 0 12px">${IC.info}<div>${esc(S.lang === 'th'
+      ? 'ประกาศที่เกิน 1 ปี' + (S.isAdmin ? ' และประกาศที่ถูกนำออก (เห็นเฉพาะผู้ดูแล)' : '') : 'Announcements older than a year' + (S.isAdmin ? ', plus removed ones (admins only)' : ''))}</div></div>` : ''}
+    ${S.isAdmin && !arc ? `<button class="btn primary" id="nAdd">${esc(t('newsAdd'))}</button>
       <div class="note info" style="margin:12px 0 4px">${IC.info}<div>${esc(t('newsGuide'))}</div></div>` : ''}
     <div id="list">${skeleton(3)}</div></div>`;
   if($('#nAdd')) $('#nAdd').onclick = () => go('admin-news');
 
   let items = [];
-  try{ const r = await apiRetry('getAnnouncements', {}, 'GET'); items = r?.items || []; }catch(e){}
+  try{ const r = await apiRetry(arc ? 'getNewsArchive' : 'getAnnouncements', {}, 'GET'); items = r?.items || []; }catch(e){}
+  items.forEach(a => { a.title_th = kfix(a.title_th); a.body_th = kfix(a.body_th); });
+  const arcLink = arc ? '' : `<button class="btn ghost" id="nArc" type="button" style="margin-top:16px">🗄 ${esc(S.lang === 'th' ? 'คลังประกาศ' : 'Announcement archive')}</button>`;
+  const wireArc = () => { if($('#nArc')) $('#nArc').onclick = () => go('news-archive'); };
   if(!items.length){
-    $x('#list').innerHTML = emptyState(IC.news, t('newsEmpty'), t('newsEmptyBody'));
+    $x('#list').innerHTML = (arc ? emptyState(IC.news, S.lang === 'th' ? 'ยังไม่มีประกาศในคลัง' : 'The archive is empty', '') : emptyState(IC.news, t('newsEmpty'), t('newsEmptyBody'))) + arcLink;
+    wireArc();
     return;
   }
 
@@ -8091,6 +8177,7 @@ ROUTES.news = async ({ id } = {}) => {
         ${a.due_at && !a.expired
           ? `<span class="nwdue">${esc(t('newsDue')(fmtDate(a.due_at)))}</span>` : ''}
         ${a.expired ? `<span class="ntag">${esc(t('newsExpired'))}</span>` : ''}
+        ${a.removed ? `<span class="ntag hot">${esc(S.lang === 'th' ? 'นำออกแล้ว' : 'Removed')}</span>` : ''}
         <span class="go">${IC.chev}</span>
       </span>
     </button>`;
@@ -8120,7 +8207,9 @@ ROUTES.news = async ({ id } = {}) => {
       ${a.cta_url && !a.expired ? `<a class="btn primary" href="${esc(a.cta_url)}" target="_blank"
         rel="noopener" style="margin-top:16px;text-decoration:none">${
         esc(a.cta_label || t('admNewsCta'))}</a>` : ''}
-      ${S.isAdmin ? `<div style="display:flex;gap:8px;margin-top:20px">
+      ${S.isAdmin && arc && a.removed ? `<div class="nwbtns">
+        <button class="btn soft" type="button" id="nwRes">↩ ${esc(S.lang === 'th' ? 'นำกลับมาแสดง' : 'Show again')}</button></div>`
+      : S.isAdmin && !arc ? `<div class="nwbtns">
         <button class="btn ghost" type="button" id="nwEdit">✏️ ${esc(S.lang === 'th' ? 'แก้ไข' : 'Edit')}</button>
         <button class="btn ghost" type="button" id="nwDel" style="color:var(--bad)">🗑 ${esc(S.lang === 'th' ? 'นำออก' : 'Remove')}</button></div>` : ''}`,
       /* หัวแผงใช้ชื่อหมวด ไม่ใช่ชื่อประกาศ, ไม่งั้นหัวเรื่องเดียวกันจะขึ้นซ้อนกันสองบรรทัด
@@ -8146,8 +8235,13 @@ ROUTES.news = async ({ id } = {}) => {
         encodeURIComponent((ttl(a) + '\n\n' + body(a)).slice(0, 4500)));
     }
     if($('#nwEdit')) $('#nwEdit').onclick = () => { S.nwEdit = a; closePanel(); go('news-edit', { id:a.id }); };
+    if($('#nwRes')) $('#nwRes').onclick = async () => {
+      try{ const r = await apiRetry('restoreNews', { id:a.id }, 'POST'); if(!r?.ok) throw 0;
+           toast(S.lang === 'th' ? 'นำกลับมาแสดงแล้ว' : 'Shown again', 'ok'); closePanel(); go('news', {}, true); }
+      catch(e){ toast(t('netErr'), 'bad'); }
+    };
     if($('#nwDel')) $('#nwDel').onclick = async () => {
-      if(!window.confirm(S.lang === 'th' ? 'นำประกาศนี้ออก? ทุกคนจะไม่เห็นประกาศนี้อีก' : 'Remove this announcement? Nobody will see it any more.')) return;
+      if(!window.confirm(S.lang === 'th' ? 'นำประกาศนี้ออก? ประกาศจะย้ายไปคลังประกาศ (ผู้ดูแลยังดูและนำกลับมาได้)' : 'Remove this announcement? It moves to the archive, where admins can still see and restore it.')) return;
       try{ const r = await apiRetry('archiveNews', { id:a.id }, 'POST'); if(!r?.ok) throw 0;
            toast(S.lang === 'th' ? 'นำออกแล้ว' : 'Removed', 'ok'); closePanel(); go('news', {}, true); }
       catch(e){ toast(t('netErr'), 'bad'); }
@@ -8177,7 +8271,8 @@ ROUTES.news = async ({ id } = {}) => {
       <button class="chip on" data-tg="">${esc(t('newsAll'))}</button>
       ${allTags.map(x => `<button class="chip" data-tg="${esc(x)}">${esc(tgl(x))}</button>`).join('')}
     </div>` : ''}
-    <div id="nl"></div>`;
+    <div id="nl"></div>${arcLink}`;
+  wireArc();
   document.querySelectorAll('#nf .chip').forEach(b => b.onclick = () => {
     sel = b.dataset.tg;
     document.querySelectorAll('#nf .chip').forEach(x => x.classList.toggle('on', x === b));
@@ -8681,6 +8776,69 @@ function wireOtherAlerts(){
     b.onclick = () => go(b.dataset.rt, { id:b.dataset.alt }, true));
 }
 
+/* patch45: ผู้ดูแลแก้ไขหรือจบประกาศเหตุได้จากหน้าเหตุฉุกเฉินเลย */
+function wireAltAdmin(al){
+  const th = S.lang === 'th';
+  /* แจ้งเพื่อทราบ: ปุ่มผู้ดูแลไปอยู่ในแถบเดียวกัน ใช้พื้นที่ว่างด้านขวา */
+  const fr = document.querySelector('.emg-fyi-r'), ga = document.querySelector('.emg-adm');
+  if(fr && ga){ fr.append(...ga.children); ga.remove(); }
+  const edit = () => {
+    const lv0 = al.level || 'emergency';
+    sheet(`<h3>${esc(th ? 'แก้ไขประกาศเหตุ' : 'Edit alert')}</h3>
+      <p class="sub">${esc(th ? 'บันทึกแล้วไม่ส่งแจ้งเตือนซ้ำ ทุกคนเห็นข้อความใหม่เมื่อเปิดหน้านี้' : 'Saving does not notify again. Everyone sees the new text when they open this page.')}</p>
+      <div class="field"><label>${esc(th ? 'ระดับ' : 'Level')}</label><div class="chips" id="aeLv">${[['info', t('emgLvInfo')], ['watch', t('emgLvWatch')], ['emergency', t('emgLvEmergency')]].map(([k, l]) =>
+        `<button type="button" class="chip${k === lv0 ? ' on' : ''}" data-lv="${k}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="field"><label>${esc(th ? 'หัวเรื่อง' : 'Title')}</label><input id="aeT" maxlength="200" value="${esc(al.title || '')}"></div>
+      <div class="field"><label>${esc(th ? 'รายละเอียด' : 'Details')}</label><textarea id="aeB" rows="4" maxlength="1500">${esc(al.body || '')}</textarea></div>
+      <div class="field"><label>${esc(th ? 'หัวเรื่อง (อังกฤษ)' : 'Title (English)')}</label><input id="aeTE" maxlength="200" value="${esc(al.title_en || '')}"></div>
+      <div class="field"><label>${esc(th ? 'รายละเอียด (อังกฤษ)' : 'Details (English)')}</label><textarea id="aeBE" rows="3" maxlength="1500">${esc(al.body_en || '')}</textarea></div>
+      <button class="btn primary" id="aeOk" type="button">${esc(th ? 'บันทึก' : 'Save')}</button>
+      <button class="btn ghost" id="aeX" type="button">${esc(t('cancel'))}</button>`);
+    let lv = lv0;
+    document.querySelectorAll('#aeLv [data-lv]').forEach(b => b.onclick = () => { lv = b.dataset.lv; document.querySelectorAll('#aeLv [data-lv]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#aeX').onclick = closeSheet;
+    $('#aeOk').onclick = async () => {
+      const tt = $('#aeT').value.trim(), te = $('#aeTE').value.trim();
+      if(!tt && !te){ toast(t('admNeedTitle'), 'bad'); return; }
+      const b = $('#aeOk'); b.disabled = true;
+      try{ const r = await apiRetry('editAlert', { alert_id:al.alert_id, title:tt, body:$('#aeB').value.trim(), title_en:te, body_en:$('#aeBE').value.trim(), level:lv }, 'POST');
+           if(r?.ok === false) throw 0;
+           closeSheet(); toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok'); go('calltree', { id:al.alert_id }, true); }
+      catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+    };
+  };
+  const end = () => {
+    sheet(`<h3>${esc(th ? 'จบประกาศเหตุนี้?' : 'End this alert?')}</h3>
+      <p class="sub">${esc(altTitle(al))}</p>
+      <label class="nlbi"><input type="checkbox" id="aeNt" checked> ${esc(th ? 'แจ้งทุกคนทาง LINE ว่าเหตุการณ์คลี่คลายแล้ว' : 'Tell everyone on LINE that it is all clear')}</label>
+      <button class="btn primary" id="aeEnd" type="button">${esc(th ? 'จบประกาศ' : 'End alert')}</button>
+      <button class="btn ghost" id="aeX" type="button">${esc(t('cancel'))}</button>`);
+    $('#aeX').onclick = closeSheet;
+    $('#aeEnd').onclick = async () => {
+      const b = $('#aeEnd'); b.disabled = true;
+      try{ const r = await apiRetry('closeAlert', { alert_id:al.alert_id, notify:$('#aeNt').checked ? '1' : '0' }, 'POST');
+           if(r?.ok === false) throw 0;
+           closeSheet(); toast(th ? 'จบประกาศแล้ว' : 'Alert ended', 'ok'); go('calltree', {}, true); }
+      catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+    };
+  };
+  const menu = () => {
+    sheet(`<h3>${esc(altTitle(al))}</h3>
+      <button class="btn soft" id="amBoard" type="button">${esc(t('emgBoard'))}</button>
+      <button class="btn soft" id="amEdit" type="button">✏️ ${esc(th ? 'แก้ไขประกาศ' : 'Edit alert')}</button>
+      <button class="btn soft" id="amEnd" type="button" style="color:var(--bad)">✅ ${esc(th ? 'จบประกาศ' : 'End alert')}</button>
+      <button class="btn ghost" id="amX" type="button">${esc(t('close'))}</button>`);
+    $('#amX').onclick = closeSheet;
+    $('#amBoard').onclick = () => { closeSheet(); go('alert-board', { id:al.alert_id }); };
+    $('#amEdit').onclick = () => { closeSheet(); setTimeout(edit, 220); };
+    $('#amEnd').onclick = () => { closeSheet(); setTimeout(end, 220); };
+  };
+  if($('#bAltEdit')) $('#bAltEdit').onclick = edit;
+  if($('#bAltEnd')) $('#bAltEnd').onclick = end;
+  const c = $('#altCard');
+  if(c){ c.onclick = menu; c.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); menu(); } }; }
+}
+
 ROUTES.calltree = async (params = {}) => {
   setTitle(t('ctTitle'));
   $x('#main').innerHTML = `<div class="view"><div id="alertBox"></div><div id="list">${skeleton(4)}</div></div>`;
@@ -8713,18 +8871,22 @@ ROUTES.calltree = async (params = {}) => {
     const mine = mine0 + (Array.isArray(A.myLog) && A.myLog.length ? emgLogHtml(A.myLog).replace(t('eLogH'), t('eMyLog')) : '');
 
     $x('#alertBox').innerHTML = `
-      <div class="alertbox" style="background:var(--bad);color:#fff;border-radius:18px;padding:17px;margin-bottom:14px">
+      <div class="alertbox${A.canSeeBoard ? ' adm' : ''}" id="altCard" ${A.canSeeBoard ? 'role="button" tabindex="0"' : ''} style="background:var(--bad);color:#fff;border-radius:18px;padding:17px;margin-bottom:14px">
         <div style="font-size:var(--fs-meta);font-weight:800;opacity:.9;letter-spacing:.06em">${esc(fmtDate(A.alert.at))}</div>
         ${A.alert.drill ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;margin-top:6px">🧪 ${esc(t('emgDrillTag'))}</div>` : ''}
         ${A.alert.level && A.alert.level !== 'emergency' ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;margin:6px 0 0 6px">${A.alert.level === 'info' ? '📢 ' + esc(t('emgLvInfo')) : '⚠️ ' + esc(t('emgLvWatch'))}</div>` : ''}
         <h3 style="margin:5px 0 6px;font-size:18px;font-weight:800;line-height:1.35">${esc(altTitle(A.alert))}</h3>
         <p style="margin:0;font-size:13px;opacity:.93;white-space:pre-wrap">${esc(altBody(A.alert))}</p>
       </div>
-      ${A.alert.level === 'info' ? `<div class="note info">${IC.info}<div><b>${esc(t('emgLvInfo'))}</b>, ${esc(t('emgLvInfoSub'))}</div></div>` : (st ? mine : askBtns)}
+      ${A.alert.level === 'info' ? `<div class="emg-fyi"><span class="emg-fyi-i" aria-hidden="true">📢</span>
+          <div class="emg-fyi-t"><b>${esc(t('emgLvInfo'))}</b><span>${esc(t('emgLvInfoSub'))}</span></div>
+          <div class="emg-fyi-r">${A.canSeeBoard ? '' : esc(S.lang === 'th' ? 'เบอร์ติดต่อฉุกเฉินอยู่ด้านล่าง' : 'Emergency numbers are below')}</div></div>` : (st ? mine : askBtns)}
       ${st ? `<div style="height:10px"></div>
         <button class="btn ghost" id="bAgain">${esc(t('emgChange'))}</button>` : ''}
-      ${A.canSeeBoard ? `<div style="height:11px"></div>
-        <button class="btn soft" id="bBoard">${esc(t('emgBoard'))}</button>` : ''}
+      ${A.canSeeBoard ? `<div class="emg-adm">
+        <button class="btn soft" id="bBoard" type="button">${esc(t('emgBoard'))}</button>
+        <button class="btn ghost" id="bAltEdit" type="button">✏️ ${esc(S.lang === 'th' ? 'แก้ไขประกาศ' : 'Edit alert')}</button>
+        <button class="btn ghost" id="bAltEnd" type="button" style="color:var(--bad)">✅ ${esc(S.lang === 'th' ? 'จบประกาศ' : 'End alert')}</button></div>` : ''}
       <div style="height:16px"></div>`;
 
     const wireSafe = () => { const b = $('#bSafe'); if(!b) return;
@@ -8832,9 +8994,10 @@ ROUTES.calltree = async (params = {}) => {
       wireSafe(); wireHelp();
     };
     if($('#bBoard')) $('#bBoard').onclick = () => go('alert-board', { id:A.alert.alert_id });
+    if(A.canSeeBoard){ wireAltAdmin(A.alert); }
     if(A.canDash && !A.canSeeBoard){      // ผู้บริหาร: ไม่มีกระดานดำเนินการ แต่มีแดชบอร์ดดูอย่างเดียว
       $x('#alertBox').insertAdjacentHTML('beforeend',
-        `<button class="btn soft" id="bDash" type="button" style="margin-bottom:12px">📊 ${esc(t('dashOpen'))}</button>`);
+        `<button class="btn dash-btn" id="bDash" type="button" style="margin-bottom:12px">📊 ${esc(t('dashOpen'))}</button>`);
       $('#bDash').onclick = () => go('safety-dash', { id:A.alert.alert_id });
     }
 
@@ -8879,7 +9042,7 @@ ROUTES.calltree = async (params = {}) => {
   }else if(A?.canDeclare || A?.canDash){
     $x('#alertBox').innerHTML =
       (A.canDeclare ? `<button class="btn ghost" id="dec" style="margin-bottom:14px">${esc(t('emgDeclare'))}</button>` : '') +
-      (A.canDash ? `<button class="btn soft" id="bDash0" type="button" style="margin-bottom:14px">📊 ${esc(t('dashTitle'))}</button>` : '');
+      (A.canDash ? `<button class="btn dash-btn" id="bDash0" type="button" style="margin-bottom:14px">📊 ${esc(t('dashTitle'))}</button>` : '');
     if($('#dec')) $('#dec').onclick = declareSheet;
     if($('#bDash0')) $('#bDash0').onclick = () => go('safety-dash');
   }
@@ -8889,9 +9052,9 @@ ROUTES.calltree = async (params = {}) => {
   if(!items.length){
     // ค่าตั้งต้นสำหรับกรณีที่ยังไม่ได้ใส่ในชีท, เบอร์ฉุกเฉินสาธารณะของไทย
     items = [
-      { group:'external', name_th:'เหตุฉุกเฉินแห่งชาติ', name_en:'National Emergency', phone:'191' },
-      { group:'external', name_th:'การแพทย์ฉุกเฉิน',    name_en:'Emergency Medical',   phone:'1669' },
-      { group:'external', name_th:'ดับเพลิง',            name_en:'Fire',                phone:'199' }
+      { group:'external', name_th:'แจ้งเหตุด่วนเหตุร้าย', name_en:'Police emergency', phone:'191' },
+      { group:'external', name_th:'เจ็บป่วยฉุกเฉิน',    name_en:'Medical emergency',   phone:'1669' },
+      { group:'external', name_th:'ไฟไหม้/เรียกกู้ภัย',            name_en:'Fire / rescue',                phone:'199' }
     ];
   }
   const groups = [
@@ -10024,11 +10187,12 @@ function burst(el){
 
 ROUTES['admin-feedback'] = async () => {
   setTitle(t('fbRead'));
-  if(!S.isAdmin){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">
+  if(!S.isAdmin && !S.isOfficer){ $x('#main').innerHTML = `<div class="view" style="padding-top:36px">
     ${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
   $x('#main').innerHTML = `<div class="view"><div id="fl">${skeleton(3)}</div></div>`;
   let r = null;
   try{ r = await apiRetry('listFeedback', {}, 'GET'); }catch(e){}
+  if(r && r.error === 'FORBIDDEN'){ $x('#fl').innerHTML = emptyState(IC.info, t('adminNo'), t('adminNoBody')); return; }
   const items = r?.items || [];
   if(!items.length){ $x('#fl').innerHTML = emptyState(IC.chat, t('fbNone'), t('fbNoneBody')); return; }
   const KIND = { idea:t('fbIdea'), improve:t('fbImprove'), bug:t('fbBug'), praise:t('fbPraise'), other:t('fbOther') };
@@ -10039,8 +10203,17 @@ ROUTES['admin-feedback'] = async () => {
         <span class="fbc-t">${esc(fmtDate(f.at))}</span>
       </div>
       <p>${esc(f.body)}</p>
+      ${f.photo_id ? `<button type="button" class="mini fbph" data-ph="${esc(f.photo_id)}">🖼 ${esc(S.lang === 'th' ? 'ดูภาพหน้าจอ' : 'View screenshot')}</button>` : ''}
       <div class="fbc-w">${esc(f.name || t('fbAnon'))}${f.page ? ', ' + esc(f.page) : ''}</div>
     </article>`).join('');
+  document.querySelectorAll('#fl .fbph').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try{ const p = await apiRetry('getPhoto', { file_id:b.dataset.ph }, 'GET'); if(!p?.data) throw 0;
+      sheet(`<img src="${p.data}" alt="" class="fb-big"><button class="btn ghost" id="fbX">${esc(t('close'))}</button>`, { wide:true });
+      $('#fbX').onclick = closeSheet;
+    }catch(e){ toast(t('netErr'), 'bad'); }
+    b.disabled = false;
+  });
 };
 
 
@@ -10575,12 +10748,18 @@ ROUTES['parcel-in'] = async () => {
 
   wireAdmPrc();
   const fileEl = $('#file');
-  const paintCamMode = () => { const nat = localStorage.getItem('kn_cammode') === 'native'; $('#camMode').textContent = S.lang === 'th' ? (nat ? 'ตอนนี้ใช้กล้องของเครื่อง (แตะเพื่อใช้กล้องในแอป)' : 'ถ้าถูกถามสิทธิ์กล้องบ่อย: ใช้กล้องของเครื่องแทน') : (nat ? 'Using the phone camera (tap to use in-app camera)' : 'Asked for camera permission too often? Use the phone camera'); };
-  $('#camMode').onclick = () => { try{ localStorage.setItem('kn_cammode', localStorage.getItem('kn_cammode') === 'native' ? 'app' : 'native'); }catch(e){} paintCamMode(); };
+  const paintCamMode = () => { const nat = __camNat; $('#camMode').textContent = S.lang === 'th' ? (nat ? 'ตอนนี้ใช้กล้องของเครื่อง (แตะเพื่อใช้กล้องในแอป)' : 'ถ้าถูกถามสิทธิ์กล้องบ่อย: ใช้กล้องของเครื่องแทน') : (nat ? 'Using the phone camera (tap to use in-app camera)' : 'Asked for camera permission too often? Use the phone camera'); };
+  let __camNat = localStorage.getItem('kn_cammode') === 'native';
+  $('#camMode').onclick = () => { __camNat = !__camNat; try{ localStorage.setItem('kn_cammode', __camNat ? 'native' : 'app'); }catch(e){} paintCamMode(); };
   paintCamMode();
+  /* patch45: ยังไม่เคยเลือกเอง → ดูว่าเครื่องจำสิทธิ์กล้องไว้ไหม ถ้าไม่ได้จำ (จะถูกถามทุกครั้ง) ใช้กล้องของเครื่องแทน */
+  if(!localStorage.getItem('kn_cammode')){
+    __camNat = true; paintCamMode();
+    try{ navigator.permissions?.query({ name:'camera' }).then(p => { if(p && p.state === 'granted'){ __camNat = false; paintCamMode(); } }).catch(() => {}); }catch(e){}
+  }
   /* กดแล้วเปิดกล้องหลังของเครื่องทันที (ไม่ผ่านหน้าเลือกไฟล์) ถ้าเครื่องไม่รองรับกล้องในหน้านี้ค่อยใช้ตัวเลือกเดิม */
   const shoot = async () => {
-    if(localStorage.getItem('kn_cammode') === 'native'){ fileEl.click(); return; }
+    if(__camNat){ __resumeMark(); fileEl.click(); return; }
     const f = await camCapture();
     if(f === 'cancel') return;
     if(f) await gotPhoto(f); else fileEl.click();
@@ -10924,8 +11103,25 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.19';
+const APP_VER = '2026.12.22';
 const CHANGELOG = [
+  { v:'2026.12.22', th:'จองรถและอุปกรณ์ซ้ำได้ หน้าคนขับไปทีละจุด ปฏิทินงานคนขับ', en:'Repeat car and equipment bookings, step-by-step driver route, driver calendar', items:[
+    ['จองซ้ำได้ทุกอย่าง ห้อง Zoom รถ และอุปกรณ์ ทุกสัปดาห์ ทุก 2 สัปดาห์ หรือทุกเดือน', 'Repeat any booking (room, Zoom, car, equipment) every week, every 2 weeks or every month'],
+    ['หน้าคนขับ: ปุ่มใหญ่ไปทีละจุด แต่ละจุดมีปุ่มแผนที่ และปุ่ม "กลับถึงออฟฟิศแล้ว" ขึ้นหลังจุดสุดท้าย', 'Driver page: one big button per stop, a map button on each stop, and "Back at the office" after the last stop'],
+    ['ผู้ดูแลดูตารางงานคนขับเป็นปฏิทินรายเดือนได้', 'Admins can see driver jobs on a monthly calendar'],
+    ['รหัสอุปกรณ์สั้นลง เช่น KN001 (รหัสเดิมยังสแกนได้)', 'Shorter equipment codes such as KN001 (old codes still scan)'],
+  ]},
+  { v:'2026.12.21', th:'จองห้องซ้ำ และส่งความเห็นพร้อมภาพหน้าจอ', en:'Repeating room bookings and feedback with a screenshot', items:[
+    ['จองห้องหรือ Zoom ซ้ำได้ ทุกสัปดาห์ ทุก 2 สัปดาห์ ทุกวันทำการ หรือทุกเดือน ยกเลิกเฉพาะบางครั้งได้', 'Book a room or Zoom account every week, every 2 weeks, every weekday or every month, and cancel single dates'],
+    ['แตะน้องผู้ช่วย แล้วเลือก "ส่งความเห็น / แจ้งปัญหา" แนบภาพหน้าจอได้ แจ้งปัญหาส่งถึงทีม GA ทันที', 'Tap the helper, then "Send feedback / report a problem". You can attach a screenshot. Problem reports go straight to the GA team'],
+  ]},
+  { v:'2026.12.20', th:'ปรับตามความเห็นก่อนเปิดใช้', en:'Changes from pre-launch feedback', items:[
+    ['เมนู "เบอร์ติดต่อฉุกเฉิน" เปลี่ยนชื่อเป็น "เหตุฉุกเฉิน" ผู้ดูแลแตะการ์ดเหตุเพื่อแก้ไขหรือจบประกาศได้', '"Emergency Contacts" is now "Emergency". Admins tap the alert card to edit or end it'],
+    ['ทุกคนเห็นพัสดุไม่ทราบผู้รับ เผื่อเป็นของตัวเอง', 'Everyone can see unidentified parcels, in case one is theirs'],
+    ['ประกาศที่นำออกและประกาศที่เกิน 1 ปีย้ายไปคลังประกาศ ไม่ลบทิ้ง แก้รูปในประกาศได้หลังเผยแพร่', 'Removed and year-old announcements move to the archive instead of being deleted. Pictures can be changed after posting'],
+    ['ฟอร์มประกาศมีหัวเรื่องและเนื้อหาอย่างละช่อง ติ๊ก "ประกาศสองภาษา" เพื่อเพิ่มอีกภาษา', 'The announcement form has one title and one body. Tick "Post in two languages" to add the other language'],
+    ['ล็อกอิน LINE น้อยลง และใช้กล้องของเครื่องเมื่อเครื่องไม่จำสิทธิ์กล้อง', 'Fewer LINE logins, and the phone camera is used when the camera permission is not remembered']
+  ]},
   { v:'2026.12.19', th:'ผู้ดูแลเข้าเมนูพัสดุของผู้ดูแลได้จากเมนูพัสดุปกติ', en:'Admins reach admin parcel menus from the regular parcel menus', items:[
     ['หน้า "บันทึกพัสดุเข้า" และ "พัสดุและไปรษณีย์" มีปุ่มไป "พัสดุไม่ทราบผู้รับ" และ "พัสดุทั้งหมด" สำหรับเจ้าหน้าที่', '"Log a Parcel" and "Parcel & Mail" now link to "Unidentified Parcels" and "All parcels" for officers'],
     ['พัสดุไม่ทราบผู้รับขึ้นเป็นตัวเลขแจ้งเตือนสีแดง และเป็นการ์ดในหน้าแรก', 'Unidentified parcels show a red count badge and a card on the home page']
@@ -11352,7 +11548,30 @@ async function openNewsFile(annId, fileId, download){
 
 /* ช่องหัวเรื่อง/เนื้อหาสองภาษา เรียงภาษาต้นฉบับขึ้นก่อน และบอกว่าช่องไหนแปลด้วยเครื่อง
    p = คำนำหน้า id: 'd' → dT dB dTE dBE */
+/* patch45: แสดงเฉพาะภาษาต้นฉบับ อีกภาษาซ่อนไว้ใต้ "ประกาศสองภาษา" (ประกาศจากอีเมลยึดภาษาต้นฉบับ ผู้อ่านกดแปลเองได้) */
 function newsLangFields(d, p){
+  const th = S.lang === 'th';
+  const hasTh = !!(d.title_th || d.body_th), hasEn = !!(d.title_en || d.body_en);
+  const orig = d.translated === 'th' ? 'en' : d.translated === 'en' ? 'th' : (hasTh || !hasEn ? 'th' : 'en');
+  const other = orig === 'th' ? 'en' : 'th';
+  const biOn = !d.translated && hasTh && hasEn;          // สองภาษาที่ผู้ดูแลเขียนเอง → เปิดไว้
+  const tag = L => L === orig ? (th ? ' · ต้นฉบับ' : ' · Original')
+                 : (d.translated === L ? (th ? ' · แปลอัตโนมัติ ตรวจก่อนเผยแพร่' : ' · Machine translation, please check') : '');
+  const fTh = `<div class="field"><label>${esc(t('admTitleTh'))}${esc(tag('th'))}</label><input id="${p}T" value="${esc(d.title_th || '')}"></div>
+      <div class="field"><label>${esc(t('admBodyTh'))}</label><textarea id="${p}B" rows="9">${esc(d.body_th || '')}</textarea></div>`;
+  const fEn = `<div class="field"><label>${esc(t('admTitleEn'))}${esc(tag('en'))}</label><input id="${p}TE" value="${esc(d.title_en || '')}"></div>
+      <div class="field"><label>${esc(t('nwBodyEn'))}</label><textarea id="${p}BE" rows="7">${esc(d.body_en || '')}</textarea></div>`;
+  return (orig === 'th' ? fTh : fEn) +
+    `<label class="nlbi"><input type="checkbox" id="${p}Bi"${biOn ? ' checked' : ''} onchange="document.getElementById('${p}Sec').hidden=!this.checked"> ${esc(th ? 'ประกาศสองภาษา' : 'Post in two languages')}</label>
+     <div id="${p}Sec"${biOn ? '' : ' hidden'} data-side="${other}">${other === 'th' ? fTh : fEn}</div>`;
+}
+/* ค่าของช่องภาษา: ช่องที่ซ่อนอยู่ใต้ "ประกาศสองภาษา" (ไม่ได้ติ๊ก) นับเป็นว่าง */
+function nlv(p, suf){
+  const el = document.getElementById(p + suf); if(!el) return '';
+  const sec = document.getElementById(p + 'Sec');
+  return (sec && sec.hidden && sec.contains(el)) ? '' : el.value.trim();
+}
+function newsLangFields_old(d, p){
   const th = S.lang === 'th';
   const orig = d.translated === 'th' ? 'en' : 'th';
   const tag = L => L === orig ? (th ? ' · ต้นฉบับ' : ' · Original')
@@ -11374,17 +11593,40 @@ ROUTES['news-edit'] = async ({ id } = {}) => {
     <div class="card">
       ${newsLangFields(a, 'e')}
       <div class="field"><label>${esc(t('admNewsTags'))}</label><div class="chips" id="eTagPick"></div></div>
+      <div class="field"><label>${esc(t('admNewsImages'))}</label>
+        <div id="eImgGrid" class="imggrid"></div>
+        <button class="btn ghost" id="eImgAdd" type="button" style="margin-top:7px">＋ ${esc(t('admResPhoto'))}</button>
+        <input type="file" id="eImgFile" accept="image/*" hidden></div>
       <div class="field" style="margin-bottom:0"><label>${esc(t('admNewsDue'))}</label><input id="eDue" type="date" value="${esc(String(a.due_at || '').slice(0, 10))}"></div>
     </div>
     <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:10px 2px">${esc(th ? 'บันทึกแล้วไม่ส่งแจ้งเตือนซ้ำ' : 'Saving does not send notifications again')}</div>
     <button class="btn primary" id="eSave" type="button">${esc(th ? 'บันทึก' : 'Save')}</button></div>`;
   const etp = tagPicker('eTagPick', a.tags || []);
+  /* รูปเดิม (keep) + รูปใหม่ (add) */
+  let eKeep = [...(a.image_ids || [])], eAdd = [], eTouched = false;
+  const ePaint = () => {
+    $x('#eImgGrid').innerHTML = eKeep.map((id2, i) => `<div class="imgcell"><img data-ph="${esc(id2)}" alt=""><button type="button" data-ek="${i}">✕</button></div>`).join('')
+      + eAdd.map((im, i) => `<div class="imgcell"><img src="${im.thumb}" alt=""><button type="button" data-ea="${i}">✕</button></div>`).join('');
+    paintPhotos($('#eImgGrid'));
+    document.querySelectorAll('#eImgGrid [data-ek]').forEach(b => b.onclick = () => { eKeep.splice(Number(b.dataset.ek), 1); eTouched = true; ePaint(); });
+    document.querySelectorAll('#eImgGrid [data-ea]').forEach(b => b.onclick = () => { eAdd.splice(Number(b.dataset.ea), 1); eTouched = true; ePaint(); });
+    $('#eImgAdd').hidden = eKeep.length + eAdd.length >= 4;
+  };
+  $('#eImgAdd').onclick = () => $('#eImgFile').click();
+  $('#eImgFile').onchange = async () => {
+    const f = $('#eImgFile').files?.[0]; if(!f) return;
+    try{ eAdd.push(await shrink2(f)); eTouched = true; ePaint(); }catch(e){ toast(t('netErr'), 'bad'); }
+    $('#eImgFile').value = '';
+  };
+  ePaint();
+  const eImgPayload = () => eTouched ? { keep_images: JSON.stringify(eKeep), images: JSON.stringify(eAdd.map(x => x.full)),
+    card: (!eKeep.length && eAdd[0]?.card) ? eAdd[0].card : '' } : {};
   $('#eSave').onclick = async () => {
-    const tt = $('#eT').value.trim(), te = $('#eTE').value.trim();
+    const tt = nlv('e', 'T'), te = nlv('e', 'TE');
     if(!tt && !te){ toast(t('admNeedTitle'), 'bad'); return; }
     const b = $('#eSave'); b.disabled = true;
     try{
-      const r = await apiRetry('editNews', { id:a.id, title_th:tt, body_th:$('#eB').value.trim(), title_en:te, body_en:$('#eBE').value.trim(),
+      const r = await apiRetry('editNews', { id:a.id, title_th:tt, body_th:nlv('e', 'B'), title_en:te, body_en:nlv('e', 'BE'), ...eImgPayload(),
         tags:etp.get().join(','), due_at:$('#eDue').value ? $('#eDue').value + 'T23:59:00+07:00' : '' }, 'POST');
       if(!r?.ok) throw 0;
       toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok'); S.nwEdit = null; S.stack = []; go('news');
@@ -11451,7 +11693,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
     catch(e){ toast(t('netErr'), 'bad'); }
   };
   $('#dGo').onclick = async () => {
-    const title = $('#dT').value.trim(), titleEn = $('#dTE').value.trim();
+    const title = nlv('d', 'T'), titleEn = nlv('d', 'TE');
     if(!title && !titleEn){ toast(t('admNeedTitle'), 'bad'); return; }
     const btn = $('#dGo'); btn.disabled = true; btn.textContent = t('loading');
     try{
@@ -11461,7 +11703,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
              const im = await shrink2(new File([blob], 'cover.jpg', { type:blob.type || 'image/jpeg' })); card = im.card || ''; }catch(e){}
       }
       const r = await apiRetry('publishNews', {
-        id:d.id, title_th:title, body_th:$('#dB').value.trim(), title_en:titleEn, body_en:$('#dBE').value.trim(),
+        id:d.id, title_th:title, body_th:nlv('d', 'B'), title_en:titleEn, body_en:nlv('d', 'BE'),
         tags:dtp.get().join(','),
         cta_label:$('#dCL').value.trim(), cta_url:$('#dCU').value.trim(),
         due_at:$('#dDue').value ? $('#dDue').value + 'T23:59:00+07:00' : '', card,
@@ -11484,21 +11726,15 @@ ROUTES['admin-news'] = async () => {
 
     <div class="section-title">${esc(t('admWriteOwn'))}</div>
     <div class="card">
-      <div class="field"><label>${esc(S.lang === 'th' ? 'ภาษาของประกาศ' : 'Announcement language')}</label>
-        <div class="chips" id="nLang">${[['th', 'ไทย', 'Thai only'], ['en', 'English', 'English only'], ['both', 'ไทย + English', 'Thai + English']].map(([k, a, b]) =>
-          `<button type="button" class="chip" data-lg="${k}">${esc(S.lang === 'th' ? a : b)}</button>`).join('')}</div>
-        <div id="nLangHint" style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:6px"></div></div>
-      <div id="lgTh">
-      <div class="field"><label>${esc(t('admTitleTh'))}<span class="req">*</span></label>
-        <input id="nTh" placeholder="${esc(t('admTitlePh'))}"></div>
-      <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา (ไทย)' : 'Body (Thai)')}</label>
-        <textarea id="bTh" rows="6" placeholder="${esc(t('admBodyPh'))}"></textarea></div>
-      </div>
-      <div id="lgEn">
-      <div class="field"><label>${esc(t('admTitleEn'))}<span class="req">*</span></label>
-        <input id="nEn" placeholder="e.g. Annual fire drill"></div>
-      <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา (อังกฤษ)' : 'Body (English)')}</label>
-        <textarea id="bEn" rows="5"></textarea></div>
+      <div class="field"><label>${esc(S.lang === 'th' ? 'หัวเรื่อง' : 'Title')}<span class="req">*</span></label>
+        <input id="nT1" placeholder="${esc(t('admTitlePh'))}"></div>
+      <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา' : 'Body')}</label>
+        <textarea id="nB1" rows="6" placeholder="${esc(t('admBodyPh'))}"></textarea></div>
+      <label class="nlbi"><input type="checkbox" id="nBi"> ${esc(S.lang === 'th' ? 'ประกาศสองภาษา' : 'Post in two languages')}</label>
+      <div id="nSec" hidden>
+      <div class="field"><label id="nT2L"></label><input id="nT2"></div>
+      <div class="field"><label id="nB2L"></label><textarea id="nB2" rows="5"></textarea></div>
+      <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:-4px 0 12px">${esc(S.lang === 'th' ? 'แต่ละคนเห็นภาษาที่ตั้งไว้ในแอป และกดสลับดูอีกภาษาได้' : 'Each person sees the language set in their app and can switch')}</div>
       </div>
 
       <div class="field"><label>${esc(t('admNewsTags'))}</label>
@@ -11578,12 +11814,20 @@ ROUTES['admin-news'] = async () => {
   ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.style.borderColor = ''; zone.style.background = ''; }));
   zone.addEventListener('drop', e => addImgFiles(e.dataTransfer?.files || []));
 
-  /* เลือกภาษาของประกาศ: ไทย / อังกฤษ / สองภาษา (จำค่าที่เลือกล่าสุดไว้) */
-  let lg = 'th'; try{ lg = localStorage.getItem('k1NewsLang') || 'th'; }catch(e){}
+  /* patch45: ภาษาของช่องหลักดูจากตัวอักษรที่พิมพ์ ช่องที่สองเป็นอีกภาษา */
+  const mainL = () => { const x = $('#nT1').value + ' ' + $('#nB1').value; return /[\u0E00-\u0E7F]/.test(x) ? 'th' : (/[A-Za-z]/.test(x) ? 'en' : (S.lang === 'en' ? 'en' : 'th')); };
+  const paintSec = () => { const o = mainL() === 'th' ? 'en' : 'th', th = S.lang === 'th';
+    $('#nT2L').textContent = th ? (o === 'en' ? 'หัวเรื่อง (อังกฤษ)' : 'หัวเรื่อง (ไทย)') : (o === 'en' ? 'Title (English)' : 'Title (Thai)');
+    $('#nB2L').textContent = th ? (o === 'en' ? 'เนื้อหา (อังกฤษ)' : 'เนื้อหา (ไทย)') : (o === 'en' ? 'Body (English)' : 'Body (Thai)'); };
+  $('#nBi').onchange = () => { $('#nSec').hidden = !$('#nBi').checked; paintSec(); };
+  $('#nT1').addEventListener('input', paintSec); $('#nB1').addEventListener('input', paintSec);
+  paintSec();
+  /* เลือกภาษาของประกาศ (แบบเดิม ปิดไว้) */
+  let lg = 'th';
   const LGH = { th:['ทุกคนเห็นภาษาไทย คนที่ตั้งแอปเป็นภาษาอังกฤษก็เห็นภาษาไทย', 'Everyone sees Thai, including people who use the app in English'],
                 en:['ทุกคนเห็นภาษาอังกฤษ', 'Everyone sees English'],
                 both:['แนะนำสำหรับข่าวถึงทุกคน: แต่ละคนเห็นภาษาที่ตั้งไว้ในแอป และกดสลับดูอีกภาษาได้', 'Best for news to everyone: each person sees the language set in their app and can switch']};
-  const paintLg = () => {
+  const paintLg = () => { if(!$('#nLang')) return;
     document.querySelectorAll('#nLang [data-lg]').forEach(b => b.classList.toggle('on', b.dataset.lg === lg));
     $('#lgTh').style.display = lg === 'en' ? 'none' : ''; $('#lgEn').style.display = lg === 'th' ? 'none' : '';
     $('#nLangHint').textContent = LGH[lg][S.lang === 'th' ? 0 : 1];
@@ -11591,14 +11835,17 @@ ROUTES['admin-news'] = async () => {
   document.querySelectorAll('#nLang [data-lg]').forEach(b => b.onclick = () => { lg = b.dataset.lg; try{ localStorage.setItem('k1NewsLang', lg); }catch(e){} paintLg(); });
   paintLg();
   $('#post').onclick = async () => {
-    const useTh = lg !== 'en', useEn = lg !== 'th';
-    const title = useTh ? $('#nTh').value.trim() : '', titleEn = useEn ? $('#nEn').value.trim() : '';
-    if((useTh && !title) || (useEn && !titleEn)){ toast(t('admNeedTitle'), 'bad'); (useTh && !title ? $('#nTh') : $('#nEn')).focus(); return; }
+    const m = mainL(), bi = $('#nBi').checked;
+    const t1 = $('#nT1').value.trim(), b1 = $('#nB1').value.trim(), t2 = bi ? $('#nT2').value.trim() : '', b2 = bi ? $('#nB2').value.trim() : '';
+    if(!t1){ toast(t('admNeedTitle'), 'bad'); $('#nT1').focus(); return; }
+    if(bi && !t2){ toast(t('admNeedTitle'), 'bad'); $('#nT2').focus(); return; }
+    const title = m === 'th' ? t1 : t2, titleEn = m === 'en' ? t1 : t2;
+    const bodyTh = m === 'th' ? b1 : b2, bodyEn = m === 'en' ? b1 : b2;
     const b = $('#post'); b.disabled = true;
     try{
       const extra = $('#nTag').value.split(',').map(x => x.trim()).filter(Boolean);
       const ar = await apiRetry('addAnnouncement', {
-        title_th:title, title_en:titleEn, body_th:useTh ? $('#bTh').value.trim() : '', body_en:useEn ? ($('#bEn')?.value || '').trim() : '',
+        title_th:title, title_en:titleEn, body_th:bodyTh, body_en:bodyEn,
         tags: [...new Set(tp.get().concat(extra.map(tagTh)))].join(','),
         images: JSON.stringify(imgs.map(x => x.full)),
         card: imgs[0]?.card || '',
@@ -11652,7 +11899,221 @@ async function pickTeamName(users, cur){
 }
 
 /* patch41: เจ้าหน้าที่ยกเลิกการจอง ใส่เหตุผลได้ ระบบแจ้งผู้จอง */
-async function cancelWithNote(action, id){
+/* patch46: วันเวลาของการจองซ้ำ คำนวณแบบเดียวกับเซิร์ฟเวอร์ (เวลาไทย ไม่มีเวลาออมแสง) */
+function repSlots(rp, sIso, eIso, until){
+  const H7 = 7 * 36e5, s0 = Date.parse(sIso), dur = Date.parse(eIso) - s0;
+  if(!(dur > 0) || dur > 864e5) return [];
+  const lim = Math.min(Date.parse(String(until || '') + 'T23:59:59+07:00') || 0, s0 + 183 * 864e5);
+  if(!(lim > s0)) return [];
+  const out = [], b = new Date(s0 + H7);
+  const dayMs = s0 - Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()) + H7;
+  if(rp === 'monthly'){
+    for(let k = 0; out.length < 60 && k < 7; k++){
+      const t0 = Date.UTC(b.getUTCFullYear(), b.getUTCMonth() + k, b.getUTCDate());
+      if(new Date(t0).getUTCDate() !== b.getUTCDate()) continue;
+      const st = t0 + dayMs - H7; if(st > lim) break; out.push(st);
+    }
+  } else {
+    const step = { weekly:7, biweekly:14, weekdays:1 }[rp]; if(!step) return [];
+    for(let st = s0; st <= lim && out.length < 60; st += step * 864e5){
+      const wd = new Date(st + H7).getUTCDay();
+      if(rp === 'weekdays' && (wd === 0 || wd === 6)) continue;
+      out.push(st);
+    }
+  }
+  const iso = ms => new Date(ms + H7).toISOString().slice(0, 19) + '+07:00';
+  return out.map(x => ({ start_at:iso(x), end_at:iso(x + dur) }));
+}
+/* patch47: ช่อง "ทำซ้ำ" ใช้ร่วมกันทุกแบบการจอง (รถ อุปกรณ์), p = คำนำหน้า id */
+const REP_SHORT = () => S.lang === 'th' ? 'ช่วงวันที่ทำซ้ำสั้นไป ต้องได้อย่างน้อย 2 ครั้ง (และจองไม่เกิน 1 วันต่อครั้ง)'
+                                        : 'The repeat range is too short (at least 2 bookings, each within one day)';
+function repBox(p){
+  const th = S.lang === 'th';
+  return `<div class="rep-box" style="margin-top:12px">
+    <div class="field" style="margin:0"><label for="${p}Rep">${esc(th ? 'ทำซ้ำ' : 'Repeat')}</label>
+      <select id="${p}Rep">
+        <option value="none">${esc(th ? 'ไม่ทำซ้ำ' : 'Does not repeat')}</option>
+        <option value="weekly">${esc(th ? 'ทุกสัปดาห์' : 'Every week')}</option>
+        <option value="biweekly">${esc(th ? 'ทุก 2 สัปดาห์' : 'Every 2 weeks')}</option>
+        <option value="monthly">${esc(th ? 'ทุกเดือน (วันที่เดียวกัน)' : 'Every month (same date)')}</option>
+      </select></div>
+    <div id="${p}RepW" hidden style="margin-top:10px">
+      <div class="field" style="margin:0 0 8px"><label for="${p}Until">${esc(th ? 'ถึงวันที่' : 'Until')}</label>
+        <input type="date" id="${p}Until" class="tin"></div>
+      <div class="note info" style="margin:0">${IC.info}<div id="${p}RepN">${esc(th ? 'ทำซ้ำ' : 'Repeat')}</div></div>
+    </div></div>`;
+}
+function repWire(p, getWin, isMulti, deps){
+  const sel = () => document.getElementById(p + 'Rep');
+  const paint = () => {
+    const el = sel(); if(!el) return;
+    const th = S.lang === 'th', multi = !!(isMulti && isMulti());
+    el.disabled = multi; if(multi) el.value = 'none';
+    const rp = el.value, on = rp !== 'none';
+    document.getElementById(p + 'RepW').hidden = !on; if(!on) return;
+    const [s0, e0] = getWin(); const d = String(s0 || '').slice(0, 10); if(!d) return;
+    const u = document.getElementById(p + 'Until');
+    u.min = d; u.max = dayKey(bkDay(d, 183));
+    if(!u.value || u.value <= d) u.value = dayKey(bkDay(d, rp === 'monthly' ? 92 : 56));
+    const n = repSlots(rp, s0, e0, u.value).length;
+    document.getElementById(p + 'RepN').textContent = n < 2 ? REP_SHORT()
+      : th ? `จะจองทั้งหมด ${n} ครั้ง (สูงสุด 60 ครั้ง ภายใน 6 เดือน) ยกเลิกเฉพาะบางครั้งได้ภายหลัง`
+           : `${n} bookings in total (up to 60, within 6 months). You can cancel single dates later.`;
+  };
+  [('#' + p + 'Rep'), ('#' + p + 'Until')].concat(deps || []).forEach(x => { const el = $(x); if(el) el.addEventListener('change', paint); });
+  return { paint, get: () => { const el = sel(); if(!el || el.value === 'none' || (isMulti && isMulti())) return null;
+    return { repeat:el.value, until:document.getElementById(p + 'Until').value }; } };
+}
+async function bookSeries(action, payload, m, rep){
+  const body = rep ? Object.assign({}, payload, rep) : payload;
+  let r = await apiRetry(action, body, m || 'POST');
+  if(r?.error === 'SERIES_CLASH'){
+    if(!(await seriesClashAsk(r))) return { ok:false, handled:true };
+    r = await apiRetry(action, Object.assign({}, body, { skip_clash:'1' }), m || 'POST');
+  }
+  if(r?.ok && r.count){ const th = S.lang === 'th';
+    toast(th ? `จองซ้ำแล้ว ${r.count} ครั้ง` + (r.skipped ? ` ข้าม ${r.skipped} ครั้งที่ไม่ว่าง` : '')
+             : `Booked ${r.count} dates` + (r.skipped ? `, skipped ${r.skipped} taken dates` : ''), 'ok'); }
+  return r;
+}
+/* ยกเลิกการจองซ้ำ: ถามว่าเฉพาะครั้งนี้ หรือครั้งนี้และครั้งถัดไป */
+function seriesCancelAsk(){
+  const th = S.lang === 'th';
+  return new Promise(res => {
+    sheet(`<h3>${esc(th ? 'ยกเลิกการจองซ้ำ' : 'Cancel a repeating booking')}</h3>
+      <button class="btn danger" id="sc1" style="background:var(--bad);color:#fff">${esc(th ? 'ยกเลิกเฉพาะครั้งนี้' : 'This date only')}</button>
+      <button class="btn ghost" id="sc2" style="color:var(--bad)">${esc(th ? 'ครั้งนี้และครั้งถัดไปทั้งหมด' : 'This and all following dates')}</button>
+      <button class="btn ghost" id="sc0">${esc(th ? 'ไม่ยกเลิก' : 'Keep it')}</button>`);
+    let done = false; const fin = v => { if(done) return; done = true; closeSheet(); res(v); };
+    $('#sc1').onclick = () => fin('one'); $('#sc2').onclick = () => fin('series'); $('#sc0').onclick = () => fin(null);
+    $('#scrim').addEventListener('click', () => fin(null), { once:true });
+  });
+}
+/* บางครั้งชนกับคนอื่น: ให้ผู้จองเลือกเองว่าจะจองเฉพาะวันที่ว่าง หรือกลับไปแก้ */
+function seriesClashAsk(r){
+  const th = S.lang === 'th', cs = r.clashes || [];
+  return new Promise(res => {
+    const list = cs.slice(0, 8).map(c => `<div class="row"><div class="body">
+      <div class="t">${esc(String(fmtDate(c.start_at)).split(' ')[0])}, ${esc(hhmm(c.start_at))}-${esc(hhmm(c.end_at))}</div>
+      <div class="s">${esc([c.title, c.who].filter(Boolean).join(', '))}</div></div></div>`).join('');
+    sheet(`<h3>${esc(th ? `มี ${cs.length} ครั้งที่ชนกับการจองอื่น` : `${cs.length} of the dates are already taken`)}</h3>
+      <div class="rows" style="margin-bottom:10px">${list}</div>
+      ${cs.length > 8 ? `<p class="sub">${esc(th ? `และอีก ${cs.length - 8} ครั้ง` : `and ${cs.length - 8} more`)}</p>` : ''}
+      ${r.free ? `<button class="btn primary" id="scY">${esc(th ? `จองเฉพาะวันที่ว่าง (${r.free} ครั้ง)` : `Book only the free dates (${r.free})`)}</button>`
+               : `<div class="note info">${IC.info}<div>${esc(th ? 'ชนทุกครั้ง ลองเลือกห้องหรือเวลาอื่น' : 'Every date is taken. Try another room or time.')}</div></div>`}
+      <button class="btn ghost" id="scN">${esc(th ? 'กลับไปแก้' : 'Go back and change')}</button>`);
+    let done = false; const fin = v => { if(done) return; done = true; closeSheet(); res(v); };
+    if($('#scY')) $('#scY').onclick = () => fin(true);
+    $('#scN').onclick = () => fin(false);
+    $('#scrim').addEventListener('click', () => fin(false), { once:true });
+  });
+}
+/* patch46: ถ่ายภาพหน้าจอของแอปเอง ไม่ต้องโหลดไลบรารีภายนอก
+   วาดหน้าเว็บปัจจุบันลงรูป SVG แล้วแปลงเป็น JPEG, เครื่องที่ไม่ยอม (บาง iPhone) ได้ null แล้วให้เลือกรูปจากเครื่องแทน
+   ไม่เก็บค่าในช่องรหัสผ่าน */
+async function __snap(){
+  const W = Math.round(innerWidth), H = Math.round(innerHeight), sx = scrollX, sy = scrollY;
+  const cl = document.body.cloneNode(true);
+  const sIn = document.body.querySelectorAll('input,textarea,select'), dIn = cl.querySelectorAll('input,textarea,select');
+  sIn.forEach((e, i) => { const d = dIn[i]; if(!d) return;
+    if(e.type === 'checkbox' || e.type === 'radio'){ if(e.checked) d.setAttribute('checked', ''); else d.removeAttribute('checked'); }
+    else if(e.tagName === 'TEXTAREA') d.textContent = e.value;
+    else if(e.tagName === 'SELECT') [...d.options].forEach((o, j) => { if(j === e.selectedIndex) o.setAttribute('selected', ''); else o.removeAttribute('selected'); });
+    else if(e.type === 'password' || e.type === 'file') d.setAttribute('value', '');
+    else d.setAttribute('value', e.value); });
+  const sCv = document.body.querySelectorAll('canvas'), dCv = cl.querySelectorAll('canvas');
+  sCv.forEach((c, i) => { try{ const im = document.createElement('img'); im.src = c.toDataURL(); im.style.cssText = c.style.cssText;
+    im.width = c.clientWidth; im.height = c.clientHeight; dCv[i] && dCv[i].replaceWith(im); }catch(e){} });
+  cl.querySelectorAll('script,noscript,video,iframe,#helpPop,#helpFab,#sheet,#scrim').forEach(n => n.remove());
+  cl.querySelectorAll('img').forEach(im => { const u = im.getAttribute('src') || ''; if(u && !/^data:/.test(u)) im.removeAttribute('src'); });
+  cl.style.cssText += `;margin:0;position:relative;top:${-sy}px;left:${-sx}px;width:${W}px;min-height:${H}px`;
+  const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n')
+    .replace(/:root\b/g, '.__sr').replace(/\]\]>/g, '') +
+    '\n*,*::before,*::after{animation:none!important;transition:none!important}';
+  const rc = document.documentElement.className || '';
+  const xml = new XMLSerializer().serializeToString(cl);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%">` +
+    `<div xmlns="http://www.w3.org/1999/xhtml" class="__sr ${esc(rc)}" style="width:${W}px;height:${H}px;overflow:hidden;background:#fff"><style><![CDATA[${css}]]></style>${xml}</div></foreignObject></svg>`;
+  const img = new Image();
+  await new Promise((ok, no) => { const tm = setTimeout(no, 6000); img.onload = () => { clearTimeout(tm); ok(); };
+    img.onerror = () => { clearTimeout(tm); no(); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const k = Math.min(Math.max(devicePixelRatio || 1, 1), 2, 900 / W);
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.62);   // เครื่องที่ถือว่ารูปนี้ไม่ปลอดภัยจะ throw ตรงนี้
+}
+function fqShrink(file){
+  return new Promise((ok, no) => {
+    const fr = new FileReader();
+    fr.onerror = no;
+    fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.7)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+/* patch46: ส่งความเห็นจากปุ่มน้องผู้ช่วย แนบภาพหน้าจอหน้าที่เปิดอยู่ได้ */
+async function fbQuick(page){
+  const th = S.lang === 'th';
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
+  let shot = null;
+  try{ shot = await __snap(); if(shot && shot.length > 1400000) shot = null; }catch(e){ shot = null; }
+  let photo = shot, kind = 'bug';
+  sheet(`<h3>${esc(th ? 'ส่งความเห็น / แจ้งปัญหา' : 'Send feedback / report a problem')}</h3>
+    <div class="chips" id="fqK" style="margin-bottom:10px">
+      <button type="button" class="chip on" data-k="bug">🛠 ${esc(th ? 'แจ้งปัญหา' : 'Problem')}</button>
+      <button type="button" class="chip" data-k="idea">💡 ${esc(th ? 'ข้อเสนอแนะ' : 'Idea')}</button>
+      <button type="button" class="chip" data-k="praise">👍 ${esc(th ? 'คำชม' : 'Praise')}</button>
+    </div>
+    <div class="field"><textarea id="fqB" rows="4" style="width:100%;resize:vertical"></textarea></div>
+    <div class="fq-shot" id="fqShot"></div>
+    <label class="switch" style="margin:10px 0"><input type="checkbox" id="fqN" checked>
+      <span><b>${esc(th ? 'ใส่ชื่อของฉัน' : 'Include my name')}</b><br>
+      <span style="font-size:var(--fs-meta);color:var(--ink-3)" id="fqNs"></span></span></label>
+    <div class="note info" id="fqHint">${IC.info}<div>${esc(th ? 'แจ้งปัญหาจะส่งถึงทีม GA ทันที' : 'Problem reports go straight to the GA team.')}</div></div>
+    <button class="btn primary" id="fqGo">${esc(th ? 'ส่ง' : 'Send')}</button>
+    <button class="btn ghost" id="fqX">${esc(t('close'))}</button>
+    <input type="file" id="fqF" accept="image/*" hidden>`);
+  const paintKind = () => {
+    document.querySelectorAll('#fqK .chip').forEach(c => c.classList.toggle('on', c.dataset.k === kind));
+    $('#fqB').placeholder = kind === 'bug' ? (th ? 'เกิดอะไรขึ้น กดอะไรอยู่ตอนนั้น' : 'What happened? What were you trying to do?')
+      : kind === 'idea' ? (th ? 'อยากให้แอปช่วยอะไรเพิ่ม' : 'What would make the app more useful?') : (th ? 'ส่วนไหนที่ใช้แล้วดี' : 'What works well for you?');
+    $('#fqHint').hidden = kind !== 'bug';
+    $x('#fqNs').textContent = kind === 'bug' ? (th ? 'ทีม GA จะติดต่อกลับเพื่อถามรายละเอียดได้' : 'So the GA team can follow up with you')
+      : (th ? 'ไม่ใส่ก็ได้ ส่งแบบไม่ระบุชื่อ' : 'Optional. Leave it off to send anonymously');
+  };
+  const paintShot = () => {
+    $x('#fqShot').innerHTML = photo
+      ? `<img src="${photo}" alt="${esc(th ? 'ภาพที่จะแนบ' : 'Image to attach')}" class="fq-img"><div class="fq-act">
+          <button type="button" class="mini" id="fqRm">${esc(th ? 'ไม่แนบภาพ' : 'Remove image')}</button>
+          <button type="button" class="mini" id="fqPick">${esc(th ? 'เลือกรูปอื่นจากเครื่อง' : 'Choose another image')}</button></div>`
+      : `<div class="fq-act">${shot ? `<button type="button" class="mini" id="fqUse">📸 ${esc(th ? 'แนบภาพหน้าจอหน้านี้' : 'Attach this screen')}</button>` : ''}
+          <button type="button" class="mini" id="fqPick">🖼 ${esc(th ? 'แนบภาพหน้าจอจากเครื่อง' : 'Attach a screenshot from your phone')}</button></div>`;
+    if($('#fqRm')) $('#fqRm').onclick = () => { photo = null; paintShot(); };
+    if($('#fqUse')) $('#fqUse').onclick = () => { photo = shot; paintShot(); };
+    $('#fqPick').onclick = () => $('#fqF').click();
+  };
+  $('#fqF').onchange = async e => { const f = e.target.files && e.target.files[0]; if(!f) return;
+    try{ photo = await fqShrink(f); paintShot(); }catch(err){ toast(th ? 'เปิดรูปนี้ไม่ได้' : 'Could not open that image', 'bad'); } };
+  document.querySelectorAll('#fqK .chip').forEach(c => c.onclick = () => {
+    kind = c.dataset.k; $('#fqN').checked = kind === 'bug'; paintKind(); });
+  paintKind(); paintShot();
+  $('#fqX').onclick = closeSheet;
+  $('#fqGo').onclick = async () => {
+    const body = $('#fqB').value.trim();
+    if(body.length < 2){ toast(t('fbNeed'), 'bad'); $('#fqB').focus(); return; }
+    const b = $('#fqGo'); b.disabled = true;
+    try{
+      const r = await apiRetry('sendFeedback', { body, kind, named:$('#fqN').checked, page:page || '', photo:photo || '' }, 'POST');
+      if(r?.ok === false) throw 0;
+      closeSheet();
+      toast(kind === 'bug' ? (th ? 'ส่งถึงทีม GA แล้ว ขอบคุณครับ' : 'Sent to the GA team. Thank you!') : t('fbSent'), 'ok');
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+}
+async function cancelWithNote(action, id, extra){
   let note = '';
   if(S.isOfficer || S.isAdmin){
     const v = window.prompt(S.lang === 'th' ? 'เหตุผลที่ยกเลิก (ไม่บังคับ)\nถ้าเป็นการจองของคนอื่น ระบบจะแจ้งผู้จองทางไลน์พร้อมเหตุผลนี้'
@@ -11660,7 +12121,7 @@ async function cancelWithNote(action, id){
     if(v === null) return null;
     note = v.trim().slice(0, 200);
   }
-  const r = await apiRetry(action, { record_id:id, note }, 'POST');
+  const r = await apiRetry(action, Object.assign({ record_id:id, note }, extra || {}), 'POST');
   if(r?.ok === false) throw 0;
   return r || {};
 }
@@ -12946,8 +13407,10 @@ ROUTES.rooms = async (params = {}) => {
         <span class="av">${esc(String(b.who||'?').trim().charAt(0))}</span>
         <div class="body"><div class="t">${esc(b.who)}</div>
           <div class="s">${esc(b.who_dept || '')}</div></div></div></div>
+      ${b.series_id ? `<div class="note info" style="margin-bottom:10px">${IC.cal}<div>${esc(S.lang === 'th' ? '🔁 การจองซ้ำ แก้หรือยกเลิกได้ทีละครั้ง' : '🔁 Repeating booking. Change or cancel one date at a time.')}</div></div>` : ''}
       ${mine ? `<button class="btn primary" id="ed2">${esc(t('ebEdit'))}</button>
-           <button class="btn danger" id="cx2" style="background:var(--bad);color:#fff">${esc(t('rmCancel'))}</button>`
+           <button class="btn danger" id="cx2" style="background:var(--bad);color:#fff">${esc(b.series_id ? (S.lang === 'th' ? 'ยกเลิกเฉพาะครั้งนี้' : 'Cancel this date only') : t('rmCancel'))}</button>
+           ${b.series_id ? `<button class="btn ghost" id="cx3" style="color:var(--bad)">${esc(S.lang === 'th' ? 'ยกเลิกครั้งนี้และครั้งถัดไปทั้งหมด' : 'Cancel this and all following dates')}</button>` : ''}`
         : `<div class="note info">${IC.info}<div>${esc(t('rmSwapHint'))}</div></div>
            ${b.who_phone?`<a class="btn primary" href="tel:${esc(b.who_phone)}" style="text-decoration:none;margin-top:10px">📞 ${esc(b.who_phone)}</a>`:''}
            ${b.who_email?`<a class="btn ghost" href="mailto:${esc(b.who_email)}" style="text-decoration:none;word-break:break-all">✉ ${esc(b.who_email)}</a>`:''}`}
@@ -12961,6 +13424,21 @@ ROUTES.rooms = async (params = {}) => {
         resources: r.rooms.map(x => ({ id:x.resource_id, name:x.name_th })),
         onDone: () => go('rooms', { date:sel, mode, kind }, true)
       }), 200);
+    };
+    if($('#cx3')) $('#cx3').onclick = () => {
+      const th = S.lang === 'th';
+      sheet(`<h3>${esc(th ? 'ยกเลิกครั้งนี้และครั้งถัดไปทั้งหมด?' : 'Cancel this and all following dates?')}</h3>
+        <p class="sub">${esc(th ? 'ตั้งแต่ ' : 'From ') + esc(String(fmtDate(b.start_at)).split(' ')[0])}, ${esc(b.title || '')}</p>
+        <button class="btn danger" id="cy3" style="background:var(--bad);color:#fff">${esc(th ? 'ยืนยันยกเลิก' : 'Yes, cancel them')}</button>
+        <button class="btn ghost" id="cn3">${esc(th ? 'ไม่ยกเลิก' : 'Keep them')}</button>`);
+      $('#cn3').onclick = closeSheet;
+      $('#cy3').onclick = async () => {
+        closeSheet();
+        try{ const cr = await cancelWithNote('cancelRoomBooking', b.record_id, { scope:'series' }); if(!cr) return;
+             toast((th ? `ยกเลิกแล้ว ${cr.count || ''} ครั้ง` : `Cancelled ${cr.count || ''} dates`) + toldBooker(cr), 'ok');
+             go('rooms', { date:sel, mode, kind }, true); }
+        catch(e){ toast(t('netErr'), 'bad'); }
+      };
     };
     if($('#cx2')) $('#cx2').onclick = async () => {
       closeSheet();
@@ -13099,6 +13577,20 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
       </div>
     </div>
     <div class="card">
+      <div class="field" style="margin:0"><label for="rRep">${esc(S.lang === 'th' ? 'ทำซ้ำ' : 'Repeat')}</label>
+        <select id="rRep">
+          <option value="none">${esc(S.lang === 'th' ? 'ไม่ทำซ้ำ' : 'Does not repeat')}</option>
+          <option value="weekly">${esc(S.lang === 'th' ? 'ทุกสัปดาห์' : 'Every week')}</option>
+          <option value="biweekly">${esc(S.lang === 'th' ? 'ทุก 2 สัปดาห์' : 'Every 2 weeks')}</option>
+          <option value="monthly">${esc(S.lang === 'th' ? 'ทุกเดือน (วันที่เดียวกัน)' : 'Every month (same date)')}</option>
+        </select></div>
+      <div id="rRepW" hidden style="margin-top:10px">
+        <div class="field" style="margin:0 0 8px"><label for="rUntil">${esc(S.lang === 'th' ? 'ถึงวันที่' : 'Until')}</label>
+          <input type="date" id="rUntil" class="tin"></div>
+        <div class="note info" style="margin:0">${IC.info}<div id="rRepN">${esc(S.lang === 'th' ? 'ทำซ้ำ' : 'Repeat')}</div></div>
+      </div>
+    </div>
+    <div class="card">
       <div class="field"><label>${esc(kind === 'zoom' ? (S.lang === 'th' ? 'หัวข้อประชุม / อบรมออนไลน์' : 'Meeting or webinar subject') : t('rmSubject'))}<span class="req">*</span></label>
         <input id="ti" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น อบรมออนไลน์ MSME รุ่น 3' : 'e.g. MSME online training, batch 3') : t('rmSubjectPh'))}"></div>
       ${projSelect('rpj', projs)}
@@ -13110,12 +13602,26 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
           <button id="atP" type="button" aria-label="${esc(S.lang === 'th' ? 'เพิ่ม' : 'More')}">＋</button>
         </div></div>
       <div class="field" style="margin:0"><label>${esc(S.lang === 'th' ? 'รายละเอียดเพิ่มเติม (ถ้ามี)' : 'More details (optional)')}</label>
-        <textarea id="rnote" rows="2" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น คาดว่ามีผู้เข้าร่วมประมาณ 100 คน ต้องการเปิดโหมด Webinar' : 'e.g. about 100 attendees, webinar mode needed') : (S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์และไมค์ 2 ตัว มีแขกภายนอก 3 คน' : 'e.g. projector and 2 mics needed, 3 external guests'))}"></textarea></div>
+        <textarea id="rnote" rows="2" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น คาดว่ามีผู้เข้าร่วมประมาณ 100 คน ต้องการเปิดโหมด Webinar' : 'e.g. about 100 attendees, webinar mode needed') : (S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์และจอทีวี มีแขกภายนอก 3 คน' : 'e.g. projector and a TV screen needed, 3 external guests'))}"></textarea></div>
     </div>
     ${t('rmIcsHint') ? `<div class="note info">${IC.info}<div>${esc(t('rmIcsHint'))}</div></div>` : ''}
     <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('rmGo'))}</button></div>
   </div>`;
 
+  const repPaint = () => {
+    const th = S.lang === 'th', multi = $('#rmulti').checked;
+    $('#rRep').disabled = multi; if(multi) $('#rRep').value = 'none';
+    const rp = $('#rRep').value, on = rp !== 'none';
+    $('#rRepW').hidden = !on; if(!on) return;
+    const d = $('#dd').value; if(!d) return;
+    $('#rUntil').min = d; $('#rUntil').max = dayKey(bkDay(d, 183));
+    if(!$('#rUntil').value || $('#rUntil').value <= d) $('#rUntil').value = dayKey(bkDay(d, rp === 'monthly' ? 92 : 56));
+    const n = repSlots(rp, `${d}T${$('#t1').value}:00+07:00`, `${d}T${$('#t2').value}:00+07:00`, $('#rUntil').value).length;
+    $x('#rRepN').textContent = th ? `จะจองทั้งหมด ${n} ครั้ง (สูงสุด 60 ครั้ง ภายใน 6 เดือน) ยกเลิกเฉพาะบางครั้งได้ภายหลัง`
+                                  : `${n} bookings in total (up to 60, within 6 months). You can cancel single dates later.`;
+  };
+  ['#rRep', '#rUntil', '#dd', '#t1', '#t2'].forEach(x => $(x).addEventListener('change', repPaint));
+  $('#rmulti').addEventListener('change', repPaint);
   $('#rmulti').onchange = () => {
     $('#dd2').hidden = !$('#rmulti').checked;
     if($('#rmulti').checked && $('#dd2').value <= $('#dd').value){
@@ -13151,13 +13657,30 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
     if(!d || !a || !z){ toast(t('rmBadTime'), 'bad'); return; }
     const sIso = `${d}T${a}:00+07:00`, eIso = `${d2}T${z}:00+07:00`;
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'), 'bad'); return; }
+    const rp = $('#rmulti').checked ? 'none' : ($('#rRep').value || 'none');
+    if(rp !== 'none' && repSlots(rp, sIso, eIso, $('#rUntil').value).length < 2){
+      toast(S.lang === 'th' ? 'ช่วงวันที่ทำซ้ำสั้นไป ต้องได้อย่างน้อย 2 ครั้ง' : 'The repeat range is too short (at least 2 bookings)', 'bad'); return; }
     const b = $('#go'); b.disabled = true;
     try{
-      const r = await apiRetry('createRoomBooking', {
+      const payload = {
         resource_id:room, title:withProj(title, $('#rpj')?.value), start_at:sIso, end_at:eIso,
         project_code:$('#rpj')?.value || '', attendees:String(attendees),
         note:($('#rnote')?.value || '').trim()
-      }, 'POST');
+      };
+      if(rp !== 'none'){ payload.repeat = rp; payload.until = $('#rUntil').value; }
+      let r = await apiRetry('createRoomBooking', payload, 'POST');
+      if(r?.error === 'SERIES_CLASH'){
+        b.disabled = false;
+        if(!(await seriesClashAsk(r))) return;
+        b.disabled = true;
+        r = await apiRetry('createRoomBooking', Object.assign({}, payload, { skip_clash:'1' }), 'POST');
+      }
+      if(r?.ok && r.count){
+        const th = S.lang === 'th';
+        toast(th ? `จองซ้ำแล้ว ${r.count} ครั้ง` + (r.skipped ? ` ข้าม ${r.skipped} ครั้งที่ชน` : '')
+                 : `Booked ${r.count} dates` + (r.skipped ? `, skipped ${r.skipped} taken dates` : ''), 'ok');
+        S.stack = [{ name:'home', params:{} }]; go('rooms', { date:d, kind }); return;
+      }
       if(r?.error === 'CLASH'){
         clashSheet({ kind:(kind === 'zoom' ? 'zoom' : 'room'), c:r.clash });
         b.disabled = false; return;
@@ -13227,12 +13750,15 @@ ROUTES.equipment = async (params = {}) => {
 };
 
 function paintEquipment(items){
+  const th = S.lang === 'th';
   if(!items.length){ $x('#el').innerHTML = emptyState(IC.laptop, t('eqEmpty'), t('eqEmptyBody')); return; }
 
   const mine  = items.filter(i => i.mine);
   const myRes = items.filter(i => i.reservations?.some(x => x.mine));
-  const card = i => `
-    <button class="rcard" data-id="${esc(i.resource_id)}">
+  const card = (i, v) => { v = typeof v === 'string' ? v : '';
+    const myR = v === 'eq-resv' ? (i.reservations || []).find(x => x.mine) : null;
+    return `
+    <button class="rcard ${v}" data-id="${esc(i.resource_id)}">
       ${phImg(i,'rphoto') || `<div class="rphoto">${IC.laptop}</div>`}
       <div style="flex:1;min-width:0">
         <div style="font-size:14.5px;font-weight:700">${esc(i.name_th)}</div>
@@ -13245,11 +13771,12 @@ function paintEquipment(items){
           ${esc(t('eqUpcoming'))}: ${esc(fmtDate(i.reservations[0].start_at))}${
             i.reservations.length>1?` +${i.reservations.length-1}`:''}</div>` : ''}
       </div>
-      <span class="pill ${i.available?'done':'wait'}">${esc(i.available?t('eqAvail'):t('eqOut'))}</span>
-    </button>`;
+      ${v === 'eq-mine' ? `<span class="pill eqp-mine">${esc(th ? 'ฉันยืมอยู่' : 'With me')}</span>`
+        : myR ? `<span class="pill eqp-resv">${esc((th ? 'จองไว้ ' : 'Booked ') + String(fmtDate(myR.start_at)).split(' ')[0])}</span>`
+        : `<span class="pill ${i.available?'done':'wait'}">${esc(i.available?t('eqAvail'):t('eqOut'))}</span>`}
+    </button>`; };
 
   /* จัดตามหมวด: แถบหมวดด้านบน กดเลือกหมวดเดียวได้ ไม่ต้องเลื่อนหาในรายการยาว */
-  const th = S.lang === 'th';
   const cats = [...new Set(items.map(i => i.category || ''))].filter(Boolean).sort();
   let cat = S.eqCat && cats.includes(S.eqCat) ? S.eqCat : 'all';
   const wire = () => document.querySelectorAll('#el .rcard').forEach(b => b.onclick = () => {
@@ -13267,8 +13794,8 @@ function paintEquipment(items){
     document.querySelectorAll('#eqChips .chip').forEach(b => b.onclick = () => { cat = S.eqCat = b.dataset.k; paintChips(); paintAll(); });
   };
   $x('#el').innerHTML =
-    (mine.length  ? `<div class="section-title">${esc(t('eqMine'))}</div>${mine.map(card).join('')}` : '') +
-    (myRes.length ? `<div class="section-title">${esc(t('eqMyResv'))}</div>${myRes.map(card).join('')}` : '') +
+    (mine.length  ? `<div class="section-title">${esc(t('eqMine'))}</div>${mine.map(i => card(i, 'eq-mine')).join('')}` : '') +
+    (myRes.length ? `<div class="section-title">${esc(t('eqMyResv'))}</div>${myRes.map(i => card(i, 'eq-resv')).join('')}` : '') +
     `<div class="section-title">${esc(t('eqTitle'))}</div><div id="eqChips"></div><div id="eqAll"></div>`;
   paintChips(); paintAll();
   paintPhotos($('#el'));
@@ -13295,10 +13822,10 @@ function itemSheet(i){
       <div class="rows">${i.reservations.map(x => `
         <div class="row"><div class="body">
           <div class="t">${esc(fmtDate(x.start_at))} - ${esc(hhmm(x.end_at))}</div>
-          <div class="s">${esc(x.who)}</div></div>
+          <div class="s">${esc(x.who)}${x.series_id ? ' 🔁' : ''}</div></div>
           ${x.mine ? `<button class="mini" data-er="${esc(x.record_id)}"
             data-es="${esc(x.start_at)}" data-ee="${esc(x.end_at)}">${esc(t('ebEdit'))}</button>
-          <button class="mini" data-cr="${esc(x.record_id)}"
+          <button class="mini" data-cr="${esc(x.record_id)}" data-cs="${x.series_id ? '1' : ''}"
             style="background:var(--bad-bg,#FEF2F2);color:var(--bad)">✕</button>` : ''}
         </div>`).join('')}</div>` : ''}
     <div style="height:12px"></div>
@@ -13327,9 +13854,10 @@ function itemSheet(i){
     }, { onDone: () => { clearCache('eq'); go('equipment', {}, true); } }), 200);
   });
   document.querySelectorAll('[data-cr]').forEach(b => b.onclick = async () => {
-    closeSheet();
-    try{ const cr = await cancelWithNote('cancelReservation', b.dataset.cr); if(!cr) return;
-         toast(t('rmCancelled') + toldBooker(cr),'ok'); (clearCache('eq'), go('equipment', {}, true)); }
+    let scope = 'one';
+    if(b.dataset.cs){ scope = await seriesCancelAsk(); if(!scope) return; } else closeSheet();
+    try{ const cr = await cancelWithNote('cancelReservation', b.dataset.cr, scope === 'series' ? { scope:'series' } : null); if(!cr) return;
+         toast((cr.count ? (S.lang === 'th' ? `ยกเลิกแล้ว ${cr.count} ครั้ง` : `Cancelled ${cr.count} dates`) : t('rmCancelled')) + toldBooker(cr),'ok'); (clearCache('eq'), go('equipment', {}, true)); }
     catch(e){ toast(t('netErr'),'bad'); }
   });
 }
@@ -13343,7 +13871,7 @@ async function getProjectList(){
   return S.cache.projList;
 }
 /* หมวดของโครงการ: ใช้ชุดเดียวกันทุกที่ (ช่องจอง, หน้ารหัสโครงการ) */
-const PJ_ORDER = ['bill', 'nonbill', 'cost', 'back', 'other'];
+const PJ_ORDER = ['nonbill', 'bill', 'cost', 'back', 'other'];
 const pjCat = type => {
   const x = String(type || '');
   if(/^back\s*office/i.test(x)) return 'back';
@@ -13442,6 +13970,7 @@ async function reserveSheet(i){
         <input type="date" id="rd2" value="${d0}" class="tin">
         <input type="time" id="rt2" value="${sl.h2}" class="tin big"></div>
     </div>
+    ${repBox('q')}
     <div style="height:12px"></div>
     ${projSelect('rpj', projs)}
     <div class="field"><label>${esc(t('eqPurpose'))}</label>
@@ -13449,16 +13978,22 @@ async function reserveSheet(i){
     <button class="btn primary" id="rgo2">${esc(t('eqReserve'))}</button>
     <button class="btn ghost" id="rx2">${esc(t('cancel'))}</button>`);
   $('#rx2').onclick = closeSheet;
+  const qWin = () => [`${$('#rd1').value}T${$('#rt1').value || '09:00'}:00+07:00`, `${$('#rd2').value}T${$('#rt2').value || '17:00'}:00+07:00`];
+  const qRep = repWire('q', qWin, null, ['#rd1', '#rt1', '#rd2', '#rt2']);
   $('#rgo2').onclick = async () => {
     const a = $('#rd1').value, z = $('#rd2').value;
     const ta = $('#rt1').value || '09:00', tz = $('#rt2').value || '17:00';
     if(!a || !z || `${z}T${tz}` <= `${a}T${ta}`){ toast(t('rmBadTime'),'bad'); return; }
+    const rep = qRep.get(), [qs, qe] = qWin();
+    if(rep && repSlots(rep.repeat, qs, qe, rep.until).length < 2){ toast(REP_SHORT(), 'bad'); return; }
     const b = $('#rgo2'); b.disabled = true;
     try{
-      const r = await apiRetry('reserveItem', { resource_id:i.resource_id,
+      const r = await bookSeries('reserveItem', { resource_id:i.resource_id,
         start_at:`${a}T${ta}:00+07:00`, end_at:`${z}T${tz}:00+07:00`,
         project_code:$('#rpj')?.value || '',
-        purpose:withProj($('#rp2').value.trim(), $('#rpj')?.value) }, 'POST');
+        purpose:withProj($('#rp2').value.trim(), $('#rpj')?.value) }, 'POST', rep);
+      if(r?.handled){ b.disabled = false; return; }
+      if(r?.ok && r.count){ closeSheet(); clearCache('eq'); go('equipment', {}, true); return; }
       if(r?.error === 'CLASH'){ clashSheet({ kind:'equip', c:r.clash }); b.disabled=false; return; }
       if(r?.ok === false) throw 0;
       closeSheet(); toast(t('eqResvOk'),'ok'); (clearCache('eq'), go('equipment', {}, true));
@@ -13654,11 +14189,51 @@ function drvTabs(cur){
     style="flex:1;padding:10px 6px;border-radius:10px;font-weight:700;font-size:var(--fs-sec);${cur === go_
       ? 'background:var(--surface,#fff);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)' : 'color:var(--ink-2)'}">${esc(label)}</button>`;
   return `<div id="drvTabs" style="display:flex;gap:4px;padding:4px;background:var(--neutral);border-radius:12px;margin-bottom:14px">
-    ${tab('admin-drv', th ? 'รายชื่อคนขับ' : 'Drivers')}${tab('admin-drvrep', t('admDrvRep'))}</div>`;
+    ${tab('admin-drv', th ? 'รายชื่อคนขับ' : 'Drivers')}${tab('admin-drvcal', th ? 'ปฏิทินงาน' : 'Calendar')}${tab('admin-drvrep', t('admDrvRep'))}</div>`;
 }
 function wireDrvTabs(){
   document.querySelectorAll('#drvTabs [data-dtab]').forEach(b => b.onclick = () => go(b.dataset.dtab, {}, true));
 }
+/* patch47: ปฏิทินงานคนขับ (รายเดือน) กรองตามคนขับได้ แตะวันเพื่อดูงานของวันนั้น */
+ROUTES['admin-drvcal'] = async (params = {}) => {
+  setTitle(t('admDrv'));
+  const th = S.lang === 'th';
+  const ym = params.ym || ymOf(new Date()), w = monthWindow(ym);
+  $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drvcal')}<div id="dcF"></div><div id="dcG">${skeleton(3)}</div><div id="dcL" style="margin-top:12px"></div></div>`;
+  wireDrvTabs();
+  let r = null;
+  try{ r = await apiRetry('getCarDay', { date:w.from, days:w.days, all:'1' }, 'GET'); }catch(e){}
+  if(!r?.ok){ $x('#dcG').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+  const vName = id => { const v = (r.vehicles || []).find(x => x.resource_id === id); return v ? v.name_th + (v.plate ? ', ' + v.plate : '') : ''; };
+  const drivers = [...new Map(r.trips.filter(x => x.driver_id).map(x => [String(x.driver_id), x.driver || String(x.driver_id)])).entries()];
+  let drv = params.drv || 'all';
+  let sel = params.day || (ymOf(new Date()) === ym ? dayKey(new Date()) : w.from);
+  const paint = () => {
+    const list = r.trips.filter(x => drv === 'all' || (drv === 'none' ? !x.driver_id : String(x.driver_id) === drv));
+    $x('#dcF').innerHTML = `<div class="chips" style="margin:0 0 12px">
+      <button type="button" class="chip ${drv === 'all' ? 'on' : ''}" data-dv="all">${esc(th ? 'ทุกคน' : 'Everyone')}</button>
+      ${drivers.map(([k, n]) => `<button type="button" class="chip ${drv === k ? 'on' : ''}" data-dv="${esc(k)}">${esc(firstName(n) || n)}</button>`).join('')}
+      ${r.trips.some(x => !x.driver_id) ? `<button type="button" class="chip ${drv === 'none' ? 'on' : ''}" data-dv="none">${esc(th ? 'ยังไม่มีคนขับ' : 'No driver')}</button>` : ''}</div>`;
+    document.querySelectorAll('#dcF [data-dv]').forEach(b => b.onclick = () => { drv = b.dataset.dv; paint(); });
+    const ev = list.map(x => ({ day:dayKey(x.start_at), label:hhmm(x.start_at) + ' ' + (x.driver ? firstName(x.driver) : (th ? 'ไม่มีคนขับ' : 'No driver')),
+      tone: !x.driver_id ? 'warn' : x.status === 'returned' ? '' : 'mine' }));
+    const g = monthGrid({ ym, events:ev, sel,
+      legend:[{ tone:'mine', label:th ? 'มีงาน' : 'Scheduled' }, { tone:'', label:th ? 'จบแล้ว' : 'Done' }, { tone:'warn', label:th ? 'ยังไม่มีคนขับ' : 'No driver' }],
+      onDay: d => { sel = d; paint(); },
+      onMonth: nym => go('admin-drvcal', { ym:nym, drv }, true) });
+    $x('#dcG').innerHTML = g.html; g.wire($('#dcG'));
+    const day = list.filter(x => dayKey(x.start_at) === sel);
+    $x('#dcL').innerHTML = `<div class="section-title">${esc(String(fmtDate(sel + 'T12:00:00+07:00')).split(' ')[0])}, ${day.length} ${esc(th ? 'งาน' : day.length === 1 ? 'job' : 'jobs')}</div>
+      ${day.length ? `<div class="rows">${day.map(x => `
+        <button class="row" data-dj="${esc(x.driver_id || '')}">
+          <div class="body"><div class="t">${esc(hhmm(x.start_at))}-${esc(hhmm(x.end_at))}, ${esc(x.title || '-')}${x.series_id ? ' 🔁' : ''}</div>
+            <div class="s">${esc([x.driver || (th ? 'ยังไม่มีคนขับ' : 'No driver yet'), vName(x.resource_id), x.who].filter(Boolean).join(', '))}</div></div>
+          <span class="pill ${x.status === 'returned' ? 'done' : 'wait'}">${esc(carStName(x.status))}</span>
+        </button>`).join('')}</div>` : `<div class="quiet">${esc(th ? 'ไม่มีงานในวันนี้' : 'No jobs on this day')}</div>`}`;
+    document.querySelectorAll('#dcL [data-dj]').forEach(b => b.onclick = () => { if(b.dataset.dj) go('driver-jobs', { id:b.dataset.dj }); else go('cars', { date:sel }); });
+  };
+  paint();
+};
 ROUTES['admin-drv'] = async () => {
   setTitle(t('admDrv'));
   $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drv')}
@@ -14589,6 +15164,7 @@ function tripSheet(x, r, refresh){
     <span class="pill new" style="margin-bottom:10px;display:inline-block">${esc(carStName(x.status))}</span>
     ${(mine || r.isOfficer) && ['requested','assigned'].includes(x.status)
       ? `<button class="btn primary" id="edc">${esc(t('ebEdit'))}</button>` : ''}
+    ${x.series_id ? `<div class="note info" style="margin-bottom:10px">${IC.cal}<div>${esc(S.lang === 'th' ? '🔁 การจองซ้ำ แก้หรือยกเลิกได้ทีละครั้ง' : '🔁 Repeating booking. Change or cancel one date at a time.')}</div></div>` : ''}
     ${mine && x.status !== 'in_use'
       ? `<button class="btn" id="cx" style="background:var(--bad);color:#fff">${esc(t('carCancel'))}</button>`
       : (!mine ? `<div class="note info">${IC.info}<div>${esc(t('rmSwapHint'))}</div></div>` : '')}
@@ -14608,9 +15184,10 @@ function tripSheet(x, r, refresh){
     }), 200);
   };
   if($('#cx')) $('#cx').onclick = async () => {
-    closeSheet();
-    try{ const cr = await cancelWithNote('cancelCarBooking', x.record_id); if(!cr) return;
-         toast(t('carCancelled') + toldBooker(cr),'ok'); refresh(); }
+    let scope = 'one';
+    if(x.series_id){ scope = await seriesCancelAsk(); if(!scope) return; } else closeSheet();
+    try{ const cr = await cancelWithNote('cancelCarBooking', x.record_id, scope === 'series' ? { scope:'series' } : null); if(!cr) return;
+         toast((cr.count ? (S.lang === 'th' ? `ยกเลิกแล้ว ${cr.count} ครั้ง` : `Cancelled ${cr.count} dates`) : t('carCancelled')) + toldBooker(cr),'ok'); refresh(); }
     catch(e){ toast(t('netErr'),'bad'); }
   };
 }
@@ -14821,6 +15398,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
             <span style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carMultiWhy'))}</span></span>
         </label>
         <div id="dayCount" style="font-size:var(--fs-meta);font-weight:700;color:var(--primary);margin-top:6px"></div>
+        ${repBox('c')}
         <div class="qz-hint">${esc(t('carTimeHint'))}</div>
       </div>
 
@@ -15239,6 +15817,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
     paintSpan(); paintVeh();
   };
   paintSpan();
+  const cRep = repWire('c', () => win(), () => $('#multi').checked, ['#dd', '#t1', '#t2', '#multi']);
   $('#tt').onchange = () => { tripType = $('#tt').value; };
 
   /* ── ส่ง ── */
@@ -15248,9 +15827,11 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
     if(!purpose){ toast(needMsg('วัตถุประสงค์ของการเดินทาง', 'the purpose of the trip'),'bad'); $('#pp').focus(); return; }
     if(!project){ toast(t('carNeedProject'),'bad'); return; }
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'),'bad'); return; }
+    const rep = cRep.get();
+    if(rep && repSlots(rep.repeat, sIso, eIso, rep.until).length < 2){ toast(REP_SHORT(), 'bad'); return; }
     const b = $('#goBk'); b.disabled = true;
     try{
-      const res = await apiRetry('createCarBooking', {
+      const res = await bookSeries('createCarBooking', {
         resource_id:vehId, purpose, project_code:project, trip_type:tripType,
         passengers: $('#px').value.trim() || (headcount > 1 ? String(headcount - 1) : ''),
         items:$('#it').value.trim(), note:$('#nt').value.trim(),
@@ -15261,7 +15842,9 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
           km: route?.legs?.[i]?.km ?? null, mins: route?.legs?.[i]?.mins ?? null }))),
         total_km: route?.total_km || 0, total_mins: route?.total_mins || 0,
         start_at:sIso, end_at:eIso
-      }, 'POST');
+      }, 'POST', rep);
+      if(res?.handled){ b.disabled = false; return; }
+      if(res?.ok && res.count){ S.stack = [{ name:'home', params:{} }]; go('cars', { date:$('#dd').value }); return; }
       if(res?.error === 'CLASH'){
         const c = res.clash || {};
         clashSheet({ kind:c.sameCar ? 'car' : 'driver', c, alt:() => altSheet() });
@@ -15879,7 +16462,7 @@ ROUTES['driver-jobs'] = async ({ id } = {}) => {
 const drvAct = (j, live) => `
   <button class="dbtn ${live ? 'ret' : 'go'}" data-act="${live ? 'return' : 'depart'}"
     data-r="${esc(j.record_id)}">
-    <span class="dbtn-d"></span>${esc(live ? 'ถึงแล้ว, กลับถึงออฟฟิศ' : 'เริ่มออกเดินทาง')}</button>`;
+    <span class="dbtn-d"></span>${esc(live ? 'กลับถึงออฟฟิศแล้ว' : 'เริ่มออกเดินทาง')}</button>`;
 
 /** ตัดคำว่า Thailand / ประเทศไทย และรหัสไปรษณีย์ออก แล้วแยกเป็น ชื่อสถานที่ กับ ที่อยู่ */
 function drvPlace(raw){
@@ -15895,12 +16478,15 @@ function drvHero(j, opt){
   const stops = Array.isArray(j.stops) ? j.stops : [];
   const from  = stops.length ? (stops[0].from || 'ออฟฟิศ') : 'ออฟฟิศ';
   const hit   = new Set((j.stop_log || []).map(x => Number(x.i)));
-  const nextStop = stops.find((sp, i) => !hit.has(i));
+  const pk_ = x => String(x || '').replace(/\s+/g, '').slice(0, 14);
+  const lastP = stops.length ? (stops[stops.length - 1].to || stops[stops.length - 1].place || '') : '';
+  const retIx = stops.length > 1 && lastP && ([from, S.drvOffice].some(o => pk_(o) && pk_(o) === pk_(lastP)) || /^(ออฟฟิศ|office)$/i.test(String(lastP).trim())) ? stops.length - 1 : -1;
+  const nextStop = stops.find((sp, i) => !hit.has(i) && i !== retIx);
   const nextIx = nextStop ? stops.indexOf(nextStop) : -1;
-  const allHit = stops.length > 0 && !nextStop;
+  const allHit = stops.length > 0 && !nextStop;   // retIx (กลับออฟฟิศ) ไม่นับเป็นจุดแวะ
   const officeTo = S.drvOffice || (stops[0] && stops[0].from) || 'ออฟฟิศ';
   const navTo = nextStop ? (nextStop.to || nextStop.place || '') : (allHit ? officeTo : '');
-  const hitAt = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; });
+  const hitAt = {}, hitNote = {}; (j.stop_log || []).forEach(x => { hitAt[Number(x.i)] = x.at; hitNote[Number(x.i)] = x.note || ''; });
   const fr = drvPlace(from);
 
   const row = (k, v) => v ? `<div class="dkv"><span class="dkv-k">${esc(k)}</span><span class="dkv-v">${v}</span></div>` : '';
@@ -15930,17 +16516,21 @@ function drvHero(j, opt){
       <li class="dpt ${hit.has(i) ? 'hit' : ''} ${isNext ? 'next' : ''}">
         <span class="dpt-n">${hit.has(i) ? '✓' : i + 1}</span>
         <span class="dpt-x"><b>${esc(p.name)}</b>${p.addr ? `<small>${esc(p.addr)}</small>` : ''}
-          ${hit.has(i) && live ? `<small class="dpt-s">ถึง ${esc(hhmm(hitAt[i]))}</small>` : ''}</span>
-        ${live && !opt.ro && !hit.has(i) ? `<button class="dstop-b" data-stop="${i}" data-sj="${esc(j.record_id)}">ถึงจุดนี้</button>` : ''}
+          ${hit.has(i) && live ? `<small class="dpt-s">${/^ข้าม/.test(hitNote[i]) ? esc(hitNote[i]) : 'ถึง ' + esc(hhmm(hitAt[i]))}</small>` : ''}</span>
+        ${!opt.ro && !hit.has(i) && i !== retIx && (sp.to || sp.place) ? `<a class="dstop-b map" data-map="1" target="_blank" rel="noopener"
+            href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(sp.to || sp.place)}">🗺 แผนที่</a>` : ''}
         ${live && !opt.ro && hit.has(i) ? `<button class="dstop-u" data-unstop="${i}" data-sj="${esc(j.record_id)}">ยังไม่ถึง</button>` : ''}
       </li>`; }).join('')}
     </ol>
 
     ${opt.ro ? '<div class="dundo" style="margin-top:10px"><span>ต้องจบงานก่อนหน้าให้เรียบร้อยก่อน ถึงจะเริ่มงานนี้ได้</span></div>' : `
-      ${live && navTo ? `<a class="dbtn map" data-map="1" target="_blank" rel="noopener"
-          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">${nextStop ? 'เปิดแผนที่ไปจุดที่ ' + (nextIx + 1) : 'เปิดแผนที่กลับออฟฟิศ'}</a>` : ''}
+      ${live && nextStop ? `<button class="dbtn go step" data-stop="${nextIx}" data-sj="${esc(j.record_id)}">
+          <span>ถึงจุดที่ ${nextIx + 1} แล้ว</span><small>${esc(drvPlace(nextStop.to || nextStop.place || '').name)}</small></button>
+        <button class="dlink" data-skip="${nextIx}" data-sj="${esc(j.record_id)}">ไปจุดนี้ไม่ได้ หรือผู้โดยสารยกเลิกจุดนี้</button>` : ''}
+      ${live && !nextStop && navTo ? `<a class="dbtn map" data-map="1" target="_blank" rel="noopener"
+          href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navTo)}">เปิดแผนที่กลับออฟฟิศ</a>` : ''}
       ${(() => {
-        if(live) return drvAct(j, true);
+        if(live) return nextStop ? '' : drvAct(j, true);
         if(!(S.drvKeys || {}).in_at) return `<div class="dundo" style="margin-top:10px"><span>กดรับกุญแจด้านบนก่อน แล้วปุ่มเริ่มออกเดินทางจะขึ้นตรงนี้</span></div>`;
         return `<div class="dhint">กดเริ่มออกเดินทางเมื่อออกรถ แล้วจะมีปุ่มเปิดแผนที่และเช็กอินแต่ละจุดให้</div>${drvAct(j, false)}`;
       })()}`}
@@ -16179,6 +16769,24 @@ ROUTES['driver-portal'] = async () => {
           { record_id:b.dataset.sj, act:'unstop', stop_index:b.dataset.unstop }, 'POST');
         toast('ย้อนแล้ว จุดนี้ยังไม่ถึง', 'ok'); closeSheet(); go('driver-portal', {}, true);
       }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+    });
+    /* patch47: ข้ามจุด (ผู้โดยสารยกเลิก/ไปไม่ได้) ต้องใส่เหตุผล คนขับแก้เส้นทางเองไม่ได้ */
+    document.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => {
+      sheet(`<h3>ข้ามจุดที่ ${Number(b.dataset.skip) + 1}?</h3>
+        <p class="sub">ใช้เมื่อผู้โดยสารยกเลิกจุดนี้ หรือไปไม่ได้จริง ระบบจะบันทึกเหตุผลไว้ให้ผู้จองและผู้ดูแลเห็น</p>
+        <div class="field"><input id="skN" placeholder="เหตุผล เช่น ผู้โดยสารแจ้งยกเลิก"></div>
+        <button class="btn primary" id="skY">ยืนยัน ข้ามจุดนี้</button>
+        <button class="btn ghost" id="skX">ไม่ข้าม</button>`);
+      $('#skX').onclick = closeSheet;
+      $('#skY').onclick = async () => {
+        const n = $('#skN').value.trim();
+        if(n.length < 2){ toast('ใส่เหตุผลสั้นๆ ก่อนครับ', 'bad'); $('#skN').focus(); return; }
+        $('#skY').disabled = true;
+        try{
+          await apiRetry('driverJobAct', { record_id:b.dataset.sj, act:'stop', stop_index:b.dataset.skip, note:'ข้าม: ' + n.slice(0, 120) }, 'POST');
+          closeSheet(); toast('บันทึกแล้ว', 'ok'); go('driver-portal', {}, true);
+        }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#skY').disabled = false; }
+      };
     });
     document.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
       b.disabled = true;
