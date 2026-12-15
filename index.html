@@ -2588,7 +2588,7 @@ const T = {
     carCancel:'ยกเลิกการจอง', carCancelled:'ยกเลิกแล้ว',
     carTapSlot:'แตะช่องว่างในตารางเพื่อจองรถคันนั้น',
     carUnbooked:'ไม่ได้จองล่วงหน้า', carLegMine:'ของฉัน',
-    carOffice:'ออฟฟิศคีนัน (ถนนวิทยุ)',
+    carOffice:'ออฟฟิศคีนัน (อาคารซีทีไอ ทาวเวอร์)',
     carMulti:'จองข้ามวัน (ค้างคืน / หลายวันติด)',
     carMultiWhy:'',
     carSpanDays:n=>`รวม ${n} วัน`, rmMulti:'จองข้ามวัน',
@@ -3608,7 +3608,7 @@ const T = {
     carCancel:'Cancel booking', carCancelled:'Cancelled',
     carTapSlot:'Tap an empty slot to book that vehicle',
     carUnbooked:'Not booked in advance', carLegMine:'Mine',
-    carOffice:'Kenan office (Wireless Rd)',
+    carOffice:'Kenan office (CTI Tower)',
     carMulti:'Multi-day trip (overnight or several days)',
     carMultiWhy:'',
     carSpanDays:n=>`${n} days total`, rmMulti:'Spans more than one day',
@@ -4551,7 +4551,8 @@ const DEMO_EN = {
   'ตู้ AV ชั้น 2 ช่อง 1':'AV cabinet, 2nd floor, slot 1',
   'ตู้ AV ชั้น 2 ช่อง 3':'AV cabinet, 2nd floor, slot 3',
   'มูลนิธิคีนันแห่งเอเซีย':'Kenan Foundation Asia',
-  'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร':'Kenan Foundation Asia, Wireless Road, Bangkok',
+  'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110':'Kenan Foundation Asia, 16th Floor, CTI Tower, 191/63 Ratchadapisek Road, Khlong Toei, Bangkok 10110',
+  'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร':'Kenan Foundation Asia, 16th Floor, CTI Tower, 191/63 Ratchadapisek Road, Khlong Toei, Bangkok 10110',
   'กระทรวงศึกษาธิการ':'Ministry of Education',
   'ท่าอากาศยานสุวรรณภูมิ':'Suvarnabhumi Airport',
   'สนามบินสุวรรณภูมิ':'Suvarnabhumi Airport',
@@ -4789,7 +4790,7 @@ const MOCK = {
     return { ok:true, registered:true, isAdmin:true, isOfficer:true, isSuper:true,
       registrationStatus:'approved', notificationCount:2,
       user:{ kenan_user_id:'K-4920', name_th:'พิพัฒน์ สุริยสมบูรณ์', name_en:'Pipat S.', nickname:'พิ',
-             department:'Social Impact and Innovation', position:'Senior Program Manager',
+             department:'Social Impact and Innovation', position:'Associate Consultant',
              email:'pipat@example.org', office:'BKK', consent_at:'2026-08-20T03:00:00Z',
              roles:'staff,admin', birthday:'11-24', show_birthday:true,
              birth_year:'1988', show_birth_year:true, photo:'',
@@ -4877,7 +4878,7 @@ const MOCK = {
     { record_id:'PCL-260830-007', tracking_no:'TH99887766554', created_at:'2026-08-30T03:20:00Z', thumb_id:'img-4', photo_id:'img-4' },
     { record_id:'PCL-260830-008', tracking_no:'',              created_at:'2026-08-30T03:22:00Z', thumb_id:'img-5', photo_id:'img-5' }]},
   getDirectory:{ ok:true, items:[
-    { kenan_user_id:'K-4920', name_th:'พิพัฒน์ สุริยสมบูรณ์', name_en:'', nickname:'', roles:'staff,admin', position:'Senior Program Manager', department:'Social Impact and Innovation', email:'pipat@example.org', phone:'0812345000', show_phone:false },
+    { kenan_user_id:'K-4920', name_th:'พิพัฒน์ สุริยสมบูรณ์', name_en:'', nickname:'', roles:'staff,admin', position:'Associate Consultant', department:'Social Impact and Innovation', email:'pipat@example.org', phone:'0812345000', show_phone:false },
     { kenan_user_id:'K-1007', name_th:'สมชาย กิตติวงศ์', name_en:'', nickname:'', position:'Program Officer', department:'Business and Economy', email:'staff01@kenan-asia.org', phone:'0812345001', show_phone:true, emp_code:'10102',
       emg:{ name:'มาลี กิตติวงศ์', phone:'0817776666', relation:'คู่สมรส' } },
     { kenan_user_id:'K-1014', name_th:'วราภรณ์ ทองดี', name_en:'', nickname:'', position:'M&E Specialist', department:'Social Impact and Innovation', email:'staff02@kenan-asia.org', phone:'0812345002', show_phone:true },
@@ -5037,7 +5038,7 @@ const MOCK = {
           requester_dept:'General Administration', passengers:'', items:'',
           stops:[{ to:'กระทรวงศึกษาธิการ', km:9.4 }],
           odo_out:'128412', odo_in:'128454', stop_log:[{ i:0 }] }],
-      office:'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร', keys:{ in_at:'', out_at:'' },
+      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110', keys:{ in_at:'', out_at:'' },
       reports:[{ report_id:'DRP-1', at:`${k}T07:10:00+07:00`, kind:'vehicle',
                  body:'ยางหน้าซ้ายลมอ่อน เติมแล้วแต่ควรให้ช่างดู', status:'open' }] };
   })(),
@@ -5162,7 +5163,7 @@ const MOCK = {
   myData:{ ok:true,
     profile:{ kenan_user_id:'K-4920', email:'pipat@example.org',
       name_th:'พิพัฒน์ สุริยสมบูรณ์', name_en:'Pipat S.', nickname:'พิ',
-      department:'Social Impact and Innovation', position:'Senior Program Manager', office:'BKK',
+      department:'Social Impact and Innovation', position:'Associate Consultant', office:'BKK',
       phone:'081-234-5678', show_phone:true, birthday:'11-24', birth_year:'1988',
       has_photo:true, roles:'staff,admin', status:'active',
       registered_at:'2026-08-20T03:00:00Z', consent_at:'2026-08-20T03:00:00Z',
@@ -5209,7 +5210,7 @@ const MOCK = {
         { code:'NB-TRAIN', name:'อบรมภายในองค์กร', type:'Non-Billable' },
         { code:'NB-BD', name:'พัฒนาธุรกิจ / เสนอโครงการ', type:'Non-Billable' }],
       drivers:[{ id:'K-9001', name:'สมพงษ์ ขับดี' }, { id:'K-9002', name:'ประยูร ทางไกล' }],
-      office:'มูลนิธิคีนันแห่งเอเซีย ถนนวิทยุ กรุงเทพมหานคร',
+      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110',
       trips:[
         { record_id:'CAR-1', resource_id:'VEH-1', status:'in_use',
           start_at:k+'T09:00:00+07:00', end_at:k+'T15:00:00+07:00',
@@ -10873,8 +10874,12 @@ ROUTES.help = async () => {
 };
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.16';
+const APP_VER = '2026.12.17';
 const CHANGELOG = [
+  { v:'2026.12.17', th:'เลือกภาษาของประกาศได้', en:'Choose the announcement language', items:[
+    ['ผู้ลงประกาศเลือกได้ว่าจะลงภาษาไทย อังกฤษ หรือสองภาษา', 'Choose Thai, English, or both when you post an announcement'],
+    ['ที่อยู่ออฟฟิศสำหรับจองรถเป็นอาคารซีทีไอ ทาวเวอร์ ถนนรัชดาภิเษก', 'The office address for car trips is now CTI Tower, Ratchadapisek Road'],
+  ]},
   { v:'2026.12.16', th:'หน้าสถิติ และเรื่องค้างได้รับแจ้งครบ', en:'Statistics page, and no request left hanging', items:[
     ['หน้าสถิติสำหรับผู้ดูแลและผู้บริหาร: รถ ห้อง แจ้งเรื่อง พัสดุ ความต้องการที่ไม่ได้รับ ข่าว และความปลอดภัย', 'Statistics for admins and executives: cars, rooms, requests, parcels, unmet demand, news and safety'],
     ['เจ้าหน้าที่ยกเลิกการจองของคุณ คุณได้รับไลน์พร้อมเหตุผล', 'If staff cancel your booking, you get a LINE message with the reason'],
@@ -11422,14 +11427,22 @@ ROUTES['admin-news'] = async () => {
 
     <div class="section-title">${esc(t('admWriteOwn'))}</div>
     <div class="card">
+      <div class="field"><label>${esc(S.lang === 'th' ? 'ภาษาของประกาศ' : 'Announcement language')}</label>
+        <div class="chips" id="nLang">${[['th', 'ไทย', 'Thai only'], ['en', 'English', 'English only'], ['both', 'ไทย + English', 'Thai + English']].map(([k, a, b]) =>
+          `<button type="button" class="chip" data-lg="${k}">${esc(S.lang === 'th' ? a : b)}</button>`).join('')}</div>
+        <div id="nLangHint" style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:6px"></div></div>
+      <div id="lgTh">
       <div class="field"><label>${esc(t('admTitleTh'))}<span class="req">*</span></label>
         <input id="nTh" placeholder="${esc(t('admTitlePh'))}"></div>
-      <div class="field"><label>${esc(t('admBodyTh'))}</label>
+      <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา (ไทย)' : 'Body (Thai)')}</label>
         <textarea id="bTh" rows="6" placeholder="${esc(t('admBodyPh'))}"></textarea></div>
-      <div class="field"><label>${esc(t('admTitleEn'))}</label>
-        <input id="nEn" placeholder="(optional)"></div>
+      </div>
+      <div id="lgEn">
+      <div class="field"><label>${esc(t('admTitleEn'))}<span class="req">*</span></label>
+        <input id="nEn" placeholder="e.g. Annual fire drill"></div>
       <div class="field"><label>${esc(S.lang === 'th' ? 'เนื้อหา (อังกฤษ)' : 'Body (English)')}</label>
-        <textarea id="bEn" rows="5" placeholder="(optional)"></textarea></div>
+        <textarea id="bEn" rows="5"></textarea></div>
+      </div>
 
       <div class="field"><label>${esc(t('admNewsTags'))}</label>
         <div class="chips" id="tagPick" style="margin-bottom:7px"></div>
@@ -11508,14 +11521,27 @@ ROUTES['admin-news'] = async () => {
   ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.style.borderColor = ''; zone.style.background = ''; }));
   zone.addEventListener('drop', e => addImgFiles(e.dataTransfer?.files || []));
 
+  /* เลือกภาษาของประกาศ: ไทย / อังกฤษ / สองภาษา (จำค่าที่เลือกล่าสุดไว้) */
+  let lg = 'th'; try{ lg = localStorage.getItem('k1NewsLang') || 'th'; }catch(e){}
+  const LGH = { th:['ทุกคนเห็นภาษาไทย คนที่ตั้งแอปเป็นภาษาอังกฤษก็เห็นภาษาไทย', 'Everyone sees Thai, including people who use the app in English'],
+                en:['ทุกคนเห็นภาษาอังกฤษ', 'Everyone sees English'],
+                both:['แนะนำสำหรับข่าวถึงทุกคน: แต่ละคนเห็นภาษาที่ตั้งไว้ในแอป และกดสลับดูอีกภาษาได้', 'Best for news to everyone: each person sees the language set in their app and can switch']};
+  const paintLg = () => {
+    document.querySelectorAll('#nLang [data-lg]').forEach(b => b.classList.toggle('on', b.dataset.lg === lg));
+    $('#lgTh').style.display = lg === 'en' ? 'none' : ''; $('#lgEn').style.display = lg === 'th' ? 'none' : '';
+    $('#nLangHint').textContent = LGH[lg][S.lang === 'th' ? 0 : 1];
+  };
+  document.querySelectorAll('#nLang [data-lg]').forEach(b => b.onclick = () => { lg = b.dataset.lg; try{ localStorage.setItem('k1NewsLang', lg); }catch(e){} paintLg(); });
+  paintLg();
   $('#post').onclick = async () => {
-    const title = $('#nTh').value.trim();
-    if(!title){ toast(t('admNeedTitle'), 'bad'); return; }
+    const useTh = lg !== 'en', useEn = lg !== 'th';
+    const title = useTh ? $('#nTh').value.trim() : '', titleEn = useEn ? $('#nEn').value.trim() : '';
+    if((useTh && !title) || (useEn && !titleEn)){ toast(t('admNeedTitle'), 'bad'); (useTh && !title ? $('#nTh') : $('#nEn')).focus(); return; }
     const b = $('#post'); b.disabled = true;
     try{
       const extra = $('#nTag').value.split(',').map(x => x.trim()).filter(Boolean);
       const ar = await apiRetry('addAnnouncement', {
-        title_th:title, title_en:$('#nEn').value.trim(), body_th:$('#bTh').value.trim(), body_en:($('#bEn')?.value || '').trim(),
+        title_th:title, title_en:titleEn, body_th:useTh ? $('#bTh').value.trim() : '', body_en:useEn ? ($('#bEn')?.value || '').trim() : '',
         tags: [...new Set(tp.get().concat(extra.map(tagTh)))].join(','),
         images: JSON.stringify(imgs.map(x => x.full)),
         card: imgs[0]?.card || '',
@@ -13027,7 +13053,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
           <button id="atP" type="button" aria-label="${esc(S.lang === 'th' ? 'เพิ่ม' : 'More')}">＋</button>
         </div></div>
       <div class="field" style="margin:0"><label>${esc(S.lang === 'th' ? 'รายละเอียดเพิ่มเติม (ถ้ามี)' : 'More details (optional)')}</label>
-        <textarea id="rnote" rows="2" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น คาดว่ามีผู้เข้าร่วมประมาณ 100 คน ต้องการเปิดโหมด Webinar' : 'e.g. about 100 attendees, webinar mode needed') : (S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์ จัดโต๊ะแบบเรียนหนังสือ' : 'e.g. projector needed, classroom layout'))}"></textarea></div>
+        <textarea id="rnote" rows="2" placeholder="${esc(kind === 'zoom' ? (S.lang === 'th' ? 'เช่น คาดว่ามีผู้เข้าร่วมประมาณ 100 คน ต้องการเปิดโหมด Webinar' : 'e.g. about 100 attendees, webinar mode needed') : (S.lang === 'th' ? 'เช่น ต้องการโปรเจกเตอร์และไมค์ 2 ตัว มีแขกภายนอก 3 คน' : 'e.g. projector and 2 mics needed, 3 external guests'))}"></textarea></div>
     </div>
     ${t('rmIcsHint') ? `<div class="note info">${IC.info}<div>${esc(t('rmIcsHint'))}</div></div>` : ''}
     <div class="sticky-cta"><button class="btn primary" id="go">${esc(t('rmGo'))}</button></div>
