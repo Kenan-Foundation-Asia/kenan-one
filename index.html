@@ -4773,7 +4773,7 @@ function demoRelang(){
     const d = MOCK.driverPortal;
     const dv = (S.lang === 'en') ? demoEn(d) : d;
     S.driver = dv.driver; S.drvJobs = dv.jobs || [];
-    S.drvVeh = dv.vehicles || []; S.drvFleet = dv.fleet || []; S.drvReports = dv.reports || []; S.drvKeys = dv.keys || {};
+    S.drvVeh = dv.vehicles || []; S.drvFleet = dv.fleet || []; S.drvReports = dv.reports || []; S.drvKeys = dv.keys || {}; S.drvKeyAsk = dv.key_ask || null;
   }
   /* แถบพรีวิวถูกวาดครั้งเดียวตอนบูต จึงต้องมาแก้ข้อความเองตอนสลับภาษา */
   const bt = document.getElementById('dmTx');
@@ -5067,7 +5067,7 @@ const MOCK = {
           requester_dept:'General Administration', passengers:'', items:'',
           stops:[{ to:'กระทรวงศึกษาธิการ', km:9.4 }],
           odo_out:'128412', odo_in:'128454', stop_log:[{ i:0 }] }],
-      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110', keys:{ in_at:'', out_at:'' },
+      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110', keys:{ in_at:'', out_at:'' }, key_ask:/keyask/.test(location.search) ? { report_id:'DRP-KA', day:'', at:new Date().toISOString() } : null,
       reports:[{ report_id:'DRP-1', at:`${k}T07:10:00+07:00`, kind:'vehicle',
                  body:'ยางหน้าซ้ายลมอ่อน เติมแล้วแต่ควรให้ช่างดู', status:'open' }] };
   })(),
@@ -5076,6 +5076,11 @@ const MOCK = {
     /* ในโหมดพรีวิว กดปุ่มแล้วต้องเห็นสถานะเปลี่ยนจริง ไม่งั้นเวลาพรีเซน
        จะกลายเป็นกดแล้วหน้าเด้งกลับมาเหมือนเดิม ซึ่งดูเหมือนระบบพัง */
     const J = MOCK.driverPortal.jobs;
+    if(q.act === 'keyask'){
+      if(q.answer === 'forgot' && !q.photo) return { ok:false, error:'NEED_PHOTO' };
+      if(q.answer === 'worked' && String(q.note || '').trim().length < 2) return { ok:false, error:'NEED_NOTE' };
+      MOCK.driverPortal.key_ask = null; return { ok:true };
+    }
     if(q.act === 'keyin' || q.act === 'keyout'){
       const K = MOCK.driverPortal.keys;
       if(q.act === 'keyin') K.in_at = K.in_at || new Date().toISOString();
@@ -16234,7 +16239,7 @@ async function loadDriver(force){
     const r = await apiRetry('driverPortal', {}, 'GET');
     if(!r?.ok || !r.isDriver){ S.driverOff = !!r?.disabled; return false; }
     S.driver = r.driver; S.drvJobs = r.jobs || [];
-    S.drvVeh = r.vehicles || []; S.drvFleet = r.fleet || []; S.drvReports = r.reports || []; S.drvOffice = r.office || ''; S.drvKeys = r.keys || {};
+    S.drvVeh = r.vehicles || []; S.drvFleet = r.fleet || []; S.drvReports = r.reports || []; S.drvOffice = r.office || ''; S.drvKeys = r.keys || {}; S.drvKeyAsk = r.key_ask || null;
     return true;
   }catch(e){ return false; }
 }
@@ -16575,6 +16580,17 @@ function drvKeyCard(){
   return `<div class="dkey ok"><div class="dchk">✓ คืนกุญแจแล้ว ${esc(hhmm(K.out_at))} (รับกุญแจ ${esc(hhmm(K.in_at))})</div></div>`;
 }
 
+/* patch47: เช้านี้ระบบถามเรื่องกุญแจเมื่อวาน (รับแล้วไม่ได้กดคืน และไม่มีงานค้างคืนที่จองไว้) */
+function drvKeyAskCard(){
+  if(!S.drvKeyAsk) return '';
+  return `<div class="dkey" style="border-color:#F59E0B;background:#FFFBEB">
+    <b>🔑 เมื่อวานรับกุญแจแล้ว แต่ยังไม่ได้กดคืน</b>
+    <span>ตอบสั้นๆ ให้หน่อยครับ ไม่ได้จับผิด แค่อยากรู้ว่ากุญแจอยู่ที่ไหน</span>
+    <button class="dbtn ret" data-kask="forgot"><span class="dbtn-d"></span>ลืมกดคืน (ถ่ายรูปกุญแจตอนนี้)</button>
+    <button class="btn ghost" data-kask="worked" style="margin-top:8px">เมื่อคืนทำงานต่อ กุญแจยังอยู่กับผม</button>
+    <button class="btn ghost" data-kask="overnight" style="margin-top:8px">ค้างคืน / ไปต่างจังหวัด</button></div>`;
+}
+
 ROUTES['driver-portal'] = async () => {
   const seq0 = RENDER_SEQ;
   setTitle('งานของฉัน');
@@ -16608,6 +16624,7 @@ ROUTES['driver-portal'] = async () => {
     ${justDone ? `<div class="dundo"><span>กลับถึงออฟฟิศ ${esc(hhmm(justDone.finished_at))} (${esc(justDone.title || '-')})</span>
       <button data-undo="${esc(justDone.record_id)}">กดผิด? ย้อนกลับ</button></div>` : ''}
 
+    ${drvKeyAskCard()}
     ${drvKeyCard()}
     ${next ? `<h3 class="dsec">${next.status === 'in_use' ? 'กำลังเดินทาง' : 'งานถัดไป'}</h3>${drvHero(next)}`
            : `<div class="dnone">${IC.car}<b>วันนี้ไม่มีงานที่ต้องออกรถ</b>
@@ -16749,6 +16766,7 @@ ROUTES['driver-portal'] = async () => {
   })();
 
   function wireDrvActions(){
+    document.querySelectorAll('[data-kask]').forEach(b => b.onclick = () => keyAskSheet(b.dataset.kask));
     document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
       const act = b.dataset.act;
       if(act === 'keyout') return keyOutSheet();
@@ -16819,6 +16837,31 @@ ROUTES['driver-portal'] = async () => {
         toast(e?.error === 'FINISH_FIRST' ? 'ยังมีงานที่กำลังเดินทางอยู่ กดกลับถึงออฟฟิศให้จบก่อนครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
         g.disabled = false;
       }
+    };
+  }
+
+  function keyAskSheet(a){
+    const ph = { v:null };
+    const head = { forgot:'ลืมกดคืนกุญแจ', worked:'เมื่อคืนทำงานต่อ', overnight:'ค้างคืน / ไปต่างจังหวัด' }[a];
+    sheet(`<h3>${head}</h3>
+      ${a === 'forgot' ? `<p class="sub">ถ้ากุญแจวางที่เดิมแล้ว ถ่ายรูปกุญแจตรงที่วางไว้ ระบบจะบันทึกว่าคืนแล้ว</p>
+          ${photoField('kap', 'รูปกุญแจที่วางไว้', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}`
+        : `<p class="sub">${a === 'worked' ? 'บอกสั้นๆ ว่างานอะไร ใครให้ไป ระบบจะแจ้ง GA ไว้' : 'บอกได้ว่าไปที่ไหน (ไม่บังคับ) ระบบจะแจ้ง GA ไว้'}</p>
+          <div class="field"><input id="kaN" placeholder="${a === 'worked' ? 'เช่น ไปส่งผู้บริหารกลับบ้าน' : 'เช่น เชียงใหม่ กลับพรุ่งนี้'}"></div>`}
+      <button class="btn primary" id="kaY">ส่งคำตอบ</button>
+      <button class="btn ghost" id="kaX">ยกเลิก</button>`);
+    if(a === 'forgot') wirePhoto('kap', ph);
+    $('#kaX').onclick = closeSheet;
+    $('#kaY').onclick = async () => {
+      const note = $('#kaN') ? $('#kaN').value.trim() : '';
+      if(a === 'forgot' && !ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
+      if(a === 'worked' && note.length < 2){ toast('ใส่สั้นๆ ว่างานอะไรก่อนครับ', 'bad'); $('#kaN').focus(); return; }
+      const g = $('#kaY'); g.disabled = true;
+      try{
+        const r = await apiRetry('driverJobAct', Object.assign({ act:'keyask', answer:a, note }, a === 'forgot' ? { photo:ph.v.full } : {}), 'POST');
+        if(r?.ok === false) throw r;
+        closeSheet(); toast('ขอบคุณครับ บันทึกแล้ว', 'ok'); go('driver-portal', {}, true);
+      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
     };
   }
 
