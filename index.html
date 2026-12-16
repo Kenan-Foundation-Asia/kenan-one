@@ -8340,6 +8340,10 @@ ROUTES['profile-edit'] = async ({ act } = {}) => {
       <div class="field"><label>${esc(t('prPosition'))}</label>
         <input id="pPos" value="${esc(m.position || '')}" placeholder="${esc(t('prPositionPh'))}"></div>
 
+      <div class="field"><label>${esc(t('fOffice'))}</label>
+        <select id="pOff">${officeOpts(OFFICES.some(o => o[0] === m.office) ? m.office : 'BKK')}</select>
+        <div class="hint">${esc(S.lang === 'th' ? 'ใช้เลือกเบอร์ฉุกเฉินและประกาศเหตุของสำนักงานคุณ' : 'Used for your office\'s emergency numbers and alerts')}</div></div>
+
       <!-- ── รูปในทำเนียบ ──
            ค่าเริ่มต้นคือรูป LINE เพราะทุกคนมีอยู่แล้วและไม่ต้องทำอะไรเพิ่ม
            แต่ต้องเลือกได้ทั้งสามทาง ไม่งั้นก็คือเอารูปเขามาใช้โดยไม่ได้ถาม -->
@@ -8461,7 +8465,7 @@ ROUTES['profile-edit'] = async ({ act } = {}) => {
     const b = $('#pSave'); b.disabled = true;
     try{
       await apiRetry('updateMyProfile',
-        { phone:$('#pPhone').value.trim(), position:$('#pPos').value.trim(),
+        { phone:$('#pPhone').value.trim(), position:$('#pPos').value.trim(), office:$('#pOff').value,
           emp_code:$('#pEmp').value.trim(),
           birthday:bdOut, birth_year:yrOut,
           show_birthday:$('#pShowBd').checked ? 'true' : 'false',
@@ -8473,7 +8477,7 @@ ROUTES['profile-edit'] = async ({ act } = {}) => {
 
       S.me = S.me || {};
       Object.assign(S.me, {
-        phone:$('#pPhone').value.trim(), position:$('#pPos').value.trim(),
+        phone:$('#pPhone').value.trim(), position:$('#pPos').value.trim(), office:$('#pOff').value,
         emp_code:$('#pEmp').value.trim(), show_phone:$('#pShow').checked,
         birthday:bdOut, birth_year:yrOut, photo_src:psrc,
         show_birthday:$('#pShowBd').checked, show_birth_year:keepYr,
@@ -11111,6 +11115,11 @@ ROUTES.help = async (p = {}) => {
   shortcutWire(p.open === 'short');
 };
 
+/* patch48: สำนักงานทั้งหมด ใช้ที่เดียวกันทุกช่องที่ให้เลือก */
+const OFFICES = [['BKK', 'กรุงเทพ', 'Bangkok'], ['DEEPSOUTH', 'ชายแดนใต้', 'Deep South'], ['VN', 'เวียดนาม', 'Vietnam']];
+const officeOpts = (cur) => OFFICES.map(([v, th, en]) =>
+  `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(S.lang === 'th' ? th + ' (' + en + ')' : en)}</option>`).join('');
+
 /* patch47: เพิ่มไอคอนบนหน้าจอโทรศัพท์
    LINE ให้ปุ่มสร้างทางลัดเฉพาะ LINE MINI App ที่ผ่านการรับรอง แอปเราใช้ไม่ได้
    ทางที่ใช้ได้กับทุกเครื่อง: เปิดลิงก์ liff.line.me ในเบราว์เซอร์ แล้ว "เพิ่มไปยังหน้าจอโฮม" */
@@ -11146,10 +11155,15 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.23';
-const APP_BUILD = 84;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2026.12.24';
+const APP_BUILD = 85;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2026.12.24', th:'เลือกสำนักงานเวียดนามได้', en:'Vietnam office can be selected', items:[
+    ['ตอนลงทะเบียนและในหน้าแก้โปรไฟล์ เลือกสำนักงานเวียดนามได้ แล้วจะเห็นเบอร์ฉุกเฉินของเวียดนาม', 'Pick the Vietnam office when registering or in your profile, and you will see Vietnam emergency numbers'],
+    ['ผู้ดูแลประกาศเหตุฉุกเฉินเฉพาะสำนักงานเวียดนามได้', 'Admins can send an emergency alert to the Vietnam office only'],
+    ['เพิ่มวิธีวางไอคอน Kenan ONE บนหน้าจอโทรศัพท์ (ฉัน > ความช่วยเหลือ)', 'How to add Kenan ONE to your phone home screen (Me > Help)']
+  ]},
   { v:'2026.12.23', th:'คนขับ: ถามเรื่องกุญแจเมื่อวานตอนเช้า', en:'Drivers: morning question about yesterday\'s keys', items:[
     ['ถ้าเมื่อวานรับกุญแจแล้วไม่ได้กดคืน เช้านี้แอปจะถามสั้นๆ ว่าลืมคืน ทำงานต่อ หรือค้างคืน', 'If the keys were taken yesterday but not returned in the app, the app asks in the morning: forgot, worked late, or overnight'],
   ]},
@@ -14181,7 +14195,7 @@ function declareSheet(){
       <div class="field"><label>${esc(t('emgBodyEn'))}</label><textarea id="aBE" rows="3"></textarea></div></details>
     <div class="field"><label>${esc(t('emgScope'))}</label>
       <select id="aO"><option value="ALL">${esc(t('emgAll'))}</option>
-        <option value="BKK">Bangkok</option><option value="DEEPSOUTH">Deep South</option></select></div>
+        ${officeOpts('')}</select></div>
     <label style="display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:14px">
       <input type="checkbox" id="aDrill" style="margin-top:3px"><span><b>🧪 ${esc(t('emgDrill'))}</b><br>
       <span style="color:var(--ink-3);font-size:var(--fs-meta)">${esc(t('emgDrillWhy'))}</span></span></label>
@@ -17750,7 +17764,7 @@ ROUTES.register = async () => {
           <option>IT</option><option>General Administration</option><option>Procurement</option><option value="Driver / External">Driver / External, คนขับรถ / บุคคลภายนอก</option>
         </select></div>
       <div class="field"><label>${esc(t('fOffice'))}</label>
-        <select id="rOffice"><option value="BKK">Bangkok</option><option value="DEEPSOUTH">Deep South</option></select></div>
+        <select id="rOffice">${officeOpts('BKK')}</select></div>
     </div>
     <div class="sticky-cta"><button class="btn primary" id="rSubmit">${esc(t('regSubmit'))}</button></div>
   </div>`;
@@ -17760,7 +17774,7 @@ ROUTES.register = async () => {
       const set = (id, v) => { if(v){ $(id).value = v; } };
       set('#rName', p.name_th); set('#rNameEn', p.name_en); set('#rNick', p.nickname); set('#rEmail', p.email);
       if(p.department){ const o = [...$('#rDept').options].find(x => x.value.toLowerCase() === p.department.toLowerCase() || x.text.toLowerCase() === p.department.toLowerCase()); if(o) $('#rDept').value = o.value; }
-      if(p.office === 'BKK' || p.office === 'DEEPSOUTH') $('#rOffice').value = p.office;
+      if(OFFICES.some(o => o[0] === p.office)) $('#rOffice').value = p.office;
       $('#eName').hidden = true; $('#eEmail').hidden = true; $('#rSugE').hidden = true;
     };
     let tm = 0, seq = 0;
