@@ -6872,6 +6872,7 @@ const ROUTES = {};
 /* ผูกการเปลี่ยนหน้าเข้ากับประวัติเบราว์เซอร์
    ไม่ทำแบบนี้ ปุ่มย้อนกลับของมือถือจะเด้งออกจากแอปทันทีตั้งแต่หน้าแรก */
 function go(name, params = {}, replace = false){
+  if(name === 'it-helpdesk'){ openExternal(IT_HELPDESK_URL); return; }   // v88: ช่องบริการ IT Helpdesk
   if(S.shBack){ S.shBack.then(() => go(name, params, replace)); return; }   // รอให้ปิดแผ่นเสร็จก่อน
   if(typeof closePanel === 'function') closePanel();
   if(replace){
@@ -7952,6 +7953,8 @@ function SERVICE_GROUPS(){
       { ic:IC.box,  label:t('mParcel'), sub:t('sv2Parcel'), go:'my-parcels',
         kw:'parcel พัสดุ ของ กล่อง ไปรษณีย์ flash kerry ems',
         badge: d.parcels ? String(d.parcels) : '' },
+      { ic:IC.tool, label:'IT Helpdesk', sub: S.lang === 'th' ? 'แจ้งเรื่อง IT ได้ทันที' : 'Report IT problems', go:'it-helpdesk',
+        kw:'it helpdesk ไอที คอม คอมพิวเตอร์ อินเทอร์เน็ต wifi ไวไฟ อีเมล รหัสผ่าน ปริ้นเตอร์ printer' },   // v88: พี่ชุนขอ ไม่ต้องเข้าหลายชั้น
       { ic:IC.cam,  label:t('inTitle'), sub:t('svLogS'), go:'parcel-in',
         kw:'บันทึกพัสดุ ถ่ายรูป รับพัสดุแทน parcel log', badge: unidN() ? String(unidN()) : '' },
       ...((S.isOfficer || S.isAdmin) ? [] : [{ ic:IC.box, label:t('unTitle'), sub: S.lang === 'th' ? 'พัสดุที่ไม่มีชื่อผู้รับ อาจเป็นของคุณ' : 'Parcels with no name, one may be yours',
@@ -11471,6 +11474,7 @@ const CHANGELOG = [
     ['บันทึกพัสดุ: ปุ่มบันทึกอยู่ด้านล่างเสมอ กดได้เมื่อกรอกครบ และบอกว่าขาดช่องไหน', 'Log a parcel: Save stays at the bottom, turns on when every field is filled, and shows what is missing'],
     ['คนที่บันทึกพัสดุไม่ทราบผู้รับ กด "นี่ของฉัน" เองไม่ได้', 'Whoever logged an unidentified parcel cannot mark it as theirs'],
     ['แม่บ้าน/GA เห็นปุ่ม "บันทึกพัสดุเข้า" ใหญ่บนหน้าแรก', 'Housekeeping and GA see a big "Log a parcel" button on home'],
+    ['เมนู > งานสำนักงาน มีช่อง IT Helpdesk ข้างพัสดุ กดครั้งเดียวเปิดได้เลย', 'Menu > Office matters has an IT Helpdesk tile next to Parcels, one tap to open'],
     ['ยืมอุปกรณ์ทันทีแล้วมีคนจองต่อ แอปบอกให้คืนก่อนเวลาที่เขาจอง', 'Walk-in borrow tells you to return before the next booking'],
     ['จองอุปกรณ์หลายชิ้นในครั้งเดียว รับและคืนด้วยการสแกนทีละชิ้น', 'Book several items at once; pick up and return each by scanning'],
     ['ปฏิทินอุปกรณ์และห้องแสดงรายการที่จบแล้ว กดดูได้ว่าใครใช้', 'Equipment and room calendars show past bookings; tap to see who'],
