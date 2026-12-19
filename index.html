@@ -2104,6 +2104,7 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .camov-bar{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px calc(18px + env(safe-area-inset-bottom)); background:#000 }
 .camov-bar span{ width:64px }
 .camov-x{ color:#fff; font-size:16px; width:64px; text-align:left }
+.camov-bar #qrPick{ padding:8px 12px; border:1px solid rgba(255,255,255,.5); border-radius:999px }
 .camov-go{ width:68px; height:68px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.45); box-shadow:0 0 0 2px #fff inset }
 .ctdh{ display:grid; grid-template-columns:repeat(2,5px); gap:3px; padding:12px 10px; margin-right:6px; touch-action:none; cursor:grab; align-content:center }
 .ctdh i{ width:5px; height:5px; border-radius:50%; background:var(--ink-3) }
@@ -7050,6 +7051,8 @@ function back(){
 }
 /* ปุ่มย้อนกลับ (ทั้งของเครื่องและของแอป): มีอะไรเปิดทับอยู่ให้ปิดชั้นบนสุดก่อน แล้วค่อยถอยหน้า */
 function closeTopOverlay(){
+  const cv = document.querySelector('.camov');
+  if(cv && cv.__cancel){ cv.__cancel(); return true; }
   const hp = document.getElementById('helpPop');
   if(hp){ hp.remove(); return true; }
   if($('#zoom').classList.contains('on')){ $('#zoom').classList.remove('on'); return true; }
@@ -7193,7 +7196,8 @@ function maintenanceHtml(){
     <button class="btn primary" id="mtHome" style="margin-top:14px">${esc(th ? 'กลับหน้าแรก' : 'Back to home')}</button></div>`;
 }
 function paintSide(active){
-  if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
+  if(active === 'admin-drvrep') active = 'admin-drv';
+  if(active === 'labels') active = 'admin-res';   // patch53: พิมพ์ป้าย QR อยู่ในหน้าทรัพยากร      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
   if(S.isOfficer || S.isAdmin){
     /* ผู้ดูแลแบ่งเป็น 3 ชุดตามที่ทำจริง: คนขับ, ทรัพยากร, จัดการข้อมูล */
@@ -7208,8 +7212,7 @@ function paintSide(active){
     if(S.isAdmin){
       admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' },
         { go:'admin-res', ic:IC.laptop, label:t('admRes') },
-        { go:'admin-drv', ic:IC.car,    label:t('admDrv') },
-        { go:'labels',    ic:IC.box,    label:t('admLabels') });
+        { go:'admin-drv', ic:IC.car,    label:t('admDrv') });
       admin.push({ sub: th ? 'จัดการข้อมูล' : 'Manage data' },
         { go:'admin-people', ic:IC.user, label:t('admPeople') },
         { go:'admin-proj',   ic:IC.info, label:t('admProj') },
@@ -7495,7 +7498,7 @@ function __helpFor(name){
 }
 async function render(name, params){
   const seq = ++RENDER_SEQ;
-  if(name !== 'parcel-in'){ stopCam(); __resumeClear(); }
+  if(name !== 'parcel-in'){ camRelease53(); __resumeClear(); }
   /* ลิงก์เก่าหรือปุ่มย้อนกลับพาคนขับไปหน้าพนักงานได้, พาเขากลับมาหน้าของเขา
      เซิร์ฟเวอร์ปฏิเสธอยู่แล้ว แต่หน้าจอ error ไม่ได้ช่วยให้เขาทำงานต่อได้ */
   /* 'calltree' เปิดให้คนขับด้วย, เหตุฉุกเฉินต้องนับคนขับ และเขาต้องกดตอบ "ปลอดภัย / ขอความช่วยเหลือ" ได้ */
@@ -8126,15 +8129,14 @@ function SERVICE_GROUPS(){
       go:'unidentified', kw:'พัสดุไม่ทราบผู้รับ ไม่มีชื่อ unidentified', badge: unidN() ? String(unidN()) : '' },
     { ic:IC.tool,   label:t('isuQueue'),   sub:t('svQueueS'), go:'issue-queue', kw:'คิวงาน เรื่องแจ้ง' },
     ...(S.isAdmin ? [
-      { ic:IC.laptop, label:t('admRes'),   sub:t('svResS'),   go:'admin-res',  kw:'ทรัพยากร รถ ห้อง อุปกรณ์' },
-      { ic:IC.box,    label:t('admLabels'),sub:t('svLabelS'), go:'labels',     kw:'ป้าย qr พิมพ์' },
+      { ic:IC.laptop, label:t('admRes'),   sub:t('svResS'),   go:'admin-res',  kw:'ทรัพยากร รถ ห้อง อุปกรณ์ ป้าย qr พิมพ์' },
       { ic:IC.user,   label:t('admPeople'), sub:t('admPeopleWhy'), go:'admin-people',
         kw:'คนขับ driver พนักงาน สิทธิ์ role staff เบอร์ฉุกเฉิน' },
       { ic:IC.info,   label:t('admProj'),  sub:t('svProjS'),  go:'admin-proj', kw:'โครงการ project' },
       { ic:IC.link,   label:t('lkManage'), sub:t('svLinkS'),  go:'admin-links',kw:'ลิงก์ ระบบอื่น' },
       { ic:IC.chat,   label:t('msgTitle'), sub:t('svMsgS'),   go:'admin-msgs', kw:'ข้อความ แจ้งเตือน line' }] : [])
   ]});
-  G.forEach(g => { if(g.admin) g.items = scopeItems(g.items); });   // patch49E
+  G.forEach(g => { if(g.admin) g.items = g.items.filter(i => goOn(i.go)); });   // patch53: ในหน้านี้ sub คือคำอธิบาย ไม่ใช่หัวข้อย่อย (เดิมตัดเมนูหายเหลือ 2)
   return G;
 }
 
@@ -10994,25 +10996,55 @@ const __RES_KEY = 'kn_resume';
 function __resumeMark(){ try{ localStorage.setItem(__RES_KEY, 'parcel-in|' + Date.now()); }catch(e){} }
 function __resumeClear(){ try{ localStorage.removeItem(__RES_KEY); }catch(e){} }
 const __RESUME = (() => { try{ const v = (localStorage.getItem(__RES_KEY) || '').split('|'); return (v[0] === 'parcel-in' && Date.now() - Number(v[1]) < 3 * 60000) ? 'parcel-in' : null; }catch(e){ return null; } })();
-function stopCam(){ try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
-async function camCapture(){
+function stopCam(){ clearTimeout(__camIdle53); try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
+/* patch53: ขออนุญาตกล้องครั้งเดียวต่อการเปิดแอป
+   LINE ถามอนุญาตกล้องทุกครั้งที่หน้าเว็บขอกล้องใหม่ จึงเก็บกล้องตัวเดิมไว้ (ปิดภาพไว้) แล้วใช้ซ้ำ
+   ปิดกล้องจริงเมื่อไม่ได้ใช้ 2 นาที หรือเมื่อสลับออกจากแอป */
+let __camIdle53 = 0;
+async function camGet53(){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
+  clearTimeout(__camIdle53);
   let stream = __camStream;
   if(stream && !stream.getVideoTracks().some(x => x.readyState === 'live')){ stopCam(); stream = null; }
   if(!stream){
-    __resumeMark();
     try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
     catch(e){ return null; }
     __camStream = stream;
   }
   stream.getVideoTracks().forEach(x => { x.enabled = true; });
+  return stream;
+}
+function camRelease53(){
+  try{ if(__camStream) __camStream.getVideoTracks().forEach(x => { x.enabled = false; }); }catch(e){}
+  clearTimeout(__camIdle53); __camIdle53 = setTimeout(stopCam, 120000);
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden && !document.querySelector('.camov')) stopCam(); });
+/* หน้ากล้องมีรายการประวัติของตัวเอง ปุ่มย้อนกลับของเครื่องจึงปิดกล้อง ไม่ถอยหน้า */
+function camHistPush53(){ try{ history.pushState({ i:S.stack.length, sh:1, cam:1 }, '', location.href); }catch(e){} }
+function camHistPop53(){
+  try{
+    if(history.state && history.state.cam && !S.shBack){
+      S.shBack = new Promise(res => { S.shRes = res; });
+      setTimeout(() => { if(S.shRes){ const r = S.shRes; S.shBack = null; S.shRes = null; r(); } }, 450);
+      history.back();
+    }
+  }catch(e){}
+}
+async function camCapture(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
+  if(!__camStream) __resumeMark();
+  const stream = await camGet53();
+  if(!stream) return null;
   return await new Promise(resolve => {
     const th = S.lang === 'th';
     const ov = document.createElement('div'); ov.className = 'camov';
     ov.innerHTML = '<video autoplay playsinline muted></video><div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-go" aria-label="' + (th ? 'ถ่ายรูป' : 'Take photo') + '"></button><span></span></div>';
     document.body.appendChild(ov);
     const v = ov.querySelector('video'); v.srcObject = stream;
-    const done = f => { try{ stream.getVideoTracks().forEach(x => { x.enabled = false; }); }catch(e){} ov.remove(); resolve(f); };
+    let over = false;
+    const done = (f, fromPop) => { if(over) return; over = true; camRelease53(); ov.remove(); if(!fromPop) camHistPop53(); resolve(f); };
+    ov.__cancel = () => done('cancel', true);
+    camHistPush53();
     ov.querySelector('.camov-x').onclick = () => done('cancel');
     ov.querySelector('.camov-go').onclick = () => {
       if(!v.videoWidth){ return; }
@@ -11759,10 +11791,17 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.30';
-const APP_BUILD = 91;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2026.12.31';
+const APP_BUILD = 92;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2026.12.31', th:'สแกนไม่ต้องขออนุญาตกล้องซ้ำ เลือกรูป QR จากคลังภาพได้ และเมนูผู้ดูแลในมือถือครบ', en:'Scanning stops asking for the camera again, QR from a gallery photo, and the full admin menu on phones', items:[
+    ['สแกน QR: เปิดกล้องในแอปทันที ไม่ถามอนุญาตกล้องซ้ำทุกครั้งระหว่างใช้งาน และมีปุ่ม "เลือกรูป" อ่าน QR จากรูปในเครื่องได้', 'QR scan opens the in-app camera straight away without asking for camera access every time, plus a "Choose photo" button to read a QR from your gallery'],
+    ['กดปุ่มย้อนกลับของเครื่องตอนสแกนหรือถ่ายรูป = ปิดกล้อง ไม่เด้งไปหน้าแรกแล้ว', 'The phone back button while scanning or taking a photo now just closes the camera instead of jumping to the home page'],
+    ['เมนู "สำหรับผู้ดูแล" ในมือถือกลับมาครบทุกเมนู (เดิมเหลือแค่ 2)', 'The admin section of the phone menu shows every item again (it was cut down to 2)'],
+    ['พิมพ์ป้าย QR ย้ายไปอยู่ในหน้าจัดการทรัพยากร', 'Print QR labels now lives on the Resources page'],
+    ['ตำแหน่งงานไม่มีระดับ I / II ต่อท้ายแล้ว (เช่น Assistant Consultant) ตำแหน่งที่พิมพ์เองไม่ถูกแก้', 'Job titles no longer show the I / II level (e.g. Assistant Consultant); titles you typed yourself stay as they are']
+  ]},
   { v:'2026.12.30', th:'ปุ่มวิธีใช้ย้ายขึ้นแถบบน ลบทรัพยากรได้ และ "นี่คือของฉัน" ตอนบันทึกพัสดุ', en:'Help button moved to the top bar, delete resources, and "This is mine" when logging parcels', items:[
     ['ปุ่มหน้ายิ้ม (วิธีใช้หน้านี้) ย้ายไปอยู่มุมขวาบน ไม่ลอยบังเนื้อหาแล้ว', 'The smiley help button now sits in the top bar instead of floating over the page'],
     ['เปิดลิงก์จาก LINE แล้วใช้ต่อใน LINE เลย ไม่ถามให้เลือกเบราว์เซอร์อีก', 'Links from LINE now open straight in LINE, no browser question'],
@@ -12147,7 +12186,6 @@ ROUTES.admin = async () => {
       <div class="admgrp">${esc(thA ? 'ทรัพยากร' : 'Resources')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toRes">${esc(t('admRes'))}</button>
-        <button class="btn ghost" id="toLbl">${esc(t('admLabels'))}</button>
       </div>
       <div class="admgrp">${esc(thA ? 'จัดการข้อมูล' : 'Manage data')}</div>
       <div class="admgrid">
@@ -16598,8 +16636,10 @@ ROUTES['admin-res'] = async () => {
   setTitle(t('admRes'));
   $x('#main').innerHTML = `<div class="view">
     <button class="btn primary" id="add">＋ ${esc(t('admResAdd'))}</button>
+    <button class="btn ghost" id="toLbl53" type="button" style="margin-top:8px">${IC.box}<span>${esc(t('admLabels'))}</span></button>
     <div id="rs" style="margin-top:14px">${skeleton(3)}</div></div>`;
   $('#add').onclick = () => resEdit(null);
+  $('#toLbl53').onclick = () => go('labels');
 
   let items = [], drivers = [];
   try{ const r = await apiRetry('getResourcesAdmin', {}, 'GET');
@@ -19539,14 +19579,13 @@ ROUTES.item = async ({ tag } = {}) => {
    ใช้ BarcodeDetector ถ้าเครื่องมี ไม่มีก็โหลด jsQR (รุ่นตายตัว) จาก jsDelivr */
 async function qrLive(title){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
-  let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 } }, audio:false }); }
-  catch(e){ return null; }
+  const stream = await camGet53();
+  if(!stream) return null;
   let det = null;
   try{ if('BarcodeDetector' in window){ const f = await BarcodeDetector.getSupportedFormats(); if(f.includes('qr_code')) det = new BarcodeDetector({ formats:['qr_code'] }); } }catch(e){ det = null; }
   if(!det && !window.jsQR){
-    try{ await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
-    catch(e){ stream.getTracks().forEach(x => x.stop()); return null; }
+    try{ await loadJsQR53(); }
+    catch(e){ camRelease53(); return null; }
   }
   const th = S.lang === 'th';
   return await new Promise(resolve => {
@@ -19554,14 +19593,29 @@ async function qrLive(title){
     ov.innerHTML = '<div style="position:relative;flex:1;min-height:0;display:flex"><video autoplay playsinline muted style="flex:1;width:100%;object-fit:cover"></video>' +
       '<div style="position:absolute;left:50%;top:45%;width:64vmin;height:64vmin;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)"></div>' +
       '<div style="position:absolute;left:0;right:0;top:16px;text-align:center;color:#fff;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000">' + esc(title || (th ? 'เล็ง QR ให้อยู่ในกรอบ' : 'Point at the QR code')) + '</div></div>' +
-      '<div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-x" id="qrType" style="width:auto;text-align:right">' + (th ? 'พิมพ์รหัสเอง' : 'Type the code') + '</button></div>';
+      '<div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button>' +
+      '<button type="button" class="camov-x" id="qrPick" style="width:auto;text-align:center">🖼 ' + (th ? 'เลือกรูป' : 'Choose photo') + '</button>' +
+      '<button type="button" class="camov-x" id="qrType" style="width:auto;text-align:right">' + (th ? 'พิมพ์รหัสเอง' : 'Type the code') + '</button></div>' +
+      '<input type="file" accept="image/*" id="qrFile" hidden>';
     document.body.appendChild(ov);
     const v = ov.querySelector('video'); v.srcObject = stream;
     const c = document.createElement('canvas'), cx = c.getContext('2d', { willReadFrequently:true });
     let over = false;
-    const done = r => { if(over) return; over = true; try{ stream.getTracks().forEach(x => x.stop()); }catch(e){} ov.remove(); resolve(r); };
+    const done = (r, fromPop) => { if(over) return; over = true; camRelease53(); ov.remove(); if(!fromPop) camHistPop53(); resolve(r); };
+    ov.__cancel = () => done('cancel', true);
+    camHistPush53();
     ov.querySelector('.camov-x').onclick = () => done('cancel');
     ov.querySelector('#qrType').onclick = () => done('type');
+    /* patch53: อ่าน QR จากรูปในเครื่อง (เช่นรูปที่ถ่ายไว้แล้ว หรือภาพหน้าจอ) */
+    const fi = ov.querySelector('#qrFile');
+    ov.querySelector('#qrPick').onclick = () => fi.click();
+    fi.onchange = async () => {
+      const f = fi.files && fi.files[0]; fi.value = '';
+      if(!f) return;
+      const val = await qrFromFile53(f);
+      if(val){ done(String(val)); return; }
+      toast(th ? 'ไม่พบ QR ในรูปนี้ ลองรูปที่เห็น QR ชัดขึ้น' : 'No QR code found in that photo. Try a clearer one.', 'bad');
+    };
     const tick = async () => {
       if(over) return;
       try{
@@ -19583,6 +19637,26 @@ async function qrLive(title){
     };
     setTimeout(tick, 300);
   });
+}
+function loadJsQR53(){
+  if(window.jsQR) return Promise.resolve();
+  if(!loadJsQR53.p) loadJsQR53.p = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; sc.onload = res; sc.onerror = e => { loadJsQR53.p = null; rej(e); }; document.head.appendChild(sc); });
+  return loadJsQR53.p;
+}
+async function qrFromFile53(f){
+  try{
+    const bmp = await createImageBitmap(f);
+    if('BarcodeDetector' in window){
+      try{ const d = new BarcodeDetector({ formats:['qr_code'] }); const r = await d.detect(bmp); if(r && r[0]) return r[0].rawValue; }catch(e){}
+    }
+    await loadJsQR53();
+    const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    const cx = c.getContext('2d', { willReadFrequently:true }); cx.drawImage(bmp, 0, 0, c.width, c.height);
+    const im = cx.getImageData(0, 0, c.width, c.height);
+    const r = window.jsQR(im.data, im.width, im.height, { inversionAttempts:'attemptBoth' });
+    return r && r.data ? r.data : null;
+  }catch(e){ return null; }
 }
 /* ทางเปิดสแกน: กล้องในแอปก่อน → ตัวสแกนของ LINE → พิมพ์รหัสเอง */
 async function scanAny(title){
