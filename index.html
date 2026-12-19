@@ -6145,6 +6145,14 @@ function srvEn(v, d = 0){
     free.forEach(id => RESV.push({ record_id:nid('BRW'), resource_id:id, start_at:q.start_at, end_at:q.end_at, who:MEN, mine:true, purpose:q.purpose, group_id:gid }));
     return { ok:true, group_id:gid, count:free.length, skipped:clashes.length };
   };
+  MOCK.getEquipFree = q => {   // patch50
+    if(Date.parse(q.end_at) <= Date.parse(q.start_at)) return { ok:false, error:'BAD_TIME' };
+    return { ok:true, items:RES.filter(r => r.kind === 'equipment' && activeRes(r)).map(r => { const id = r.resource_id;
+      const c = RESV.filter(x => x.resource_id === id && !CANC.has(x.record_id) && overlap(x.start_at, x.end_at, q.start_at, q.end_at)).map(x => Object.assign({ status:'reserved' }, x))[0]
+        || LOANS.filter(l => l.resource_id === id && l.status === 'issued' && ms(q.end_at) > ms(l.since)).map(l => ({ who:l.holder, start_at:l.since, end_at:l.due, status:'issued', mine:l.mine }))[0];
+      return { resource_id:id, name_th:r.name_th, name_en:r.name_en || '', category:r.category || '', storage_location:r.storage_location || '', asset_tag:r.asset_tag || '',
+        free:!c, status:c ? c.status : '', who:c ? (c.who || '') : '', mine:!!(c && c.mine), start_at:c ? c.start_at : '', end_at:c ? c.end_at : '' }; }) };
+  };
   const crB = MOCK.cancelReservation;
   MOCK.cancelReservation = q => {
     if(q && q.scope === 'group'){ const r0 = RESV.find(x => x.record_id === q.record_id);
@@ -11465,10 +11473,17 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.27';
-const APP_BUILD = 88;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2026.12.28';
+const APP_BUILD = 89;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2026.12.28', th:'จองย้อนหลังได้เล็กน้อย และจองอุปกรณ์หลายชิ้นจากปฏิทิน', en:'Small late-booking window, and multi-item equipment booking from the calendar', items:[
+    ['จองย้อนหลังได้ไม่เกิน 1 ชั่วโมง (เผื่อเข้าห้องไปก่อนแล้วลืมจอง) แต่ต้องยังไม่หมดเวลา', 'You can book up to 1 hour back (if you forgot), but not a time that has already ended'],
+    ['เวลาเริ่มต้นตอนเปิดฟอร์ม ปัดเป็นทุก 15 นาที ถ้าเลยเวลาทำงานแล้วจะตั้งเป็น 09:00 วันทำการถัดไป', 'New bookings start on the next 15 minutes, or 09:00 next working day after hours'],
+    ['ยืมอุปกรณ์ที่มีคนจองไว้ใกล้ถึงเวลา จะไม่ให้ถ่ายรูปหรือกดยืม แต่ให้จองช่วงอื่นแทน', 'If an item is about to be collected by someone else, you are offered another time instead of a borrow button'],
+    ['ปุ่ม "จองอุปกรณ์ (เลือกได้หลายชิ้น)" เลือกวันเวลาก่อน แล้วติ๊กของที่ว่างได้หลายชิ้นในครั้งเดียว', '"Book equipment (several items)": pick the time first, then tick every free item at once'],
+    ['ทุกคนดูภาพรวมการยืม-จองอุปกรณ์รายวันได้ และกดจองจากวันในปฏิทินได้เลย', 'Everyone can see the daily equipment overview, and book straight from a calendar day'],
+    ['เมนู > งานสำนักงาน มีช่อง IT Helpdesk ข้างพัสดุ', 'Menu > Office matters has an IT Helpdesk tile next to Parcels']]},
   { v:'2026.12.27', th:'ปรับตามเสียงจากการอบรมคนขับและแอดมิน', en:'Changes from driver and admin training', items:[
     ['แตะช่องรูปทุกที่ เลือกได้ว่าจะถ่ายรูปหรือเลือกจากคลังรูป', 'Every photo box lets you take a photo or choose from the gallery'],
     ['บันทึกพัสดุ: ปุ่มบันทึกอยู่ด้านล่างเสมอ กดได้เมื่อกรอกครบ และบอกว่าขาดช่องไหน', 'Log a parcel: Save stays at the bottom, turns on when every field is filled, and shows what is missing'],
@@ -13603,8 +13618,21 @@ const bkNum = d => Number(bkkParts(d).day);
 const bkWd  = (d, loc) => d.toLocaleDateString(loc, { weekday:'short', timeZone:'Asia/Bangkok' });
 const bkMin = d => { const p = bkkParts(d); return Number(p.hour) * 60 + Number(p.minute); };
 /* เวลาจองตั้งต้น: เวลาปัจจุบัน ถึงอีก 1 ชั่วโมง (แก้เองได้) ถ้ากดมาจากช่องเวลาในตารางก็ใช้ชั่วโมงนั้น */
-function defSlot(hour){
-  let h1, h2;
+function defSlot(hour, date){
+  let h1, h2, day = '';
+  const today0 = dayKey(new Date());
+  if(!hour && date && date !== today0) return { h1:'09:00', h2:'10:00', day:date };   // patch50: วันอื่น เริ่ม 9 โมง
+  if(!hour){                                                                           // patch50: ปัดเป็น 15 นาที / นอกเวลา -> 9 โมง
+    const p = bkkParts(new Date()); let m = Number(p.hour) * 60 + Number(p.minute);
+    m = Math.ceil(m / 15) * 15;
+    if(m < 7 * 60) return { h1:'09:00', h2:'10:00', day:today0 };
+    if(m >= 18 * 60){
+      let k = 1; while([0, 6].includes(bkDay(today0, k).getUTCDay())) k++;
+      return { h1:'09:00', h2:'10:00', day:dayKey(bkDay(today0, k)) };
+    }
+    const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+    return { h1:f(m), h2:f(Math.min(m + 60, 23 * 60 + 59)), day:today0 };
+  }
   if(hour){
     h1 = String(hour).padStart(2, '0') + ':00';
     h2 = Number(hour) >= 23 ? '23:59' : String(Number(hour) + 1).padStart(2, '0') + ':00';
@@ -13613,9 +13641,20 @@ function defSlot(hour){
     h1 = p.hour + ':' + p.minute; h2 = e.hour + ':' + e.minute;
     if(h2 <= h1) h2 = '23:59';              // ข้ามเที่ยงคืน: ตัดที่สิ้นวัน ผู้ใช้เลือกหลายวันเองได้
   }
-  return { h1, h2 };
+  return { h1, h2, day };
 }
 const hhmm = iso => { try{ const p = bkkParts(iso); return `${p.hour}:${p.minute}`; }catch(e){ return ''; } };
+/* patch50: จองย้อนหลังได้ไม่เกิน 1 ชม. และต้องยังไม่หมดเวลา (ผู้ดูแลระบบไม่ติด) ตรงกับหลังบ้าน */
+const PAST_GRACE_MIN = 60;
+function pastMsg(sIso, eIso){
+  if(S.isAdmin) return '';
+  const s0 = Date.parse(sIso), e0 = Date.parse(eIso), now = Date.now();
+  if(isNaN(s0) || isNaN(e0)) return '';
+  if(e0 > now && s0 >= now - PAST_GRACE_MIN * 60000) return '';
+  return S.lang === 'th'
+    ? (e0 <= now ? 'ช่วงเวลานี้ผ่านไปแล้ว จองไม่ได้ เลือกเวลาใหม่' : 'จองย้อนหลังได้ไม่เกิน 1 ชั่วโมง ปรับเวลาเริ่มให้ใกล้ตอนนี้')
+    : (e0 <= now ? 'That time has already passed. Pick a new time.' : 'You can book at most 1 hour back. Move the start closer to now.');
+}
 const H0 = 8, H1 = 24, HPX = 44;            // ตาราง 08:00-24:00 ช่องละ 44px (บางทีกลับดึก)
 const minsFrom8 = iso => { const p = bkkParts(iso);
   return (Number(p.hour) - H0) * 60 + Number(p.minute); };
@@ -14289,8 +14328,9 @@ function roomPastInfo(b){
 ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
   const kind = k0 === 'zoom' ? 'zoom' : 'room';
   setTitle(kind === 'zoom' ? t('zoomTitle') : t('rmBook'));
-  const day = date || dayKey(new Date());
-  const { h1, h2 } = defSlot(hour);
+  const _sl = defSlot(hour, date);                       // patch50
+  const day = (!hour && _sl.day) ? _sl.day : (date || dayKey(new Date()));
+  const { h1, h2 } = _sl;
   let rooms = [];
   try{ const r = await apiRetry('getRoomDay', { date:day, kind }, 'GET'); rooms = r?.rooms || []; }catch(e){}
   const projs = await getProjectList();
@@ -14409,6 +14449,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
     if(!d || !a || !z){ toast(t('rmBadTime'), 'bad'); return; }
     const sIso = `${d}T${a}:00+07:00`, eIso = `${d2}T${z}:00+07:00`;
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'), 'bad'); return; }
+    { const pm = pastMsg(sIso, eIso); if(pm){ toast(pm, 'bad'); return; } }   // patch50
     const rp = $('#rmulti').checked ? 'none' : ($('#rRep').value || 'none');
     if(rp !== 'none' && repSlots(rp, sIso, eIso, $('#rUntil').value).length < 2){
       toast(S.lang === 'th' ? 'ช่วงวันที่ทำซ้ำสั้นไป ต้องได้อย่างน้อย 2 ครั้ง' : 'The repeat range is too short (at least 2 bookings)', 'bad'); return; }
@@ -14460,10 +14501,12 @@ ROUTES.equipment = async (params = {}) => {
       <button class="${view==='list'?'on':''}" data-v="list">${esc(t('eqList'))}</button>
       <button class="${view==='cal'?'on':''}" data-v="cal">${esc(t('eqCal'))}</button>
     </div>
+    <button class="btn primary" id="eqPlan" type="button" style="margin-top:10px">＋ ${esc(S.lang === 'th' ? 'จองอุปกรณ์ (เลือกได้หลายชิ้น)' : 'Book equipment (several items)')}</button>
     ${view === 'list' ? `<div class="note info">${IC.info}<div>${esc(t('eqWhy'))}</div></div>` : ''}
     <div id="el" style="margin-top:12px" class="${view==='list'?'eqcols':''}">${
       S.cache.eq && view === 'list' ? '' : skeleton(3)}</div></div>`;
   $('#scan').onclick = scanTag;
+  $('#eqPlan').onclick = () => eqPlanSheet({});            // patch50
   document.querySelectorAll('#esg button').forEach(b =>
     b.onclick = () => go('equipment', { view:b.dataset.v }, true));
 
@@ -14493,8 +14536,8 @@ ROUTES.equipment = async (params = {}) => {
       onDay: d => eqCalDay(d, mr.items),
       onMonth: nym => go('equipment', { view:'cal', ym:nym }, true)
     });
-    $x('#el').innerHTML = ((S.isOfficer || S.isAdmin) ? `<button class="btn soft" id="eqDayBtn" type="button" style="margin-bottom:10px">${
-      esc(S.lang === 'th' ? 'ภาพรวมรายวันทุกชิ้น (ผู้ดูแล)' : 'Day overview, all items (admin)')}</button>` : '') + g.html;
+    $x('#el').innerHTML = `<button class="btn soft" id="eqDayBtn" type="button" style="margin-bottom:10px">${
+      esc(S.lang === 'th' ? 'ภาพรวมรายวัน ทุกชิ้น' : 'Day overview, all items')}</button>` + g.html;   // patch50: ทุกคนดูได้
     if($('#eqDayBtn')) $('#eqDayBtn').onclick = () => go('eq-day', {});
     g.wire($('#el'));
     return;
@@ -14716,8 +14759,8 @@ const withProj = (txt, code) => (code ? `[${code}] ` : '') + (txt || '');
 
 async function reserveSheet(i){
   const eqMulti = eqMultiState(i);   // patch49
-  const d0 = dayKey(new Date());
   const sl = defSlot();
+  const d0 = sl.day || dayKey(new Date());              // patch50
   const projs = await getProjectList();
   sheet(`<h3>${esc(t('eqReserve'))}</h3><div id="eqMul"><p class="sub">${esc(i.name_th)}</p></div>
     <div class="times">
@@ -14745,6 +14788,7 @@ async function reserveSheet(i){
     const ta = $('#rt1').value || '09:00', tz = $('#rt2').value || '17:00';
     if(!a || !z || `${z}T${tz}` <= `${a}T${ta}`){ toast(t('rmBadTime'),'bad'); return; }
     const rep = qRep.get(), [qs, qe] = qWin();
+    { const pm = pastMsg(qs, qe); if(pm){ toast(pm, 'bad'); return; } }   // patch50
     if(rep && repSlots(rep.repeat, qs, qe, rep.until).length < 2){ toast(REP_SHORT(), 'bad'); return; }
     const b = $('#rgo2'); b.disabled = true;
     if(eqMulti.ids().length > 1){   // patch49: หลายชิ้น ช่วงเวลาเดียวกัน
@@ -14794,6 +14838,19 @@ function wirePhoto(id, store, onPick){
 async function borrowSheet(i){
   const before = { v:null }, eqG = eqBorrowGuard(i);   // patch49
   const projs = await getProjectList();
+  if(eqG.blocked){                                      // patch50: ยืมไม่ได้ ก็ไม่ให้ถ่ายรูป/กดยืม ให้จองช่วงอื่นแทน
+    const th = S.lang === 'th';
+    sheet(`<h3>${esc(i.name_th)}</h3>
+      <p class="sub">${esc(i.storage_location ? t('eqShelfAt')(i.storage_location) : (i.note || ''))}</p>
+      ${eqG.html}
+      <button class="btn primary" id="bkOther">${esc(th ? 'จองช่วงเวลาอื่น' : 'Book another time')}</button>
+      <button class="btn soft" id="bkPlan">${esc(th ? 'ดูชิ้นอื่นที่ว่าง' : 'See other free items')}</button>
+      <button class="btn ghost" id="bx">${esc(t('close'))}</button>`);
+    $('#bx').onclick = closeSheet;
+    $('#bkOther').onclick = () => { closeSheet(); setTimeout(() => reserveSheet(i), 220); };
+    $('#bkPlan').onclick = () => { closeSheet(); setTimeout(() => eqPlanSheet({ now:true }), 220); };
+    return;
+  }
   sheet(`<h3>${esc(i.name_th)}</h3>
     <p class="sub">${esc(i.storage_location ? t('eqShelfAt')(i.storage_location) : (i.note || ''))}</p>
     ${eqG.html}
@@ -14870,7 +14927,7 @@ function eqBorrowGuard(i){
                    : `You can't borrow it now: ${who} has it booked ${left <= 0 ? 'right now' : 'from ' + eqLimitText(nx.start_at)}${nx.end_at ? ' until ' + eqLimitText(nx.end_at) : ''}`;
     return { html:`<div class="note" style="background:var(--danger-bg);color:var(--danger)">⛔<div><b>${esc(msg)}</b><br>${
         esc(th ? 'เลือกชิ้นอื่น หรือจองช่วงเวลาอื่น' : 'Pick another item, or book another time.')}</div></div>`,
-      check: () => { toast(msg, 'bad'); return false; } };
+      check: () => { toast(msg, 'bad'); return false; }, blocked:true };
   }
   const d = dayKey(new Date(lim)), tm = hhmm(nx.start_at);
   return { html:`<div class="note warn">⏰<div><b>${esc(eqReturnBy(nx.start_at))}</b><br>${
@@ -15000,7 +15057,7 @@ function eqCalDay(day, items){
   const th = S.lang === 'th', a = Date.parse(day + 'T00:00:00+07:00'), z = a + 86400000;
   const list = (items || []).filter(x => { const s0 = Date.parse(x.start_at), e0 = Date.parse(x.span_end || x.end_at || x.start_at);
     return s0 < z && (isNaN(e0) ? s0 : e0) >= a; });
-  const adm = S.isOfficer || S.isAdmin;
+  const canBook = day >= dayKey(new Date());            // patch50
   sheet(`<h3>${esc(fmtDMY(day))}</h3>
     ${list.length ? `<div class="rows">${list.map((x, n) => `
       <button class="row" type="button" data-n="${n}"><div class="body">
@@ -15009,9 +15066,11 @@ function eqCalDay(day, items){
         ${eqStPill(eqStateOf(x))}<span class="go">${IC.chev}</span></button>`).join('')}</div>`
       : `<p class="sub">${esc(th ? 'วันนี้ไม่มีการจองหรือยืมอุปกรณ์' : 'No equipment bookings on this day')}</p>`}
     <div style="height:10px"></div>
-    ${adm ? `<button class="btn soft" id="ecdAll">${esc(th ? 'ภาพรวมทั้งวัน (ผู้ดูแล)' : 'Whole-day overview (admin)')}</button>` : ''}
+    ${canBook ? `<button class="btn primary" id="ecdBook">＋ ${esc(th ? 'จองอุปกรณ์วันนี้ (เลือกได้หลายชิ้น)' : 'Book equipment this day (several items)')}</button>` : ''}
+    <button class="btn soft" id="ecdAll">${esc(th ? 'ภาพรวมทั้งวัน' : 'Whole-day overview')}</button>
     <button class="btn ghost" id="ecdX">${esc(t('close'))}</button>`);
   $('#ecdX').onclick = closeSheet;
+  if($('#ecdBook')) $('#ecdBook').onclick = () => { closeSheet(); setTimeout(() => eqPlanSheet({ day }), 220); };
   if($('#ecdAll')) $('#ecdAll').onclick = () => { closeSheet(); go('eq-day', { date:day }); };
   document.querySelectorAll('#sheetBody .row[data-n]').forEach(b => b.onclick = () => {
     const st = stashSheet(); eqLoanSheet(list[Number(b.dataset.n)], st); });
@@ -15055,9 +15114,7 @@ async function eqLoanSheet(x, st){
 ROUTES['eq-day'] = async (params = {}) => {
   const th = S.lang === 'th';
   setTitle(th ? 'ยืมอุปกรณ์รายวัน' : 'Equipment by day');
-  if(!S.isOfficer && !S.isAdmin){
-    $x('#main').innerHTML = `<div class="view" style="padding-top:36px">${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
-  const today = dayKey(new Date()), day = /^\d{4}-\d\d-\d\d$/.test(params.date || '') ? params.date : today;
+  const today = dayKey(new Date()), day = /^\d{4}-\d\d-\d\d$/.test(params.date || '') ? params.date : today;   // patch50: ทุกคนดูได้
   let filt = params.f || 'all';
   $x('#main').innerHTML = `<div class="view">
     <div class="mnav">
@@ -15066,6 +15123,7 @@ ROUTES['eq-day'] = async (params = {}) => {
       <div style="display:flex;gap:7px"><button class="mbtn mtoday" id="edT">${esc(t('rmToday'))}</button>
         <button class="mbtn" id="edN" aria-label="${esc(th ? 'วันถัดไป' : 'Next day')}">›</button></div></div>
     <div class="field" style="margin:8px 0 6px"><input type="date" id="edD" value="${day}" class="tin"></div>
+    ${day >= today ? `<button class="btn primary" id="edBook" style="margin:4px 0 10px">＋ ${esc(th ? 'จองอุปกรณ์วันนี้ (เลือกได้หลายชิ้น)' : 'Book equipment this day (several items)')}</button>` : ''}
     <div id="edS"></div><div id="edL">${skeleton(3)}</div>
     <button class="btn ghost" id="edCal" style="margin-top:12px">${esc(th ? 'ดูปฏิทินทั้งเดือน' : 'Month calendar')}</button></div>`;
   const to = d => go('eq-day', { date:d, f:filt }, true);
@@ -15074,6 +15132,7 @@ ROUTES['eq-day'] = async (params = {}) => {
   $('#edT').onclick = () => to(today);
   $('#edD').onchange = e => { if(e.target.value) to(e.target.value); };
   $('#edCal').onclick = () => go('equipment', { view:'cal', ym:day.slice(0, 7) });
+  if($('#edBook')) $('#edBook').onclick = () => eqPlanSheet({ day });
   let r = null; try{ r = await apiRetry('getEquipDay', { date:day }, 'GET'); }catch(e){}
   if(!r?.ok){ $x('#edL').innerHTML = emptyState(IC.info, r?.error === 'FORBIDDEN' ? t('adminNo') : t('netErr'), ''); return; }
   const items = r.items || [], ORDER = ['overdue', 'out', 'reserved', 'noshow', 'returned'];
@@ -15101,6 +15160,101 @@ ROUTES['eq-day'] = async (params = {}) => {
   };
   paint();
 };
+
+/* patch50: จองอุปกรณ์หลายชิ้น เริ่มจากวันเวลา แล้วติ๊กชิ้นที่ว่างได้ในครั้งเดียว */
+async function eqPlanSheet(o = {}){
+  const th = S.lang === 'th';
+  let sl = defSlot(null, o.day);
+  if(o.now){                                            // จากปุ่ม "ดูชิ้นอื่นที่ว่าง": ดูของที่ว่างตอนนี้เลย
+    const p = bkkParts(new Date()), m = Math.floor((Number(p.hour) * 60 + Number(p.minute)) / 15) * 15;
+    const f = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+    sl = { h1:f(m), h2:f(Math.min(m + 60, 23 * 60 + 59)), day:dayKey(new Date()) };
+  }
+  const d0 = o.day || sl.day || dayKey(new Date());
+  const projs = await getProjectList();
+  const picked = new Set(o.ids || []);
+  sheet(`<h3>${esc(th ? 'จองอุปกรณ์ (เลือกได้หลายชิ้น)' : 'Book equipment (several items)')}</h3>
+    <p class="sub">${esc(th ? 'เลือกวันเวลาก่อน แล้วติ๊กของที่ต้องการ ชิ้นที่ไม่ว่างจะกดไม่ได้' : 'Pick the time first, then tick what you need. Items that are taken cannot be ticked.')}</p>
+    <div class="times">
+      <div class="tbox"><div class="k">${esc(t('rmFrom'))}</div>
+        <input type="date" id="pd1" value="${d0}" min="${dayKey(new Date())}" class="tin">
+        <input type="time" id="pt1" value="${sl.h1}" class="tin big"></div>
+      <div class="arrow">→</div>
+      <div class="tbox hl"><div class="k">${esc(t('eqDue'))}</div>
+        <input type="date" id="pd2" value="${d0}" min="${dayKey(new Date())}" class="tin">
+        <input type="time" id="pt2" value="${sl.h2}" class="tin big"></div>
+    </div>
+    <div id="epL" style="margin:12px 0">${skeleton(3)}</div>
+    ${projSelect('epj', projs)}
+    <div class="field"><label>${esc(t('eqPurpose'))}</label>
+      <input id="ep2" placeholder="${esc(t('eqPurposePh'))}"></div>
+    <button class="btn primary" id="epGo" disabled>${esc(th ? 'เลือกอุปกรณ์อย่างน้อย 1 ชิ้น' : 'Pick at least 1 item')}</button>
+    <button class="btn ghost" id="epX">${esc(t('cancel'))}</button>`);
+  $('#epX').onclick = closeSheet;
+  const win = () => [`${$('#pd1').value}T${$('#pt1').value || '09:00'}:00+07:00`, `${$('#pd2').value}T${$('#pt2').value || '17:00'}:00+07:00`];
+  const btn = () => { const b = $('#epGo'); if(!b) return; const n = picked.size;
+    b.disabled = !n; b.textContent = n ? (th ? `จอง ${n} ชิ้น` : `Book ${n} item${n > 1 ? 's' : ''}`) : (th ? 'เลือกอุปกรณ์อย่างน้อย 1 ชิ้น' : 'Pick at least 1 item'); };
+  const why = x => x.mine ? (th ? 'คุณจองหรือยืมช่วงนี้อยู่แล้ว' : 'You already have it then')
+    : x.status === 'issued' ? (th ? `ยืมอยู่กับ ${x.who || '-'} ยังไม่คืน` : `With ${x.who || '-'}, not returned yet`)
+    : (th ? `จองโดย ${x.who || '-'}, ` : `Booked by ${x.who || '-'}, `) + eqWhen(x.start_at, x.end_at);
+  let seq = 0;
+  const load = async () => {
+    const my = ++seq, [qs, qe] = win(), box = $('#epL'); if(!box) return;
+    if(!(Date.parse(qe) > Date.parse(qs))){ box.innerHTML = `<div class="note warn">⏰<div>${esc(t('rmBadTime'))}</div></div>`; return; }
+    const pm = pastMsg(qs, qe);
+    if(pm){ box.innerHTML = `<div class="note warn">⏰<div>${esc(pm)}</div></div>`; return; }
+    box.innerHTML = skeleton(3);
+    let r = null; try{ r = await apiRetry('getEquipFree', { start_at:qs, end_at:qe }, 'GET'); }catch(e){}
+    if(my !== seq || !$('#epL')) return;
+    if(!r?.ok){ box.innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+    const items = r.items || [];
+    items.forEach(x => { if(!x.free) picked.delete(x.resource_id); });
+    const cats = [...new Set(items.map(x => x.category || (th ? 'อื่นๆ' : 'Other')))];
+    const nFree = items.filter(x => x.free).length;
+    box.innerHTML = `<div class="fhint" style="margin-bottom:6px">${esc(th ? `ว่าง ${nFree} จาก ${items.length} ชิ้นในช่วงนี้` : `${nFree} of ${items.length} items free at this time`)}</div>` +
+      cats.map(c => `<div class="section-title" style="margin-top:8px">${esc(c)}</div><div class="rows">${
+        items.filter(x => (x.category || (th ? 'อื่นๆ' : 'Other')) === c).map(x => `
+        <label class="row" style="gap:10px;${x.free ? 'cursor:pointer' : 'opacity:.55'}">
+          <input type="checkbox" data-ep="${esc(x.resource_id)}" ${x.free ? '' : 'disabled'} ${picked.has(x.resource_id) ? 'checked' : ''} style="width:22px;height:22px;flex:0 0 auto">
+          <div class="body"><div class="t" style="white-space:normal">${esc(th ? x.name_th : (x.name_en || x.name_th))}${x.asset_tag ? ` <small style="color:var(--ink-3);font-family:ui-monospace,Menlo,monospace">${esc(x.asset_tag)}</small>` : ''}</div>
+            <div class="s" style="white-space:normal">${esc(x.free ? (x.storage_location || (th ? 'ว่าง' : 'Free')) : why(x))}</div></div>
+          ${x.free ? `<span class="eqst returned">${esc(th ? 'ว่าง' : 'Free')}</span>` : eqStPill(x.status === 'issued' ? 'out' : 'reserved')}
+        </label>`).join('')}</div>`).join('');
+    box.querySelectorAll('[data-ep]').forEach(c => c.onchange = () => { c.checked ? picked.add(c.dataset.ep) : picked.delete(c.dataset.ep); btn(); });
+    btn();
+  };
+  let tmr = 0; const later = () => { clearTimeout(tmr); tmr = setTimeout(load, 350); };
+  ['#pd1', '#pt1', '#pd2', '#pt2'].forEach(k => { const e = $(k); if(!e) return; e.addEventListener('change', later); e.addEventListener('input', later); });
+  $('#pd1').addEventListener('change', () => { if($('#pd2').value < $('#pd1').value){ $('#pd2').value = $('#pd1').value; } });
+  await load();
+  $('#epGo').onclick = async () => {
+    const [qs, qe] = win();
+    if(!(Date.parse(qe) > Date.parse(qs))){ toast(t('rmBadTime'), 'bad'); return; }
+    { const pm = pastMsg(qs, qe); if(pm){ toast(pm, 'bad'); return; } }
+    if(!picked.size) return;
+    const b = $('#epGo'); b.disabled = true;
+    const p = { resource_ids:[...picked].join(','), start_at:qs, end_at:qe, project_code:$('#epj')?.value || '',
+                purpose:withProj($('#ep2').value.trim(), $('#epj')?.value) };
+    let r = null;
+    try{ r = await apiRetry('reserveItems', p, 'POST'); }catch(e){}
+    if(r?.error === 'CLASH_SOME'){
+      b.disabled = false;
+      if(!(await eqClashSomeAsk(r))){ load(); return; }
+      b.disabled = true;
+      try{ r = await apiRetry('reserveItems', Object.assign({ skip_clash:'1' }, p), 'POST'); }catch(e){ r = null; }
+    }
+    if(r?.error === 'CLASH'){ b.disabled = false; toast(th ? 'ชิ้นนี้เพิ่งมีคนจองไป เลือกใหม่อีกครั้ง' : 'Someone just booked it. Please pick again.', 'bad'); load(); return; }
+    if(r?.error === 'PAST'){ b.disabled = false; toast(pastMsg(qs, qe) || t('rmBadTime'), 'bad'); return; }
+    if(r?.ok){
+      closeSheet();
+      const n = r.count || 1;
+      toast(th ? `จองแล้ว ${n} ชิ้น` + (r.skipped ? ` ข้าม ${r.skipped} ชิ้นที่ไม่ว่าง` : '')
+               : `Booked ${n} item${n > 1 ? 's' : ''}` + (r.skipped ? `, skipped ${r.skipped} that are taken` : ''), 'ok');
+      clearCache('eq'); go('equipment', {}, true); return;
+    }
+    toast(t('netErr'), 'bad'); b.disabled = false;
+  };
+}
 
 function returnSheet(i){
   const after = { v:null }, shelf = { v:null };
@@ -16548,8 +16702,9 @@ const TRIP_TYPES = () => [
 
 ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
   setTitle(t('carBook'));
-  const day = date || dayKey(new Date());
-  const { h1, h2 } = defSlot(hour);
+  const _sl = defSlot(hour, date);                       // patch50
+  const day = (!hour && _sl.day) ? _sl.day : (date || dayKey(new Date()));
+  const { h1, h2 } = _sl;
 
   let r = null;
   try{ r = await apiRetry('getCarDay', { date:day }, 'GET'); }catch(e){}
@@ -16704,6 +16859,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
   $('#cwNext').onclick = () => {
     const [sIso, eIso] = win();
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'), 'bad'); return; }
+    { const pm = pastMsg(sIso, eIso); if(pm){ toast(pm, 'bad'); return; } }   // patch50
     if(!points[1]?.name){ toast(t('carNeedDest'), 'bad'); document.querySelector('#lg [data-p="1"]')?.focus(); return; }
     if(!$('#pp').value.trim()){ toast(t('carNeedPurpose'), 'bad'); $('#pp').focus(); return; }
     if(!project){ toast(t('carNeedProject'), 'bad'); $('#pjBtn').focus(); return; }
@@ -17034,6 +17190,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
     if(!purpose){ toast(needMsg('วัตถุประสงค์ของการเดินทาง', 'the purpose of the trip'),'bad'); $('#pp').focus(); return; }
     if(!project){ toast(t('carNeedProject'),'bad'); return; }
     if(Date.parse(eIso) <= Date.parse(sIso)){ toast(t('rmBadTime'),'bad'); return; }
+    { const pm = pastMsg(sIso, eIso); if(pm){ toast(pm, 'bad'); return; } }   // patch50
     const rep = cRep.get();
     if(rep && repSlots(rep.repeat, sIso, eIso, rep.until).length < 2){ toast(REP_SHORT(), 'bad'); return; }
     const b = $('#goBk'); b.disabled = true;
