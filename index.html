@@ -2095,6 +2095,39 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .sadm-c .slink.on{ background:#A3246B; color:#fff }
 .svadm .svi-i{ background:#FAEAF3; color:#A3246B }
 .svadm{ border-left:3px solid #A3246B }
+/* patch53b: ปุ่ม/เมนูที่เห็นเฉพาะผู้ดูแล = สีชมพู (สีเดียวกับปุ่มบันทึกพัสดุ) */
+.adm53:not(.svi):not(.meli){background:#FCE7F3!important;color:#A3246B!important;border-color:#F3B3D3!important}
+.btn.primary.adm53,button.adm53.on{background:#A3246B!important;color:#fff!important;border-color:#A3246B!important}
+.svi.adm53 .svi-i{background:#FAEAF3;color:#A3246B}
+.svi.adm53 .svi-n{color:#A3246B}
+.meli.adm53{box-shadow:inset 3px 0 0 #A3246B}
+.meli.adm53 .meli-n{color:#A3246B}
+details.sadm>summary{color:#A3246B}
+details.sadm .slink svg{color:#A3246B}
+.apk53{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.apk53 span{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;font-weight:700;font-size:var(--fs-sec);background:#FCE7F3;color:#A3246B;border:1.5px solid #F3B3D3}
+/* patch53b: รายการของฉันพับไว้ ไม่ดันปฏิทินลง */
+.myfold{border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:12px}
+.myfold>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink)}
+.myfold>summary::-webkit-details-marker{display:none}
+.myfold>summary small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-3);font-size:var(--fs-meta)}
+.myf-t{white-space:nowrap}
+.myfold>summary .myf-n{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--brand);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.myfold>summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2.2px solid var(--ink-3);border-bottom:2.2px solid var(--ink-3);transform:rotate(45deg);transition:transform .2s}
+.myfold[open]>summary::after{transform:rotate(-135deg)}
+.myfold-b{padding:0 12px 12px}
+.myfold .myq{border:0;box-shadow:none;margin:0;padding:0;background:none}
+.myfold .myq-h{display:none}
+/* patch53b: ป้ายข่าวขึ้นบรรทัดบน ไม่เบียดข้อความ */
+.nwtg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.nwtg .nwdue{white-space:normal}
+/* patch53b: รถผู้บริหารในปฏิทินรถ = ล็อกไว้ */
+.gcol.gsec{background:repeating-linear-gradient(135deg,#FFF4E0 0 8px,#FFFCF5 8px 16px)}
+.gsec-l{position:absolute;top:4px;left:3px;right:3px;z-index:1;pointer-events:none;text-align:center;font-size:11px;font-weight:800;line-height:1.3;color:#92400E;background:rgba(255,251,235,.92);border:1px solid #FCD9A0;border-radius:8px;padding:4px 2px}
+/* patch53b: อวยพรวันเกิด */
+.wsto{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.wsanon{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:var(--fs-sec);color:var(--ink-2);cursor:pointer}
+.wsanon input{width:20px;height:20px;margin-top:1px;flex:0 0 auto}
 #helpFab{ overflow:visible }
 #helpFab .fab-hat{ position:absolute; left:50%; top:-21px; transform:translateX(-62%) rotate(-12deg); pointer-events:none }
 .photov{ position:fixed; inset:0; z-index:10040; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center }
@@ -2104,6 +2137,7 @@ body[data-acc="admin"]{ --brand:#A3246B; --brand-700:#7A1A50; --brand-300:#E3A6C
 .camov-bar{ display:flex; align-items:center; justify-content:space-between; padding:16px 22px calc(18px + env(safe-area-inset-bottom)); background:#000 }
 .camov-bar span{ width:64px }
 .camov-x{ color:#fff; font-size:16px; width:64px; text-align:left }
+.camov-bar #qrPick{ padding:8px 12px; border:1px solid rgba(255,255,255,.5); border-radius:999px }
 .camov-go{ width:68px; height:68px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.45); box-shadow:0 0 0 2px #fff inset }
 .ctdh{ display:grid; grid-template-columns:repeat(2,5px); gap:3px; padding:12px 10px; margin-right:6px; touch-action:none; cursor:grab; align-content:center }
 .ctdh i{ width:5px; height:5px; border-radius:50%; background:var(--ink-3) }
@@ -4764,6 +4798,37 @@ function demoBanner(){
     ? 'Preview mode, sample data' + (DEMO_DRIVER ? ', driver view' : '')
     : 'โหมดพรีวิว, ข้อมูลตัวอย่าง' + (DEMO_DRIVER ? ', มุมคนขับ' : '');
 }
+/* patch53b: เดโมดูได้ 4 มุม ตามสิทธิ์จริงในแอป (สลับที่แถบเหลือง) */
+const DEMO_ROLES53 = [['super', 'ผู้ดูแลระบบ (เห็นทุกเมนู)', 'Super admin (all menus)'], ['ga', 'แอดมิน GA', 'GA admin'],
+                      ['exec', 'ผู้บริหาร', 'Executive'], ['staff', 'พนักงานทั่วไป', 'Staff']];
+function demoRole53(){
+  if(!DEMO || DEMO_DRIVER) return '';
+  let r = ''; try{ r = localStorage.getItem('kn_demo_role') || ''; }catch(e){}
+  const m = location.search.match(/[?&]role=(staff|ga|super|exec)\b/); if(m) r = m[1];
+  return DEMO_ROLES53.some(x => x[0] === r) ? r : 'super';
+}
+function demoRoleOpts53(){
+  const r = demoRole53(), en = S.lang === 'en';
+  return DEMO_ROLES53.map(x => `<option value="${x[0]}"${x[0] === r ? ' selected' : ''}>${esc((en ? 'View as: ' : 'ดูในฐานะ: ') + x[en ? 2 : 1])}</option>`).join('');
+}
+const DEMO_ADM_EV53 = /^(issue\.new|car\.cancelreq|reg\.pending|parcel\.unid)/;
+const DEMO_ADM_ATT53 = a => a.kind === 'ownedIssue' || ['issue-queue', 'parcel-in', 'unidentified', 'admin-drvreq', 'admin'].includes(a.go);
+function demoApplyRole53(relang){
+  const r = demoRole53(); if(!r) return;
+  S.demoRole = r;
+  if(!relang){
+    if(r === 'staff'){ S.isAdmin = S.isOfficer = S.isSuper = S.isExec = false; }
+    else if(r === 'exec'){ S.isAdmin = S.isOfficer = S.isSuper = false; S.isExec = true; }
+    else if(r === 'ga'){ S.isAdmin = S.isOfficer = true; S.isSuper = false; S.isExec = false; }
+  }
+  if(S.me) S.me = Object.assign({}, S.me, { admin_scopes: r === 'ga' ? 'ga,car' : (S.me.admin_scopes || ''),
+    roles: r === 'exec' ? 'staff,exec' : r === 'staff' ? 'staff' : (S.me.roles || 'staff,admin') });
+  if(r === 'staff' || r === 'exec'){
+    const t0 = (MOCK.bootstrap || MOCK.getAuthState || {}).today;
+    if(t0 && t0.attention){ t0.attention = t0.attention.filter(a => !DEMO_ADM_ATT53(a)); if(t0._att0) t0._att0 = t0._att0.filter(a => !DEMO_ADM_ATT53(a)); t0.attentionTotal = t0.attention.length; t0.unidentified = 0; }
+    if(S.today && S.today.attention){ S.today = Object.assign({}, S.today, { attention:S.today.attention.filter(a => !DEMO_ADM_ATT53(a)), unidentified:0 }); S.today.attentionTotal = S.today.attention.length; }
+  }
+}
 function demoSwitch(toDriver){
   if(S.lang === 'en') return toDriver ? 'Driver view →' : '← Staff view';
   return toDriver ? 'มุมคนขับ →' : '← มุมพนักงาน';
@@ -4774,6 +4839,8 @@ function demoRelang(){
   const a = MOCK.bootstrap || MOCK.getAuthState;
   const src = (S.lang === 'en') ? demoEn(a) : a;
   S.me = src.user; S.today = src.today || null; S.bootNews = src.announcements || null;
+  demoApplyRole53(true);
+  const rs = document.getElementById('dmRole'); if(rs) rs.innerHTML = demoRoleOpts53();
   if(S.driver){
     const d = MOCK.driverPortal;
     const dv = (S.lang === 'en') ? demoEn(d) : d;
@@ -4875,7 +4942,8 @@ const MOCK = {
               status:'booked', driver:'', mine:true, driving:false, day:k(4) }
           ];
         })(),
-        birthdays:[{ name:'วราภรณ์ ทองดี', nickname:'หนิง', age:'34',
+        birthdays:[{ name:'ธนากร ศรีสุข', nickname:'ต้น', age:'', department:'Finance and Accounting' },
+          { name:'วราภรณ์ ทองดี', nickname:'หนิง', age:'34',
           department:'Social Impact and Innovation' }],
         approvals:[{ record_id:'CAR-ALT-1', title:'ไปรับเอกสารด่วนที่กรมพัฒนาธุรกิจ',
           project_code:'WING2026', who:'สมชาย กิตติวงศ์',
@@ -5360,16 +5428,18 @@ const MOCK = {
     { event:'parcel.arrived', bucket:'action', at:'2026-08-30T02:15:00Z',
       record_id:'PCL-260830-001', go:'my-parcels' },
     { event:'car.nocar.req',  bucket:'action', at:'2026-08-30T01:40:00Z',
-      record_id:'CAR-260830-005', go:'cars' },
+      record_id:'CAR-ALT-1', go:'cars' },
     { event:'issue.new',      bucket:'action', at:'2026-08-30T01:10:00Z',
-      record_id:'ISU-260830-002', go:'issues' },
+      record_id:'ISU-12', go:'issues' },
     { event:'car.cancelreq',   bucket:'action', at:'2026-08-30T00:50:00Z', record_id:'CAR-260830-007',
       driver_id:'DRV-A1', cancel_pending:true, job_status:'assigned',
       body:'พี่สมชาย ขอยกเลิกงาน CAR-260830-007\nเหตุผล: รถมีปัญหา เบรกมีเสียงผิดปกติ ขอส่งซ่อมก่อน\nงาน: ไปรับวิทยากรที่สนามบิน 14:30 วันนี้' },
     { event:'car.booked',     bucket:'update', at:'2026-08-29T09:20:00Z',
-      record_id:'CAR-260829-003', go:'cars' },
+      record_id:'CAR-5', go:'cars' },
     { event:'issue.update',   bucket:'update', at:'2026-08-29T09:00:00Z',
-      record_id:'ISU-260828-001', go:'issues' },
+      record_id:'ISU-7', go:'issues' },
+    { event:'birthday.wish',  bucket:'info',   at:'2026-08-29T02:00:00Z', record_id:'', go:'',
+      title:'🎉 ต้น ส่งคำอวยพรวันเกิดให้คุณ', body:'🎂 🎂 🎂\nสุขสันต์วันเกิดครับพี่ ขอให้สุขภาพแข็งแรง 🥳' },
     { event:'alert',          bucket:'info',   at:'2026-08-28T08:00:00Z', record_id:'', go:'',
       title:'🚨 ประกาศฉุกเฉิน: ซ้อมอพยพหนีไฟ',
       body:'วันนี้ 14:00 ทุกคนลงจุดรวมพลหน้าอาคารทันทีที่ได้ยินสัญญาณ\nถ้าติดภารกิจนอกออฟฟิศ ให้ตอบว่า "ปลอดภัย" ในหน้าเบอร์ฉุกเฉิน' },
@@ -5393,10 +5463,7 @@ const MOCK = {
       icon:'learn', category:'เรียนรู้และพัฒนา' },
     { link_id:'LNK-4', title_th:'AI Champion Hub', title_en:'AI Champion Hub',
       url:'https://example.org/aihub', note_th:'คลัง prompt และเคสการใช้ AI ของทีม Champion',
-      icon:'ai', category:'เรียนรู้และพัฒนา' },
-    { link_id:'LNK-5', title_th:'ระบบจัดซื้อ', title_en:'Procurement',
-      url:'https://example.org/proc', note_th:'ขออนุมัติซื้อและติดตามใบสั่งซื้อ',
-      icon:'money', category:'การเงินและจัดซื้อ' }] },
+      icon:'ai', category:'เรียนรู้และพัฒนา' }] },
   getLinksAdmin:{ ok:true, items:[
     { link_id:'LNK-1', title_th:'ระบบงานบุคคล', url:'https://example.org/hr',
       icon:'people', category:'งานบุคคล', roles:'', sort_order:10, is_active:true },
@@ -6021,7 +6088,7 @@ function srvEn(v, d = 0){
   MOCK.cancelCarBooking = mkSeriesCancel(MOCK.cancelCarBooking, CARS);
   MOCK.cancelReservation = mkSeriesCancel(MOCK.cancelReservation, RESV);
   /* patch49C: รถผู้บริหาร (ต้องให้เลขาอนุมัติ) + ทดลองจองรถ */
-  RES.push({ resource_id:'VEH-EX', kind:'vehicle', name_th:'Toyota Fortuner (รถผู้บริหาร)', capacity:6, color:'ดำ', fuel_type:'ดีเซล',
+  RES.push({ resource_id:'VEH-EX', kind:'vehicle', name_th:'Honda Accord (รถผู้บริหาร)', capacity:6, color:'ดำ', fuel_type:'ดีเซล',
     default_driver:'DRV-A1', is_active:true, sec_approval:true, sec_approver_id:'K-2260', sec_approver_name:'วราภรณ์ ท.' });
   const gcd49 = MOCK.getCarDay;
   MOCK.getCarDay = q => { const b = gcd49(q);
@@ -6205,6 +6272,9 @@ function srvEn(v, d = 0){
     { record_id:'ISU-9', detail:'เครื่องพิมพ์ชั้น 3 ไม่ดึงกระดาษ', dept:'General Administration', category:'General Administration', status:'triaged', urgency:'normal', location:'ชั้น 3 ข้างห้อง Leadership',
       requester_id:'K-1049', requester_name:'มณฑา ใจดี', assignee_id:ME, assignee_name:MEN, created_at:'2026-11-20T03:10:00Z', mine:true,
       tl:[{ label:'แจ้งเรื่อง', to:'reported', at:'2026-11-20T03:10:00Z', actor:'มณฑา ใจดี', note:'' }, { label:'รับเรื่องแล้ว', to:'triaged', at:'2026-11-20T04:00:00Z', actor:MEN, note:'จะให้ช่างเข้าดูพรุ่งนี้เช้า' }] },
+    { record_id:'ISU-12', detail:'ไฟทางเดินชั้น 2 กะพริบ ใกล้ห้องน้ำ', dept:'General Administration', category:'General Administration', status:'reported', urgency:'normal', location:'ชั้น 2 ทางเดิน',
+      requester_id:'K-2260', requester_name:'วราภรณ์ ท.', assignee_id:'', assignee_name:'', created_at:new Date(Date.now() - 50 * 60000).toISOString(), mine:false,
+      tl:[{ label:'แจ้งเรื่อง', to:'reported', at:new Date(Date.now() - 50 * 60000).toISOString(), actor:'วราภรณ์ ท.', note:'' }] },
     { record_id:'ISU-7', detail:'ขอเอกสารรับรองการทำงาน', dept:'HR', category:'HR', status:'resolved', urgency:'normal', location:'', requester_id:ME, requester_name:MEN,
       assignee_id:'K-1035', assignee_name:'อารยา พงษ์ไพบูลย์', created_at:'2026-11-10T02:00:00Z', mine:true,
       tl:[{ label:'แจ้งเรื่อง', to:'reported', at:'2026-11-10T02:00:00Z', actor:MEN, note:'' }, { label:'ดำเนินการเสร็จแล้ว', to:'resolved', at:'2026-11-11T07:00:00Z', actor:'อารยา พงษ์ไพบูลย์', note:'ออกเอกสารแล้ว รับได้ที่ HR' }] }
@@ -6442,7 +6512,7 @@ function srvEn(v, d = 0){
     stops:[], passengers:'2', unbooked:false, sec_name:'วราภรณ์' });
   TD._att0 = TD._att0 || (TD.attention || []).slice();
   TD.approvals = (TD.approvals || []).concat([{ record_id:'CAR-SEC1', kind:'sec', title:'🚗 รับวิทยากรจากสนามบินดอนเมือง', project_code:'DEEPSOUTH',
-    who:'สมชาย ก.', vehicle:'Toyota Fortuner (รถผู้บริหาร)', start_at:at(2, 13), end_at:at(2, 16), passengers:'2', dest:'สนามบินดอนเมือง', note:'', at:nowIso() }]);
+    who:'สมชาย ก.', vehicle:'Honda Accord (รถผู้บริหาร)', start_at:at(2, 13), end_at:at(2, 16), passengers:'2', dest:'สนามบินดอนเมือง', note:'', at:nowIso() }]);
   TD._att0.unshift({ kind:'approval', id:'CAR-SEC1', urg:95, tone:'warn', title:'รออนุมัติ: 🚗 รับวิทยากรจากสนามบินดอนเมือง', sub:'สมชาย ก., DEEPSOUTH', cta:'พิจารณา', go:'cars', rec:'CAR-SEC1' });
   syncToday();
   const dec49 = MOCK.decideAltTransport;
@@ -6684,10 +6754,25 @@ function setViewStaff(on){
   clearCache?.();
   go(on ? 'home' : 'admin', {}, true);
 }
+const EXEC_OK53 = new Set(['getStats', 'getAlertDashboard']);
+function vsStrip53(v, keep, d = 0){
+  if(d > 8 || v == null || typeof v !== 'object') return v;
+  if(Array.isArray(v)) return v.map(x => vsStrip53(x, keep, d + 1));
+  const o = {}; for(const k in v) o[k] = (VS_FLAGS.includes(k) && !keep.includes(k)) ? false : vsStrip53(v[k], keep, d + 1);
+  return o;
+}
 async function api(action, payload = {}, method = 'GET'){
   if(S.viewStaff){
     if(VS_BLOCK.has(action)) return { ok:false, error:'FORBIDDEN' };
     return vsStrip(await apiRaw(action, payload, method));
+  }
+  /* patch53b: เดโมในมุมพนักงาน/ผู้บริหาร ตัดของผู้ดูแลออกแบบเดียวกับ "ดูเป็นพนักงาน" (ผู้บริหารเห็นสถิติและแดชบอร์ดความปลอดภัยตามสิทธิ์จริง) */
+  if(DEMO && (S.demoRole === 'staff' || S.demoRole === 'exec')){
+    const ex = S.demoRole === 'exec';
+    if(VS_BLOCK.has(action) && !(ex && EXEC_OK53.has(action))) return { ok:false, error:'FORBIDDEN' };
+    let v = vsStrip53(await apiRaw(action, payload, method), ex ? ['canDash'] : []);
+    if(action === 'getNotifications' && v && v.items) v = Object.assign({}, v, { items:v.items.filter(n => !DEMO_ADM_EV53.test(String(n.event || ''))) });
+    return v;
   }
   return apiRaw(action, payload, method);
 }
@@ -7050,6 +7135,8 @@ function back(){
 }
 /* ปุ่มย้อนกลับ (ทั้งของเครื่องและของแอป): มีอะไรเปิดทับอยู่ให้ปิดชั้นบนสุดก่อน แล้วค่อยถอยหน้า */
 function closeTopOverlay(){
+  const cv = document.querySelector('.camov');
+  if(cv && cv.__cancel){ cv.__cancel(); return true; }
   const hp = document.getElementById('helpPop');
   if(hp){ hp.remove(); return true; }
   if($('#zoom').classList.contains('on')){ $('#zoom').classList.remove('on'); return true; }
@@ -7193,7 +7280,8 @@ function maintenanceHtml(){
     <button class="btn primary" id="mtHome" style="margin-top:14px">${esc(th ? 'กลับหน้าแรก' : 'Back to home')}</button></div>`;
 }
 function paintSide(active){
-  if(active === 'admin-drvrep') active = 'admin-drv';      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
+  if(active === 'admin-drvrep') active = 'admin-drv';
+  if(active === 'labels') active = 'admin-res';   // patch53: พิมพ์ป้าย QR อยู่ในหน้าทรัพยากร      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
   if(S.isOfficer || S.isAdmin){
     /* ผู้ดูแลแบ่งเป็น 3 ชุดตามที่ทำจริง: คนขับ, ทรัพยากร, จัดการข้อมูล */
@@ -7208,8 +7296,7 @@ function paintSide(active){
     if(S.isAdmin){
       admin.push({ sub: th ? 'ทรัพยากร' : 'Resources' },
         { go:'admin-res', ic:IC.laptop, label:t('admRes') },
-        { go:'admin-drv', ic:IC.car,    label:t('admDrv') },
-        { go:'labels',    ic:IC.box,    label:t('admLabels') });
+        { go:'admin-drv', ic:IC.car,    label:t('admDrv') });
       admin.push({ sub: th ? 'จัดการข้อมูล' : 'Manage data' },
         { go:'admin-people', ic:IC.user, label:t('admPeople') },
         { go:'admin-proj',   ic:IC.info, label:t('admProj') },
@@ -7495,7 +7582,7 @@ function __helpFor(name){
 }
 async function render(name, params){
   const seq = ++RENDER_SEQ;
-  if(name !== 'parcel-in'){ stopCam(); __resumeClear(); }
+  if(name !== 'parcel-in'){ camRelease53(); __resumeClear(); }
   /* ลิงก์เก่าหรือปุ่มย้อนกลับพาคนขับไปหน้าพนักงานได้, พาเขากลับมาหน้าของเขา
      เซิร์ฟเวอร์ปฏิเสธอยู่แล้ว แต่หน้าจอ error ไม่ได้ช่วยให้เขาทำงานต่อได้ */
   /* 'calltree' เปิดให้คนขับด้วย, เหตุฉุกเฉินต้องนับคนขับ และเขาต้องกดตอบ "ปลอดภัย / ขอความช่วยเหลือ" ได้ */
@@ -7629,7 +7716,7 @@ const EV = {
 };
 /* หัวเรื่องแจ้งเตือน: ใช้ตารางตามภาษาที่เลือกก่อน, หัวเรื่องจากเซิร์ฟเวอร์เป็นภาษาไทยเสมอ
    ถ้าเอามาก่อน คนที่สลับเป็น EN จะเห็นแจ้งเตือนเป็นไทย (เจอในหน้าจริงแล้ว) */
-const evLabel = n => (EV[S.lang] || {})[n?.event]
+const evLabel = n => (n?.event === 'birthday.wish' && n?.title ? n.title : '') || (EV[S.lang] || {})[n?.event]
   || (S.lang === 'th' ? n?.title : '') || n?.message
   || (S.lang === 'th' ? '' : (EV.en[String(n?.event || '').replace(/\.[^.]+$/, '')] || ''))
   || n?.title || (S.lang === 'th' ? 'ข้อความจากระบบ' : 'System message');
@@ -7674,8 +7761,8 @@ function admPrcLinks(){
   if(!(S.isOfficer || S.isAdmin)) return unidAll() ? `<button class="btn soft" id="lkUn" type="button" style="margin-bottom:14px">${
     esc(S.lang === 'th' ? 'พัสดุไม่ทราบผู้รับ ดูว่ามีของคุณไหม' : 'Unidentified parcels: is one yours?')}${nbc(unidAll())}</button>` : '';
   return `<div class="admgrid" style="margin-bottom:14px">
-    <button class="btn ghost" id="lkUn" type="button">${esc(t('unTitle'))}${nbc(unidN())}</button>
-    <button class="btn ghost" id="lkPrc" type="button">${esc(t('prcTitle'))}</button></div>`;
+    <button class="btn ghost adm53" id="lkUn" type="button">${esc(t('unTitle'))}${nbc(unidN())}</button>
+    <button class="btn ghost adm53" id="lkPrc" type="button">${esc(t('prcTitle'))}</button></div>`;
 }
 function wireAdmPrc(){
   if($('#lkUn'))  $('#lkUn').onclick  = () => go('unidentified');
@@ -8008,15 +8095,21 @@ ROUTES.home = async () => {
   if($('#bdWish')){
     const th = S.lang === 'th';
     const wkey = 'kn_wished_' + dayKey(new Date());
-    const wished = () => { try{ return localStorage.getItem(wkey) === '1'; }catch(e){ return false; } };
+    const BD = (d.birthdays || []);
+    /* patch53b: จำทีละคน (วันที่มีหลายคนเกิด อวยพรคนแรกแล้วยังอวยพรคนที่สองได้) */
+    const wishedSet = () => { try{ const v = localStorage.getItem(wkey); if(v === '1') return new Set(BD.map(x => x.name)); return new Set(JSON.parse(v || '[]')); }catch(e){ return new Set(); } };
+    const left = () => { const w = wishedSet(); return BD.filter(x => !w.has(x.name)); };
     const paintWish = () => { const b = $('#bdWish'); if(!b) return;
-      if(wished()){ b.disabled = true; b.textContent = th ? 'อวยพรแล้ว ✓' : 'Sent ✓'; } };
+      if(!left().length){ b.disabled = true; b.textContent = th ? 'อวยพรแล้ว ✓' : 'Sent ✓'; } };
     paintWish();
     $('#bdWish').onclick = () => {
       /* ไม่มีข้อความสำเร็จรูป, เลือกสติกเกอร์น่ารักๆ + ใส่อิโมจิ/ข้อความเองได้ */
       let stk = 'cake';
+      const L = left(); const to = new Set(L.map(x => x.name));
       sheet(`<h3>${esc(th ? 'อวยพรวันเกิด' : 'Birthday wishes')}</h3>
-        <p class="sub">${esc((d.birthdays || []).map(x => x.nickname || x.name).join(', '))}</p>
+        ${L.length > 1 ? `<p class="sub" style="margin-bottom:6px">${esc(th ? 'ส่งถึง (แตะเพื่อเลือก/ไม่เลือก)' : 'Send to (tap to choose)')}</p>
+          <div class="wsto" id="wsTo">${L.map(x => `<button type="button" class="chip on" data-n="${esc(x.name)}">${esc(x.nickname || x.name)}</button>`).join('')}</div>`
+          : `<p class="sub">${esc(L.map(x => x.nickname || x.name).join(', '))}</p>`}
         <div class="wsk" id="wsStk" role="radiogroup" aria-label="${esc(th ? 'เลือกสติกเกอร์' : 'Pick a sticker')}">${
           Object.keys(WISH_STK).map(k => `<button type="button" class="wsk-i${k === 'cake' ? ' on' : ''}" data-k="${k}"
             role="radio" aria-checked="${k === 'cake'}" aria-label="${esc(WISH_NAME[k][th ? 0 : 1])}">${WISH_STK[k]}</button>`).join('')}</div>
@@ -8024,8 +8117,14 @@ ROUTES.home = async () => {
           <textarea id="wsNote" rows="2" maxlength="140"></textarea>
           <div class="wsemo" id="wsEmo">${['🎂','🎉','🎈','🎁','🥳','💐','🌟','❤️','🙏','😊'].map(e =>
             `<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div></div>
+        <label class="wsanon"><input type="checkbox" id="wsAnon"><span>${esc(th ? 'ไม่แสดงชื่อฉัน (เจ้าของวันเกิดจะเห็นว่า "เพื่อนร่วมงานคนหนึ่ง")' : 'Hide my name (they will see "a colleague")')}</span></label>
+        <p class="fhint" style="margin:4px 0 12px">${esc(th ? 'คำอวยพรจะเด้งไปที่ LINE และหน้าแจ้งเตือนในแอปของเจ้าของวันเกิดทันที' : 'Your wish pops up right away in their LINE and in their app notifications')}</p>
         <button class="btn primary" id="wsGo" type="button">${esc(th ? 'ส่งคำอวยพร' : 'Send')}</button>
         <button class="btn ghost" id="wsX" type="button">${esc(t('cancel'))}</button>`);
+      document.querySelectorAll('#wsTo .chip').forEach(c => c.onclick = () => {
+        const n = c.dataset.n; if(to.has(n)) to.delete(n); else to.add(n); c.classList.toggle('on', to.has(n));
+        $('#wsGo').disabled = !to.size;
+      });
       document.querySelectorAll('#wsStk .wsk-i').forEach(c => c.onclick = () => {
         stk = c.dataset.k;
         document.querySelectorAll('#wsStk .wsk-i').forEach(x => {
@@ -8037,12 +8136,12 @@ ROUTES.home = async () => {
       $('#wsX').onclick = closeSheet;
       $('#wsGo').onclick = async () => {
         const b = $('#wsGo'); b.disabled = true;
-        const msg = ($('#wsNote').value || '').trim();
+        const msg = ($('#wsNote').value || '').trim(), names = [...to];
         try{
-          const r = await apiRetry('sendBirthdayWish', { to: JSON.stringify((d.birthdays || []).map(x => x.name)), message: msg, sticker: stk }, 'POST');
+          const r = await apiRetry('sendBirthdayWish', { to: JSON.stringify(names), message: msg, sticker: stk, anon: $('#wsAnon').checked ? 'true' : '' }, 'POST');
           if(r?.ok === false) throw 0;
-          try{ localStorage.setItem(wkey, '1'); }catch(e){}
-          closeSheet(); paintWish(); toast(th ? 'ส่งคำอวยพรแล้ว' : 'Wishes sent', 'ok');
+          try{ const w = wishedSet(); names.forEach(n => w.add(n)); localStorage.setItem(wkey, JSON.stringify([...w])); }catch(e){}
+          closeSheet(); paintWish(); toast(th ? 'ส่งคำอวยพรแล้ว เจ้าของวันเกิดจะได้รับทันที' : 'Wishes sent, they will get it right away', 'ok');
         }catch(e){ b.disabled = false; toast(t('netErr'), 'bad'); }
       };
     };
@@ -8126,21 +8225,20 @@ function SERVICE_GROUPS(){
       go:'unidentified', kw:'พัสดุไม่ทราบผู้รับ ไม่มีชื่อ unidentified', badge: unidN() ? String(unidN()) : '' },
     { ic:IC.tool,   label:t('isuQueue'),   sub:t('svQueueS'), go:'issue-queue', kw:'คิวงาน เรื่องแจ้ง' },
     ...(S.isAdmin ? [
-      { ic:IC.laptop, label:t('admRes'),   sub:t('svResS'),   go:'admin-res',  kw:'ทรัพยากร รถ ห้อง อุปกรณ์' },
-      { ic:IC.box,    label:t('admLabels'),sub:t('svLabelS'), go:'labels',     kw:'ป้าย qr พิมพ์' },
+      { ic:IC.laptop, label:t('admRes'),   sub:t('svResS'),   go:'admin-res',  kw:'ทรัพยากร รถ ห้อง อุปกรณ์ ป้าย qr พิมพ์' },
       { ic:IC.user,   label:t('admPeople'), sub:t('admPeopleWhy'), go:'admin-people',
         kw:'คนขับ driver พนักงาน สิทธิ์ role staff เบอร์ฉุกเฉิน' },
       { ic:IC.info,   label:t('admProj'),  sub:t('svProjS'),  go:'admin-proj', kw:'โครงการ project' },
       { ic:IC.link,   label:t('lkManage'), sub:t('svLinkS'),  go:'admin-links',kw:'ลิงก์ ระบบอื่น' },
       { ic:IC.chat,   label:t('msgTitle'), sub:t('svMsgS'),   go:'admin-msgs', kw:'ข้อความ แจ้งเตือน line' }] : [])
   ]});
-  G.forEach(g => { if(g.admin) g.items = scopeItems(g.items); });   // patch49E
+  G.forEach(g => { if(g.admin){ g.items = g.items.filter(i => goOn(i.go)); g.items.forEach(i => { i.adm = true; }); } });   // patch53: ในหน้านี้ sub คือคำอธิบาย ไม่ใช่หัวข้อย่อย (เดิมตัดเมนูหายเหลือ 2)
   return G;
 }
 
 /** แถวบริการหนึ่งบรรทัด, ใช้ทั้งหน้าบริการและผลค้นหา หน้าตาจะได้ตรงกัน */
 const svRow = i => `
-  <button class="svi${featIsOff(i.go) ? ' is-off' : ''}" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
+  <button class="svi${featIsOff(i.go) ? ' is-off' : ''}${i.adm ? ' adm53' : ''}" data-go="${esc(i.go)}"${i.tone ? ` data-tone="${i.tone}"` : ''}>
     <span class="svi-i">${i.ic}${i.badge && !featIsOff(i.go) ? `<span class="svi-b">${esc(i.badge)}</span>` : ''}</span>
     <span class="svi-x">
       <span class="svi-n">${esc(i.label)}${featIsOff(i.go) ? ' ' + offPill() : ''}</span>
@@ -8451,7 +8549,7 @@ function newsArcHead52p(tr){
       style="width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;margin-bottom:12px"></div>
     ${S.isAdmin ? `<div class="seg2" style="margin-bottom:12px">
       <button type="button" class="${tr ? '' : 'on'}" data-nw52="news-archive" data-rep="1">${esc(th ? 'ประกาศทั้งหมด' : 'All announcements')}</button>
-      <button type="button" class="${tr ? 'on' : ''}" data-nw52="news-trash" data-rep="1">🗑 ${esc(th ? 'ถังขยะ' : 'Trash')} <span id="nTrN"></span></button></div>` : ''}
+      <button type="button" class="adm53 ${tr ? 'on' : ''}" data-nw52="news-trash" data-rep="1">🗑 ${esc(th ? 'ถังขยะ' : 'Trash')} <span id="nTrN"></span></button></div>` : ''}
     <div class="note info" style="margin:0 0 12px">${IC.info}<div>${esc(tr
       ? (th ? 'ประกาศที่ถูกลบ เห็นเฉพาะผู้ดูแล แตะเพื่อนำกลับมาแสดง หรือลบถาวร' : 'Deleted announcements, visible to admins only. Tap one to restore it or delete it forever.')
       : (th ? 'ประกาศทั้งหมดที่เคยเผยแพร่ ค้นจากหัวเรื่อง เนื้อหา หรือป้ายได้' : 'Every announcement ever posted. Search by title, text or tag.'))}</div></div>`;
@@ -8470,7 +8568,7 @@ ROUTES.news = async ({ id, archive, trash } = {}) => {
   setTitle(tr ? (S.lang === 'th' ? 'ถังขยะประกาศ' : 'Announcement trash') : arc ? (S.lang === 'th' ? 'คลังประกาศ' : 'Announcement archive') : t('news'));
   $x('#main').innerHTML = `<div class="view">
     ${arc ? newsArcHead52p(tr) : ''}
-    ${S.isAdmin && !arc ? `<button class="btn primary" id="nAdd">${esc(t('newsAdd'))}</button>
+    ${S.isAdmin && !arc ? `<button class="btn primary adm53" id="nAdd">${esc(t('newsAdd'))}</button>
       <div class="note info" style="margin:12px 0 4px">${IC.info}<div>${esc(t('newsGuide'))}</div></div>` : ''}
     <div id="list">${skeleton(3)}</div></div>`;
   if($('#nAdd')) $('#nAdd').onclick = () => go('admin-news');
@@ -8516,18 +8614,18 @@ ROUTES.news = async ({ id, archive, trash } = {}) => {
   const row = a => `
     <button class="nwrow${a.expired ? ' off' : ''}" data-id="${esc(a.id)}">
       <span class="nwx">
+        ${(() => { const tg = [
+            (a.tags || []).filter(hot).length ? `<span class="ntag hot">${esc(tgl((a.tags || []).filter(hot)[0]))}</span>` : '',
+            a.due_at && !a.expired ? `<span class="nwdue">${esc(t('newsDue')(fmtDate(a.due_at)))}</span>` : '',
+            a.expired ? `<span class="ntag">${esc(t('newsExpired'))}</span>` : '',
+            a.removed ? `<span class="ntag hot">${esc(S.lang === 'th' ? 'ในถังขยะ' : 'In trash')}</span>` : ''].join('');
+          return tg ? `<span class="nwtg">${tg}</span>` : ''; })()}
         <span class="nwt">${esc(ttl(a))}</span>
         <span class="nws">${esc(body(a).replace(/\s+/g, ' ').slice(0, 120))}</span>
         <span class="nwm">${esc(fmtDate(a.at))}${a.author ? ', ' + esc(t('newsBy')(a.author)) : ''}${
           nPic(a) ? ', ' + esc(t('newsNPic')(nPic(a))) : ''}</span>
       </span>
       <span class="nwr">
-        ${(a.tags || []).filter(hot).length
-          ? `<span class="ntag hot">${esc(tgl((a.tags || []).filter(hot)[0]))}</span>` : ''}
-        ${a.due_at && !a.expired
-          ? `<span class="nwdue">${esc(t('newsDue')(fmtDate(a.due_at)))}</span>` : ''}
-        ${a.expired ? `<span class="ntag">${esc(t('newsExpired'))}</span>` : ''}
-        ${a.removed ? `<span class="ntag hot">${esc(S.lang === 'th' ? 'ในถังขยะ' : 'In trash')}</span>` : ''}
         <span class="go">${IC.chev}</span>
       </span>
     </button>`;
@@ -9422,8 +9520,8 @@ ROUTES.calltree = async (params = {}) => {
 
   }else if(A?.canDeclare || A?.canDash){
     $x('#alertBox').innerHTML =
-      (A.canDeclare ? `<button class="btn ghost" id="dec" style="margin-bottom:14px">${esc(t('emgDeclare'))}</button>` : '') +
-      (A.canDash ? `<button class="btn dash-btn" id="bDash0" type="button" style="margin-bottom:14px">📊 ${esc(t('dashTitle'))}</button>` : '');
+      (A.canDeclare ? `<button class="btn ghost adm53" id="dec" style="margin-bottom:14px">${esc(t('emgDeclare'))}</button>` : '') +
+      (A.canDash ? `<button class="btn dash-btn adm53" id="bDash0" type="button" style="margin-bottom:14px">📊 ${esc(t('dashTitle'))}</button>` : '');
     if($('#dec')) $('#dec').onclick = declareSheet;
     if($('#bDash0')) $('#bDash0').onclick = () => go('safety-dash');
   }
@@ -9466,7 +9564,7 @@ ROUTES.calltree = async (params = {}) => {
           </a>`).join('')}</div>`}</div>`;
   }).join('') + (S.isAdmin
     ? `<div style="height:14px"></div>
-       <button class="btn ghost" id="ctMan">${esc(S.lang === 'th' ? 'จัดการรายชื่อเบอร์ติดต่อ' : 'Manage contact list')}</button>` : '');
+       <button class="btn ghost adm53" id="ctMan">${esc(S.lang === 'th' ? 'จัดการรายชื่อเบอร์ติดต่อ' : 'Manage contact list')}</button>` : '');
   if($('#ctMan')) $('#ctMan').onclick = () => go('admin-contacts');
 };
 
@@ -10124,7 +10222,7 @@ ROUTES.notifications = async () => {
      (เดิมกดแล้วขึ้นแค่ "ไม่มีรายละเอียดเพิ่มเติม") */
   const EV_GO = [[/^driver\.(codeRequest|codeRemind|pairAbuse)$/, 'admin-drvreq'], [/^reg\.pending$/, 'admin-approve'], [/^contact\./, 'home'], [/^parcel\./, 'my-parcels'], [/^issue\./, 'issues'], [/^car\./, 'cars'], [/^loan\./, 'equipment'],
     [/^room\./, 'rooms'], [/^book\./, 'activity'], [/^alert/, 'calltree'], [/^news\./, 'news'], [/^driver\./, 'admin-drv'],
-    [/^role\./, 'profile'], [/^(birthday|welcome)/, 'home']];
+    [/^role\./, 'profile'], [/^(birthday(?!\.wish)|welcome)/, 'home']];   // patch53b: คำอวยพรเปิดอ่านในแผ่นนี้
   /* การจอง/ยืมของเราที่เสร็จแล้ว (รู้ไว้เฉยๆ) พาไป "ประวัติของฉัน" ซึ่งมีรายการนั้นอยู่ แทนที่จะพาไปหน้าจองเปล่าๆ */
   const ACT_EV = /^(room\.booked|car\.(booked|passenger|returned|departed|cancelled|nocar\.(ok|no))|loan\.reserved|book\.changed)$/;
   items.forEach(n => { if(ACT_EV.test(String(n.event))) n.go = 'activity'; });
@@ -10229,7 +10327,7 @@ ROUTES.notifications = async () => {
     const dest = b.dataset.go || 'my-parcels';
     const rec  = b.dataset.rec || '';
     { const nn = items.find(x => x.record_id === rec && x.go === dest && (x.bucket || 'update') === 'action'); if(nn) nMarkRead(nn); }
-    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq'].includes(dest)) ? { rec }
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq', 'cars', 'activity'].includes(dest)) ? { rec }
          : (rec && dest === 'news-draft') ? { id:rec } : {});
   });
   paintNotifBadge(items.filter(n => (n.bucket || 'update') === 'action').length);
@@ -10279,7 +10377,7 @@ async function paintOtherSystems(){
   if(!items.length){
     $x('#svOther').innerHTML = emptyState(LKIC.link, t('lkEmpty'),
       S.isAdmin ? t('lkEmptyAdmin') : t('lkEmptyBody')) +
-      (S.isAdmin ? `<button class="btn soft" id="lkAdd">${esc(t('lkManage'))}</button>` : '');
+      (S.isAdmin ? `<button class="btn soft adm53" id="lkAdd">${esc(t('lkManage'))}</button>` : '');
     if($('#lkAdd')) $('#lkAdd').onclick = () => go('admin-links');
     return;
   }
@@ -10300,7 +10398,7 @@ async function paintOtherSystems(){
         <span class="go">${IC.ext}</span>
       </button>`).join('')}</div>`).join('') +
     `<p class="lk-foot">${esc(t('lkFoot'))}</p>` +
-    (S.isAdmin ? `<button class="btn ghost" id="lkAdd" style="margin-top:10px">${esc(t('lkManage'))}</button>` : '');
+    (S.isAdmin ? `<button class="btn ghost adm53" id="lkAdd" style="margin-top:10px">${esc(t('lkManage'))}</button>` : '');
 
   document.querySelectorAll('#svOther [data-url]').forEach(b =>
     b.onclick = () => openExternal(b.dataset.url));
@@ -10994,25 +11092,55 @@ const __RES_KEY = 'kn_resume';
 function __resumeMark(){ try{ localStorage.setItem(__RES_KEY, 'parcel-in|' + Date.now()); }catch(e){} }
 function __resumeClear(){ try{ localStorage.removeItem(__RES_KEY); }catch(e){} }
 const __RESUME = (() => { try{ const v = (localStorage.getItem(__RES_KEY) || '').split('|'); return (v[0] === 'parcel-in' && Date.now() - Number(v[1]) < 3 * 60000) ? 'parcel-in' : null; }catch(e){ return null; } })();
-function stopCam(){ try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
-async function camCapture(){
+function stopCam(){ clearTimeout(__camIdle53); try{ if(__camStream) __camStream.getTracks().forEach(x => x.stop()); }catch(e){} __camStream = null; }
+/* patch53: ขออนุญาตกล้องครั้งเดียวต่อการเปิดแอป
+   LINE ถามอนุญาตกล้องทุกครั้งที่หน้าเว็บขอกล้องใหม่ จึงเก็บกล้องตัวเดิมไว้ (ปิดภาพไว้) แล้วใช้ซ้ำ
+   ปิดกล้องจริงเมื่อไม่ได้ใช้ 2 นาที หรือเมื่อสลับออกจากแอป */
+let __camIdle53 = 0;
+async function camGet53(){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
+  clearTimeout(__camIdle53);
   let stream = __camStream;
   if(stream && !stream.getVideoTracks().some(x => x.readyState === 'live')){ stopCam(); stream = null; }
   if(!stream){
-    __resumeMark();
     try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1920 } }, audio:false }); }
     catch(e){ return null; }
     __camStream = stream;
   }
   stream.getVideoTracks().forEach(x => { x.enabled = true; });
+  return stream;
+}
+function camRelease53(){
+  try{ if(__camStream) __camStream.getVideoTracks().forEach(x => { x.enabled = false; }); }catch(e){}
+  clearTimeout(__camIdle53); __camIdle53 = setTimeout(stopCam, 120000);
+}
+document.addEventListener('visibilitychange', () => { if(document.hidden && !document.querySelector('.camov')) stopCam(); });
+/* หน้ากล้องมีรายการประวัติของตัวเอง ปุ่มย้อนกลับของเครื่องจึงปิดกล้อง ไม่ถอยหน้า */
+function camHistPush53(){ try{ history.pushState({ i:S.stack.length, sh:1, cam:1 }, '', location.href); }catch(e){} }
+function camHistPop53(){
+  try{
+    if(history.state && history.state.cam && !S.shBack){
+      S.shBack = new Promise(res => { S.shRes = res; });
+      setTimeout(() => { if(S.shRes){ const r = S.shRes; S.shBack = null; S.shRes = null; r(); } }, 450);
+      history.back();
+    }
+  }catch(e){}
+}
+async function camCapture(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
+  if(!__camStream) __resumeMark();
+  const stream = await camGet53();
+  if(!stream) return null;
   return await new Promise(resolve => {
     const th = S.lang === 'th';
     const ov = document.createElement('div'); ov.className = 'camov';
     ov.innerHTML = '<video autoplay playsinline muted></video><div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-go" aria-label="' + (th ? 'ถ่ายรูป' : 'Take photo') + '"></button><span></span></div>';
     document.body.appendChild(ov);
     const v = ov.querySelector('video'); v.srcObject = stream;
-    const done = f => { try{ stream.getVideoTracks().forEach(x => { x.enabled = false; }); }catch(e){} ov.remove(); resolve(f); };
+    let over = false;
+    const done = (f, fromPop) => { if(over) return; over = true; camRelease53(); ov.remove(); if(!fromPop) camHistPop53(); resolve(f); };
+    ov.__cancel = () => done('cancel', true);
+    camHistPush53();
     ov.querySelector('.camov-x').onclick = () => done('cancel');
     ov.querySelector('.camov-go').onclick = () => {
       if(!v.videoWidth){ return; }
@@ -11549,7 +11677,7 @@ ROUTES.unidentified = async () => {
         ? 'คุณเป็นคนบันทึกพัสดุชิ้นนี้ จึงกด "นี่ของฉัน" ไม่ได้' + (S.isOfficer ? ' ถ้ารู้ว่าเป็นของใคร กด "ระบุผู้รับ"' : '')
         : 'You logged this parcel, so you cannot mark it as yours.' + (S.isOfficer ? ' If you know the owner, tap Assign.' : ''))}</div></div>`
         : `<button class="btn primary" id="mine">${esc(t('unMine'))}</button>`}
-      ${S.isOfficer ? `<button class="btn soft" id="assign">${esc(t('assignTo'))}</button>` : ''}
+      ${S.isOfficer ? `<button class="btn soft adm53" id="assign">${esc(t('assignTo'))}</button>` : ''}
       <button class="btn ghost" id="cx">${esc(t('cancel'))}</button>`);
     if($('#assign')) $('#assign').onclick = async () => {
       closeSheet();
@@ -11596,7 +11724,7 @@ ROUTES.unidentified = async () => {
 
 /** แถวเมนูในหน้าฉัน, มีค่าท้ายแถวได้ (เช่นภาษาที่ใช้อยู่) */
 const meRow = i => `
-  <button class="meli" data-mgo="${esc(i.go || '')}" data-act="${esc(i.act || '')}">
+  <button class="meli${i.adm ? ' adm53' : ''}" data-mgo="${esc(i.go || '')}" data-act="${esc(i.act || '')}">
     <span class="meli-n">${esc(i.label)}</span>
     ${i.val ? `<span class="meli-v">${esc(i.val)}</span>` : ''}
     <span class="go">${IC.chev}</span>
@@ -11635,7 +11763,7 @@ ROUTES.profile = async () => {
     ]}
   ];
   if(S.isOfficer || S.isAdmin)
-    G.splice(2, 0, { g:t('sgAdmin'), items:[{ label:t('adminTitle'), go:'admin' }] });
+    G.splice(2, 0, { g:t('sgAdmin'), items:[{ label:t('adminTitle'), go:'admin', adm:true }] });
 
   $x('#main').innerHTML = `<div class="view me">
     <header class="mehead">
@@ -11759,10 +11887,23 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.30';
-const APP_BUILD = 91;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2026.12.31';
+const APP_BUILD = 92;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2026.12.31', th:'สแกนไม่ต้องขออนุญาตกล้องซ้ำ เลือกรูป QR จากคลังภาพได้ และเมนูผู้ดูแลในมือถือครบ', en:'Scanning stops asking for the camera again, QR from a gallery photo, and the full admin menu on phones', items:[
+    ['สแกน QR: เปิดกล้องในแอปทันที ไม่ถามอนุญาตกล้องซ้ำทุกครั้งระหว่างใช้งาน และมีปุ่ม "เลือกรูป" อ่าน QR จากรูปในเครื่องได้', 'QR scan opens the in-app camera straight away without asking for camera access every time, plus a "Choose photo" button to read a QR from your gallery'],
+    ['กดปุ่มย้อนกลับของเครื่องตอนสแกนหรือถ่ายรูป = ปิดกล้อง ไม่เด้งไปหน้าแรกแล้ว', 'The phone back button while scanning or taking a photo now just closes the camera instead of jumping to the home page'],
+    ['เมนู "สำหรับผู้ดูแล" ในมือถือกลับมาครบทุกเมนู (เดิมเหลือแค่ 2)', 'The admin section of the phone menu shows every item again (it was cut down to 2)'],
+    ['พิมพ์ป้าย QR ย้ายไปอยู่ในหน้าจัดการทรัพยากร', 'Print QR labels now lives on the Resources page'],
+    ['ตำแหน่งงานไม่มีระดับ I / II ต่อท้ายแล้ว (เช่น Assistant Consultant) ตำแหน่งที่พิมพ์เองไม่ถูกแก้', 'Job titles no longer show the I / II level (e.g. Assistant Consultant); titles you typed yourself stay as they are'],
+    ['ปุ่มและเมนูที่เห็นเฉพาะผู้ดูแลเป็นสีชมพูทั้งหมด จะได้รู้ว่าพนักงานทั่วไปไม่เห็นปุ่มเหล่านี้', 'Buttons and menus only admins can see are now pink, so it is clear regular staff do not see them'],
+    ['"รายการของฉัน" ในหน้าจองรถ ห้อง Zoom และยืมอุปกรณ์ พับไว้ ไม่ดันปฏิทินลงไปข้างล่าง', '"My bookings" on the car, room, Zoom and equipment pages is folded so the calendar stays on top'],
+    ['อวยพรวันเกิด: เลือกได้ว่าจะส่งถึงใคร และซ่อนชื่อตัวเองได้ เจ้าของวันเกิดเปิดอ่านคำอวยพรแต่ละอันในหน้าแจ้งเตือนได้', 'Birthday wishes: choose who to send to and hide your name if you like; the birthday person can read each wish in their notifications'],
+    ['ปฏิทินรถ: รถผู้บริหารขึ้นรูปกุญแจ ไม่ดูเหมือนว่างตลอด', 'Car calendar: the executive car shows a lock instead of looking free all day'],
+    ['แจ้งเตือนกดแล้วเปิดรายการนั้นจริง (คำขอรถรับจ้าง, จองรถเรียบร้อย) และหน้าประวัติดูรายการเก่าได้ครบ', 'Tapping a notification opens that exact item (hired-car request, car booked), and My activity can show all older items'],
+    ['ป้ายข่าว (สำคัญ, ปิดรับ) ไม่เบียดหัวข้อข่าวแล้ว', 'News labels (Important, Closes) no longer squeeze the headline']
+  ]},
   { v:'2026.12.30', th:'ปุ่มวิธีใช้ย้ายขึ้นแถบบน ลบทรัพยากรได้ และ "นี่คือของฉัน" ตอนบันทึกพัสดุ', en:'Help button moved to the top bar, delete resources, and "This is mine" when logging parcels', items:[
     ['ปุ่มหน้ายิ้ม (วิธีใช้หน้านี้) ย้ายไปอยู่มุมขวาบน ไม่ลอยบังเนื้อหาแล้ว', 'The smiley help button now sits in the top bar instead of floating over the page'],
     ['เปิดลิงก์จาก LINE แล้วใช้ต่อใน LINE เลย ไม่ถามให้เลือกเบราว์เซอร์อีก', 'Links from LINE now open straight in LINE, no browser question'],
@@ -11963,7 +12104,7 @@ function versionSheet(){
     ${CHANGELOG.map(c => `<div class="chlog"><b>${esc(c.v === 'ก่อนหน้า' ? (th ? 'ก่อนหน้านี้' : 'Earlier') : 'v' + c.v)}</b>
       <span>${esc(th ? c.th : c.en)}</span>
       <ul>${c.items.map(i => `<li>${esc(th ? i[0] : i[1])}</li>`).join('')}</ul></div>`).join('')}
-    ${(S.isAdmin || S.isOfficer) ? `<button class="btn ghost" id="vChk" type="button">${esc(t('spdTest'))}</button>
+    ${(S.isAdmin || S.isOfficer) ? `<button class="btn ghost adm53" id="vChk" type="button">${esc(t('spdTest'))}</button>
     <pre id="spdOut" hidden style="margin:8px 0 12px;padding:11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:var(--fs-meta);white-space:pre-wrap;color:var(--ink-2)"></pre>` : ''}
     <button class="btn ghost" id="vX" type="button">${esc(t('close'))}</button>`);
   $('#vX').onclick = closeSheet;
@@ -12147,7 +12288,6 @@ ROUTES.admin = async () => {
       <div class="admgrp">${esc(thA ? 'ทรัพยากร' : 'Resources')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toRes">${esc(t('admRes'))}</button>
-        <button class="btn ghost" id="toLbl">${esc(t('admLabels'))}</button>
       </div>
       <div class="admgrp">${esc(thA ? 'จัดการข้อมูล' : 'Manage data')}</div>
       <div class="admgrid">
@@ -12556,7 +12696,7 @@ ROUTES['admin-news'] = async () => {
     <div id="drafts"></div>
     <div style="display:flex;gap:8px;margin:0 0 4px">
       <button class="btn ghost" type="button" data-nw52="news-archive" style="flex:1">🗄 ${esc(S.lang === 'th' ? 'คลังประกาศ' : 'Archive')}</button>
-      <button class="btn ghost" type="button" data-nw52="news-trash" style="flex:1">🗑 ${esc(S.lang === 'th' ? 'ถังขยะ' : 'Trash')}</button></div>
+      <button class="btn ghost adm53" type="button" data-nw52="news-trash" style="flex:1">🗑 ${esc(S.lang === 'th' ? 'ถังขยะ' : 'Trash')}</button></div>
 
     <div class="section-title">${esc(t('admWriteOwn'))}</div>
     <div class="card">
@@ -13501,7 +13641,7 @@ async function actSheet52p(it, pill, typeLabel, st){
     ${d ? '' : `<p class="statnote" style="margin:8px 2px 0">${esc(th ? 'แสดงข้อมูลเท่าที่มี' : 'Showing the details we have')}</p>`}`;
 }
 /* ── ประวัติของฉัน ──────────────────────────────────────────── */
-ROUTES.activity = async () => {
+ROUTES.activity = async (params = {}) => {
   setTitle(t('actTitle'));
   $x('#main').innerHTML = `<div class="view"><div id="al">${skeleton(3)}</div></div>`;
   let items = [];
@@ -13571,8 +13711,9 @@ ROUTES.activity = async () => {
     (open.length ? `<div class="section-title">${esc(t('actOpen'))}</div>
       <div class="rows">${open.map(row).join('')}</div>` : '') +
     (done.length ? `<div class="section-title">${esc(t('actDone'))}</div>
-      <div class="rows">${done.slice(0,30).map(row).join('')}</div>` : '');
-  document.querySelectorAll('#al .row[data-ty]').forEach(b => b.onclick = () => {
+      <div class="rows" id="alDone">${done.slice(0,30).map(row).join('')}</div>
+      ${done.length > 30 ? `<button class="btn ghost" id="alMore" type="button" style="margin-top:10px">${esc(th ? `ดูรายการเก่ากว่านี้ (${done.length - 30})` : `Show older (${done.length - 30})`)}</button>` : ''}` : '');
+  const wire53 = () => document.querySelectorAll('#al .row[data-ty]').forEach(b => b.onclick = () => {
     const ty = b.dataset.ty, rec = b.dataset.rec;
     const it = items.find(x => (x.record_id || x.id || '') === rec) || { type:ty, record_id:rec };
     /* patch52P: เปิดรายละเอียดของรายการนั้นเลย: เรื่องแจ้ง/พัสดุใช้หน้ารายละเอียดเดิม ที่เหลือเปิดแผ่นรายละเอียด
@@ -13582,6 +13723,14 @@ ROUTES.activity = async () => {
     const s = actState(it);
     actSheet52p(it, PILL[s] || ['', 'done'], label(ty), s);
   });
+  wire53();
+  const more53 = () => { const m = $('#alMore'); if(!m) return; $x('#alDone').innerHTML = done.map(row).join(''); m.remove(); wire53(); };
+  if($('#alMore')) $('#alMore').onclick = more53;
+  /* patch53b: มาจากแจ้งเตือน (เช่น "จองรถเรียบร้อย, ดูในประวัติ") → เปิดรายการนั้นเลย */
+  if(params.rec){ const rid = params.rec; delete params.rec;
+    if(!document.querySelector(`#al .row[data-rec="${CSS.escape(rid)}"]`)) more53();
+    const rb = document.querySelector(`#al .row[data-rec="${CSS.escape(rid)}"]`);
+    if(rb){ rb.scrollIntoView({ block:'center' }); rb.style.boxShadow = '0 0 0 2px var(--brand)'; setTimeout(() => rb.click(), 350); } }
 };
 
 /* ── แจ้งเหตุ ────────────────────────────────────────────────── */
@@ -13692,7 +13841,7 @@ ROUTES.issues = async (params = {}) => {
       </div>
     </div>
 
-    ${S.isOfficer ? `<button class="btn soft" id="q" style="margin-top:12px">${esc(t('isuQueue'))}</button>
+    ${S.isOfficer ? `<button class="btn soft adm53" id="q" style="margin-top:12px">${esc(t('isuQueue'))}</button>
       <div style="height:6px"></div>` : ''}
     <div class="section-title">${esc(t('isuMine'))}</div>
     <div id="il">${skeleton(2)}</div></div>`;
@@ -13979,11 +14128,11 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
       </div></div>`).join('')}</div>
     ${!d.canManage ? `<div class="note info" style="margin-top:14px">${IC.info}<div>${esc(S.lang === 'th' ? 'ทีมที่รับเรื่องอัปเดตเมื่อไหร่ คุณจะได้ข้อความใน LINE และเห็นที่ไทม์ไลน์ด้านบนนี้' : 'Whenever the team updates this, you get a LINE message and see it in the timeline above.')}</div></div>` : ''}
     ${d.canManage && d.next.length ? `<div class="note info" style="margin-top:14px">${IC.info}<div>${esc(S.lang === 'th' ? 'ทุกครั้งที่คุณบันทึกการอัปเดต ผู้แจ้ง (' + (i.requester_name || '-') + ') จะได้ข้อความใน LINE และเห็นที่ไทม์ไลน์ของเรื่องนี้' : 'Every time you save an update, the reporter (' + (i.requester_name || '-') + ') gets a LINE message and sees it in the timeline.')}</div></div><div style="margin-top:12px">
-      ${!i.assignee_id ? `<button class="btn soft" id="take">${esc(t('isuTake'))}</button>
+      ${!i.assignee_id ? `<button class="btn soft adm53" id="take">${esc(t('isuTake'))}</button>
         <div style="height:9px"></div>` : ''}
-      <button class="btn primary" id="upd">${esc(t('isuUpdate'))}</button>
+      <button class="btn primary adm53" id="upd">${esc(t('isuUpdate'))}</button>
       <div style="height:9px"></div>
-      <button class="btn ghost" id="fwd">${esc(t('isuFwd'))}</button></div>` : ''}
+      <button class="btn ghost adm53" id="fwd">${esc(t('isuFwd'))}</button></div>` : ''}
     ${d.canWithdraw ? `<button class="btn ghost" id="iWd" type="button" style="margin-top:12px;color:var(--bad)">${esc(S.lang === 'th' ? 'ถอนเรื่องนี้ (ไม่ต้องการแล้ว)' : 'Withdraw this request')}</button>` : ''}
     ${d.canReopen ? `<button class="btn soft" id="iRo" type="button" style="margin-top:12px">${esc(S.lang === 'th' ? 'ยังไม่หาย / เปิดเรื่องอีกครั้ง' : 'Not fixed? Reopen')}</button>` : ''}`;
 
@@ -14251,6 +14400,9 @@ function monthWindow(ym){
 /** วันจันทร์ของสัปดาห์ที่มีวันนั้นอยู่ (มุมมองสัปดาห์เริ่มวันจันทร์เสมอ) */
 const mondayOf = k => { const x = bkDay(k); return bkDay(k, -((x.getUTCDay() + 6) % 7)); };
 /* รายการจอง/ยืมของฉัน: แสดงบนหน้าจองทุกหน้า แตะแล้วเปิดแผ่นแก้ไข/ยกเลิกของรายการนั้น */
+/* patch53b: รายการของฉันพับไว้เป็นค่าเริ่มต้น จำว่าผู้ใช้เปิดค้างไว้ไหม */
+function myFoldOpen53(){ try{ return localStorage.getItem('kn_myfold53') === '1'; }catch(e){ return false; } }
+function myFoldWire53(host){ host.querySelectorAll('details.myfold').forEach(d => d.addEventListener('toggle', () => { try{ localStorage.setItem('kn_myfold53', d.open ? '1' : '0'); }catch(e){} })); }
 async function paintMyReq(sel, types, route, extra){
   const host = $(sel); if(!host) return;
   let items = [];
@@ -14261,11 +14413,13 @@ async function paintMyReq(sel, types, route, extra){
     .sort((a, b) => String(a.start_at || '').localeCompare(String(b.start_at || ''))).slice(0, 6);
   if(!mine.length || !$(sel)){ if($(sel)) host.innerHTML = ''; return; }
   const th = S.lang === 'th';
-  host.innerHTML = `<div class="myq"><div class="myq-h"><b>${esc(t('myReqT'))}</b><span>${esc(t('myReqHint'))}</span></div>
+  host.innerHTML = `<details class="myfold"${myFoldOpen53() ? ' open' : ''}><summary><span class="myf-t">${esc(t('myReqT'))}</span><span class="myf-n">${mine.length}</span><small>${esc(t('myReqHint'))}</small></summary>
+    <div class="myfold-b"><div class="myq"><div class="myq-h"><b>${esc(t('myReqT'))}</b><span>${esc(t('myReqHint'))}</span></div>
     ${mine.map(x => `<button type="button" class="myq-r" data-rec="${esc(x.record_id)}" data-d="${esc(String(x.start_at || '').slice(0, 10))}">
       <span class="myq-t">${esc(x.title || '-')}</span>${x.project_code ? `<span class="myq-s">📁 ${esc(x.project_code)}</span>` : ''}
       <span class="myq-s">${esc(x.start_at ? fmtDate(x.start_at) + (x.end_at ? ' - ' + hhmm(x.end_at) : '') : '')}</span>
-      <span class="go">${IC.chev}</span></button>`).join('')}</div>`;
+      <span class="go">${IC.chev}</span></button>`).join('')}</div></div></details>`;
+  myFoldWire53(host);
   host.querySelectorAll('.myq-r').forEach(b => b.onclick = () => {
     const d = b.dataset.d || dayKey(new Date());
     go(route, Object.assign({ date:d, mode:'day', open:b.dataset.rec }, extra || {}), true);
@@ -15058,11 +15212,14 @@ function paintEquipment(items){
       ${cats.map(c => `<button type="button" class="chip ${cat === c ? 'on' : ''}" data-k="${esc(c)}">${esc(c)} <small>${items.filter(i => i.category === c).length}</small></button>`).join('')}</div>` : '';
     document.querySelectorAll('#eqChips .chip').forEach(b => b.onclick = () => { cat = S.eqCat = b.dataset.k; paintChips(); paintAll(); });
   };
-  $x('#el').innerHTML =
-    (mine.length  ? `<div class="section-title">${esc(t('eqMine'))}</div>${mine.map(i => card(i, 'eq-mine')).join('')}` : '') +
+  const myHtml53 = (mine.length  ? `<div class="section-title">${esc(t('eqMine'))}</div>${mine.map(i => card(i, 'eq-mine')).join('')}` : '') +
     eqGroupsHtml(S.eqGroups) +
-    (myRes.length ? `<div class="section-title">${esc(t('eqMyResv'))}</div>${myRes.map(i => card(i, 'eq-resv')).join('')}` : '') +
+    (myRes.length ? `<div class="section-title">${esc(t('eqMyResv'))}</div>${myRes.map(i => card(i, 'eq-resv')).join('')}` : '');
+  const myN53 = mine.length + myRes.length + (S.eqGroups || []).length;
+  $x('#el').innerHTML =
+    (myHtml53 ? `<details class="myfold"${myFoldOpen53() ? ' open' : ''}><summary><span class="myf-t">${esc(th ? 'รายการของฉัน' : 'My items')}</span><span class="myf-n">${myN53}</span><small>${esc(mine.length ? (th ? `ยืมอยู่ ${mine.length} ชิ้น` : `${mine.length} borrowed`) : (th ? 'แตะเพื่อดู' : 'Tap to view'))}</small></summary><div class="myfold-b">${myHtml53}</div></details>` : '') +
     `<div class="section-title">${esc(t('eqTitle'))}</div><div id="eqChips"></div><div id="eqAll"></div>`;
+  myFoldWire53($('#el'));
   paintChips(); paintAll(); eqGroupsWire();
   paintPhotos($('#el'));
   wire();
@@ -16598,8 +16755,10 @@ ROUTES['admin-res'] = async () => {
   setTitle(t('admRes'));
   $x('#main').innerHTML = `<div class="view">
     <button class="btn primary" id="add">＋ ${esc(t('admResAdd'))}</button>
+    <button class="btn ghost" id="toLbl53" type="button" style="margin-top:8px">${IC.box}<span>${esc(t('admLabels'))}</span></button>
     <div id="rs" style="margin-top:14px">${skeleton(3)}</div></div>`;
   $('#add').onclick = () => resEdit(null);
+  $('#toLbl53').onclick = () => go('labels');
 
   let items = [], drivers = [];
   try{ const r = await apiRetry('getResourcesAdmin', {}, 'GET');
@@ -17227,7 +17386,7 @@ ROUTES.cars = async (params = {}) => {
           <span class="d">${bkNum(d)}</span></button>`).join('')}</div>`
     : `<div class="chips" id="vch" style="margin-bottom:11px">${r.vehicles.map(v => `
         <button class="chip ${v.resource_id===veh0?'on':''}" data-v="${esc(v.resource_id)}">
-          ${esc(v.name_th)}</button>`).join('')}</div>`;
+          ${v.sec_approval ? '🔒 ' : ''}${esc(v.name_th)}</button>`).join('')}</div>`;
   if($('#dch')) document.querySelectorAll('#dch .chip').forEach(c =>
     c.onclick = () => go('cars', { date:c.dataset.d, mode }, true));
   if($('#vch')) document.querySelectorAll('#vch .chip').forEach(c =>
@@ -17235,9 +17394,9 @@ ROUTES.cars = async (params = {}) => {
 
   /* ── ตาราง 08:00-18:00 */
   const cols = mode === 'day'
-    ? r.vehicles.map(v => ({ key:v.resource_id, n:v.name_th,
+    ? r.vehicles.map(v => ({ key:v.resource_id, n:v.name_th, sec:!!v.sec_approval,
         c: v.driver_name ? drvLbl52c(firstName(v.driver_name)) : (v.capacity ? t('rmSeats')(v.capacity) : '') }))
-    : wdays.map(d => ({ key:dayKey(d),
+    : wdays.map(d => ({ key:dayKey(d), sec:!!(r.vehicles.find(v => v.resource_id === veh0) || {}).sec_approval,
         n:bkWd(d, S.lang==='th'?'th-TH':'en-GB'), c:String(bkNum(d)) }));
 
   const evFor = col => r.trips.filter(x => mode === 'day'
@@ -17253,10 +17412,11 @@ ROUTES.cars = async (params = {}) => {
 
   $x('#gr').innerHTML = `<div class="gridwrap"><div class="gridscroll"><div style="min-width:${34+cols.length*84}px">
     <div class="ghead"><div class="corner"></div>${cols.map(c => `
-      <div class="hcell"><div class="n">${esc(c.n)}</div><div class="c">${esc(c.c)}</div></div>`).join('')}</div>
+      <div class="hcell"><div class="n">${c.sec ? '🔒 ' : ''}${esc(c.n)}</div><div class="c">${esc(c.c)}</div></div>`).join('')}</div>
     <div class="gbody">
       <div class="ghours">${Array.from({length:H1-H0+1},(_,i)=>`<span>${String(H0+i).padStart(2,'0')}</span>`).join('')}</div>
-      ${cols.map(c => `<div class="gcol" data-k="${esc(c.key)}">
+      ${cols.map(c => `<div class="gcol${c.sec ? ' gsec' : ''}" data-k="${esc(c.key)}">
+        ${c.sec ? `<div class="gsec-l">🔒 ${esc(S.lang === 'th' ? 'รถผู้บริหาร ติดต่อเลขาก่อน' : 'Executive car, ask the secretary')}</div>` : ''}
         ${Array.from({length:H1-H0},(_,i)=>`<div class="hr" data-h="${H0+i}"></div>`).join('')}
         ${evFor(c).map(x => {
           const s = x.started_at || x.start_at, e = x.finished_at || x.end_at;
@@ -19539,14 +19699,13 @@ ROUTES.item = async ({ tag } = {}) => {
    ใช้ BarcodeDetector ถ้าเครื่องมี ไม่มีก็โหลด jsQR (รุ่นตายตัว) จาก jsDelivr */
 async function qrLive(title){
   if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return null;
-  let stream;
-  try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 } }, audio:false }); }
-  catch(e){ return null; }
+  const stream = await camGet53();
+  if(!stream) return null;
   let det = null;
   try{ if('BarcodeDetector' in window){ const f = await BarcodeDetector.getSupportedFormats(); if(f.includes('qr_code')) det = new BarcodeDetector({ formats:['qr_code'] }); } }catch(e){ det = null; }
   if(!det && !window.jsQR){
-    try{ await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
-    catch(e){ stream.getTracks().forEach(x => x.stop()); return null; }
+    try{ await loadJsQR53(); }
+    catch(e){ camRelease53(); return null; }
   }
   const th = S.lang === 'th';
   return await new Promise(resolve => {
@@ -19554,14 +19713,29 @@ async function qrLive(title){
     ov.innerHTML = '<div style="position:relative;flex:1;min-height:0;display:flex"><video autoplay playsinline muted style="flex:1;width:100%;object-fit:cover"></video>' +
       '<div style="position:absolute;left:50%;top:45%;width:64vmin;height:64vmin;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)"></div>' +
       '<div style="position:absolute;left:0;right:0;top:16px;text-align:center;color:#fff;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000">' + esc(title || (th ? 'เล็ง QR ให้อยู่ในกรอบ' : 'Point at the QR code')) + '</div></div>' +
-      '<div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button><button type="button" class="camov-x" id="qrType" style="width:auto;text-align:right">' + (th ? 'พิมพ์รหัสเอง' : 'Type the code') + '</button></div>';
+      '<div class="camov-bar"><button type="button" class="camov-x">' + (th ? 'ยกเลิก' : 'Cancel') + '</button>' +
+      '<button type="button" class="camov-x" id="qrPick" style="width:auto;text-align:center">🖼 ' + (th ? 'เลือกรูป' : 'Choose photo') + '</button>' +
+      '<button type="button" class="camov-x" id="qrType" style="width:auto;text-align:right">' + (th ? 'พิมพ์รหัสเอง' : 'Type the code') + '</button></div>' +
+      '<input type="file" accept="image/*" id="qrFile" hidden>';
     document.body.appendChild(ov);
     const v = ov.querySelector('video'); v.srcObject = stream;
     const c = document.createElement('canvas'), cx = c.getContext('2d', { willReadFrequently:true });
     let over = false;
-    const done = r => { if(over) return; over = true; try{ stream.getTracks().forEach(x => x.stop()); }catch(e){} ov.remove(); resolve(r); };
+    const done = (r, fromPop) => { if(over) return; over = true; camRelease53(); ov.remove(); if(!fromPop) camHistPop53(); resolve(r); };
+    ov.__cancel = () => done('cancel', true);
+    camHistPush53();
     ov.querySelector('.camov-x').onclick = () => done('cancel');
     ov.querySelector('#qrType').onclick = () => done('type');
+    /* patch53: อ่าน QR จากรูปในเครื่อง (เช่นรูปที่ถ่ายไว้แล้ว หรือภาพหน้าจอ) */
+    const fi = ov.querySelector('#qrFile');
+    ov.querySelector('#qrPick').onclick = () => fi.click();
+    fi.onchange = async () => {
+      const f = fi.files && fi.files[0]; fi.value = '';
+      if(!f) return;
+      const val = await qrFromFile53(f);
+      if(val){ done(String(val)); return; }
+      toast(th ? 'ไม่พบ QR ในรูปนี้ ลองรูปที่เห็น QR ชัดขึ้น' : 'No QR code found in that photo. Try a clearer one.', 'bad');
+    };
     const tick = async () => {
       if(over) return;
       try{
@@ -19583,6 +19757,26 @@ async function qrLive(title){
     };
     setTimeout(tick, 300);
   });
+}
+function loadJsQR53(){
+  if(window.jsQR) return Promise.resolve();
+  if(!loadJsQR53.p) loadJsQR53.p = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; sc.onload = res; sc.onerror = e => { loadJsQR53.p = null; rej(e); }; document.head.appendChild(sc); });
+  return loadJsQR53.p;
+}
+async function qrFromFile53(f){
+  try{
+    const bmp = await createImageBitmap(f);
+    if('BarcodeDetector' in window){
+      try{ const d = new BarcodeDetector({ formats:['qr_code'] }); const r = await d.detect(bmp); if(r && r[0]) return r[0].rawValue; }catch(e){}
+    }
+    await loadJsQR53();
+    const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    const cx = c.getContext('2d', { willReadFrequently:true }); cx.drawImage(bmp, 0, 0, c.width, c.height);
+    const im = cx.getImageData(0, 0, c.width, c.height);
+    const r = window.jsQR(im.data, im.width, im.height, { inversionAttempts:'attemptBoth' });
+    return r && r.data ? r.data : null;
+  }catch(e){ return null; }
 }
 /* ทางเปิดสแกน: กล้องในแอปก่อน → ตัวสแกนของ LINE → พิมพ์รหัสเอง */
 async function scanAny(title){
@@ -20628,6 +20822,7 @@ async function boot(){
     const a = (S.lang === 'en') ? demoEn(a0) : a0;
     S.me = a.user; S.isAdmin = a.isAdmin; S.isOfficer = a.isOfficer; S.isSuper = !!a.isSuper; S.features = a.features || { off:[], msg:'' };
     S.isExec = hasExecRole(a.user) || /[?&]exec\b/.test(location.search);   // เดโม: ?demo&exec = มุมผู้บริหาร
+    demoApplyRole53();
     S.regStatus = a.registrationStatus; S.notifCount = a.notificationCount;
     S.today = a.today || null; S.bootNews = a.announcements || null;
     $x('#bellDot').textContent = S.notifCount; $x('#bellDot').hidden = false;
@@ -20635,10 +20830,17 @@ async function boot(){
       font-size:var(--fs-meta);font-weight:600;text-align:center;padding:6px 12px;
       display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
       <span id="dmTx">${esc(demoBanner())}</span>
+      ${DEMO_DRIVER ? '' : `<select id="dmRole" aria-label="${esc(S.lang === 'en' ? 'View as' : 'ดูในฐานะ')}" style="border:1.5px solid #FCD34D;background:#fff;color:#92400E;font-weight:800;border-radius:8px;padding:3px 6px;font-size:var(--fs-meta)">${demoRoleOpts53()}</select>`}
       <a href="?demo" id="dmStaff" style="color:#92400E;font-weight:800;${DEMO_DRIVER ? '' : 'display:none'}">${esc(demoSwitch(false))}</a>
       <a href="?demo=driver" id="dmDrv" style="color:#92400E;font-weight:800;${DEMO_DRIVER ? 'display:none' : ''}">${esc(demoSwitch(true))}</a>
     </div>`);
     document.querySelector('.topbar').after(banner);
+    if($('#dmRole')) $('#dmRole').onchange = e => {
+      try{ localStorage.setItem('kn_demo_role', e.target.value); localStorage.removeItem('kn_admpink53'); }catch(x){}
+      const q = location.search.replace(/[?&](role=\w+|fresh)\b/g, '').replace(/^&/, '?');
+      try{ history.replaceState(null, '', location.pathname + (q || '?demo') + '#home'); }catch(x){}
+      location.reload();
+    };
 
     /* มุมคนขับ: ไม่ต้องผ่านหน้าจับคู่รหัส เพราะในพรีวิวไม่มีเซิร์ฟเวอร์ให้จับคู่
        เข้าโหมดคนขับตรงๆ แล้วโหลดข้อมูลจำลองชุดคนขับแทน */
@@ -20754,7 +20956,22 @@ async function boot(){
   ROUTES.home = async (p) => {
     // เดโมภาษาอังกฤษ: S.today เป็นสำเนาแปลแล้ว ไม่ตามสถานะใหม่ (รับพัสดุแล้วการ์ดยังค้าง) จึงแปลใหม่ทุกครั้งที่เข้าหน้าแรก
     if(DEMO && S.lang === 'en'){ const t0 = (MOCK.bootstrap || {}).today; if(t0) S.today = demoEn(t0); }
-    const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); refreshNotifBadge(); }, 400); __refreshToday(); return r; }; }
+    const r = await homeRoute(p); setTimeout(() => { contactBanner().catch(() => {}); refreshNotifBadge(); }, 400); setTimeout(admPinkIntro53, 1100); __refreshToday(); return r; }; }
+/* patch53b: บอกผู้ดูแลครั้งเดียวต่อเครื่องว่าปุ่มสีชมพูคนอื่นไม่เห็น จะได้ไม่สอนพนักงานให้กดปุ่มที่เขาไม่มี */
+function admPinkIntro53(){
+  if(!(S.isAdmin || S.isOfficer || S.isSuper) || S.viewStaff || S.driverMode) return;
+  if($('#sheet')?.classList.contains('on')) return;
+  const cur = S.stack[S.stack.length - 1]; if(!cur || cur.name !== 'home') return;
+  try{ if(localStorage.getItem('kn_admpink53') === '1') return; localStorage.setItem('kn_admpink53', '1'); }catch(e){ return; }
+  const th = S.lang === 'th';
+  sheet(`<h3>${esc(th ? 'ปุ่มสีชมพู = เฉพาะผู้ดูแล' : 'Pink buttons = admins only')}</h3>
+    <p class="sub">${esc(th ? 'ปุ่มและเมนูที่เป็นสีชมพู คนที่มีสิทธิ์ผู้ดูแลเท่านั้นที่มองเห็น พนักงานทั่วไปจะไม่เห็นปุ่มเหล่านี้ในแอปของเขา เวลาสอนหรือแนะนำเพื่อนร่วมงาน ข้ามปุ่มสีชมพูไปได้เลย'
+                              : 'Pink buttons and menus are visible only to people with admin rights. Regular staff do not see them, so skip them when you show colleagues how to use the app.')}</p>
+    <div class="apk53"><span>＋ ${esc(th ? 'เพิ่มข่าว / ประกาศ' : 'Add news')}</span><span>${esc(th ? 'ประกาศเหตุฉุกเฉิน' : 'Declare emergency')}</span><span>${esc(th ? 'บันทึกพัสดุเข้า' : 'Log a parcel')}</span><span>${esc(th ? 'เมนูผู้ดูแล' : 'Admin menu')}</span></div>
+    ${DEMO ? `<div class="note info" style="display:block;margin-bottom:12px">${esc(th ? 'ในเดโมนี้ เปลี่ยนมุมมองเป็นพนักงานทั่วไป แอดมิน GA หรือผู้บริหาร ได้ที่แถบสีเหลืองด้านบน' : 'In this demo you can switch to the staff, GA admin or executive view from the yellow bar at the top.')}</div>` : ''}
+    <button class="btn primary" id="apOk" type="button">${esc(th ? 'เข้าใจแล้ว' : 'Got it')}</button>`);
+  $('#apOk').onclick = closeSheet;
+}
 /* โหลดข้อมูลหน้าแรกใหม่เบื้องหลังทุกครั้งที่กลับมา ถ้ามีอะไรเปลี่ยน (เช่นเพิ่งจองรถ) วาดหน้าแรกใหม่ */
 let __todayAt = 0;
 async function __refreshToday(){
