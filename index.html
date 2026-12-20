@@ -8020,6 +8020,13 @@ Object.assign(__HELP, {
 /* ═════════ patch57: ธีมเทศกาล (หน้ายิ้มแต่งตัว + ตกแต่งแถบบน + ของตกลงมาเบาๆ) ═════════
    เปิดเองตามวันที่ (เวลาไทย) ไม่ต้องตั้งค่า, ดูตัวอย่างได้ด้วย ?fest=newyear (หรือ xmas, childday, cny, valentine, songkran), ปิดด้วย ?fest=none
    ?xmas / ?noxmas แบบเดิมยังใช้ได้ */
+/* วันตามจันทรคติ: ใส่เฉพาะวันที่ยืนยันแล้ว ปีที่ยังไม่มีในตาราง = ไม่แสดงธีมนั้น (เติมได้เมื่อมีประกาศ)
+   ฮารีรายอ: ต้องรอสำนักจุฬาราชมนตรีประกาศทุกปี (ปี 2027 คาดประมาณ 10 มี.ค. แต่ยังไม่ยืนยัน จึงยังไม่ใส่) */
+const FEST_MID57 = { 2027:[9, 15] };
+const FEST_LOY57 = { 2026:[11, 24] };
+const FEST_EID57 = {};
+/* ถ้าหลายเทศกาลตรงกัน เอาตัวที่อยู่ก่อนในรายการนี้ (วันสั้นๆ ชนะช่วงยาว) */
+const FEST_PRIO57 = ['father', 'mother', 'teacher', 'womensday', 'earthday', 'loykrathong', 'midautumn', 'eid', 'valentine', 'songkran', 'cny', 'newyear', 'childday', 'xmas', 'pride'];
 const FEST_CNY57 = { 2027:[2, 6], 2028:[1, 26], 2029:[2, 13], 2030:[2, 3] };   // วันตรุษจีน (ปีที่ยังไม่มีในตาราง = ไม่แสดงธีม)
 const festHeart57 = (cx, cy, r, fill) => `<path d="M${cx} ${cy + r * .9} C${cx - r * 1.6} ${cy - r * .2} ${cx - r * .6} ${cy - r * 1.4} ${cx} ${cy - r * .4} C${cx + r * .6} ${cy - r * 1.4} ${cx + r * 1.6} ${cy - r * .2} ${cx} ${cy + r * .9}Z" fill="${fill}"/>`;
 const festPennants57 = cols => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#8a8f98" stroke-width="1"/>${
@@ -8042,7 +8049,7 @@ const FEST_DEF57 = {
       + '<rect x="31" y="-15" width="2" height="9" fill="#555"/><ellipse cx="24" cy="-15" rx="8" ry="2.6" fill="#e63946"/>'
       + '<ellipse cx="40" cy="-15" rx="8" ry="2.6" fill="#3b82f6"/><circle cx="32" cy="-15" r="2.4" fill="#333"/>',
     garland: festPennants57(['#e63946', '#ffd43b', '#3b82f6', '#2a9d57']) },
-  cny:{ name:['ตรุษจีน', 'Chinese New Year'], when:['4 วันก่อน – 3 วันหลังวันตรุษจีน', '4 days before – 3 days after'], emoji:'🧧', fx:'petal',
+  cny:{ name:['ตรุษจีน / Tết', 'Chinese New Year / Tết'], when:['4 วันก่อน – 3 วันหลังวันตรุษจีน', '4 days before – 3 days after'], emoji:'🧧', fx:'petal',
     colors:['#d62828', '#f4c430'],
     acc:(sz) => '<path d="M9 15 Q11 -5 32 -6 Q53 -5 55 15 Q32 9 9 15Z" fill="#c1121f" stroke="#8d0b16" stroke-width="1.2"/>'
       + '<path d="M9 15 Q32 8 55 15" stroke="#f4c430" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -8068,7 +8075,55 @@ const FEST_DEF57 = {
       + '<circle r="2.6" fill="#ffd43b"/></g>',
     garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 9 80 2Q120 9 160 2" fill="none" stroke="#7a9a6a" stroke-width="1"/>${
       Array.from({ length:27 }, (_, i) => { const x = 3 + i * 6, t = (x % 80) / 80, y = 2 + 7 * 4 * t * (1 - t) * .95;
-        return `<circle cx="${x}" cy="${(y + 1.6).toFixed(1)}" r="2.3" fill="${i % 9 === 4 ? '#e8590c' : i % 9 === 0 ? '#e03131' : '#fffdf5'}" stroke="#d9cfa8" stroke-width=".5"/>`; }).join('')}</svg>` }
+        return `<circle cx="${x}" cy="${(y + 1.6).toFixed(1)}" r="2.3" fill="${i % 9 === 4 ? '#e8590c' : i % 9 === 0 ? '#e03131' : '#fffdf5'}" stroke="#d9cfa8" stroke-width=".5"/>`; }).join('')}</svg>` },
+  /* ── เพิ่มชุดที่ 2 (วันที่ตายตัว + วันตามจันทรคติที่มีตารางวันที่) ── */
+  teacher:{ name:['วันครู', "Teachers' Day"], when:['15 – 16 ม.ค.', '15 – 16 Jan'], emoji:'📚', fx:'',
+    acc:() => '<circle cx="23" cy="28" r="7" fill="none" stroke="#5c3d2e" stroke-width="1.8"/><circle cx="41" cy="28" r="7" fill="none" stroke="#5c3d2e" stroke-width="1.8"/>'
+      + '<path d="M30 27 Q32 25.5 34 27" stroke="#5c3d2e" stroke-width="1.8" fill="none"/>'
+      + '<g transform="translate(62 56) rotate(-8)"><rect x="-9" y="-3" width="18" height="5" rx="1" fill="#e63946"/><rect x="-8" y="-8" width="16" height="5" rx="1" fill="#3b82f6"/><rect x="-7" y="-13" width="14" height="5" rx="1" fill="#2a9d57"/></g>'
+      + '<g transform="translate(13 2) rotate(-30)"><rect x="-2" y="-11" width="4" height="18" fill="#ffd43b" stroke="#c99700" stroke-width=".8"/><path d="M-2 7 L0 11 L2 7Z" fill="#f1c27d"/><rect x="-2" y="-13" width="4" height="2.4" fill="#f08c8c"/></g>',
+    garland: festPennants57(['#e63946', '#3b82f6', '#2a9d57', '#ffd43b']) },
+  womensday:{ name:['วันสตรีสากล', "International Women's Day"], when:['8 มี.ค.', '8 Mar'], emoji:'💜', fx:'petal',
+    colors:['#9b5de5', '#c77dff', '#e0aaff'], ch:'✿',
+    acc:() => '<path d="M8 16 Q32 -4 56 16" stroke="#7b2cbf" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + [[12, 11], [22, 5], [32, 3], [42, 5], [52, 11]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-2.6" rx="2" ry="3" fill="${i % 2 ? '#c77dff' : '#9b5de5'}" transform="rotate(${a})"/>`).join('')}<circle r="1.5" fill="#ffd43b"/></g>`).join(''),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#b197fc" stroke-width="1"/>${
+      [10, 30, 50, 70, 90, 110, 130, 150].map((x, i) => `<circle cx="${x}" cy="${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 1.5).toFixed(1)}" r="3" fill="${i % 2 ? '#c77dff' : '#7b2cbf'}"/>`).join('')}</svg>` },
+  earthday:{ name:['วันคุ้มครองโลก', 'Earth Day'], when:['20 – 22 เม.ย.', '20 – 22 Apr'], emoji:'🌍', fx:'petal',
+    colors:['#2b9348', '#55a630', '#80b918'], ch:'❦',
+    acc:() => '<path d="M32 3 Q31 -6 32 -12" stroke="#2b9348" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M32 -8 Q22 -16 16 -8 Q24 -2 32 -8Z" fill="#55a630"/><path d="M32 -11 Q42 -20 48 -11 Q40 -4 32 -11Z" fill="#2b9348"/>'
+      + '<g transform="translate(57 47)"><circle r="7.5" fill="#4dabf7"/><path d="M-5 -3 Q-1 -6 1 -2 Q-2 1 -5 -3Z M0 2 Q4 0 5 4 Q1 6 0 2Z" fill="#40c057"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#2b9348" stroke-width="1"/>${
+      [10, 30, 50, 70, 90, 110, 130, 150].map((x, i) => `<ellipse cx="${x}" cy="${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 2.5).toFixed(1)}" rx="4.2" ry="2.2" fill="${i % 2 ? '#55a630' : '#2b9348'}" transform="rotate(${i % 2 ? 30 : -30} ${x} ${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 2.5).toFixed(1)})"/>`).join('')}</svg>` },
+  pride:{ name:['เดือนแห่งความภาคภูมิใจ (Pride)', 'Pride Month'], when:['ทั้งเดือน มิ.ย.', 'All of June'], emoji:'🌈', fx:'',
+    acc:() => ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'].map((c, i) => `<path d="M${6 + i * 1.6} 14 A${26 - i * 1.6} ${22 - i * 1.6} 0 0 1 ${58 - i * 1.6} 14" stroke="${c}" stroke-width="1.8" fill="none"/>`).join(''),
+    garland: festPennants57(['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']) },
+  mother:{ name:['วันแม่', "Mother's Day"], when:['10 – 12 ส.ค.', '10 – 12 Aug'], emoji:'💐', fx:'',
+    acc:() => '<path d="M6 18 Q32 -2 58 18" stroke="#74c0fc" stroke-width="1.4" fill="none"/>'
+      + [[7, 17], [13, 11.5], [20, 7.5], [27, 5.2], [34, 4.8], [41, 6.4], [48, 9.8], [54, 14.5]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 90, 180, 270].map(a => `<ellipse cx="0" cy="-1.8" rx="1.5" ry="2.2" fill="#fff" stroke="#adb5bd" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r=".9" fill="#ffe066"/></g>`).join(''),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#74c0fc" stroke-width="1"/>${
+      Array.from({ length:20 }, (_, i) => { const x = 4 + i * 8, t = (x % 80) / 80, y = 2 + 6 * 4 * t * (1 - t) + 1.5; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="2.4" fill="#fff" stroke="#a5d8ff" stroke-width=".7"/>`; }).join('')}</svg>` },
+  midautumn:{ name:['ไหว้พระจันทร์ / Tết Trung Thu', 'Mid-Autumn Festival'], when:['3 วันก่อน – วันไหว้พระจันทร์', '3 days before – the day'], emoji:'🥮', fx:'',
+    acc:() => '<circle cx="52" cy="2" r="9" fill="#ffe066"/><circle cx="56" cy="-1" r="8" fill="#fff8db" opacity="0"/><circle cx="49" cy="0" r="1.4" fill="#f4c430"/><circle cx="54" cy="5" r="1.1" fill="#f4c430"/>'
+      + '<g transform="translate(1 46)"><line x1="0" y1="-14" x2="0" y2="-7" stroke="#8d6e63" stroke-width="1.4"/><path d="M0 -7 L6 0 L0 7 L-6 0Z" fill="#f76707" stroke="#c92a2a" stroke-width=".8"/><circle r="2" fill="#ffd43b"/><line x1="0" y1="7" x2="0" y2="11" stroke="#f4c430" stroke-width="1.4"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#c99700" stroke-width="1"/>${
+      [20, 60, 100, 140].map((x, i) => `<path d="M${x} 2.5 L${x + 4.5} 7.5 L${x} 12.5 L${x - 4.5} 7.5Z" fill="${i % 2 ? '#f76707' : '#fab005'}"/>`).join('')}</svg>` },
+  loykrathong:{ name:['ลอยกระทง', 'Loy Krathong'], when:['2 วันก่อน – คืนลอยกระทง', '2 days before – the night'], emoji:'🪷', fx:'rise', ch:'🏮',
+    acc:() => '<g transform="translate(56 50)"><path d="M-11 0 Q0 9 11 0Z" fill="#2f9e44"/>'
+      + [-7, -3.5, 0, 3.5, 7].map(x => `<path d="M${x - 2.4} 0 L${x} -6 L${x + 2.4} 0Z" fill="#69db7c" stroke="#2f9e44" stroke-width=".5"/>`).join('')
+      + '<ellipse cx="-4" cy="-4" rx="2.4" ry="3.4" fill="#f783ac"/><ellipse cx="4" cy="-4" rx="2.4" ry="3.4" fill="#faa2c1"/><rect x="-.8" y="-13" width="1.6" height="8" fill="#fff4e6" stroke="#e8590c" stroke-width=".4"/><path d="M0 -16 Q1.6 -14 0 -13 Q-1.6 -14 0 -16Z" fill="#fd7e14"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#e8590c" stroke-width="1"/>${
+      [20, 60, 100, 140].map(x => `<rect x="${x - 3}" y="3" width="6" height="8" rx="2.5" fill="#ff922b"/><rect x="${x - 3}" y="3" width="6" height="1.6" fill="#c92a2a"/>`).join('')}</svg>` },
+  eid:{ name:['ฮารีรายอ (อีดิลฟิฏริ)', 'Hari Raya Aidilfitri'], when:['วันฮารีรายอ – 2 วันหลัง', 'The day – 2 days after'], emoji:'🌙', fx:'',
+    acc:() => '<path d="M58 -6 A10 10 0 1 0 58 12 A8 8 0 1 1 58 -6Z" fill="#f4c430"/><path d="M46 -1 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#f4c430"/>'
+      + '<g transform="translate(8 46)"><path d="M0 -8 L7 0 L0 8 L-7 0Z" fill="#2b8a3e" stroke="#f4c430" stroke-width=".9"/><path d="M-3.5 -4 L3.5 4 M3.5 -4 L-3.5 4" stroke="#8ce99a" stroke-width=".8"/><line x1="0" y1="8" x2="0" y2="13" stroke="#f4c430" stroke-width="1.2"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#c99700" stroke-width="1"/>${
+      [20, 60, 100, 140].map(x => `<path d="M${x} 3 L${x + 4.5} 7.5 L${x} 12 L${x - 4.5} 7.5Z" fill="#2b8a3e" stroke="#f4c430" stroke-width=".7"/>`).join('')}</svg>` },
+  father:{ name:['วันพ่อ', "Father's Day"], when:['3 – 5 ธ.ค.', '3 – 5 Dec'], emoji:'💛', fx:'',
+    acc:() => '<g transform="translate(52 6)"><path d="M0 22 Q-1 10 0 2" stroke="#2f9e44" stroke-width="1.8" fill="none"/><path d="M0 14 Q-7 10 -8 4 Q-2 8 0 12Z" fill="#40c057"/>'
+      + '<path d="M0 2 Q-7 -2 -5 -9 Q-1 -5 0 -3Z" fill="#fcc419"/><path d="M0 2 Q7 -2 6 -10 Q1 -5 0 -3Z" fill="#fab005"/><path d="M0 -1 Q-2 -9 0 -13 Q2 -9 0 -1Z" fill="#ffd43b"/></g>',
+    garland: festPennants57(['#fcc419', '#fff3bf', '#fab005']) },
 };
 function festOn57(k, y, m, d){
   const T = Date.UTC(y, m - 1, d), D = 864e5;
@@ -8076,6 +8131,16 @@ function festOn57(k, y, m, d){
   if(k === 'newyear') return (m === 12 && d >= 26) || (m === 1 && d <= 6);
   if(k === 'childday'){ if(m !== 1) return false; const f = new Date(Date.UTC(y, 0, 1)).getUTCDay(), sat2 = 1 + ((6 - f + 7) % 7) + 7; return d >= sat2 - 5 && d <= sat2; }
   if(k === 'cny'){ const c = FEST_CNY57[y]; if(!c) return false; const z = Date.UTC(y, c[0] - 1, c[1]); return T >= z - 4 * D && T <= z + 3 * D; }
+  const lun = (tb, b, f) => { const c = tb[y]; if(!c) return false; const z = Date.UTC(y, c[0] - 1, c[1]); return T >= z - b * D && T <= z + f * D; };
+  if(k === 'teacher') return m === 1 && (d === 15 || d === 16);
+  if(k === 'womensday') return m === 3 && d === 8;
+  if(k === 'earthday') return m === 4 && d >= 20 && d <= 22;
+  if(k === 'pride') return m === 6;
+  if(k === 'mother') return m === 8 && d >= 10 && d <= 12;
+  if(k === 'father') return m === 12 && d >= 3 && d <= 5;
+  if(k === 'midautumn') return lun(FEST_MID57, 3, 0);
+  if(k === 'loykrathong') return lun(FEST_LOY57, 2, 0);
+  if(k === 'eid') return lun(FEST_EID57, 0, 2);
   if(k === 'valentine') return m === 2 && d >= 10 && d <= 14;
   if(k === 'songkran') return m === 4 && d >= 10 && d <= 16;
   return false;
@@ -8090,7 +8155,7 @@ function festKey57(){
     else { try{ o = sessionStorage.getItem('kn_fest57') || ''; }catch(e){} }
     if(o) return o === 'none' ? '' : (FEST_DEF57[o] ? o : '');
     const b = new Date(Date.now() + 7 * 36e5), y = b.getUTCFullYear(), m = b.getUTCMonth() + 1, d = b.getUTCDate();
-    return Object.keys(FEST_DEF57).find(k => festOn57(k, y, m, d)) || '';
+    return FEST_PRIO57.find(k => FEST_DEF57[k] && festOn57(k, y, m, d)) || '';
   }catch(e){ return ''; }
 }
 function festAccFor57(k, sz){ const f = k && FEST_DEF57[k]; return f ? f.acc(sz) : ''; }
@@ -8101,7 +8166,7 @@ function festFxItems57(k, n){
     let html = '', css = '';
     if(f.fx === 'snow'){ html = '\u2744'; css = `font-size:${(9 + Math.random() * 9).toFixed(0)}px`; }
     else if(f.fx === 'confetti'){ css = `background:${f.colors[i % f.colors.length]};transform:rotate(${(Math.random() * 90).toFixed(0)}deg)`; }
-    else if(f.fx === 'rise'){ html = '🎈'; css = `font-size:${(14 + Math.random() * 10).toFixed(0)}px`; }
+    else if(f.fx === 'rise'){ html = f.ch || '🎈'; css = `font-size:${(14 + Math.random() * 10).toFixed(0)}px`; }
     else if(f.fx === 'petal'){ html = f.ch || '✿'; css = `color:${f.colors[i % f.colors.length]};font-size:${(10 + Math.random() * 8).toFixed(0)}px`; }
     else if(f.fx === 'drop'){ css = `transform:scale(${(.7 + Math.random() * .6).toFixed(2)})`; }
     out.push({ html, css:`left:${st.left};animation-duration:${st.dur};animation-delay:${st.delay};${css}` });
@@ -8140,7 +8205,7 @@ function festApply57(){
       + (f.emoji ? `body.fest-${FEST} .hhead h2::after{content:' ${f.emoji}'}` : '');
     document.head.appendChild(st); FEST_STYLE57 = st;
   }
-  if(mode === 'all'){
+  if(mode === 'all' && f.fx){
     const sn = document.createElement('div'); sn.className = 'xmas-snow fx57-' + f.fx; sn.setAttribute('aria-hidden', 'true');
     sn.innerHTML = festFxItems57(FEST, f.fx === 'rise' ? 8 : 14).map(x => `<i style="${x.css}">${x.html}</i>`).join('');
     document.body.appendChild(sn);
