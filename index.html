@@ -787,7 +787,7 @@ body.drvmode #side{display:none!important}
 body.drvmode main{grid-column:1/-1!important;max-width:820px;margin:0 auto}
 @media(min-width:900px){ body.drvmode #app{grid-template-columns:1fr!important} }
 /* แถบล่างคนขับ: สามปุ่มเต็มความกว้าง ใหญ่ กดง่ายด้วยนิ้วโป้ง (ของเดิมเป็น flex เลยหดไปกองซ้ายล่าง) */
-body.drvmode .nav{display:grid!important;grid-template-columns:repeat(3,1fr);height:calc(76px + var(--safe-b))}
+body.drvmode .nav{display:grid!important;grid-template-columns:repeat(4,1fr);height:calc(76px + var(--safe-b))}
 body.drvmode .nav button{gap:5px;font-size:15px;font-weight:700;min-height:76px}
 body.drvmode .nav svg{width:30px;height:30px}
 body.drvmode .nav button.on{background:var(--brand-50);box-shadow:inset 0 3px 0 var(--brand)}
@@ -2226,6 +2226,27 @@ details.sadm .slink svg{color:#A3246B}
 .row.dr55{ cursor:pointer; align-items:flex-start }
 .row.dr55 .s{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
 .row.dr55 .go{ align-self:center; width:18px; height:18px; color:var(--ink-3) }
+/* patch56: ดูรูปเต็มจอแล้วซูมต้องคมจริง (will-change ทำให้เบราว์เซอร์วาดรูปครั้งเดียวที่ขนาดเดิมแล้วขยายภาพนั้น) */
+#lbImg{ will-change:auto }
+/* patch56: ปฏิทินอุปกรณ์ */
+.eq56-by{ display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap }
+.eq56-by span{ font-size:13.5px; color:var(--ink-3); margin-right:2px }
+.eq56-by button{ border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; cursor:pointer }
+.eq56-by button.on{ background:var(--brand); border-color:var(--brand); color:#fff }
+#epk56 .chip small{ font-weight:500; opacity:.75 }
+.eq56g .ghead .hcell, .eq56g .gcol{ flex:1 1 0; min-width:96px }
+.eq56g .ghead .hcell .n{ overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25 }
+.eq56g .ghead .hcell.tdy56{ background:var(--brand-50) }
+.eq56g .ghead .hcell.tdy56 .n, .eq56g .ghead .hcell.tdy56 .c{ color:var(--brand); font-weight:800 }
+.eq56g .gcol.gpast56{ background:repeating-linear-gradient(135deg, transparent 0 8px, rgba(0,0,0,.025) 8px 16px) }
+.eq56g .gcol.gpast56 .hr{ cursor:not-allowed }
+.eq56g .gev{ overflow:hidden; text-align:left; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; padding:4px 6px }
+.eq56g .gev .w{ overflow:hidden; text-overflow:ellipsis }
+.gev.done56{ background:var(--neutral,#F1F3F6); border-color:var(--line); color:var(--ink-3) }
+/* patch56: ประวัติการขับ วันที่ + ชื่อวัน */
+.drow-t.dh56d{ min-width:34px; text-align:center; line-height:1.1 }
+.drow-t.dh56d small{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-3); margin-top:2px }
+.dh55-sum span{ display:block }
 
 /* ── patch54: แจ้งเตือน / กิจกรรมของฉัน ── */
 .n54{ position:relative; display:flex; align-items:stretch; gap:6px }
@@ -12356,7 +12377,7 @@ function shortcutWire(open){
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
 const APP_VER = '2026.12.31';
-const APP_BUILD = 94;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_BUILD = 95;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
   { v:'2026.12.31', th:'สแกนไม่ต้องขออนุญาตกล้องซ้ำ เลือกรูป QR จากคลังภาพได้ และเมนูผู้ดูแลในมือถือครบ', en:'Scanning stops asking for the camera again, QR from a gallery photo, and the full admin menu on phones', items:[
@@ -20734,7 +20755,8 @@ ROUTES.item = async ({ tag } = {}) => {
     <button class="btn ghost" id="irep">${esc(t('objReport'))}</button>
   </div>`;
 
-  if($('#itp') && !i.thumb) loadPhoto(i.photo_id || i.thumb_id, $('#itp'));
+  if($('#itp') && (i.photo_id || i.thumb_id)){ loadPhoto(i.photo_id || i.thumb_id, $('#itp')); $('#itp').style.cursor = 'zoom-in';
+    $('#itp').onclick = () => openPhoto(i.photo_id || i.thumb_id, i.name_th); }   // patch56
 
   const asItem = { resource_id:i.resource_id, name_th:i.name_th, category:i.category,
                    storage_location:i.storage_location, note:i.note,
@@ -22555,7 +22577,7 @@ async function drvCal55(){
   const seq = RENDER_SEQ, today = dayKey(new Date());
   const cv = S.dcv55 || 'week';
   document.querySelectorAll('#dcv55 button').forEach(b => b.classList.toggle('on', b.dataset.cv === cv));
-  const WDN = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+  const WDN = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
   const wdOf = k => new Date(Date.parse(k + 'T12:00:00Z')).getUTCDay();
   const dL = (k, o) => { try{ return new Date(k + 'T12:00:00Z').toLocaleDateString('th-TH', Object.assign({ day:'numeric', month:'short', timeZone:'UTC' }, o || {})); }catch(e){ return k; } };
   const ctl = $('#dctl55');
@@ -22654,9 +22676,9 @@ ROUTES['driver-history'] = async (params = {}) => {
     $x('#dh55').innerHTML = `<div class="dh55-sum"><div><b>${mine.length}</b><span>เที่ยวเดือนนี้</span></div><div><b>${kmM ? kmM.toLocaleString('th-TH') : '-'}</b><span>กม. เดือนนี้ (จากเลขไมล์)</span></div><div><b>${total}</b><span>เที่ยวทั้งหมด</span></div></div>
       ${Object.keys(groups).map(k => `<h3 class="dsec">${esc(mL(k))} (${groups[k].length})</h3>
         <div class="dlist">${groups[k].map(j => `<button class="drow" type="button" data-h55="${esc(j.record_id)}">
-          <span class="drow-t">${esc(String(Number(dayKey(j.start_at).slice(8))))}<small>${esc(hhmm(j.start_at))}</small></span>
+          <span class="drow-t dh56d">${esc(String(Number(dayKey(j.start_at).slice(8))))}<small>${esc(['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'][new Date(Date.parse(dayKey(j.start_at) + 'T12:00:00Z')).getUTCDay()])}</small></span>
           <span class="drow-x"><span class="drow-n">${esc(j.title || '-')}</span>
-            <span class="drow-s">${esc([j.vehicle, kmOf(j) ? kmOf(j) + ' กม.' : ''].filter(Boolean).join(', '))}</span></span>
+            <span class="drow-s">${esc([hhmm(j.start_at) + (j.end_at ? '-' + hhmm(j.end_at) : ''), j.vehicle, kmOf(j) ? kmOf(j) + ' กม.' : ''].filter(Boolean).join(', '))}</span></span>
           <span class="drow-g">${IC.chev}</span></button>`).join('')}</div>`).join('')}
       ${more ? `<button class="dmore" id="dh55m" type="button">ดูเก่ากว่านี้</button>` : ''}`;
     document.querySelectorAll('#dh55 [data-h55]').forEach(b => b.onclick = () => { const j = all.find(x => x.record_id === b.dataset.h55); if(j) drvDetail55(j); });
@@ -22844,6 +22866,205 @@ ROUTES.equipment = async (params = {}) => {
     + `<p class="fhint" style="margin:10px 2px 0">${esc(th ? 'วันที่ผ่านไปแล้วจองย้อนหลังไม่ได้ ช่วงเวลาที่จองไว้บอกเป็นวันเวลาเริ่ม–คืน' : 'Past days cannot be booked. Times show pick-up to return.')}</p>`;
   document.querySelectorAll('#el .ed55-r').forEach(b => b.onclick = () => { const x = lists[b.dataset.k][Number(b.dataset.n)]; if(x) eqLoanSheet(x, null); });
   document.querySelectorAll('#el [data-book]').forEach(b => b.onclick = () => eqBook55(b.dataset.book));
+  if($('#edAll')) $('#edAll').onclick = () => go('eq-day', { date:sel });
+};
+
+/* ═════════ patch56 (v95): ปฏิทินอุปกรณ์รายวัน/รายสัปดาห์แบบตารางเวลา ═════════ */
+ROUTES.equipment = async (params = {}) => {
+  setTitle(t('eqTitle'));
+  const th = S.lang === 'th', today = dayKey(new Date());
+  const view = params.view === 'list' ? 'list' : 'cal';
+  const cv = ['day', 'week', 'month'].includes(params.cv) ? params.cv : (S.eqCv55 || 'week');
+  const nCart = eqCart().items.length;
+  $x('#main').innerHTML = `<div class="view">
+    <button class="btn primary eq54-main" id="eqGo" type="button">＋ ${esc(th ? 'ยืม / จองอุปกรณ์' : 'Borrow or book equipment')}</button>
+    <div class="fhint" style="margin:6px 2px 0">${esc(th ? 'กดแล้วเลือกได้ว่าจะสแกน QR ยืมเลย หรือจองหลายชิ้นพร้อมกันล่วงหน้า หรือกด "＋ จองวันนี้" ในปฏิทินด้านล่าง' : 'Then choose: scan the QR to borrow now, or book several items ahead. Or tap "＋ Book this day" in the calendar below')}</div>
+    ${nCart ? `<button class="obj-lnk" id="eqCart54" type="button" style="margin-top:8px"><span>🧺 ${esc(th ? `รายการจองที่เลือกไว้ ${nCart} ชิ้น กดเพื่อจองต่อ` : `Your booking list: ${nCart} item${nCart > 1 ? 's' : ''}. Tap to continue`)}</span>${IC.chev}</button>` : ''}
+    <div class="seg2" id="esg" style="margin-top:12px">
+      <button class="${view === 'cal' ? 'on' : ''}" data-v="cal">${esc(th ? 'ปฏิทินการจอง' : 'Booking calendar')}</button>
+      <button class="${view === 'list' ? 'on' : ''}" data-v="list">${esc(t('eqList'))}</button>
+    </div>
+    ${view === 'cal' ? `<div class="seg2 eq55-cv" id="ecv" style="margin-top:8px">${[['day', th ? 'รายวัน' : 'Day'], ['week', th ? 'รายสัปดาห์' : 'Week'], ['month', th ? 'รายเดือน' : 'Month']]
+      .map(([k, l]) => `<button type="button" class="${cv === k ? 'on' : ''}" data-cv="${k}">${esc(l)}</button>`).join('')}</div><div id="eby56"></div><div id="ectl"></div>` : `<div class="note info" style="margin-top:10px">${IC.info}<div>${esc(t('eqWhy'))}</div></div>`}
+    <div id="el" style="margin-top:12px" class="${view === 'list' ? 'eqcols' : ''}">${S.cache.eq && view === 'list' ? '' : skeleton(3)}</div></div>`;
+  $('#eqGo').onclick = () => eqStart54({ day:params.day && params.day >= today ? params.day : '' });
+  if($('#eqCart54')) $('#eqCart54').onclick = () => go('eq-book', {});
+  document.querySelectorAll('#esg button').forEach(b => b.onclick = () => go('equipment', { view:b.dataset.v }, true));
+  document.querySelectorAll('#ecv button').forEach(b => b.onclick = () => { S.eqCv55 = b.dataset.cv; go('equipment', { view:'cal', cv:b.dataset.cv, day:params.day || '' }, true); });
+
+  if(view === 'list'){
+    const pre = takePre('eq');
+    if(pre) S.cache.eq = { at:Date.now(), v:pre };
+    await swr('eq', () => apiRetry('getEquipment', {}, 'GET'), r => { S.eqGroups = r?.groups || []; paintEquipment(r?.items || []); }, 12000);
+    return;
+  }
+
+  if(cv === 'month'){
+    const ym = params.ym || ymOf(new Date()), w = monthWindow(ym);
+    let mr = null;
+    try{ mr = await apiRetry('getEquipMonth', { date:w.from, days:w.days }, 'GET'); }catch(e){}
+    if(!mr?.ok){ $x('#el').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+    const ev = [];
+    mr.items.forEach(x => { const s0 = new Date(Date.parse(x.start_at)), e0 = new Date(Date.parse(x.span_end || x.end_at || x.start_at));
+      if(isNaN(s0)) return;
+      for(let d = new Date(s0), n = 0; d <= e0 && n < 40; d.setDate(d.getDate() + 1), n++)
+        ev.push({ day:dayKey(d), label:`${x.name}${x.who ? ', ' + firstName(x.who) : ''}`, tone:x.status === 'returned' ? 'past' : x.mine ? 'mine' : x.status === 'issued' ? 'warn' : '' }); });
+    const g = monthGrid({ ym, events:ev,
+      legend:[{ tone:'mine', label:t('mnMine') }, { tone:'warn', label:t('mnOut') }, { tone:'', label:t('eqReserved') }, { tone:'past', label:th ? 'คืนแล้ว' : 'Returned' }],
+      onDay:d => go('equipment', { view:'cal', cv:'day', day:d }, true), onMonth:nym => go('equipment', { view:'cal', cv:'month', ym:nym }, true) });
+    $x('#el').innerHTML = g.html + `<p class="fhint" style="margin:10px 2px 0">${esc(th ? 'แตะวันที่เพื่อดูการจองของวันนั้นและกดจอง' : 'Tap a day to see its bookings and book')}</p>`;
+    g.wire($('#el'));
+    return;
+  }
+
+
+  /* ── patch56: รายวัน / รายสัปดาห์ เป็นตารางเวลาแบบเดียวกับหน้าจองรถและห้องประชุม ──
+     เลือกดู "ตามหมวดหมู่" (คอลัมน์ละหมวด) หรือ "รายชิ้น" (คอลัมน์ละชิ้น)
+     รายวัน: คอลัมน์ = หมวด/ชิ้น, รายสัปดาห์: เลือกหมวด/ชิ้นจากแถบ แล้วคอลัมน์ = จันทร์-อาทิตย์
+     แตะช่องว่าง = จองวันนั้น (รายชิ้น: ใส่ชิ้นนั้นในรายการจองให้เลย), แตะแถบการจอง = ดูรายละเอียด */
+  const seq = RENDER_SEQ;
+  const by = S.eqBy56 === 'item' ? 'item' : 'cat';
+  const sel = params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day) ? params.day : today;
+  const ws = monOf54(params.wk && /^\d{4}-\d{2}-\d{2}$/.test(params.wk) ? params.wk : sel);
+  const days = cv === 'week' ? [0, 1, 2, 3, 4, 5, 6].map(i => addD54(ws, i)) : [sel];
+  const loc = th ? 'th-TH' : 'en-GB';
+  const wdL = (k, w) => { try{ return new Date(k + 'T12:00:00Z').toLocaleDateString(loc, { weekday:w || 'long', timeZone:'UTC' }).replace(/^วัน/, ''); }catch(e){ return ''; } };
+  const dLbl = (k, o) => { try{ return new Date(k + 'T12:00:00Z').toLocaleDateString(loc, Object.assign({ day:'numeric', month:'short', timeZone:'UTC' }, o || {})); }catch(e){ return k; } };
+  const go56 = p => go('equipment', Object.assign({ view:'cal', cv, day:sel, wk:ws }, p), true);
+
+  $x('#eby56').innerHTML = `<div class="eq56-by"><span>${esc(th ? 'แสดงตาม' : 'Show by')}</span>
+    <button type="button" data-by="cat" class="${by === 'cat' ? 'on' : ''}">${esc(th ? 'หมวดหมู่' : 'Category')}</button>
+    <button type="button" data-by="item" class="${by === 'item' ? 'on' : ''}">${esc(th ? 'รายชิ้น' : 'Each item')}</button></div>`;
+  document.querySelectorAll('#eby56 [data-by]').forEach(b => b.onclick = () => { S.eqBy56 = b.dataset.by; S.eqPick56 = ''; go56({}); });
+
+  let mr = null, er = null;
+  const eqList = (S.cache.eq && S.cache.eq.v && S.cache.eq.v.items && Date.now() - (S.cache.eq.at || 0) < 600000)
+    ? Promise.resolve(S.cache.eq.v) : apiRetry('getEquipment', {}, 'GET').catch(() => null);
+  try{ [mr, er] = await Promise.all([apiRetry('getEquipMonth', { date:days[0], days:days.length }, 'GET'), eqList]); }catch(e){}
+  if(seq !== RENDER_SEQ) return;
+  if(!mr?.ok){ $x('#el').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+
+  /* รายการของทั้งหมด (หมวดหมู่มาจากรายการอุปกรณ์) */
+  const res = {};
+  ((er && er.items) || []).forEach(x => { res[x.resource_id] = x; });
+  (mr.resources || []).forEach(x => { if(!res[x.resource_id]) res[x.resource_id] = Object.assign({ category:'' }, x); });
+  const other = th ? 'อื่นๆ' : 'Other';
+  const catOf = x => String((res[x.resource_id] || {}).category || '').trim() || other;
+  const cmp = (a, b) => (a === other) - (b === other) || a.localeCompare(b, 'th');
+  const all = Object.values(res).sort((a, b) => cmp(catOf(a), catOf(b)) || eqcName(a).localeCompare(eqcName(b), 'th'));
+  if(!all.length){ $x('#el').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีอุปกรณ์ในระบบ' : 'No equipment yet', ''); return; }
+  const cats = [...new Set(all.map(catOf))].sort(cmp);
+  const nIn = c => all.filter(x => catOf(x) === c).length;
+
+  /* แถบควบคุม: รายวัน = แถบวัน, รายสัปดาห์ = เลื่อนสัปดาห์ + เลือกหมวด/ชิ้น */
+  let pick = '';
+  if(cv === 'week'){
+    const keys = by === 'cat' ? cats.map(c => 'c:' + c) : all.map(x => x.resource_id);
+    pick = keys.includes(S.eqPick56) ? S.eqPick56 : keys[0];
+    $x('#ectl').innerHTML = `<div class="ew-nav" style="margin-top:10px"><button type="button" class="mini" id="ewP" aria-label="${esc(th ? 'สัปดาห์ก่อน' : 'Previous week')}">‹</button>
+      <b>${esc(dLbl(days[0]))} – ${esc(dLbl(days[6], { year:'numeric' }))}</b>
+      <button type="button" class="mini" id="ewN" aria-label="${esc(th ? 'สัปดาห์ถัดไป' : 'Next week')}">›</button>
+      ${ws !== monOf54(today) ? `<button type="button" class="mini" id="ewT">${esc(th ? 'สัปดาห์นี้' : 'This week')}</button>` : ''}</div>
+      <div class="chips" id="epk56" style="margin:8px 0 10px">${by === 'cat'
+        ? cats.map(c => `<button type="button" class="chip ${'c:' + c === pick ? 'on' : ''}" data-p="${esc('c:' + c)}">${eqCatEmoji(c === other ? '' : c)} ${esc(c)} <small>(${nIn(c)})</small></button>`).join('')
+        : all.map(x => `<button type="button" class="chip ${x.resource_id === pick ? 'on' : ''}" data-p="${esc(x.resource_id)}">${esc(eqcName(x))}${x.asset_tag ? ` <small>${esc(x.asset_tag)}</small>` : ''}</button>`).join('')}</div>`;
+    $('#ewP').onclick = () => go56({ wk:addD54(ws, -7), day:addD54(ws, -7) });
+    $('#ewN').onclick = () => go56({ wk:addD54(ws, 7), day:addD54(ws, 7) });
+    if($('#ewT')) $('#ewT').onclick = () => go56({ wk:'', day:'' });
+    document.querySelectorAll('#epk56 .chip').forEach(b => b.onclick = () => { S.eqPick56 = b.dataset.p; go56({}); });
+    const on = $('#epk56 .chip.on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+  } else {
+    const strip = []; for(let i = -3; i < 14; i++) strip.push(addD54(today, i));
+    $x('#ectl').innerHTML = `<div class="chips" id="edch" style="margin:10px 0 10px">${strip.map(k => `<button type="button" class="chip ${k === sel ? 'on' : ''}" data-d="${k}">
+      ${esc(k === today ? (th ? 'วันนี้' : 'Today') : wdL(k, 'short'))}<span class="d">${Number(k.slice(8))}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('#edch .chip').forEach(b => b.onclick = () => go56({ day:b.dataset.d }));
+    const on = $('#edch .chip.on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+  }
+
+  /* คอลัมน์ */
+  const cols = cv === 'week'
+    ? days.map(k => ({ key:k, day:k, n:wdL(k), c:dLbl(k), today:k === today }))
+    : (by === 'cat'
+        ? cats.map(c => ({ key:'c:' + c, day:sel, n:`${eqCatEmoji(c === other ? '' : c)} ${c}`, c:th ? `${nIn(c)} ชิ้น` : `${nIn(c)} item${nIn(c) > 1 ? 's' : ''}` }))
+        : all.map(x => ({ key:x.resource_id, day:sel, n:eqcName(x), c:x.asset_tag || catOf(x) })));
+  const matchKey = (x, key) => key.startsWith('c:') ? catOf(x) === key.slice(2) : x.resource_id === key;
+  const colKey = c => cv === 'week' ? pick : c.key;
+
+  /* แถบการจองในแต่ละวัน: ตัดให้อยู่ในช่วง 08:00-20:00 ของวันนั้น ยืมข้ามวันบอกว่า "ต่อจากเมื่อวาน / ต่อพรุ่งนี้" */
+  const E0 = 8, E1 = 20, PX = 44, HR = 36e5;
+  const bk = mr.items || [];
+  const segOf = (x, k) => {
+    const d0 = Date.parse(k + 'T00:00:00+07:00'), a = d0 + E0 * HR, z = d0 + E1 * HR;
+    const s = Date.parse(x.start_at); let e = Date.parse(x.span_end || x.end_at || x.start_at);
+    if(isNaN(s)) return null;
+    if(isNaN(e) || e <= s) e = s + HR;
+    if(!(s < d0 + 864e5 && e > d0)) return null;
+    let s1 = Math.max(s, a), e1 = Math.min(e, z);
+    if(e1 <= s1){ if(s >= z){ s1 = z - HR / 2; e1 = z; } else { s1 = a; e1 = a + HR / 2; } }
+    const pre = s < d0, post = e > d0 + 864e5;
+    const tm = pre && post ? (th ? 'ทั้งวัน' : 'All day')
+      : pre ? (th ? `ถึง ${hhmm(new Date(e).toISOString())}` : `until ${hhmm(new Date(e).toISOString())}`)
+      : post ? `${hhmm(x.start_at)} →`
+      : `${hhmm(x.start_at)}-${hhmm(new Date(e).toISOString())}`;
+    return { x, top:(s1 - a) / HR * PX, h:Math.max(22, (e1 - s1) / HR * PX - 2), tm };
+  };
+  const clsOf = x => { const st = eqStateOf(x);
+    return st === 'overdue' ? 'unb' : st === 'returned' ? 'done56' : st === 'out' ? 'live' : x.mine ? 'mine' : ''; };
+  cols.forEach(c => {
+    const L = bk.filter(x => matchKey(x, colKey(c))).map(x => segOf(x, c.day)).filter(Boolean).sort((p, q) => p.top - q.top);
+    const ends = []; L.forEach(g => { let i = ends.findIndex(v => v <= g.top + 1); if(i < 0){ i = ends.length; ends.push(0); } ends[i] = g.top + g.h; g.lane = i; });
+    c.L = L; c.ln = Math.max(1, ends.length); c.w = Math.max(96, Math.min(c.ln, 4) * 84);
+  });
+  const evHtml = c => {
+    const L = c.L, n = c.ln;
+    return L.map(g => { const showName = by === 'cat';
+      return `<button type="button" class="gev ${clsOf(g.x)}" data-r="${esc(g.x.record_id)}" style="top:${g.top}px;height:${g.h}px;left:calc(${g.lane * 100 / n}% + 2px);width:calc(${100 / n}% - 4px);right:auto">
+        <div class="t">${esc(g.tm)}</div>
+        <div class="w">${showName ? esc(eqcName(res[g.x.resource_id] || { name_th:g.x.name })) + (g.h > 40 ? '<br>' : ', ') : ''}${esc(g.x.mine ? (th ? 'คุณ' : 'You') : firstName(g.x.who || '') || '')}</div></button>`; }).join('');
+  };
+  const nowTop = (() => {
+    if(cv !== 'day' || sel !== today) return null;
+    const p = bkkParts(new Date()), m = Number(p.hour) * 60 + Number(p.minute) - E0 * 60;
+    return (m < 0 || m > (E1 - E0) * 60) ? null : m / 60 * PX;
+  })();
+
+  $x('#el').innerHTML = `<div class="gridwrap eq56g"><div class="gridscroll"><div style="min-width:${34 + cols.reduce((a, c) => a + c.w, 0)}px">
+      <div class="ghead"><div class="corner"></div>${cols.map(c => `
+        <div class="hcell${c.today ? ' tdy56' : ''}" style="min-width:${c.w}px"><div class="n">${esc(c.n)}</div><div class="c">${esc(c.c)}</div></div>`).join('')}</div>
+      <div class="gbody">
+        <div class="ghours">${Array.from({ length:E1 - E0 + 1 }, (_, i) => `<span>${String(E0 + i).padStart(2, '0')}</span>`).join('')}</div>
+        ${cols.map(c => `<div class="gcol${c.day < today ? ' gpast56' : ''}" style="min-width:${c.w}px" data-k="${esc(c.key)}" data-day="${c.day}">
+          ${Array.from({ length:E1 - E0 }, (_, i) => `<div class="hr" data-h="${E0 + i}"></div>`).join('')}
+          ${evHtml(c)}</div>`).join('')}
+        ${nowTop !== null ? `<div class="gnow" style="top:${nowTop}px"></div>` : ''}
+      </div></div></div></div>
+    <div class="carleg">
+      <span><i style="background:var(--ok)"></i>${esc(th ? 'ของฉัน' : 'Mine')}</span>
+      <span><i style="background:var(--brand-300,#9DB4E8)"></i>${esc(th ? 'จองไว้' : 'Booked')}</span>
+      <span><i style="background:var(--warn)"></i>${esc(th ? 'ยืมอยู่' : 'Out')}</span>
+      <span><i style="background:var(--bad)"></i>${esc(th ? 'เลยกำหนดคืน' : 'Overdue')}</span>
+      <span><i style="background:var(--ink-4,#C9CED6)"></i>${esc(th ? 'คืนแล้ว' : 'Returned')}</span>
+    </div>
+    <p class="fhint" style="margin:8px 2px 0;text-align:center">${esc(th
+      ? (by === 'item' ? 'แตะช่องว่างเพื่อจองชิ้นนั้นในวันนั้น แตะแถบสีเพื่อดูว่าใครจอง' : 'แตะช่องว่างเพื่อจองวันนั้น แตะแถบสีเพื่อดูว่าใครจอง')
+      : (by === 'item' ? 'Tap an empty slot to book that item on that day. Tap a bar to see who booked it.' : 'Tap an empty slot to book that day. Tap a bar to see who booked it.'))}</p>
+    ${cv === 'day' ? `<button class="obj-lnk" id="edAll" type="button" style="margin-top:10px"><span>${esc(th ? 'ภาพรวมทั้งวัน ทุกชิ้น (ใครยืม/คืนอะไร)' : 'Whole-day overview, every item')}</span>${IC.chev}</button>` : ''}`;
+
+  document.querySelectorAll('#el .gcol .hr').forEach(cell => cell.onclick = () => {
+    const col = cell.closest('.gcol'), day = col.dataset.day, key = cv === 'week' ? pick : col.dataset.k;
+    if(day < today){ toast(th ? 'วันที่ผ่านไปแล้ว จองย้อนหลังไม่ได้' : 'That day has passed. Past bookings are not allowed.'); return; }
+    if(!key.startsWith('c:')){
+      const it = res[key];
+      if(it){ const r = eqCartAdd(it);
+        if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'ok');
+        else if(r === 'full') toast(th ? 'รายการจองเต็มแล้ว' : 'Your booking list is full', 'bad'); }
+    }
+    eqBook55(day);
+  });
+  document.querySelectorAll('#el .gev').forEach(el => el.onclick = ev => {
+    ev.stopPropagation();
+    const x = bk.find(y => y.record_id === el.dataset.r); if(x) eqLoanSheet(x, null);
+  });
   if($('#edAll')) $('#edAll').onclick = () => go('eq-day', { date:sel });
 };
 
