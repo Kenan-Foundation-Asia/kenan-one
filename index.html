@@ -2247,6 +2247,57 @@ details.sadm .slink svg{color:#A3246B}
 .drow-t.dh56d{ min-width:34px; text-align:center; line-height:1.1 }
 .drow-t.dh56d small{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-3); margin-top:2px }
 .dh55-sum span{ display:block }
+/* patch57: หน้าไม่กว้างเกินจอ (แถบวันที่ชื่อเต็มของคนขับเคยดันหน้าออกไป 820px) */
+#main{ width:100% }
+/* patch57: ธีมเทศกาล */
+#topHelp{ overflow:visible; position:relative }
+#topHelp svg{ overflow:visible }
+.fx57-confetti i{ width:6px; height:10px; border-radius:1px; text-shadow:none; animation-name:fc57 }
+@keyframes fc57{ to{ transform:translateY(105vh) translateX(30px) rotate(720deg) } }
+.fx57-rise i{ top:auto; bottom:-44px; text-shadow:none; opacity:.75; animation-name:fr57 }
+@keyframes fr57{ to{ transform:translateY(-112vh) translateX(-24px) } }
+.fx57-petal i{ text-shadow:none; animation-name:fc57 }
+.fx57-drop i{ width:7px; height:11px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:linear-gradient(#d0ebff, #4dabf7); text-shadow:none; opacity:.7 }
+/* patch57: คนขับ หน้าข้อมูลของฉัน */
+.dme57-h{ display:flex; align-items:center; gap:14px; margin-bottom:18px }
+.dme57-av{ position:relative; flex:0 0 72px; width:72px; height:72px; border-radius:50%; border:2px solid var(--brand-300, #c9d6ee); background:var(--brand-50); padding:0; cursor:pointer; overflow:visible }
+.dme57-av img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block }
+.dme57-av .ph{ display:grid; place-items:center; width:100%; height:100%; color:var(--brand) }
+.dme57-av .ph svg{ width:30px; height:30px }
+.dme57-av .cam{ position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; border:2px solid var(--surface, #fff) }
+.dme57-h .nm{ font-size:18px; font-weight:800 }
+.dme57-h .co{ font-size:var(--fs-sec); color:var(--ink-3) }
+.dme57-h .hi{ font-size:13px; color:var(--brand); margin-top:3px }
+.dme57-lic{ position:relative; display:block; width:100%; min-height:120px; border:1px solid var(--line); border-radius:14px; background:var(--neutral, #f1f3f6); padding:0; overflow:hidden; cursor:pointer }
+.dme57-lic img{ display:block; width:100%; max-height:240px; object-fit:contain; background:#fff }
+.dme57-lic .ld{ position:absolute; inset:0; display:grid; place-items:center; font-size:14px; color:var(--ink-3) }
+.dme57-lic.empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:18px; border-style:dashed; color:var(--brand) }
+.dme57-lic.empty svg{ width:28px; height:28px }
+.dme57-lic.empty span{ font-size:13.5px; color:var(--ink-3) }
+.dme57-big{ display:block; width:160px; height:160px; border-radius:50%; object-fit:cover; margin:4px auto 14px; cursor:zoom-in }
+.dme57-big.lic{ width:100%; height:auto; max-height:260px; border-radius:12px; object-fit:contain; background:#fff }
+/* patch57: ปฏิทินยืมอุปกรณ์ เลือกหมวด → ชิ้น และแถบบอกสถานะ */
+.eq57-pick{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px }
+.eq57-pick label{ display:flex; flex-direction:column; gap:3px; min-width:0 }
+.eq57-pick label span{ font-size:13px; color:var(--ink-3); font-weight:600 }
+.eq57-pick select{ width:100%; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface, #fff); font-size:14.5px }
+.eq57-leg{ display:flex; flex-wrap:wrap; gap:6px 12px; margin:0 2px 8px; font-size:13px }
+.eq57-leg span{ display:flex; align-items:center; gap:5px; color:var(--ink-2) }
+.eq57-leg i{ width:12px; height:12px; border-radius:3px; border:1.5px solid }
+.ev57{ gap:1px }
+.ev57 .s57{ align-self:flex-start; font-size:11.5px; font-weight:800; padding:1px 6px; border-radius:999px; color:#fff; line-height:1.4 }
+.ev57 .n57{ font-size:12.5px; font-weight:700; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ev57 .w57{ font-size:12px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ev57 .t57{ font-size:11.5px; opacity:.75; line-height:1.25 }
+.gev.st57-reserved, .eq57-leg .st57-reserved i{ background:#e7efff; border-color:#5b7fd6 }
+.gev.st57-out, .eq57-leg .st57-out i{ background:#fff3d6; border-color:#e0a100 }
+.gev.st57-overdue, .eq57-leg .st57-overdue i{ background:#ffe3e3; border-color:#e03131 }
+.gev.st57-returned, .gev.st57-noshow, .eq57-leg .st57-returned i{ background:#f1f3f5; border-color:#adb5bd; color:var(--ink-3) }
+.st57-reserved .s57{ background:#3b63c4 } .st57-out .s57{ background:#b7791f } .st57-overdue .s57{ background:#d62828 }
+.st57-returned .s57, .st57-noshow .s57{ background:#868e96 }
+.gev.mine57{ box-shadow:inset 0 0 0 2px var(--ok) }
+/* patch57: ธีมเทศกาลแบบเบา ไม่มีอะไรกระพริบ */
+body.fest-calm .topbar::after{ animation:none !important }
 
 /* ── patch54: แจ้งเตือน / กิจกรรมของฉัน ── */
 .n54{ position:relative; display:flex; align-items:stretch; gap:6px }
@@ -3093,8 +3144,8 @@ const T = {
     /* ── พัสดุทั้งหมด + สถิติ ── */
     prcTitle:'พัสดุทั้งหมด', prcList:'รายการ',
     prcSearch:'ค้นหาชื่อผู้รับ เลขพัสดุ หรือชื่อของ',
-    prcF_wait:'รอรับ', prcF_done:'รับแล้ว', prcF_unid:'ไม่ทราบผู้รับ', prcF_all:'ทั้งหมด',
-    prcS_wait:'รอรับ', prcS_done:'รับแล้ว', prcS_unid:'ไม่ทราบผู้รับ',
+    prcF_wait:'รอเจ้าของมารับ', prcF_done:'รับแล้ว', prcF_unid:'ไม่ทราบผู้รับ', prcF_all:'ทั้งหมด',
+    prcS_wait:'รอเจ้าของมารับ', prcS_done:'รับแล้ว', prcS_unid:'ไม่ทราบผู้รับ',
     prcNone:'ไม่พบพัสดุ',
     prcNoneBody:'ยังไม่มีพัสดุในกลุ่มนี้',
     prcNoneKw:k => 'ไม่พบพัสดุที่ตรงกับ "' + k + '"',
@@ -3627,7 +3678,7 @@ const T = {
     consentBtn:'รับทราบและเริ่มใช้งาน',
 
     pcTitle:'พัสดุของฉัน', pcTitleEn:'My Parcels',
-    pcWaiting:'รอมารับ', pcHistory:'ประวัติ',
+    pcWaiting:'รอคุณมารับ', pcHistory:'ประวัติ',
     pcEmpty:'ยังไม่มีพัสดุ', pcEmptyBody:'เมื่อมีคนบันทึกพัสดุที่ส่งถึงคุณ จะแจ้งเตือนทาง LINE และขึ้นที่นี่',
     pcClaim:'รับแล้ว', pcNotMine:'ไม่ใช่ของฉัน',
     pcClaimed:'บันทึกการรับเรียบร้อย', pcNotMineDone:'ส่งกลับเข้ากองไม่ทราบผู้รับแล้ว',
@@ -4644,7 +4695,7 @@ const T = {
     consentBtn:'Acknowledge and continue',
 
     pcTitle:'My Parcels', pcTitleEn:'พัสดุของฉัน',
-    pcWaiting:'To pick up', pcHistory:'History',
+    pcWaiting:'Waiting for you to pick up', pcHistory:'History',
     pcEmpty:'No parcels yet', pcEmptyBody:'When someone logs a parcel addressed to you, you will get a LINE notification and it will appear here.',
     pcClaim:'Picked up', pcNotMine:'Not mine',
     pcClaimed:'Pickup recorded', pcNotMineDone:'Returned to the unidentified pile',
@@ -7966,9 +8017,226 @@ Object.assign(__HELP, {
   'admin-features':{ th:{ t:'เปิด/ปิดฟีเจอร์', s:['ปิดสวิตช์ของฟีเจอร์ที่ต้องปิดปรับปรุง แล้วกด "บันทึก"','เมนูนั้นเป็นสีเทามีป้าย "ปิดอยู่" พนักงานที่กดจะเห็นหน้า "ปิดปรับปรุงชั่วคราว" ผู้ดูแลยังใช้ได้','ใส่ข้อความถึงพนักงานได้ เช่น ปิดถึงกี่โมง'] },
                      en:{ t:'Feature switches', s:['Switch off the feature you are working on, then tap "Save".','The menu entry turns grey with an "Off" tag, and staff who tap it see "Temporarily closed". Admins can still use it.','You can add a message for staff, for example until when.'] } }
 });
-const XMAS = (() => { try{ const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); if(/[?&]noxmas\b/.test(location.search)) return false; return /[?&]xmas\b/.test(location.search) || (m === 11 && day >= 25) || m === 12 || (m === 1 && day <= 6); }catch(e){ return false; } })();
+/* ═════════ patch57: ธีมเทศกาล (หน้ายิ้มแต่งตัว + ตกแต่งแถบบน + ของตกลงมาเบาๆ) ═════════
+   เปิดเองตามวันที่ (เวลาไทย) ไม่ต้องตั้งค่า, ดูตัวอย่างได้ด้วย ?fest=newyear (หรือ xmas, childday, cny, valentine, songkran), ปิดด้วย ?fest=none
+   ?xmas / ?noxmas แบบเดิมยังใช้ได้ */
+/* วันตามจันทรคติ: ใส่เฉพาะวันที่ยืนยันแล้ว ปีที่ยังไม่มีในตาราง = ไม่แสดงธีมนั้น (เติมได้เมื่อมีประกาศ)
+   ฮารีรายอ: ต้องรอสำนักจุฬาราชมนตรีประกาศทุกปี (ปี 2027 คาดประมาณ 10 มี.ค. แต่ยังไม่ยืนยัน จึงยังไม่ใส่) */
+const FEST_MID57 = { 2027:[9, 15] };
+const FEST_LOY57 = { 2026:[11, 24] };
+const FEST_EID57 = {};
+/* ถ้าหลายเทศกาลตรงกัน เอาตัวที่อยู่ก่อนในรายการนี้ (วันสั้นๆ ชนะช่วงยาว) */
+const FEST_PRIO57 = ['father', 'mother', 'teacher', 'womensday', 'earthday', 'loykrathong', 'midautumn', 'eid', 'valentine', 'songkran', 'cny', 'newyear', 'childday', 'xmas', 'pride'];
+const FEST_CNY57 = { 2027:[2, 6], 2028:[1, 26], 2029:[2, 13], 2030:[2, 3] };   // วันตรุษจีน (ปีที่ยังไม่มีในตาราง = ไม่แสดงธีม)
+const festHeart57 = (cx, cy, r, fill) => `<path d="M${cx} ${cy + r * .9} C${cx - r * 1.6} ${cy - r * .2} ${cx - r * .6} ${cy - r * 1.4} ${cx} ${cy - r * .4} C${cx + r * .6} ${cy - r * 1.4} ${cx + r * 1.6} ${cy - r * .2} ${cx} ${cy + r * .9}Z" fill="${fill}"/>`;
+const festPennants57 = cols => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#8a8f98" stroke-width="1"/>${
+  [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${4 + i * 20} 2 L${16 + i * 20} 2 L${10 + i * 20} 12 Z" fill="${cols[i % cols.length]}"/>`).join('')}</svg>`;
+const FEST_DEF57 = {
+  xmas:{ name:['คริสต์มาส', 'Christmas'], when:['25 พ.ย. – 25 ธ.ค.', '25 Nov – 25 Dec'], emoji:'🎄', fx:'snow',
+    acc:() => typeof __hat === 'function' ? __hat() : '' },
+  newyear:{ name:['ปีใหม่', 'New Year'], when:['26 ธ.ค. – 6 ม.ค.', '26 Dec – 6 Jan'], emoji:'🎆', fx:'confetti',
+    colors:['#f4c430', '#3b5bdb', '#e64980', '#20c997', '#fab005'],
+    acc:() => '<g transform="rotate(16 32 6)"><path d="M21 9 L33 -24 L45 9 Z" fill="#3b5bdb" stroke="#2741a8" stroke-width="1.2" stroke-linejoin="round"/>'
+      + '<path d="M24.6 0 L41.4 0" stroke="#f4c430" stroke-width="3"/><path d="M28 -10 L38 -10" stroke="#f4c430" stroke-width="3"/>'
+      + '<circle cx="33" cy="-25" r="4.5" fill="#f4c430" stroke="#d4a017" stroke-width="1"/>'
+      + '<path d="M19 9 Q33 4 47 9" stroke="#f4c430" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>'
+      + '<g fill="#f4c430"><path d="M5 6 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4z"/><path d="M58 4 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1 -2.2 -2.2 -1 2.2 -1z"/></g>',
+    garland: festPennants57(['#f4c430', '#c0c6cf', '#3b5bdb', '#e64980']) },
+  childday:{ name:['วันเด็ก', "Children's Day"], when:['สัปดาห์วันเด็ก จบที่เสาร์ที่ 2 ของ ม.ค.', 'Week ending on the 2nd Sat of Jan'], emoji:'🎈', fx:'rise',
+    acc:() => '<path d="M9 15 Q10 -6 32 -7 Q54 -6 55 15 Q32 9 9 15Z" fill="#ffd43b" stroke="#e0a800" stroke-width="1.2"/>'
+      + '<path d="M21 12 Q19 -2 32 -7 Q25 1 26 11Z" fill="#e63946"/><path d="M43 12 Q45 -2 32 -7 Q39 1 38 11Z" fill="#3b82f6"/>'
+      + '<path d="M8 15 Q32 8 56 15" stroke="#2a9d57" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+      + '<rect x="31" y="-15" width="2" height="9" fill="#555"/><ellipse cx="24" cy="-15" rx="8" ry="2.6" fill="#e63946"/>'
+      + '<ellipse cx="40" cy="-15" rx="8" ry="2.6" fill="#3b82f6"/><circle cx="32" cy="-15" r="2.4" fill="#333"/>',
+    garland: festPennants57(['#e63946', '#ffd43b', '#3b82f6', '#2a9d57']) },
+  cny:{ name:['ตรุษจีน / Tết', 'Chinese New Year / Tết'], when:['4 วันก่อน – 3 วันหลังวันตรุษจีน', '4 days before – 3 days after'], emoji:'🧧', fx:'petal',
+    colors:['#d62828', '#f4c430'],
+    acc:(sz) => '<path d="M9 15 Q11 -5 32 -6 Q53 -5 55 15 Q32 9 9 15Z" fill="#c1121f" stroke="#8d0b16" stroke-width="1.2"/>'
+      + '<path d="M9 15 Q32 8 55 15" stroke="#f4c430" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      + '<path d="M32 -6 L32 11" stroke="#f4c430" stroke-width="1.2" opacity=".7"/><circle cx="32" cy="-8" r="4" fill="#f4c430" stroke="#c99700" stroke-width="1"/>'
+      + ((sz || 64) >= 40 ? '<g transform="translate(61 22)"><line x1="0" y1="-10" x2="0" y2="-4" stroke="#c99700" stroke-width="1.2"/>'
+        + '<ellipse cx="0" cy="3" rx="6" ry="6.5" fill="#d62828"/><rect x="-3.5" y="-4.5" width="7" height="2.2" rx="1" fill="#f4c430"/>'
+        + '<rect x="-3.5" y="8.6" width="7" height="2.2" rx="1" fill="#f4c430"/><line x1="0" y1="11" x2="0" y2="16" stroke="#f4c430" stroke-width="1.5"/></g>' : ''),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#c99700" stroke-width="1"/>${
+      [20, 60, 100, 140].map(x => `<rect x="${x - 2.5}" y="2" width="5" height="1.6" fill="#f4c430"/><ellipse cx="${x}" cy="7.4" rx="4.2" ry="4" fill="#d62828"/><rect x="${x - 2.5}" y="11" width="5" height="1.6" fill="#f4c430"/>`).join('')}</svg>` },
+  valentine:{ name:['วันวาเลนไทน์', "Valentine's Day"], when:['10 – 14 ก.พ.', '10 – 14 Feb'], emoji:'💕', fx:'petal',
+    colors:['#f06595', '#ff8787', '#e64980'], ch:'♥',
+    acc:() => '<path d="M6 20 Q32 -6 58 20" stroke="#e64980" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      + '<path d="M20 8 Q16 2 19 -2 Q22 -5 18 -8" stroke="#e64980" stroke-width="1.5" fill="none"/><path d="M44 8 Q48 2 45 -2 Q42 -5 46 -8" stroke="#e64980" stroke-width="1.5" fill="none"/>'
+      + festHeart57(18, -12, 6, '#f03e3e') + festHeart57(46, -12, 6, '#f06595'),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#e599b3" stroke-width="1"/>${
+      [20, 60, 100, 140].map((x, i) => festHeart57(x, 7, 3.6, i % 2 ? '#f06595' : '#e03131')).join('')}</svg>` },
+  songkran:{ name:['สงกรานต์', 'Songkran'], when:['10 – 16 เม.ย.', '10 – 16 Apr'], emoji:'🌼', fx:'petal',
+    colors:['#f4a261', '#f9c74f', '#e5989b', '#90be6d'], ch:'✿',
+    acc:() => '<rect x="12" y="21" width="17" height="11.5" rx="4.5" fill="#1d3557" opacity=".93"/><rect x="35" y="21" width="17" height="11.5" rx="4.5" fill="#1d3557" opacity=".93"/>'
+      + '<path d="M29 25 Q32 23 35 25" stroke="#1d3557" stroke-width="2" fill="none"/><path d="M12 24 L4 21 M52 24 L60 21" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/>'
+      + '<path d="M15.5 24 L21 24" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/><path d="M38.5 24 L44 24" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>'
+      + '<g transform="translate(13 7)">' + [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-5" rx="3.4" ry="5.6" fill="#fff" stroke="#f1c27d" stroke-width=".8" transform="rotate(${a})"/>`).join('')
+      + '<circle r="2.6" fill="#ffd43b"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 9 80 2Q120 9 160 2" fill="none" stroke="#7a9a6a" stroke-width="1"/>${
+      Array.from({ length:27 }, (_, i) => { const x = 3 + i * 6, t = (x % 80) / 80, y = 2 + 7 * 4 * t * (1 - t) * .95;
+        return `<circle cx="${x}" cy="${(y + 1.6).toFixed(1)}" r="2.3" fill="${i % 9 === 4 ? '#e8590c' : i % 9 === 0 ? '#e03131' : '#fffdf5'}" stroke="#d9cfa8" stroke-width=".5"/>`; }).join('')}</svg>` },
+  /* ── เพิ่มชุดที่ 2 (วันที่ตายตัว + วันตามจันทรคติที่มีตารางวันที่) ── */
+  teacher:{ name:['วันครู', "Teachers' Day"], when:['15 – 16 ม.ค.', '15 – 16 Jan'], emoji:'📚', fx:'',
+    acc:() => '<circle cx="23" cy="28" r="7" fill="none" stroke="#5c3d2e" stroke-width="1.8"/><circle cx="41" cy="28" r="7" fill="none" stroke="#5c3d2e" stroke-width="1.8"/>'
+      + '<path d="M30 27 Q32 25.5 34 27" stroke="#5c3d2e" stroke-width="1.8" fill="none"/>'
+      + '<g transform="translate(62 56) rotate(-8)"><rect x="-9" y="-3" width="18" height="5" rx="1" fill="#e63946"/><rect x="-8" y="-8" width="16" height="5" rx="1" fill="#3b82f6"/><rect x="-7" y="-13" width="14" height="5" rx="1" fill="#2a9d57"/></g>'
+      + '<g transform="translate(13 2) rotate(-30)"><rect x="-2" y="-11" width="4" height="18" fill="#ffd43b" stroke="#c99700" stroke-width=".8"/><path d="M-2 7 L0 11 L2 7Z" fill="#f1c27d"/><rect x="-2" y="-13" width="4" height="2.4" fill="#f08c8c"/></g>',
+    garland: festPennants57(['#e63946', '#3b82f6', '#2a9d57', '#ffd43b']) },
+  womensday:{ name:['วันสตรีสากล', "International Women's Day"], when:['8 มี.ค.', '8 Mar'], emoji:'💜', fx:'petal',
+    colors:['#9b5de5', '#c77dff', '#e0aaff'], ch:'✿',
+    acc:() => '<path d="M8 16 Q32 -4 56 16" stroke="#7b2cbf" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + [[12, 11], [22, 5], [32, 3], [42, 5], [52, 11]].map(([x, y], i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-2.6" rx="2" ry="3" fill="${i % 2 ? '#c77dff' : '#9b5de5'}" transform="rotate(${a})"/>`).join('')}<circle r="1.5" fill="#ffd43b"/></g>`).join(''),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#b197fc" stroke-width="1"/>${
+      [10, 30, 50, 70, 90, 110, 130, 150].map((x, i) => `<circle cx="${x}" cy="${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 1.5).toFixed(1)}" r="3" fill="${i % 2 ? '#c77dff' : '#7b2cbf'}"/>`).join('')}</svg>` },
+  earthday:{ name:['วันคุ้มครองโลก', 'Earth Day'], when:['20 – 22 เม.ย.', '20 – 22 Apr'], emoji:'🌍', fx:'petal',
+    colors:['#2b9348', '#55a630', '#80b918'], ch:'❦',
+    acc:() => '<path d="M32 3 Q31 -6 32 -12" stroke="#2b9348" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M32 -8 Q22 -16 16 -8 Q24 -2 32 -8Z" fill="#55a630"/><path d="M32 -11 Q42 -20 48 -11 Q40 -4 32 -11Z" fill="#2b9348"/>'
+      + '<g transform="translate(57 47)"><circle r="7.5" fill="#4dabf7"/><path d="M-5 -3 Q-1 -6 1 -2 Q-2 1 -5 -3Z M0 2 Q4 0 5 4 Q1 6 0 2Z" fill="#40c057"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#2b9348" stroke-width="1"/>${
+      [10, 30, 50, 70, 90, 110, 130, 150].map((x, i) => `<ellipse cx="${x}" cy="${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 2.5).toFixed(1)}" rx="4.2" ry="2.2" fill="${i % 2 ? '#55a630' : '#2b9348'}" transform="rotate(${i % 2 ? 30 : -30} ${x} ${(2 + 6 * 4 * ((x % 80) / 80) * (1 - (x % 80) / 80) + 2.5).toFixed(1)})"/>`).join('')}</svg>` },
+  pride:{ name:['เดือนแห่งความภาคภูมิใจ (Pride)', 'Pride Month'], when:['ทั้งเดือน มิ.ย.', 'All of June'], emoji:'🌈', fx:'',
+    acc:() => ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'].map((c, i) => `<path d="M${6 + i * 1.6} 14 A${26 - i * 1.6} ${22 - i * 1.6} 0 0 1 ${58 - i * 1.6} 14" stroke="${c}" stroke-width="1.8" fill="none"/>`).join(''),
+    garland: festPennants57(['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787']) },
+  mother:{ name:['วันแม่', "Mother's Day"], when:['10 – 12 ส.ค.', '10 – 12 Aug'], emoji:'💐', fx:'',
+    acc:() => '<path d="M6 18 Q32 -2 58 18" stroke="#74c0fc" stroke-width="1.4" fill="none"/>'
+      + [[7, 17], [13, 11.5], [20, 7.5], [27, 5.2], [34, 4.8], [41, 6.4], [48, 9.8], [54, 14.5]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 90, 180, 270].map(a => `<ellipse cx="0" cy="-1.8" rx="1.5" ry="2.2" fill="#fff" stroke="#adb5bd" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r=".9" fill="#ffe066"/></g>`).join(''),
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 2Q40 8 80 2Q120 8 160 2" fill="none" stroke="#74c0fc" stroke-width="1"/>${
+      Array.from({ length:20 }, (_, i) => { const x = 4 + i * 8, t = (x % 80) / 80, y = 2 + 6 * 4 * t * (1 - t) + 1.5; return `<circle cx="${x}" cy="${y.toFixed(1)}" r="2.4" fill="#fff" stroke="#a5d8ff" stroke-width=".7"/>`; }).join('')}</svg>` },
+  midautumn:{ name:['ไหว้พระจันทร์ / Tết Trung Thu', 'Mid-Autumn Festival'], when:['3 วันก่อน – วันไหว้พระจันทร์', '3 days before – the day'], emoji:'🥮', fx:'',
+    acc:() => '<circle cx="52" cy="2" r="9" fill="#ffe066"/><circle cx="56" cy="-1" r="8" fill="#fff8db" opacity="0"/><circle cx="49" cy="0" r="1.4" fill="#f4c430"/><circle cx="54" cy="5" r="1.1" fill="#f4c430"/>'
+      + '<g transform="translate(1 46)"><line x1="0" y1="-14" x2="0" y2="-7" stroke="#8d6e63" stroke-width="1.4"/><path d="M0 -7 L6 0 L0 7 L-6 0Z" fill="#f76707" stroke="#c92a2a" stroke-width=".8"/><circle r="2" fill="#ffd43b"/><line x1="0" y1="7" x2="0" y2="11" stroke="#f4c430" stroke-width="1.4"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#c99700" stroke-width="1"/>${
+      [20, 60, 100, 140].map((x, i) => `<path d="M${x} 2.5 L${x + 4.5} 7.5 L${x} 12.5 L${x - 4.5} 7.5Z" fill="${i % 2 ? '#f76707' : '#fab005'}"/>`).join('')}</svg>` },
+  loykrathong:{ name:['ลอยกระทง', 'Loy Krathong'], when:['2 วันก่อน – คืนลอยกระทง', '2 days before – the night'], emoji:'🪷', fx:'rise', ch:'🏮',
+    acc:() => '<g transform="translate(56 50)"><path d="M-11 0 Q0 9 11 0Z" fill="#2f9e44"/>'
+      + [-7, -3.5, 0, 3.5, 7].map(x => `<path d="M${x - 2.4} 0 L${x} -6 L${x + 2.4} 0Z" fill="#69db7c" stroke="#2f9e44" stroke-width=".5"/>`).join('')
+      + '<ellipse cx="-4" cy="-4" rx="2.4" ry="3.4" fill="#f783ac"/><ellipse cx="4" cy="-4" rx="2.4" ry="3.4" fill="#faa2c1"/><rect x="-.8" y="-13" width="1.6" height="8" fill="#fff4e6" stroke="#e8590c" stroke-width=".4"/><path d="M0 -16 Q1.6 -14 0 -13 Q-1.6 -14 0 -16Z" fill="#fd7e14"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#e8590c" stroke-width="1"/>${
+      [20, 60, 100, 140].map(x => `<rect x="${x - 3}" y="3" width="6" height="8" rx="2.5" fill="#ff922b"/><rect x="${x - 3}" y="3" width="6" height="1.6" fill="#c92a2a"/>`).join('')}</svg>` },
+  eid:{ name:['ฮารีรายอ (อีดิลฟิฏริ)', 'Hari Raya Aidilfitri'], when:['วันฮารีรายอ – 2 วันหลัง', 'The day – 2 days after'], emoji:'🌙', fx:'',
+    acc:() => '<path d="M58 -6 A10 10 0 1 0 58 12 A8 8 0 1 1 58 -6Z" fill="#f4c430"/><path d="M46 -1 l1.2 2.6 2.8 .3 -2.1 1.9 .6 2.8 -2.5 -1.4 -2.5 1.4 .6 -2.8 -2.1 -1.9 2.8 -.3z" fill="#f4c430"/>'
+      + '<g transform="translate(8 46)"><path d="M0 -8 L7 0 L0 8 L-7 0Z" fill="#2b8a3e" stroke="#f4c430" stroke-width=".9"/><path d="M-3.5 -4 L3.5 4 M3.5 -4 L-3.5 4" stroke="#8ce99a" stroke-width=".8"/><line x1="0" y1="8" x2="0" y2="13" stroke="#f4c430" stroke-width="1.2"/></g>',
+    garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#c99700" stroke-width="1"/>${
+      [20, 60, 100, 140].map(x => `<path d="M${x} 3 L${x + 4.5} 7.5 L${x} 12 L${x - 4.5} 7.5Z" fill="#2b8a3e" stroke="#f4c430" stroke-width=".7"/>`).join('')}</svg>` },
+  father:{ name:['วันพ่อ', "Father's Day"], when:['3 – 5 ธ.ค.', '3 – 5 Dec'], emoji:'💛', fx:'',
+    acc:() => '<g transform="translate(52 6)"><path d="M0 22 Q-1 10 0 2" stroke="#2f9e44" stroke-width="1.8" fill="none"/><path d="M0 14 Q-7 10 -8 4 Q-2 8 0 12Z" fill="#40c057"/>'
+      + '<path d="M0 2 Q-7 -2 -5 -9 Q-1 -5 0 -3Z" fill="#fcc419"/><path d="M0 2 Q7 -2 6 -10 Q1 -5 0 -3Z" fill="#fab005"/><path d="M0 -1 Q-2 -9 0 -13 Q2 -9 0 -1Z" fill="#ffd43b"/></g>',
+    garland: festPennants57(['#fcc419', '#fff3bf', '#fab005']) },
+};
+function festOn57(k, y, m, d){
+  const T = Date.UTC(y, m - 1, d), D = 864e5;
+  if(k === 'xmas') return (m === 11 && d >= 25) || (m === 12 && d <= 25);
+  if(k === 'newyear') return (m === 12 && d >= 26) || (m === 1 && d <= 6);
+  if(k === 'childday'){ if(m !== 1) return false; const f = new Date(Date.UTC(y, 0, 1)).getUTCDay(), sat2 = 1 + ((6 - f + 7) % 7) + 7; return d >= sat2 - 5 && d <= sat2; }
+  if(k === 'cny'){ const c = FEST_CNY57[y]; if(!c) return false; const z = Date.UTC(y, c[0] - 1, c[1]); return T >= z - 4 * D && T <= z + 3 * D; }
+  const lun = (tb, b, f) => { const c = tb[y]; if(!c) return false; const z = Date.UTC(y, c[0] - 1, c[1]); return T >= z - b * D && T <= z + f * D; };
+  if(k === 'teacher') return m === 1 && (d === 15 || d === 16);
+  if(k === 'womensday') return m === 3 && d === 8;
+  if(k === 'earthday') return m === 4 && d >= 20 && d <= 22;
+  if(k === 'pride') return m === 6;
+  if(k === 'mother') return m === 8 && d >= 10 && d <= 12;
+  if(k === 'father') return m === 12 && d >= 3 && d <= 5;
+  if(k === 'midautumn') return lun(FEST_MID57, 3, 0);
+  if(k === 'loykrathong') return lun(FEST_LOY57, 2, 0);
+  if(k === 'eid') return lun(FEST_EID57, 0, 2);
+  if(k === 'valentine') return m === 2 && d >= 10 && d <= 14;
+  if(k === 'songkran') return m === 4 && d >= 10 && d <= 16;
+  return false;
+}
+function festKey57(){
+  try{
+    const q = location.search || '', m0 = q.match(/[?&]fest=([a-z]+)/);
+    if(/[?&]noxmas\b/.test(q)) return '';
+    if(/[?&]xmas\b/.test(q)) return 'xmas';
+    let o = m0 ? m0[1] : '';
+    if(m0){ try{ sessionStorage.setItem('kn_fest57', o); }catch(e){} }
+    else { try{ o = sessionStorage.getItem('kn_fest57') || ''; }catch(e){} }
+    if(o) return o === 'none' ? '' : (FEST_DEF57[o] ? o : '');
+    const b = new Date(Date.now() + 7 * 36e5), y = b.getUTCFullYear(), m = b.getUTCMonth() + 1, d = b.getUTCDate();
+    return FEST_PRIO57.find(k => FEST_DEF57[k] && festOn57(k, y, m, d)) || '';
+  }catch(e){ return ''; }
+}
+function festAccFor57(k, sz){ const f = k && FEST_DEF57[k]; return f ? f.acc(sz) : ''; }
+function festFxItems57(k, n){
+  const f = FEST_DEF57[k], out = [];
+  for(let i = 0; i < n; i++){
+    const st = { left:(Math.random() * 100).toFixed(1) + '%', dur:(f.fx === 'drop' ? 5 + Math.random() * 5 : 11 + Math.random() * 12).toFixed(1) + 's', delay:(-Math.random() * 20).toFixed(1) + 's' };
+    let html = '', css = '';
+    if(f.fx === 'snow'){ html = '\u2744'; css = `font-size:${(9 + Math.random() * 9).toFixed(0)}px`; }
+    else if(f.fx === 'confetti'){ css = `background:${f.colors[i % f.colors.length]};transform:rotate(${(Math.random() * 90).toFixed(0)}deg)`; }
+    else if(f.fx === 'rise'){ html = f.ch || '🎈'; css = `font-size:${(14 + Math.random() * 10).toFixed(0)}px`; }
+    else if(f.fx === 'petal'){ html = f.ch || '✿'; css = `color:${f.colors[i % f.colors.length]};font-size:${(10 + Math.random() * 8).toFixed(0)}px`; }
+    else if(f.fx === 'drop'){ css = `transform:scale(${(.7 + Math.random() * .6).toFixed(2)})`; }
+    out.push({ html, css:`left:${st.left};animation-duration:${st.dur};animation-delay:${st.delay};${css}` });
+  }
+  return out;
+}
+
+/* patch57: ผู้ใช้เลือกได้ว่าจะเอาธีมเทศกาลแค่ไหน (โทรศัพท์ช้า หรือดูแล้วตาลาย)
+   all = เต็ม, calm = ตกแต่งอย่างเดียว ไม่มีของตกบนจอ, off = ปิดธีม
+   ยังไม่เคยเลือก: ถ้าโทรศัพท์ตั้ง "ลดการเคลื่อนไหว" หรือเครื่องสเปกต่ำ เริ่มที่ calm */
+function festMode57(){
+  try{ const v = localStorage.getItem('kn_fest_fx'); if(v === 'all' || v === 'calm' || v === 'off') return v; }catch(e){}
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'calm';
+    const dm = navigator.deviceMemory, hc = navigator.hardwareConcurrency;
+    if((dm && dm <= 2) || (hc && hc <= 2)) return 'calm';
+  }catch(e){}
+  return 'all';
+}
+let FEST_STYLE57 = null;
+function festApply57(){
+  const b = document.body, mode = festMode57(), on = !!FEST && mode !== 'off';
+  [...b.classList].filter(c => c === 'fest' || c === 'xmas' || c.startsWith('fest-')).forEach(c => b.classList.remove(c));
+  document.querySelectorAll('.xmas-snow').forEach(e => e.remove());
+  if(FEST_STYLE57){ FEST_STYLE57.remove(); FEST_STYLE57 = null; }
+  const fab = document.getElementById('topHelp');
+  if(fab && fab.dataset.m && typeof __mascot === 'function') fab.innerHTML = __mascot(30);
+  if(!on) return;
+  const f = FEST_DEF57[FEST];
+  b.classList.add('fest', 'fest-' + FEST);
+  if(FEST === 'xmas') b.classList.add('xmas');
+  if(mode === 'calm') b.classList.add('fest-calm');
+  if(FEST !== 'xmas'){
+    const st = document.createElement('style');
+    st.textContent = (f.garland ? `body.fest-${FEST} .topbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;z-index:41;background:url("data:image/svg+xml,${encodeURIComponent(f.garland)}") 0 0/160px 14px repeat-x}` : '')
+      + (f.emoji ? `body.fest-${FEST} .hhead h2::after{content:' ${f.emoji}'}` : '');
+    document.head.appendChild(st); FEST_STYLE57 = st;
+  }
+  if(mode === 'all' && f.fx){
+    const sn = document.createElement('div'); sn.className = 'xmas-snow fx57-' + f.fx; sn.setAttribute('aria-hidden', 'true');
+    sn.innerHTML = festFxItems57(FEST, f.fx === 'rise' ? 8 : 14).map(x => `<i style="${x.css}">${x.html}</i>`).join('');
+    document.body.appendChild(sn);
+  }
+}
+function festModeLabel57(m){
+  const th = typeof S === 'object' && S && S.lang === 'en' ? false : true;
+  return ({ all:th ? 'เต็ม' : 'Full', calm:th ? 'เบา' : 'Light', off:th ? 'ปิด' : 'Off' })[m || festMode57()];
+}
+function festSheet57(after){
+  const th = S.lang === 'th', cur = festMode57();
+  const opt = (v, t1, t2) => `<button class="btn ${cur === v ? 'primary' : 'ghost'} fx57opt" data-v="${v}" type="button" style="margin-bottom:8px;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:10px 14px">
+    <b>${esc(t1)}${cur === v ? ' ✓' : ''}</b><span style="font-size:13px;font-weight:400;opacity:.85">${esc(t2)}</span></button>`;
+  sheet(`<h3>${esc(th ? 'ธีมเทศกาล' : 'Festive theme')}</h3>
+    <p class="sub">${esc(th ? 'ช่วงเทศกาล แอปจะแต่งหน้ายิ้มและตกแต่งแถบด้านบน ถ้าโทรศัพท์ช้าหรือดูแล้วตาลาย ลดหรือปิดได้ ตั้งค่านี้จำไว้ในเครื่องนี้' : 'During festivals the app dresses up the smiley and decorates the top bar. If your phone feels slow or it is distracting, tone it down or turn it off. Saved on this device.')}</p>
+    ${opt('all', th ? 'เต็ม' : 'Full', th ? 'ตกแต่ง + ของตกลงมาบนจอเบาๆ' : 'Decorations + gentle falling effects')}
+    ${opt('calm', th ? 'เบา' : 'Light', th ? 'ตกแต่งอย่างเดียว ไม่มีของตก ไม่กระพริบ' : 'Decorations only, nothing falling or blinking')}
+    ${opt('off', th ? 'ปิด' : 'Off', th ? 'ไม่มีธีมเทศกาลเลย' : 'No festive theme at all')}
+    <button class="btn ghost" id="fx57x" type="button">${esc(t('close'))}</button>`);
+  $('#fx57x').onclick = closeSheet;
+  document.querySelectorAll('.fx57opt').forEach(b => b.onclick = () => {
+    try{ localStorage.setItem('kn_fest_fx', b.dataset.v); }catch(e){}
+    festApply57(); closeSheet();
+    toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok');
+    if(after) after();
+  });
+}
+const FEST = festKey57();
+const XMAS = FEST === 'xmas';
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
-function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (XMAS && !nh ? __hat() : '') + '</svg>'; }
+function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (!nh && festMode57() !== 'off' ? festAccFor57(FEST, sz) : '') + '</svg>'; }
 /** ผู้ช่วยของคนขับ: อ่านสถานะงานและกุญแจของวันนี้ แล้วบอก "ตอนนี้ทำอะไรต่อ" + สรุปงานถัดไป + วิธีรับมือเรื่องที่เจอบ่อย */
 function __drvHelp(){
   const J = S.drvJobs || [], K = S.drvKeys || {};
@@ -8051,7 +8319,7 @@ function __helpFor(name){
   var h = __HELP[name] || (['offline','gate','otp'].indexOf(name) < 0 ? __HELP_DEF : null); var fab = document.getElementById('topHelp');
   if(!fab) return;
   if(!h){ fab.hidden = true; return; }
-  if(!fab.dataset.m){ fab.innerHTML = __mascot(30, true); fab.dataset.m = '1'; }
+  if(!fab.dataset.m){ fab.innerHTML = __mascot(30); fab.dataset.m = '1'; }
   fab.setAttribute('aria-label', S.lang === 'th' ? 'วิธีใช้หน้านี้' : 'How to use this page'); fab.title = fab.getAttribute('aria-label');
   fab.hidden = false; fab.onclick = function(){ __helpOpen(name); };
   if(h.auto){
@@ -12229,7 +12497,8 @@ ROUTES.profile = async () => {
       { label:t('meProfile'), go:'profile-edit' },
       { label:t('meLang'),    act:'lang', val:S.lang === 'th' ? 'TH' : 'EN' },
       { label:S.lang === 'th' ? 'ภาษาข้อความแจ้งเตือน LINE' : 'LINE notification language',
-        act:'lineLang', val:(m.line_lang || 'en') === 'th' ? (S.lang === 'th' ? 'ไทย' : 'Thai') : (S.lang === 'th' ? 'อังกฤษ' : 'English') }
+        act:'lineLang', val:(m.line_lang || 'en') === 'th' ? (S.lang === 'th' ? 'ไทย' : 'Thai') : (S.lang === 'th' ? 'อังกฤษ' : 'English') },
+      { label:S.lang === 'th' ? 'ธีมเทศกาล (ลดหรือปิดเอฟเฟกต์)' : 'Festive theme (tone down or turn off)', act:'fest', val:festModeLabel57() }
     ]},
     { g:t('meWork'), items:[
       { label:t('meHistory'),  go:'activity' },
@@ -12281,6 +12550,7 @@ ROUTES.profile = async () => {
 
   const ACT = {
     /* สลับภาษาแล้ววาดหน้าเดิมใหม่ทันที ไม่ต้องพากลับหน้าแรก */
+    fest: () => festSheet57(() => go('profile', {}, true)),
     lang: () => { S.lang = S.lang === 'th' ? 'en' : 'th'; try{ localStorage.setItem('kn_lang', S.lang); }catch(e){} paintNav(); go('profile', {}, true); },
     /* ภาษาข้อความที่ส่งเข้า LINE แยกจากภาษาหน้าแอป */
     lineLang: () => {
@@ -12377,7 +12647,7 @@ function shortcutWire(open){
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
 const APP_VER = '2026.12.31';
-const APP_BUILD = 95;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_BUILD = 96;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
   { v:'2026.12.31', th:'สแกนไม่ต้องขออนุญาตกล้องซ้ำ เลือกรูป QR จากคลังภาพได้ และเมนูผู้ดูแลในมือถือครบ', en:'Scanning stops asking for the camera again, QR from a gallery photo, and the full admin menu on phones', items:[
@@ -14062,7 +14332,7 @@ ROUTES['admin-stats'] = async () => {
     issue:[ 'แจ้งเรื่อง', 'Request' ], ticket:[ 'แจ้งเรื่อง', 'Request' ], unmet:[ 'ต้องการแต่ไม่ได้', 'Unmet' ], news:[ 'ประกาศ', 'Announcement' ] };
   const ST = { booked:['จองแล้ว', 'Booked'], assigned:['มีคนขับแล้ว', 'Driver assigned'], requested:['รอคนขับ', 'Waiting for driver'], approved:['อนุมัติแล้ว', 'Approved'],
     in_use:['กำลังใช้', 'In use'], checked_in:['เช็กอินแล้ว', 'Checked in'], returned:['คืนแล้ว/เสร็จ', 'Returned'], closed:['ปิดแล้ว', 'Closed'], cancelled:['ยกเลิก', 'Cancelled'],
-    reserved:['จองไว้', 'Reserved'], issued:['ยืมอยู่', 'On loan'], arrived:['รอรับ', 'Waiting'], notified:['แจ้งแล้ว รอรับ', 'Notified'], claimed:['รับแล้ว', 'Picked up'],
+    reserved:['จองไว้', 'Reserved'], issued:['ยืมอยู่', 'On loan'], arrived:['รอเจ้าของมารับ', 'Waiting for owner'], notified:['แจ้งแล้ว รอรับ', 'Notified'], claimed:['รับแล้ว', 'Picked up'],
     unidentified:['ไม่ทราบผู้รับ', 'Unidentified'], resolved:['แก้แล้ว', 'Resolved'], published:['เผยแพร่', 'Published'], removed:['นำออกแล้ว', 'Removed'], no_show:['ไม่มารับ', 'No-show'] };
   const stL = r => r.sl ? lbl(r.sl) : (ST[r.s] ? ST[r.s][th ? 0 : 1] : (r.s || ''));
   const bt = r => (r.y === 'car' || r.y === 'room' || r.y === 'borrow') ? (r.a || r.c) : r.c;
@@ -22203,14 +22473,7 @@ try{
     _m.querySelectorAll('.note').forEach(n => { if(!n.textContent.replace(/\s+/g, '')) n.remove(); });
   }).observe(_m, { childList:true, subtree:true });
 }catch(e){}
-if(XMAS){ try{
-  document.body.classList.add('xmas');
-  const sn = document.createElement('div'); sn.className = 'xmas-snow'; sn.setAttribute('aria-hidden', 'true');
-  for(let k = 0; k < 14; k++){ const f = document.createElement('i'); f.textContent = '\u2744';
-    f.style.left = (Math.random() * 100) + '%'; f.style.fontSize = (9 + Math.random() * 9) + 'px';
-    f.style.animationDuration = (11 + Math.random() * 12) + 's'; f.style.animationDelay = (-Math.random() * 20) + 's'; sn.appendChild(f); }
-  document.body.appendChild(sn);
-}catch(e){} }
+if(FEST){ try{ festApply57(); }catch(e){} }   /* patch57: ธีมเทศกาล (ผู้ใช้ลดหรือปิดได้) */
 /* ════════ patch52 rooms: วันหยุดองค์กร, ห้องไม่ว่าง, รายละเอียดการจอง ════════ */
 const HOL52_BASE = [
   ['2026-12-31', 'วันสิ้นปี', "New Year's Eve"],
@@ -23059,6 +23322,319 @@ ROUTES.equipment = async (params = {}) => {
         if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'ok');
         else if(r === 'full') toast(th ? 'รายการจองเต็มแล้ว' : 'Your booking list is full', 'bad'); }
     }
+    eqBook55(day);
+  });
+  document.querySelectorAll('#el .gev').forEach(el => el.onclick = ev => {
+    ev.stopPropagation();
+    const x = bk.find(y => y.record_id === el.dataset.r); if(x) eqLoanSheet(x, null);
+  });
+  if($('#edAll')) $('#edAll').onclick = () => go('eq-day', { date:sel });
+};
+
+/* ═════════ patch57 (v96) ═════════ */
+
+/* ดูรูปจากข้อมูลที่มีอยู่แล้ว (data URL) ในหน้าดูรูปเต็มจอที่ซูมได้ */
+function openPhotoSrc57(src, title){
+  if(!src){ toast(t('noPhoto')); return; }
+  $('#lbImg').src = src; $('#lbTitle').textContent = title || ''; $('#lbHint').textContent = t('zoomHint');
+  lbSet(1); $('#lb').classList.add('on');
+}
+const CAM57 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+/* เลือกรูป (กล้อง หรือคลังรูป) แล้วย่อขนาดก่อนส่ง */
+function pickPhoto57(useCam, facing){
+  return new Promise(res => {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*';
+    if(useCam) f.setAttribute('capture', facing || 'environment');
+    f.style.display = 'none'; document.body.appendChild(f);
+    f.onchange = async () => { const file = f.files && f.files[0]; f.remove();
+      if(!file){ res(null); return; }
+      try{ res(await shrink2(file)); }catch(e){ toast(S.lang === 'th' ? 'อ่านรูปไม่ได้ ลองรูปอื่น' : 'Could not read that photo', 'bad'); res(null); } };
+    f.click();
+  });
+}
+
+/* ── คนขับ: หน้า "ข้อมูลของฉัน"
+   รูปโปรไฟล์ = แตะรูปกลมหน้าชื่อ เพื่อดูหรือเปลี่ยน (เดิมเป็นช่อง "แตะเพื่อถ่ายรูป" ที่ไม่บอกว่าถ่ายอะไร)
+   ใบขับขี่ = โชว์รูปที่ถ่ายไว้เลย แตะเพื่อดูเต็มจอหรือถ่ายใหม่ (รูปเห็นได้เฉพาะเจ้าของ) */
+ROUTES['driver-me'] = async () => {
+  setTitle(t('dpMe'));
+  const ok = await loadDriver(false);
+  if(!ok){ go('driver-pair', {}, true); return; }
+  const th = S.lang === 'th', d = S.driver, seq = RENDER_SEQ;
+  $x('#main').innerHTML = `<div class="view">
+    <div class="dme57-h">
+      <button type="button" class="dme57-av" id="mav" aria-label="${esc(th ? 'ดูหรือเปลี่ยนรูปโปรไฟล์' : 'View or change profile photo')}">
+        ${d.thumb ? `<img src="${d.thumb}" alt="">` : `<span class="ph">${IC.user}</span>`}
+        <i class="cam">${CAM57}</i></button>
+      <div style="min-width:0">
+        <div class="nm">${esc(d.name)}</div>
+        <div class="co">${esc(d.company || '')}</div>
+        <div class="hi">${esc(th ? (d.thumb ? 'แตะรูปเพื่อดูหรือเปลี่ยนรูป' : 'แตะวงกลมเพื่อใส่รูปของคุณ') : (d.thumb ? 'Tap the photo to view or change it' : 'Tap the circle to add your photo'))}</div>
+      </div>
+    </div>
+    <div class="field"><label>${esc(t('dpMePhone'))}</label>
+      <input id="mp" inputmode="tel" value="${esc(d.phone || '')}" placeholder="0812345678"></div>
+    <div class="fhint">${esc(t('dpMeWhy'))}</div>
+    <div class="fsec"><h4>${esc(t('dpLic'))}</h4>
+      <p class="why">${esc(t('dpLicWhy'))}</p></div>
+    <div class="field"><label>${esc(t('dpLic'))}</label>
+      <input id="ml" value="" placeholder="${esc(d.licence_no || '')}"></div>
+    <div class="field"><label>${esc(t('dpLicExp'))}</label>
+      <input id="me" type="date" value="${esc(d.licence_expiry || '')}"></div>
+    ${licWarn(d.licence_expiry)}
+    <div class="field"><label>${esc(t('dpLicPhoto'))}</label>
+      <button type="button" class="dme57-lic${d.has_licence_photo ? '' : ' empty'}" id="mlic">
+        ${d.has_licence_photo
+          ? `<img id="mlicImg" alt="${esc(t('dpLicPhoto'))}"><span class="ld" id="mlicLd">${esc(th ? 'กำลังโหลดรูป…' : 'Loading photo…')}</span>`
+          : `${CAM57}<b>${esc(th ? 'ยังไม่มีรูปใบขับขี่' : 'No licence photo yet')}</b><span>${esc(th ? 'แตะเพื่อถ่ายรูปใบขับขี่' : 'Tap to take a photo of your licence')}</span>`}
+      </button>
+      ${d.has_licence_photo ? `<div class="fhint">${esc(th ? 'แตะรูปเพื่อดูเต็มจอ หรือถ่ายใหม่' : 'Tap the photo to view it full screen or retake it')}</div>` : ''}</div>
+    <button class="btn primary" id="msv">${esc(t('dpSave'))}</button>
+    <button type="button" class="btn ghost" id="mfx" style="margin-top:14px">${esc(th ? 'ธีมเทศกาล: ' : 'Festive theme: ')}${esc(festModeLabel57())} ›</button>
+  </div>`;
+
+  const reload = async () => { S.driver = null; await loadDriver(true); go('driver-me', {}, true); };
+  const upload = async (patch, okMsg) => {
+    try{ const r = await apiRetry('driverSelf', patch, 'POST'); if(r?.ok === false) throw 0;
+      toast(okMsg, 'ok'); await reload(); }catch(e){ toast(t('netErr'), 'bad'); }
+  };
+  let licSrc = '', meSrc = '';
+  if(d.has_licence_photo){
+    apiRetry('driverMyPhoto', { kind:'lic' }, 'GET').then(r => {
+      if(seq !== RENDER_SEQ) return;
+      licSrc = r?.data || '';
+      if(licSrc){ $('#mlicImg').src = licSrc; $('#mlicLd')?.remove(); }
+      else if($('#mlicLd')) $('#mlicLd').textContent = th ? 'เปิดรูปไม่ได้ แตะเพื่อถ่ายใหม่' : 'Could not load. Tap to retake.';
+    }).catch(() => { if($('#mlicLd')) $('#mlicLd').textContent = th ? 'เปิดรูปไม่ได้ แตะเพื่อถ่ายใหม่' : 'Could not load. Tap to retake.'; });
+  }
+
+  /* รูปโปรไฟล์ */
+  $('#mav').onclick = () => {
+    sheet(`<h3>${esc(th ? 'รูปโปรไฟล์ของฉัน' : 'My profile photo')}</h3>
+      ${d.thumb ? `<img class="dme57-big" id="mavBig" src="${d.thumb}" alt="">` : `<p class="sub">${esc(th ? 'ยังไม่มีรูป รูปนี้ช่วยให้พนักงานจำคนขับได้ตอนไปรับ' : 'No photo yet. It helps staff recognise you at pick-up.')}</p>`}
+      <button class="btn primary" id="mavCam" type="button">${esc(th ? 'ถ่ายรูปใหม่' : 'Take a new photo')}</button>
+      <button class="btn soft" id="mavLib" type="button" style="margin-top:8px">${esc(th ? 'เลือกจากรูปในเครื่อง' : 'Choose from gallery')}</button>
+      <button class="btn ghost" id="mavX" type="button" style="margin-top:8px">${esc(t('close'))}</button>`);
+    $('#mavX').onclick = closeSheet;
+    if(d.thumb){
+      $('#mavBig').onclick = () => { closeSheet(); openPhotoSrc57(meSrc || d.thumb, d.name); };
+      apiRetry('driverMyPhoto', { kind:'me' }, 'GET').then(r => { if(r?.data){ meSrc = r.data; if($('#mavBig')) $('#mavBig').src = meSrc; } }).catch(() => {});
+    }
+    const take = async cam => { const im = await pickPhoto57(cam, 'user'); if(!im) return; closeSheet();
+      await upload({ photo:im.full, card:im.card }, th ? 'เปลี่ยนรูปโปรไฟล์แล้ว' : 'Profile photo updated'); };
+    $('#mavCam').onclick = () => take(true);
+    $('#mavLib').onclick = () => take(false);
+  };
+
+  /* รูปใบขับขี่ */
+  const licTake = async cam => { const im = await pickPhoto57(cam, 'environment'); if(!im) return; closeSheet();
+    await upload({ licence_photo:im.full }, th ? 'บันทึกรูปใบขับขี่แล้ว' : 'Licence photo saved'); };
+  $('#mlic').onclick = () => {
+    sheet(`<h3>${esc(t('dpLicPhoto'))}</h3>
+      ${licSrc ? `<img class="dme57-big lic" id="licBig" src="${licSrc}" alt="">` : `<p class="sub">${esc(d.has_licence_photo ? (th ? 'กำลังโหลดรูป หรือเปิดไม่ได้ ถ่ายใหม่ได้เลย' : 'Still loading or not available. You can retake it.') : (th ? 'ถ่ายให้เห็นชื่อ เลขที่ และวันหมดอายุชัดๆ' : 'Make sure the name, number and expiry date are readable.'))}</p>`}
+      ${licSrc ? `<button class="btn soft" id="licView" type="button">${esc(th ? 'ดูเต็มจอ / ซูม' : 'View full screen / zoom')}</button>` : ''}
+      <button class="btn primary" id="licCam" type="button" style="margin-top:8px">${esc(d.has_licence_photo ? (th ? 'ถ่ายใหม่ (แทนรูปเดิม)' : 'Retake (replaces the old one)') : (th ? 'ถ่ายรูปใบขับขี่' : 'Take a photo'))}</button>
+      <button class="btn soft" id="licLib" type="button" style="margin-top:8px">${esc(th ? 'เลือกจากรูปในเครื่อง' : 'Choose from gallery')}</button>
+      <button class="btn ghost" id="licX" type="button" style="margin-top:8px">${esc(t('close'))}</button>`);
+    $('#licX').onclick = closeSheet;
+    if($('#licView')) $('#licView').onclick = () => { closeSheet(); openPhotoSrc57(licSrc, t('dpLicPhoto')); };
+    if($('#licBig')) $('#licBig').onclick = () => { closeSheet(); openPhotoSrc57(licSrc, t('dpLicPhoto')); };
+    $('#licCam').onclick = () => licTake(true);
+    $('#licLib').onclick = () => licTake(false);
+  };
+
+  $('#mfx').onclick = () => festSheet57(() => go('driver-me', {}, true));
+  /* บันทึกเบอร์ เลขที่ และวันหมดอายุ (รูปบันทึกทันทีตอนเลือกแล้ว) */
+  $('#msv').onclick = async () => {
+    const b = $('#msv'); b.disabled = true;
+    try{
+      const r = await apiRetry('driverSelf', { phone:$('#mp').value.trim(), licence_no:$('#ml').value.trim(), licence_expiry:$('#me').value }, 'POST');
+      if(r?.ok === false) throw 0;
+      toast(t('dpSaved'), 'ok'); await reload();
+    }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
+  };
+};
+
+/* โหมดพรีวิว: รูปตัวอย่างของคนขับ */
+if(typeof MOCK === 'object' && MOCK){
+  const card57 = (w, h, bg, txt) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" rx="18" fill="${bg}"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="${Math.round(h / 9)}" fill="#fff">${txt}</text></svg>`);
+  MOCK.driverMyPhoto = q => ({ ok:true, data: q && q.kind === 'lic' ? card57(640, 400, '#2f6f9f', 'ใบขับขี่ (ตัวอย่าง)') : card57(480, 480, '#5b8c5a', 'รูปคนขับ (ตัวอย่าง)') });
+}
+
+ROUTES.equipment = async (params = {}) => {
+  setTitle(t('eqTitle'));
+  const th = S.lang === 'th', today = dayKey(new Date());
+  const view = params.view === 'list' ? 'list' : 'cal';
+  const cv = ['day', 'week', 'month'].includes(params.cv) ? params.cv : (S.eqCv55 || 'week');
+  const nCart = eqCart().items.length;
+  $x('#main').innerHTML = `<div class="view">
+    <button class="btn primary eq54-main" id="eqGo" type="button">＋ ${esc(th ? 'ยืม / จองอุปกรณ์' : 'Borrow or book equipment')}</button>
+    <div class="fhint" style="margin:6px 2px 0">${esc(th ? 'กดแล้วเลือกได้ว่าจะสแกน QR ยืมเลย หรือจองหลายชิ้นพร้อมกันล่วงหน้า หรือกด "＋ จองวันนี้" ในปฏิทินด้านล่าง' : 'Then choose: scan the QR to borrow now, or book several items ahead. Or tap "＋ Book this day" in the calendar below')}</div>
+    ${nCart ? `<button class="obj-lnk" id="eqCart54" type="button" style="margin-top:8px"><span>🧺 ${esc(th ? `รายการจองที่เลือกไว้ ${nCart} ชิ้น กดเพื่อจองต่อ` : `Your booking list: ${nCart} item${nCart > 1 ? 's' : ''}. Tap to continue`)}</span>${IC.chev}</button>` : ''}
+    <div class="seg2" id="esg" style="margin-top:12px">
+      <button class="${view === 'cal' ? 'on' : ''}" data-v="cal">${esc(th ? 'ปฏิทินการจอง' : 'Booking calendar')}</button>
+      <button class="${view === 'list' ? 'on' : ''}" data-v="list">${esc(t('eqList'))}</button>
+    </div>
+    ${view === 'cal' ? `<div class="seg2 eq55-cv" id="ecv" style="margin-top:8px">${[['day', th ? 'รายวัน' : 'Day'], ['week', th ? 'รายสัปดาห์' : 'Week'], ['month', th ? 'รายเดือน' : 'Month']]
+      .map(([k, l]) => `<button type="button" class="${cv === k ? 'on' : ''}" data-cv="${k}">${esc(l)}</button>`).join('')}</div><div id="eby56"></div><div id="ectl"></div>` : `<div class="note info" style="margin-top:10px">${IC.info}<div>${esc(t('eqWhy'))}</div></div>`}
+    <div id="el" style="margin-top:12px" class="${view === 'list' ? 'eqcols' : ''}">${S.cache.eq && view === 'list' ? '' : skeleton(3)}</div></div>`;
+  $('#eqGo').onclick = () => eqStart54({ day:params.day && params.day >= today ? params.day : '' });
+  if($('#eqCart54')) $('#eqCart54').onclick = () => go('eq-book', {});
+  document.querySelectorAll('#esg button').forEach(b => b.onclick = () => go('equipment', { view:b.dataset.v }, true));
+  document.querySelectorAll('#ecv button').forEach(b => b.onclick = () => { S.eqCv55 = b.dataset.cv; go('equipment', { view:'cal', cv:b.dataset.cv, day:params.day || '' }, true); });
+
+  if(view === 'list'){
+    const pre = takePre('eq');
+    if(pre) S.cache.eq = { at:Date.now(), v:pre };
+    await swr('eq', () => apiRetry('getEquipment', {}, 'GET'), r => { S.eqGroups = r?.groups || []; paintEquipment(r?.items || []); }, 12000);
+    return;
+  }
+
+  if(cv === 'month'){
+    const ym = params.ym || ymOf(new Date()), w = monthWindow(ym);
+    let mr = null;
+    try{ mr = await apiRetry('getEquipMonth', { date:w.from, days:w.days }, 'GET'); }catch(e){}
+    if(!mr?.ok){ $x('#el').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+    const ev = [];
+    mr.items.forEach(x => { const s0 = new Date(Date.parse(x.start_at)), e0 = new Date(Date.parse(x.span_end || x.end_at || x.start_at));
+      if(isNaN(s0)) return;
+      for(let d = new Date(s0), n = 0; d <= e0 && n < 40; d.setDate(d.getDate() + 1), n++)
+        ev.push({ day:dayKey(d), label:`${x.name}${x.who ? ', ' + firstName(x.who) : ''}`, tone:x.status === 'returned' ? 'past' : x.mine ? 'mine' : x.status === 'issued' ? 'warn' : '' }); });
+    const g = monthGrid({ ym, events:ev,
+      legend:[{ tone:'mine', label:t('mnMine') }, { tone:'warn', label:t('mnOut') }, { tone:'', label:t('eqReserved') }, { tone:'past', label:th ? 'คืนแล้ว' : 'Returned' }],
+      onDay:d => go('equipment', { view:'cal', cv:'day', day:d }, true), onMonth:nym => go('equipment', { view:'cal', cv:'month', ym:nym }, true) });
+    $x('#el').innerHTML = g.html + `<p class="fhint" style="margin:10px 2px 0">${esc(th ? 'แตะวันที่เพื่อดูการจองของวันนั้นและกดจอง' : 'Tap a day to see its bookings and book')}</p>`;
+    g.wire($('#el'));
+    return;
+  }
+
+
+  /* ── patch57: รายวัน / รายสัปดาห์ แสดงตามรายชิ้น เลือกจาก dropdown 2 ชั้น (หมวดหมู่ → ชิ้น)
+     แถบการจองบอก [สถานะตามสี] [อุปกรณ์] [ชื่อคนยืม] ครบในแถบเดียว
+     รายวัน: คอลัมน์ละชิ้น, รายสัปดาห์: คอลัมน์ = จันทร์-อาทิตย์ ของชิ้นที่เลือก (หรือทุกชิ้นในหมวด) */
+  const seq = RENDER_SEQ;
+  const sel = params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day) ? params.day : today;
+  const ws = monOf54(params.wk && /^\d{4}-\d{2}-\d{2}$/.test(params.wk) ? params.wk : sel);
+  const days = cv === 'week' ? [0, 1, 2, 3, 4, 5, 6].map(i => addD54(ws, i)) : [sel];
+  const loc = th ? 'th-TH' : 'en-GB';
+  const wdL = (k, w) => { try{ return new Date(k + 'T12:00:00Z').toLocaleDateString(loc, { weekday:w || 'long', timeZone:'UTC' }).replace(/^วัน/, ''); }catch(e){ return ''; } };
+  const dLbl = (k, o) => { try{ return new Date(k + 'T12:00:00Z').toLocaleDateString(loc, Object.assign({ day:'numeric', month:'short', timeZone:'UTC' }, o || {})); }catch(e){ return k; } };
+  const go57 = p => go('equipment', Object.assign({ view:'cal', cv, day:sel, wk:ws }, p), true);
+
+  let mr = null, er = null;
+  const eqList = (S.cache.eq && S.cache.eq.v && S.cache.eq.v.items && Date.now() - (S.cache.eq.at || 0) < 600000)
+    ? Promise.resolve(S.cache.eq.v) : apiRetry('getEquipment', {}, 'GET').catch(() => null);
+  try{ [mr, er] = await Promise.all([apiRetry('getEquipMonth', { date:days[0], days:days.length }, 'GET'), eqList]); }catch(e){}
+  if(seq !== RENDER_SEQ) return;
+  if(!mr?.ok){ $x('#el').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+
+  const res = {};
+  ((er && er.items) || []).forEach(x => { res[x.resource_id] = x; });
+  (mr.resources || []).forEach(x => { if(!res[x.resource_id]) res[x.resource_id] = Object.assign({ category:'' }, x); });
+  const other = th ? 'อื่นๆ' : 'Other';
+  const catOf = x => String((res[x.resource_id] || {}).category || '').trim() || other;
+  const cmp = (a, b) => (a === other) - (b === other) || a.localeCompare(b, 'th');
+  const all = Object.values(res).sort((a, b) => cmp(catOf(a), catOf(b)) || eqcName(a).localeCompare(eqcName(b), 'th'));
+  if(!all.length){ $x('#el').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีอุปกรณ์ในระบบ' : 'No equipment yet', ''); return; }
+  const cats = [...new Set(all.map(catOf))].sort(cmp);
+
+  /* dropdown 2 ชั้น: หมวดหมู่ แล้วค่อยเลือกชิ้น (จำค่าที่เลือกไว้ระหว่างเปลี่ยนวัน/สัปดาห์) */
+  const cat = cats.includes(S.eqCat57) ? S.eqCat57 : '';
+  const inCat = all.filter(x => !cat || catOf(x) === cat);
+  const one = inCat.find(x => x.resource_id === S.eqItem57) || null;
+  const shown = one ? [one] : inCat;
+  $x('#eby56').innerHTML = `<div class="eq57-pick">
+      <label><span>${esc(th ? 'หมวดหมู่' : 'Category')}</span>
+        <select id="eqc57"><option value="">${esc(th ? `ทุกหมวด (${all.length} ชิ้น)` : `All categories (${all.length})`)}</option>
+          ${cats.map(c => `<option value="${esc(c)}" ${c === cat ? 'selected' : ''}>${eqCatEmoji(c === other ? '' : c)} ${esc(c)} (${all.filter(x => catOf(x) === c).length})</option>`).join('')}</select></label>
+      <label><span>${esc(th ? 'อุปกรณ์' : 'Item')}</span>
+        <select id="eqi57"><option value="">${esc(th ? `ทุกชิ้น${cat ? 'ในหมวดนี้' : ''} (${inCat.length})` : `All items${cat ? ' in this category' : ''} (${inCat.length})`)}</option>
+          ${inCat.map(x => `<option value="${esc(x.resource_id)}" ${one && one.resource_id === x.resource_id ? 'selected' : ''}>${esc(eqcName(x))}${x.asset_tag ? ' · ' + esc(x.asset_tag) : ''}</option>`).join('')}</select></label>
+    </div>`;
+  $('#eqc57').onchange = e => { S.eqCat57 = e.target.value; S.eqItem57 = ''; go57({}); };
+  $('#eqi57').onchange = e => { S.eqItem57 = e.target.value; go57({}); };
+
+  if(cv === 'week'){
+    $x('#ectl').innerHTML = `<div class="ew-nav" style="margin:10px 0"><button type="button" class="mini" id="ewP" aria-label="${esc(th ? 'สัปดาห์ก่อน' : 'Previous week')}">‹</button>
+      <b>${esc(dLbl(days[0]))} – ${esc(dLbl(days[6], { year:'numeric' }))}</b>
+      <button type="button" class="mini" id="ewN" aria-label="${esc(th ? 'สัปดาห์ถัดไป' : 'Next week')}">›</button>
+      ${ws !== monOf54(today) ? `<button type="button" class="mini" id="ewT">${esc(th ? 'สัปดาห์นี้' : 'This week')}</button>` : ''}</div>`;
+    $('#ewP').onclick = () => go57({ wk:addD54(ws, -7), day:addD54(ws, -7) });
+    $('#ewN').onclick = () => go57({ wk:addD54(ws, 7), day:addD54(ws, 7) });
+    if($('#ewT')) $('#ewT').onclick = () => go57({ wk:'', day:'' });
+  } else {
+    const strip = []; for(let i = -3; i < 14; i++) strip.push(addD54(today, i));
+    $x('#ectl').innerHTML = `<div class="chips" id="edch" style="margin:10px 0">${strip.map(k => `<button type="button" class="chip ${k === sel ? 'on' : ''}" data-d="${k}">
+      ${esc(k === today ? (th ? 'วันนี้' : 'Today') : wdL(k, 'short'))}<span class="d">${Number(k.slice(8))}</span></button>`).join('')}</div>`;
+    document.querySelectorAll('#edch .chip').forEach(b => b.onclick = () => go57({ day:b.dataset.d }));
+    const on = $('#edch .chip.on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+  }
+
+  const ids = new Set(shown.map(x => x.resource_id));
+  const cols = cv === 'week'
+    ? days.map(k => ({ key:'', day:k, n:wdL(k), c:dLbl(k), today:k === today }))
+    : shown.map(x => ({ key:x.resource_id, day:sel, n:eqcName(x), c:x.asset_tag || catOf(x) }));
+  const bk = (mr.items || []).filter(x => ids.has(x.resource_id));
+
+  const E0 = 8, E1 = 20, PX = 44, HR = 36e5;
+  const segOf = (x, k) => {
+    const d0 = Date.parse(k + 'T00:00:00+07:00'), a = d0 + E0 * HR, z = d0 + E1 * HR;
+    const s = Date.parse(x.start_at); let e = Date.parse(x.span_end || x.end_at || x.start_at);
+    if(isNaN(s)) return null;
+    if(isNaN(e) || e <= s) e = s + HR;
+    if(!(s < d0 + 864e5 && e > d0)) return null;
+    let s1 = Math.max(s, a), e1 = Math.min(e, z);
+    if(e1 <= s1){ if(s >= z){ s1 = z - HR / 2; e1 = z; } else { s1 = a; e1 = a + HR / 2; } }
+    const pre = s < d0, post = e > d0 + 864e5, eh = hhmm(new Date(e).toISOString());
+    const tm = pre && post ? (th ? 'ทั้งวัน' : 'All day') : pre ? (th ? `ถึง ${eh}` : `until ${eh}`) : post ? `${hhmm(x.start_at)} →` : `${hhmm(x.start_at)}-${eh}`;
+    return { x, top:(s1 - a) / HR * PX, h:Math.max(44, (e1 - s1) / HR * PX - 2), tm };
+  };
+  const ST57 = { reserved:[th ? 'จองไว้' : 'Booked'], out:[th ? 'ยืมอยู่' : 'On loan'], overdue:[th ? 'เลยกำหนดคืน' : 'Overdue'],
+                 returned:[th ? 'คืนแล้ว' : 'Returned'], noshow:[th ? 'ไม่มารับ' : 'Not picked up'] };
+  const stOf = x => { const s = eqStateOf(x); return ST57[s] ? s : 'reserved'; };
+  cols.forEach(c => {
+    const L = bk.filter(x => !c.key || x.resource_id === c.key).map(x => segOf(x, c.day)).filter(Boolean).sort((p, q) => p.top - q.top);
+    const ends = []; L.forEach(g => { let i = ends.findIndex(v => v <= g.top + 1); if(i < 0){ i = ends.length; ends.push(0); } ends[i] = g.top + g.h; g.lane = i; });
+    c.L = L; c.ln = Math.max(1, ends.length); c.w = Math.max(112, Math.min(c.ln, 4) * 104);
+  });
+  const evHtml = c => c.L.map(g => { const st = stOf(g.x), it = res[g.x.resource_id] || { name_th:g.x.name };
+    return `<button type="button" class="gev ev57 st57-${st}${g.x.mine ? ' mine57' : ''}" data-r="${esc(g.x.record_id)}"
+      style="top:${g.top}px;height:${g.h}px;left:calc(${g.lane * 100 / c.ln}% + 2px);width:calc(${100 / c.ln}% - 4px);right:auto">
+      <span class="s57">${esc(ST57[st][0])}</span>
+      <span class="n57">${esc(eqcName(it))}</span>
+      <span class="w57">${esc(g.x.mine ? (th ? 'คุณ' : 'You') : (g.x.who || '-'))}</span>
+      <span class="t57">${esc(g.tm)}</span></button>`; }).join('');
+  const nowTop = (() => {
+    if(cv !== 'day' || sel !== today) return null;
+    const p = bkkParts(new Date()), m = Number(p.hour) * 60 + Number(p.minute) - E0 * 60;
+    return (m < 0 || m > (E1 - E0) * 60) ? null : m / 60 * PX;
+  })();
+
+  $x('#el').innerHTML = `
+    <div class="eq57-leg">${['reserved', 'out', 'overdue', 'returned'].map(s => `<span class="st57-${s}"><i></i>${esc(ST57[s][0])}</span>`).join('')}</div>
+    <div class="gridwrap eq56g"><div class="gridscroll"><div style="min-width:${34 + cols.reduce((a, c) => a + c.w, 0)}px">
+      <div class="ghead"><div class="corner"></div>${cols.map(c => `
+        <div class="hcell${c.today ? ' tdy56' : ''}" style="min-width:${c.w}px"><div class="n">${esc(c.n)}</div><div class="c">${esc(c.c)}</div></div>`).join('')}</div>
+      <div class="gbody">
+        <div class="ghours">${Array.from({ length:E1 - E0 + 1 }, (_, i) => `<span>${String(E0 + i).padStart(2, '0')}</span>`).join('')}</div>
+        ${cols.map(c => `<div class="gcol${c.day < today ? ' gpast56' : ''}" style="min-width:${c.w}px" data-k="${esc(c.key)}" data-day="${c.day}">
+          ${Array.from({ length:E1 - E0 }, (_, i) => `<div class="hr" data-h="${E0 + i}"></div>`).join('')}
+          ${evHtml(c)}</div>`).join('')}
+        ${nowTop !== null ? `<div class="gnow" style="top:${nowTop}px"></div>` : ''}
+      </div></div></div></div>
+    <p class="fhint" style="margin:8px 2px 0;text-align:center">${esc(th
+      ? 'แตะช่องว่างเพื่อจองวันนั้น (ถ้าเลือกชิ้นไว้ จะใส่ชิ้นนั้นในรายการจองให้) แตะแถบสีเพื่อดูรายละเอียด'
+      : 'Tap an empty slot to book that day (a chosen item goes into your list). Tap a bar for details.')}</p>
+    ${cv === 'day' ? `<button class="obj-lnk" id="edAll" type="button" style="margin-top:10px"><span>${esc(th ? 'ภาพรวมทั้งวัน ทุกชิ้น (ใครยืม/คืนอะไร)' : 'Whole-day overview, every item')}</span>${IC.chev}</button>` : ''}`;
+
+  document.querySelectorAll('#el .gcol .hr').forEach(cell => cell.onclick = () => {
+    const col = cell.closest('.gcol'), day = col.dataset.day, key = col.dataset.k || (one ? one.resource_id : '');
+    if(day < today){ toast(th ? 'วันที่ผ่านไปแล้ว จองย้อนหลังไม่ได้' : 'That day has passed. Past bookings are not allowed.'); return; }
+    const it = key ? res[key] : null;
+    if(it){ const r = eqCartAdd(it);
+      if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'ok');
+      else if(r === 'full') toast(th ? 'รายการจองเต็มแล้ว' : 'Your booking list is full', 'bad'); }
     eqBook55(day);
   });
   document.querySelectorAll('#el .gev').forEach(el => el.onclick = ev => {
