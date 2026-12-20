@@ -2296,6 +2296,8 @@ details.sadm .slink svg{color:#A3246B}
 .st57-reserved .s57{ background:#3b63c4 } .st57-out .s57{ background:#b7791f } .st57-overdue .s57{ background:#d62828 }
 .st57-returned .s57, .st57-noshow .s57{ background:#868e96 }
 .gev.mine57{ box-shadow:inset 0 0 0 2px var(--ok) }
+/* patch57: ธีมเทศกาลแบบเบา ไม่มีอะไรกระพริบ */
+body.fest-calm .topbar::after{ animation:none !important }
 
 /* ── patch54: แจ้งเตือน / กิจกรรมของฉัน ── */
 .n54{ position:relative; display:flex; align-items:stretch; gap:6px }
@@ -8057,7 +8059,8 @@ const FEST_DEF57 = {
       + festHeart57(18, -12, 6, '#f03e3e') + festHeart57(46, -12, 6, '#f06595'),
     garland:`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="14"><path d="M0 1.5Q40 4 80 1.5Q120 4 160 1.5" fill="none" stroke="#e599b3" stroke-width="1"/>${
       [20, 60, 100, 140].map((x, i) => festHeart57(x, 7, 3.6, i % 2 ? '#f06595' : '#e03131')).join('')}</svg>` },
-  songkran:{ name:['สงกรานต์', 'Songkran'], when:['10 – 16 เม.ย.', '10 – 16 Apr'], emoji:'💦', fx:'drop',
+  songkran:{ name:['สงกรานต์', 'Songkran'], when:['10 – 16 เม.ย.', '10 – 16 Apr'], emoji:'🌼', fx:'petal',
+    colors:['#f4a261', '#f9c74f', '#e5989b', '#90be6d'], ch:'✿',
     acc:() => '<rect x="12" y="21" width="17" height="11.5" rx="4.5" fill="#1d3557" opacity=".93"/><rect x="35" y="21" width="17" height="11.5" rx="4.5" fill="#1d3557" opacity=".93"/>'
       + '<path d="M29 25 Q32 23 35 25" stroke="#1d3557" stroke-width="2" fill="none"/><path d="M12 24 L4 21 M52 24 L60 21" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/>'
       + '<path d="M15.5 24 L21 24" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/><path d="M38.5 24 L44 24" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>'
@@ -8105,10 +8108,70 @@ function festFxItems57(k, n){
   }
   return out;
 }
+
+/* patch57: ผู้ใช้เลือกได้ว่าจะเอาธีมเทศกาลแค่ไหน (โทรศัพท์ช้า หรือดูแล้วตาลาย)
+   all = เต็ม, calm = ตกแต่งอย่างเดียว ไม่มีของตกบนจอ, off = ปิดธีม
+   ยังไม่เคยเลือก: ถ้าโทรศัพท์ตั้ง "ลดการเคลื่อนไหว" หรือเครื่องสเปกต่ำ เริ่มที่ calm */
+function festMode57(){
+  try{ const v = localStorage.getItem('kn_fest_fx'); if(v === 'all' || v === 'calm' || v === 'off') return v; }catch(e){}
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return 'calm';
+    const dm = navigator.deviceMemory, hc = navigator.hardwareConcurrency;
+    if((dm && dm <= 2) || (hc && hc <= 2)) return 'calm';
+  }catch(e){}
+  return 'all';
+}
+let FEST_STYLE57 = null;
+function festApply57(){
+  const b = document.body, mode = festMode57(), on = !!FEST && mode !== 'off';
+  [...b.classList].filter(c => c === 'fest' || c === 'xmas' || c.startsWith('fest-')).forEach(c => b.classList.remove(c));
+  document.querySelectorAll('.xmas-snow').forEach(e => e.remove());
+  if(FEST_STYLE57){ FEST_STYLE57.remove(); FEST_STYLE57 = null; }
+  const fab = document.getElementById('topHelp');
+  if(fab && fab.dataset.m && typeof __mascot === 'function') fab.innerHTML = __mascot(30);
+  if(!on) return;
+  const f = FEST_DEF57[FEST];
+  b.classList.add('fest', 'fest-' + FEST);
+  if(FEST === 'xmas') b.classList.add('xmas');
+  if(mode === 'calm') b.classList.add('fest-calm');
+  if(FEST !== 'xmas'){
+    const st = document.createElement('style');
+    st.textContent = (f.garland ? `body.fest-${FEST} .topbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;z-index:41;background:url("data:image/svg+xml,${encodeURIComponent(f.garland)}") 0 0/160px 14px repeat-x}` : '')
+      + (f.emoji ? `body.fest-${FEST} .hhead h2::after{content:' ${f.emoji}'}` : '');
+    document.head.appendChild(st); FEST_STYLE57 = st;
+  }
+  if(mode === 'all'){
+    const sn = document.createElement('div'); sn.className = 'xmas-snow fx57-' + f.fx; sn.setAttribute('aria-hidden', 'true');
+    sn.innerHTML = festFxItems57(FEST, f.fx === 'rise' ? 8 : 14).map(x => `<i style="${x.css}">${x.html}</i>`).join('');
+    document.body.appendChild(sn);
+  }
+}
+function festModeLabel57(m){
+  const th = typeof S === 'object' && S && S.lang === 'en' ? false : true;
+  return ({ all:th ? 'เต็ม' : 'Full', calm:th ? 'เบา' : 'Light', off:th ? 'ปิด' : 'Off' })[m || festMode57()];
+}
+function festSheet57(after){
+  const th = S.lang === 'th', cur = festMode57();
+  const opt = (v, t1, t2) => `<button class="btn ${cur === v ? 'primary' : 'ghost'} fx57opt" data-v="${v}" type="button" style="margin-bottom:8px;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:10px 14px">
+    <b>${esc(t1)}${cur === v ? ' ✓' : ''}</b><span style="font-size:13px;font-weight:400;opacity:.85">${esc(t2)}</span></button>`;
+  sheet(`<h3>${esc(th ? 'ธีมเทศกาล' : 'Festive theme')}</h3>
+    <p class="sub">${esc(th ? 'ช่วงเทศกาล แอปจะแต่งหน้ายิ้มและตกแต่งแถบด้านบน ถ้าโทรศัพท์ช้าหรือดูแล้วตาลาย ลดหรือปิดได้ ตั้งค่านี้จำไว้ในเครื่องนี้' : 'During festivals the app dresses up the smiley and decorates the top bar. If your phone feels slow or it is distracting, tone it down or turn it off. Saved on this device.')}</p>
+    ${opt('all', th ? 'เต็ม' : 'Full', th ? 'ตกแต่ง + ของตกลงมาบนจอเบาๆ' : 'Decorations + gentle falling effects')}
+    ${opt('calm', th ? 'เบา' : 'Light', th ? 'ตกแต่งอย่างเดียว ไม่มีของตก ไม่กระพริบ' : 'Decorations only, nothing falling or blinking')}
+    ${opt('off', th ? 'ปิด' : 'Off', th ? 'ไม่มีธีมเทศกาลเลย' : 'No festive theme at all')}
+    <button class="btn ghost" id="fx57x" type="button">${esc(t('close'))}</button>`);
+  $('#fx57x').onclick = closeSheet;
+  document.querySelectorAll('.fx57opt').forEach(b => b.onclick = () => {
+    try{ localStorage.setItem('kn_fest_fx', b.dataset.v); }catch(e){}
+    festApply57(); closeSheet();
+    toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok');
+    if(after) after();
+  });
+}
 const FEST = festKey57();
 const XMAS = FEST === 'xmas';
 function __hat(){ return '<g transform="rotate(-14 32 14)"><path d="M9 17 Q13 -13 44 -14 Q39 -3 55 15 Q31 8 9 17Z" fill="#d62828" stroke="#a61e1e" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#b8d4e6" stroke-width="9" stroke-linecap="round"/><path d="M6 18.5 Q31 6 58 16.5" fill="none" stroke="#fff" stroke-width="6.4" stroke-linecap="round"/><circle cx="45" cy="-14" r="6" fill="#fff" stroke="#b8d4e6" stroke-width="1.4"/></g>'; }
-function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (!nh ? festAccFor57(FEST, sz) : '') + '</svg>'; }
+function __mascot(sz, nh){ return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" style="overflow:visible" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e6f4fb" stroke="#0a7ab5" stroke-width="3"/><circle cx="23" cy="28" r="4" fill="#0a3d5c"/><circle cx="41" cy="28" r="4" fill="#0a3d5c"/><path d="M21 40 Q32 50 43 40" fill="none" stroke="#0a3d5c" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#ffb3b3" opacity=".7"/>' + (!nh && festMode57() !== 'off' ? festAccFor57(FEST, sz) : '') + '</svg>'; }
 /** ผู้ช่วยของคนขับ: อ่านสถานะงานและกุญแจของวันนี้ แล้วบอก "ตอนนี้ทำอะไรต่อ" + สรุปงานถัดไป + วิธีรับมือเรื่องที่เจอบ่อย */
 function __drvHelp(){
   const J = S.drvJobs || [], K = S.drvKeys || {};
@@ -12369,7 +12432,8 @@ ROUTES.profile = async () => {
       { label:t('meProfile'), go:'profile-edit' },
       { label:t('meLang'),    act:'lang', val:S.lang === 'th' ? 'TH' : 'EN' },
       { label:S.lang === 'th' ? 'ภาษาข้อความแจ้งเตือน LINE' : 'LINE notification language',
-        act:'lineLang', val:(m.line_lang || 'en') === 'th' ? (S.lang === 'th' ? 'ไทย' : 'Thai') : (S.lang === 'th' ? 'อังกฤษ' : 'English') }
+        act:'lineLang', val:(m.line_lang || 'en') === 'th' ? (S.lang === 'th' ? 'ไทย' : 'Thai') : (S.lang === 'th' ? 'อังกฤษ' : 'English') },
+      { label:S.lang === 'th' ? 'ธีมเทศกาล (ลดหรือปิดเอฟเฟกต์)' : 'Festive theme (tone down or turn off)', act:'fest', val:festModeLabel57() }
     ]},
     { g:t('meWork'), items:[
       { label:t('meHistory'),  go:'activity' },
@@ -12421,6 +12485,7 @@ ROUTES.profile = async () => {
 
   const ACT = {
     /* สลับภาษาแล้ววาดหน้าเดิมใหม่ทันที ไม่ต้องพากลับหน้าแรก */
+    fest: () => festSheet57(() => go('profile', {}, true)),
     lang: () => { S.lang = S.lang === 'th' ? 'en' : 'th'; try{ localStorage.setItem('kn_lang', S.lang); }catch(e){} paintNav(); go('profile', {}, true); },
     /* ภาษาข้อความที่ส่งเข้า LINE แยกจากภาษาหน้าแอป */
     lineLang: () => {
@@ -22343,17 +22408,7 @@ try{
     _m.querySelectorAll('.note').forEach(n => { if(!n.textContent.replace(/\s+/g, '')) n.remove(); });
   }).observe(_m, { childList:true, subtree:true });
 }catch(e){}
-if(FEST){ try{   /* patch57: ธีมเทศกาล */
-  const f = FEST_DEF57[FEST];
-  document.body.classList.add('fest', 'fest-' + FEST); if(FEST === 'xmas') document.body.classList.add('xmas');
-  if(FEST !== 'xmas'){ const st = document.createElement('style');
-    st.textContent = (f.garland ? `body.fest-${FEST} .topbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;z-index:41;background:url("data:image/svg+xml,${encodeURIComponent(f.garland)}") 0 0/160px 14px repeat-x}` : '')
-      + (f.emoji ? `body.fest-${FEST} .hhead h2::after{content:' ${f.emoji}'}` : '');
-    document.head.appendChild(st); }
-  const sn = document.createElement('div'); sn.className = 'xmas-snow fx57-' + f.fx; sn.setAttribute('aria-hidden', 'true');
-  sn.innerHTML = festFxItems57(FEST, f.fx === 'rise' ? 8 : 14).map(x => `<i style="${x.css}">${x.html}</i>`).join('');
-  document.body.appendChild(sn);
-}catch(e){} }
+if(FEST){ try{ festApply57(); }catch(e){} }   /* patch57: ธีมเทศกาล (ผู้ใช้ลดหรือปิดได้) */
 /* ════════ patch52 rooms: วันหยุดองค์กร, ห้องไม่ว่าง, รายละเอียดการจอง ════════ */
 const HOL52_BASE = [
   ['2026-12-31', 'วันสิ้นปี', "New Year's Eve"],
@@ -23271,6 +23326,7 @@ ROUTES['driver-me'] = async () => {
       </button>
       ${d.has_licence_photo ? `<div class="fhint">${esc(th ? 'แตะรูปเพื่อดูเต็มจอ หรือถ่ายใหม่' : 'Tap the photo to view it full screen or retake it')}</div>` : ''}</div>
     <button class="btn primary" id="msv">${esc(t('dpSave'))}</button>
+    <button type="button" class="btn ghost" id="mfx" style="margin-top:14px">${esc(th ? 'ธีมเทศกาล: ' : 'Festive theme: ')}${esc(festModeLabel57())} ›</button>
   </div>`;
 
   const reload = async () => { S.driver = null; await loadDriver(true); go('driver-me', {}, true); };
@@ -23323,6 +23379,7 @@ ROUTES['driver-me'] = async () => {
     $('#licLib').onclick = () => licTake(false);
   };
 
+  $('#mfx').onclick = () => festSheet57(() => go('driver-me', {}, true));
   /* บันทึกเบอร์ เลขที่ และวันหมดอายุ (รูปบันทึกทันทีตอนเลือกแล้ว) */
   $('#msv').onclick = async () => {
     const b = $('#msv'); b.disabled = true;
