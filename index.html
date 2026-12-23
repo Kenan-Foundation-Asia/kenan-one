@@ -898,6 +898,9 @@ body[data-acc] #main{ border-top:5px solid var(--brand); background:linear-gradi
 .nrow.action .ncta{ color:var(--warn) }
 /* อัปเดต = เรื่องของเราขยับแล้ว อ่านแล้วจบ */
 .nrow.update .ndotm{ background:var(--brand) }
+/* v98: ดำเนินการแล้ว = จบแล้ว บอกว่าใครทำ เมื่อไร */
+.nrow.done .ndotm{ background:var(--ok) }
+.nrow.done .nt{ color:var(--ink-2) }
 /* ข้อมูล = เรื่องทั่วไปขององค์กร ไม่ได้เจาะจงถึงเรา */
 .nrow.info{ background:none; border-color:transparent; border-bottom:1px solid var(--line);
   border-radius:0; padding:12px 2px }
@@ -2411,6 +2414,16 @@ body.fest-calm .topbar::after{ animation:none !important }
 .ew-leg i.mine{ background:#A3246B } .ew-leg i.resv{ background:#cce3fd } .ew-leg i.out{ background:#f2a600 } .ew-leg i.done{ background:#e5e7eb } .ew-leg i.free{ background:#f3f6f9; border:1px solid var(--line) }
 
 .nrow .nres{ color:var(--ok); font-weight:600 }
+/* v98: บันทึกการดำเนินการ */
+.alog-f{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px }
+.alog-f select, .alog-f input{ flex:1 1 140px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); font:inherit; color:var(--ink) }
+.alog-d{ margin:16px 2px 6px; font-size:var(--fs-meta); font-weight:700; color:var(--ink-3) }
+.alog-r{ padding:11px 12px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface); margin-bottom:8px }
+.alog-h{ font-size:var(--fs-body); color:var(--ink); line-height:1.45 }
+.alog-s{ margin-top:2px; font-size:var(--fs-meta); color:var(--ink-2); overflow-wrap:anywhere }
+.alog-m{ margin-top:4px; font-size:var(--fs-meta); color:var(--ink-3); display:flex; align-items:center; gap:8px }
+.alog-v{ padding:1px 8px; border-radius:999px; background:var(--brand-50); color:var(--brand-700); font-weight:600 }
+.alog-v.ai{ background:#EFEAFB; color:#48299A }
 #eqChips{ grid-column:1/-1; column-span:all }
 #eqChips .chips{ flex-wrap:wrap; overflow:visible }
 #eqAll{ display:contents }
@@ -2613,7 +2626,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-history','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue'].includes(g) ? g : null;
+            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -5453,6 +5466,15 @@ const MOCK = {
   /* คำขอรหัสคนขับ, เดโมจำลองสถานะจริง: รับเรื่อง → ส่งรหัส */
   driverRequestCode:(() => { let n = 0; return () => (++n > 1 ? { ok:false, error:'TOO_SOON' } : { ok:true, req_id:'DRQ-DEMO' }); })(),
   getDriverRequests:() => ({ ok:true, items:DEMO_DRQ.map(x => ({ ...x })) }),
+  getAdminLog:q => { const all = [
+      { at:'2026-08-30T03:10:00Z', actor_id:'KA', actor:'มณฑา', action:'decideUser', target:'K-0042', target_name:'ฝน', via:'app', info:{ decide:'ok' } },
+      { at:'2026-08-30T02:40:00Z', actor_id:'KB', actor:'ต้น', action:'cancelRoomBooking', target:'ROOM-260831-A1', via:'ai:Claude', info:{ reason:'ห้องปิดซ่อมแอร์' } },
+      { at:'2026-08-30T02:05:00Z', actor_id:'KA', actor:'มณฑา', action:'publishNews', target:'N-7', via:'app', info:{ title_th:'ปิดสำนักงานวันหยุดยาว', push_line:'1' } },
+      { at:'2026-08-29T09:05:00Z', actor_id:'KA', actor:'มณฑา', action:'decideAltTransport', target:'CAR-ALT-0', via:'app', info:{ approve:'true' } },
+      { at:'2026-08-29T07:30:00Z', actor_id:'KB', actor:'ต้น', action:'status', target:'ISU-7', via:'app', info:{ from:'reported', to:'in_progress', note:'รับเรื่อง' } },
+      { at:'2026-08-28T04:00:00Z', actor_id:'KA', actor:'มณฑา', action:'setUserRoles', target:'K-0031', target_name:'บอม', via:'app', info:{ roles:'officer' } }];
+    const it = all.filter(x => !q.actor || x.actor_id === q.actor);
+    return { ok:true, days:Number(q.days) || 30, total:it.length, items:it, actors:[{ id:'KA', name:'มณฑา' }, { id:'KB', name:'ต้น' }] }; },
   claimDriverRequest:q => { const x = DEMO_DRQ.find(i => i.req_id === q.req_id);
     if(!x) return { ok:false, error:'NOT_FOUND' };
     if(x.status === 'claimed') return { ok:false, error:'TAKEN' };
@@ -5680,6 +5702,8 @@ const MOCK = {
       body:'กล้อง Canon R6\nเกินกำหนด: 2 วัน\n\nกรุณาคืนอุปกรณ์ กดยืนยันการคืนในแอปและถ่ายรูป' },
     { event:'parcel.arrived', bucket:'action', at:'2026-08-30T02:15:00Z',
       record_id:'PCL-260830-001', go:'my-parcels' },
+    { event:'car.nocar.req',  bucket:'action', at:'2026-08-29T08:10:00Z', record_id:'CAR-ALT-0', go:'cars',
+      resolved:'decided', done_by:'มณฑา', done_at:'2026-08-29T09:05:00Z' },
     { event:'car.nocar.req',  bucket:'action', at:'2026-08-30T01:40:00Z',
       record_id:'CAR-ALT-1', go:'cars' },
     { event:'issue.new',      bucket:'action', at:'2026-08-30T01:10:00Z',
@@ -6978,7 +7002,7 @@ const VS_BLOCK = new Set(['getContactsAdmin','saveContact','deleteContact','getD
   'createAlert','closeAlert','remindAlertNow','helpUpdate','getDriverRequests','claimDriverRequest','issueDriverRequest',
   'getAlertHistory','getAlertReport','getContactCheckReport','getSmsStatus','markByPhone',
   'getNewsDrafts','publishNews','discardNews','getNewsPushPreview','getStats']);
-VS_BLOCK.add('purgeNews');   // patch52P
+VS_BLOCK.add('purgeNews'); VS_BLOCK.add('getAdminLog');   // patch52P
 const VS_FLAGS = ['canDeclare','canSeeBoard','canDash','canClose','canHelp','canRemind','canManage','canBoard','isAdmin','isOfficer','isSuper'];
 function vsStrip(v, d = 0){
   if(d > 8 || v == null || typeof v !== 'object') return v;
@@ -7773,13 +7797,14 @@ function nMarkRead(n){
 }
 function nApplyRead(items){
   const s = nReadSet();
-  items.forEach(n => { if((n.bucket || 'update') === 'action' && (s.has(nKey(n)) || n.resolved || n.arch)) n.bucket = 'update'; });
+  /* v98: เปิดอ่านอย่างเดียวไม่ถือว่าทำแล้ว รายการย้ายเมื่อเซิร์ฟเวอร์ยืนยันว่าทำแล้ว (n.resolved) ไปหมวด "ดำเนินการแล้ว" */
+  void s; items.forEach(n => { if(((n.bucket || 'update') === 'action' || n.bucket === 'done') && n.resolved) n.bucket = 'done'; });
   return items;
 }
 async function refreshNotifBadge(){
   try{
     const r = await apiRetry('getNotifications', {}, 'GET');
-    paintNotifBadge(nApplyRead(r?.items || []).filter(n => (n.bucket || 'update') === 'action').length);
+    paintNotifBadge(nApplyRead(r?.items || []).filter(n => (n.bucket || 'update') === 'action' && !n.arch).length);
   }catch(e){}
 }
 /* หน้าของผู้ดูแลทั้งหมดใช้สีเฉพาะ (ม่วงบานเย็น) แยกจากสีของหน้าบริการทั่วไป */
@@ -7834,7 +7859,8 @@ function paintSide(active){
       admin.push({ sub: th ? 'จัดการข้อมูล' : 'Manage data' },
         { go:'admin-people', ic:IC.user, label:t('admPeople') },
         { go:'admin-proj',   ic:IC.info, label:t('admProj') },
-        { go:'admin-dsr',    ic:IC.info, label:t('admDsr') });
+        { go:'admin-dsr',    ic:IC.info, label:t('admDsr') },
+        { go:'admin-log',    ic:IC.info, label: th ? 'บันทึกการดำเนินการ' : 'Admin activity' });
     }
     groups.push({ g:t('sgAdmin'), items:scopeItems(admin), fold:true, adm:true });   // patch49E
   }else if(isDriverNow()){
@@ -8958,7 +8984,9 @@ function SERVICE_GROUPS(){
         kw:'คนขับ driver พนักงาน สิทธิ์ role staff เบอร์ฉุกเฉิน' },
       { ic:IC.info,   label:t('admProj'),  sub:t('svProjS'),  go:'admin-proj', kw:'โครงการ project' },
       { ic:IC.link,   label:t('lkManage'), sub:t('svLinkS'),  go:'admin-links',kw:'ลิงก์ ระบบอื่น' },
-      { ic:IC.chat,   label:t('msgTitle'), sub:t('svMsgS'),   go:'admin-msgs', kw:'ข้อความ แจ้งเตือน line' }] : [])
+      { ic:IC.chat,   label:t('msgTitle'), sub:t('svMsgS'),   go:'admin-msgs', kw:'ข้อความ แจ้งเตือน line' },
+      { ic:IC.info,   label: S.lang === 'th' ? 'บันทึกการดำเนินการ' : 'Admin activity',
+        sub: S.lang === 'th' ? 'ผู้ดูแลคนไหนทำอะไร เมื่อไร' : 'Which admin did what, and when', go:'admin-log', kw:'บันทึก log audit ประวัติ ผู้ดูแล ใครทำ' }] : [])
   ]});
   G.forEach(g => { if(g.admin){ g.items = g.items.filter(i => goOn(i.go)); g.items.forEach(i => { i.adm = true; }); } });   // patch53: ในหน้านี้ sub คือคำอธิบาย ไม่ใช่หัวข้อย่อย (เดิมตัดเมนูหายเหลือ 2)
   return G;
@@ -10972,6 +11000,7 @@ ROUTES.notifications = async () => {
 
   const B = [
     { k:'action', l:t('nfAction'), s:t('nfActionSub') },
+    { k:'done',   l:S.lang === 'th' ? 'ดำเนินการแล้ว' : 'Done', s:'' },
     { k:'update', l:t('nfUpdate'), s:'' },
     { k:'info',   l:t('nfInfo'),   s:'' }
   ];
@@ -10982,8 +11011,14 @@ ROUTES.notifications = async () => {
                    done:    thL ? 'ส่งรหัสให้คนขับแล้ว' : 'Code already sent',
                    taken:   thL ? 'มีเพื่อนร่วมงานรับเรื่องนี้ไปแล้ว' : 'A colleague has taken this',
                    decided: thL ? 'พิจารณาแล้ว' : 'Already decided',
+                   returned: thL ? 'คืนแล้ว' : 'Returned',
+                   jobdone: thL ? 'งานนี้เริ่มหรือจบแล้ว' : 'This job has started or finished',
                    handled: thL ? 'มีคนรับดำเนินการแล้ว' : 'Already being handled' };
-  items.forEach(n => { if(n.resolved && RES_TX[n.resolved]){ n.bucket = 'update'; } });
+  items.forEach(n => { if(n.resolved && ((n.bucket || 'update') === 'action' || n.bucket === 'done')) n.bucket = 'done'; });   // v98
+  const doneTx = n => { const tx = RES_TX[n.resolved] || (thL ? 'ดำเนินการแล้ว' : 'Done');
+    const who = n.done_me ? (thL ? 'คุณ' : 'you') : (n.done_by || '');
+    let when = ''; try{ if(n.done_at) when = new Date(n.done_at).toLocaleString(thL ? 'th-TH' : 'en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }); }catch(e){}
+    return tx + (who ? (thL ? ' โดย ' : ' by ') + who : '') + (when ? ' · ' + when : ''); };
   /* patch54: แถวแจ้งเตือนแบบใหม่ หมวดงาน → ประโยคหัวเรื่อง → รายละเอียด, ปุ่มเก็บเข้าที่เก็บ, กรองตามหมวด */
   items.forEach(n => { n.cat54 = catOfEv54(n); n.key54 = n.key || ''; });
   const row = n => { const c = CAT54[n.cat54] || CAT54.other, b0 = n.bucket || 'update'; return `
@@ -10995,7 +11030,7 @@ ROUTES.notifications = async () => {
         <span class="n54c" style="color:${c.fg}">${esc(catLabel54(n.cat54))}<span class="n54w"> · ${esc(ago54(n.at))}</span></span>
         <span class="nt">${esc(head54(n))}</span>
         ${fxHtml54(facts54(n.cx, n.cat54, n))}
-        ${n.resolved && RES_TX[n.resolved] ? `<span class="ns nres">${esc(RES_TX[n.resolved])}</span>` : ''}
+        ${n.resolved ? `<span class="ns nres">${esc(doneTx(n))}</span>` : ''}
       </span>
     </button>
     ${n.key54 ? `<button class="n54a" type="button" title="${esc(n.arch ? (thL ? 'นำกลับ' : 'Restore') : (thL ? 'เก็บเข้าที่เก็บ' : 'Archive'))}" aria-label="${esc(n.arch ? (thL ? 'นำกลับ' : 'Restore') : (thL ? 'เก็บเข้าที่เก็บ' : 'Archive'))}">${n.arch ? ICU54 : ICA54}</button>` : ''}</div>
@@ -11018,7 +11053,7 @@ ROUTES.notifications = async () => {
      คนที่เห็นแจ้งเตือนแล้วอยากรู้ว่าเกิดอะไรขึ้นจึงไม่มีทางอ่านต่อ */
   document.querySelectorAll('#list .nrow[data-i]').forEach(b => b.onclick = () => {
     const n = items[Number(b.dataset.i)] || {};
-    nMarkRead(n); b.classList.remove('action'); b.classList.add('update'); refreshNotifBadge();
+    nMarkRead(n);   // v98: เปิดอ่านแล้วยังอยู่ "ต้องดำเนินการ" จนกว่าจะทำจริง
     const th = S.lang === 'th';
     const isAlert = /^alert/.test(String(n.event));
     sheet(`<div class="n54c" style="color:${(CAT54[n.cat54] || CAT54.other).fg};margin-bottom:2px">${esc(catLabel54(n.cat54))}</div>
@@ -12623,10 +12658,14 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2026.12.31';
-const APP_BUILD = 97;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.01';
+const APP_BUILD = 98;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.01', th:'แจ้งเตือนที่ต้องทำค้างไว้จนกว่าจะทำจริง และผู้ดูแลดูบันทึกการดำเนินการได้', en:'Notifications that need action stay until the job is really done, and admins can see who did what', items:[
+    ['แจ้งเตือน "ต้องดำเนินการ" ไม่ย้ายออกแค่เพราะเปิดอ่าน จะย้ายเมื่อทำเสร็จจริง เช่น คืนอุปกรณ์ อนุมัติ หรือรับเรื่องแล้ว', 'A "Needs action" notification no longer moves away just because you opened it; it moves when the job is really done, such as an item returned, a request approved or an issue taken'],
+    ['หมวดใหม่ "ดำเนินการแล้ว" บอกว่าใครทำ เมื่อไร', 'New "Done" section shows who did it and when'],
+    ['ผู้ดูแล: หน้า "บันทึกการดำเนินการ" ดูได้ว่าผู้ดูแลคนไหนทำอะไร กับรายการไหน เมื่อไร ผ่านแอปหรือ AI', 'Admins: new "Admin activity" page shows which admin did what, to which item, when, and whether through the app or an AI app']] },
   { v:'2026.12.31', th:'สแกนไม่ต้องขออนุญาตกล้องซ้ำ เลือกรูป QR จากคลังภาพได้ และเมนูผู้ดูแลในมือถือครบ', en:'Scanning stops asking for the camera again, QR from a gallery photo, and the full admin menu on phones', items:[
     ['สแกน QR: เปิดกล้องในแอปทันที ไม่ถามอนุญาตกล้องซ้ำทุกครั้งระหว่างใช้งาน และมีปุ่ม "เลือกรูป" อ่าน QR จากรูปในเครื่องได้', 'QR scan opens the in-app camera straight away without asking for camera access every time, plus a "Choose photo" button to read a QR from your gallery'],
     ['กดปุ่มย้อนกลับของเครื่องตอนสแกนหรือถ่ายรูป = ปิดกล้อง ไม่เด้งไปหน้าแรกแล้ว', 'The phone back button while scanning or taking a photo now just closes the camera instead of jumping to the home page'],
@@ -20675,6 +20714,83 @@ ROUTES['driver-pair'] = async () => {
 /* ── คำขอรหัสคนขับ (ฝั่งผู้ดูแล / GA / HR) ───────────────────────
    รับเรื่อง → ตรวจตัวตน → เลือกแถวคนขับ → ส่งรหัสเข้า LINE ของผู้ขอ
    คนแรกที่รับเรื่องล็อกไว้ คนอื่นเห็นว่าใครกำลังดูแล จะได้ไม่ออกรหัสซ้ำ */
+
+/* ══════════════════════════════════════════════════════════════════
+ *  v98: บันทึกการดำเนินการของผู้ดูแล (เฉพาะแอดมิน)
+ *  ใครทำอะไร กับรายการไหน เมื่อไร ผ่านแอปหรือ AI
+ *  เซิร์ฟเวอร์บันทึกเฉพาะงานของผู้ดูแล/เจ้าหน้าที่ ไม่เก็บรูป เนื้อหาข่าว หรือข้อมูลส่วนตัวเพิ่ม
+ * ══════════════════════════════════════════════════════════════════ */
+const ACT98 = {
+  decideUser:['พิจารณาผู้สมัคร', 'Decided a sign-up'], setUserRoles:['เปลี่ยนสิทธิ์', 'Changed roles'], setUserStatus:['เปิด/ปิดบัญชี', 'Opened/closed an account'],
+  setUserScopes:['เปลี่ยนขอบเขตผู้ดูแล', 'Changed admin scope'], setUserTeam:['เปลี่ยนทีม', 'Changed team'], importStaff:['นำเข้ารายชื่อ', 'Imported staff'],
+  setFeatures:['เปิด/ปิดฟีเจอร์', 'Turned features on/off'], setAiConnector:['เปิด/ปิดการเชื่อม AI', 'Turned the AI connector on/off'],
+  saveResource:['แก้ทรัพยากร', 'Edited a resource'], deleteResource:['ลบทรัพยากร', 'Deleted a resource'], saveProject:['แก้โครงการ', 'Edited a project'], addProject:['เพิ่มโครงการ', 'Added a project'],
+  saveDriver:['แก้ข้อมูลคนขับ', 'Edited a driver'], deleteDriver:['ลบคนขับ', 'Deleted a driver'], driverPairCode:['ออกรหัสคนขับ', 'Issued a driver code'], driverUnpair:['ยกเลิกการผูกคนขับ', 'Unpaired a driver'],
+  assignDriverVehicles:['กำหนดรถให้คนขับ', 'Assigned vehicles to a driver'], claimDriverRequest:['รับคำขอรหัสคนขับ', 'Took a driver code request'], issueDriverRequest:['ส่งรหัสคนขับ', 'Sent a driver code'],
+  dismissDriverRequest:['ปฏิเสธคำขอรหัสคนขับ', 'Rejected a driver code request'], driverReportClose:['ปิดเรื่องที่คนขับแจ้ง', 'Closed a driver report'],
+  decideAltTransport:['อนุมัติ/ไม่อนุมัติคำขอรถ', 'Decided a car request'], decideDriverCancel:['ตัดสินคำขอยกเลิกของคนขับ', 'Decided a driver cancel request'],
+  saveMessage:['แก้ข้อความแจ้งเตือน', 'Edited a message'], resetMessage:['คืนค่าข้อความแจ้งเตือน', 'Reset a message'], testMessage:['ทดสอบส่งข้อความ', 'Sent a test message'],
+  saveContact:['แก้เบอร์ฉุกเฉิน', 'Edited an emergency contact'], deleteContact:['ลบเบอร์ฉุกเฉิน', 'Deleted an emergency contact'], saveLink:['แก้ลิงก์ระบบอื่น', 'Edited a link'], deleteLink:['ลบลิงก์ระบบอื่น', 'Deleted a link'],
+  addAnnouncement:['ลงประกาศ', 'Posted news'], publishNews:['เผยแพร่ร่างประกาศ', 'Published a draft'], editNews:['แก้ประกาศ', 'Edited news'], discardNews:['ทิ้งร่างประกาศ', 'Discarded a draft'],
+  archiveNews:['นำประกาศออก', 'Removed news'], restoreNews:['กู้คืนประกาศ', 'Restored news'], purgeNews:['ลบประกาศถาวร', 'Deleted news for good'], recountPush:['นับโควตา LINE ใหม่', 'Recounted LINE quota'],
+  createAlert:['ประกาศเหตุฉุกเฉิน', 'Declared an emergency'], closeAlert:['ปิดเหตุฉุกเฉิน', 'Closed an emergency'], editAlert:['แก้ประกาศฉุกเฉิน', 'Edited an emergency'], remindAlertNow:['เตือนซ้ำเหตุฉุกเฉิน', 'Re-sent an emergency reminder'],
+  helpUpdate:['อัปเดตการช่วยเหลือ', 'Updated a help request'], markByPhone:['บันทึกว่าโทรถามแล้ว', 'Marked as reached by phone'],
+  updateIssue:['อัปเดตเรื่องแจ้ง', 'Updated an issue'], forwardIssue:['ส่งต่อเรื่องแจ้ง', 'Forwarded an issue'], assignParcel:['ระบุเจ้าของพัสดุ', 'Assigned a parcel'], logParcel:['ลงพัสดุ', 'Logged a parcel'],
+  claimParcel:['บันทึกรับพัสดุแทน', 'Recorded a parcel pickup for someone'], dsrClose:['ปิดคำขอสิทธิ์ข้อมูล', 'Closed a data request'], setHolidaysExtra:['แก้วันหยุด', 'Edited holidays'],
+  backfillAssetTags:['เติมรหัสอุปกรณ์', 'Filled asset tags'], editBooking:['แก้การจองของคนอื่น', 'Changed someone else\'s booking'],
+  cancelRoomBooking:['ยกเลิกการจองห้องของคนอื่น', 'Cancelled someone else\'s room booking'], cancelCarBooking:['ยกเลิกการจองรถของคนอื่น', 'Cancelled someone else\'s car booking'],
+  cancelReservation:['ยกเลิกการจองอุปกรณ์ของคนอื่น', 'Cancelled someone else\'s equipment booking'], returnItem:['รับคืนอุปกรณ์แทน', 'Returned an item for someone'],
+  status:['เปลี่ยนสถานะ', 'Changed status']
+};
+const INFO98 = { decide:['ผล', 'Decision'], approve:['อนุมัติ', 'Approved'], roles:['สิทธิ์', 'Roles'], team:['ทีม', 'Team'], status:['สถานะ', 'Status'], on:['เปิด', 'On'],
+  reason:['เหตุผล', 'Reason'], note:['หมายเหตุ', 'Note'], title:['ชื่อ', 'Title'], title_th:['หัวข้อ', 'Title'], name_th:['ชื่อ', 'Name'], rows:['จำนวนแถว', 'Rows'], kind:['ประเภท', 'Kind'], scope:['ขอบเขต', 'Scope'] };
+ROUTES['admin-log'] = async (params = {}) => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'บันทึกการดำเนินการ' : 'Admin activity');
+  if(!S.isAdmin && !DEMO){ $x('#main').innerHTML = `<div class="view">${emptyState(IC.info, t('adminNo'), t('adminNoBody'))}</div>`; return; }
+  const days = [7, 30, 90, 365].includes(Number(params.days)) ? Number(params.days) : 30, actor = String(params.actor || '');
+  $x('#main').innerHTML = `<div class="view">
+    <div class="note info">${IC.info}<div>${esc(th ? 'ผู้ดูแลและเจ้าหน้าที่คนไหนทำอะไร กับรายการไหน เมื่อไร ทั้งในแอปและผ่าน AI รวมถึงการแก้หรือยกเลิกรายการของคนอื่น ไม่รวมการใช้งานส่วนตัว'
+      : 'Which admin or officer did what, to which item, and when, in the app or through an AI app, including changes to other people\'s items. Personal use is not listed.')}</div></div>
+    <div class="alog-f">
+      <select id="lgA" aria-label="${esc(th ? 'ผู้ดูแล' : 'Admin')}"><option value="">${esc(th ? 'ผู้ดูแลทุกคน' : 'All admins')}</option></select>
+      <select id="lgD" aria-label="${esc(th ? 'ช่วงเวลา' : 'Period')}">${[7, 30, 90, 365].map(d => `<option value="${d}"${d === days ? ' selected' : ''}>${esc(th ? (d === 365 ? '1 ปี' : d + ' วัน') : (d === 365 ? '1 year' : d + ' days'))}</option>`).join('')}</select>
+      <input id="lgQ" type="search" placeholder="${esc(th ? 'ค้นหา เช่น รหัสรายการ ชื่อ' : 'Search, e.g. item id or name')}">
+    </div>
+    <div id="lgL" style="margin-top:12px">${skeleton(4)}</div></div>`;
+  let r;
+  try{ r = await apiRetry('getAdminLog', { days, actor }, 'GET'); }catch(e){ $x('#lgL').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
+  if(!r?.ok){ $x('#lgL').innerHTML = emptyState(IC.info, t('adminNo'), t('adminNoBody')); return; }
+  $x('#lgA').innerHTML += (r.actors || []).map(a => `<option value="${esc(a.id)}"${a.id === actor ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+  const lbl = a => (ACT98[a] || [a, a])[th ? 0 : 1];
+  const via = v => /^ai/.test(String(v)) ? `<span class="alog-v ai">${esc('AI' + (String(v).split(':')[1] ? ' · ' + String(v).split(':')[1] : ''))}</span>` : `<span class="alog-v">${esc(th ? 'แอป' : 'App')}</span>`;
+  const info = x => { const i = x.info || {};
+    if(x.action === 'status') return [i.from && i.to ? i.from + ' → ' + i.to : (i.to || ''), i.note || ''].filter(Boolean).join(' · ');
+    const YN = { ok:['อนุมัติ', 'approved'], no:['ไม่อนุมัติ', 'rejected'], true:['ใช่', 'yes'], false:['ไม่', 'no'], '1':['ใช่', 'yes'], '0':['ไม่', 'no'] };
+    const val = (k, v) => (['decide', 'approve', 'on'].includes(k) && YN[String(v)]) ? YN[String(v)][th ? 0 : 1] : v;
+    const out = Object.keys(i).filter(k => INFO98[k]).map(k => INFO98[k][th ? 0 : 1] + ': ' + val(k, i[k]));
+    if(i.push_line === '1' || i.push_line === 'true') out.push(th ? 'ส่ง LINE ทุกคน' : 'LINE to everyone');
+    if(i.push_email === '1' || i.push_email === 'true') out.push(th ? 'ส่งอีเมลทุกคน' : 'Email to everyone');
+    return out.join(' · '); };
+  const day = iso => { try{ return new Date(iso).toLocaleDateString(th ? 'th-TH' : 'en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return ''; } };
+  const hm = iso => { try{ return new Date(iso).toLocaleTimeString(th ? 'th-TH' : 'en-GB', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }); }catch(e){ return ''; } };
+  const paint = () => {
+    const kw = String($x('#lgQ').value || '').trim().toLowerCase();
+    const rows = (r.items || []).filter(x => !kw || [x.actor, lbl(x.action), x.action, x.target, x.target_name || '', info(x), x.via || ''].join(' ').toLowerCase().includes(kw));
+    if(!rows.length){ $x('#lgL').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีรายการในช่วงนี้' : 'Nothing in this period', ''); return; }
+    let last = '', html = '';
+    rows.forEach(x => { const d = day(x.at); if(d !== last){ html += `<div class="alog-d">${esc(d)}</div>`; last = d; }
+      const inf = info(x);
+      html += `<div class="alog-r"><div class="alog-h"><b>${esc(x.actor || '-')}</b> ${esc(lbl(x.action))}</div>
+        <div class="alog-s">${esc(x.target || '')}${x.target_name ? ' · ' + esc(x.target_name) : ''}${inf ? ' · ' + esc(inf) : ''}</div>
+        <div class="alog-m">${esc(hm(x.at))} ${via(x.via)}</div></div>`; });
+    $x('#lgL').innerHTML = `<p class="statnote" style="margin:0 2px 8px">${esc(th ? `${rows.length} รายการ` : `${rows.length} entries`)}${r.total > (r.items || []).length ? esc(th ? ` (แสดง ${r.items.length} ล่าสุดจาก ${r.total})` : ` (latest ${r.items.length} of ${r.total})`) : ''}</p>` + html;
+  };
+  paint();
+  $x('#lgQ').oninput = paint;
+  $x('#lgA').onchange = () => go('admin-log', { days:$x('#lgD').value, actor:$x('#lgA').value }, true);
+  $x('#lgD').onchange = () => go('admin-log', { days:$x('#lgD').value, actor:$x('#lgA').value }, true);
+};
 ROUTES['admin-drvreq'] = async (params = {}) => {
   setTitle(t('admDrvReq'));
   $x('#main').innerHTML = `<div class="view">
