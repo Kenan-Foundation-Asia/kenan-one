@@ -5963,7 +5963,12 @@ let __relog99 = false;
 async function liffProfile103(){
   try{ return await liff.getProfile(); }
   catch(pe){
-    const d = (function(){ try{ return liff.getDecodedIDToken(); }catch(e){ return null; } })();
+    let d = (function(){ try{ return liff.getDecodedIDToken(); }catch(e){ return null; } })();
+    if(!(d && d.sub)){   // v104: LIFF ไม่ได้เก็บบัตรที่ถอดแล้ว ถอดส่วนข้อมูลของบัตรดิบเอง (เซิร์ฟเวอร์ตรวจลายเซ็นบัตรเดียวกันอยู่แล้ว)
+      try{ const p = String(liff.getIDToken() || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+           const bin = atob(p + '==='.slice((p.length + 3) % 4)); const u8 = Uint8Array.from(bin, c => c.charCodeAt(0));
+           const j = JSON.parse(new TextDecoder().decode(u8)); if(j && j.sub && (!j.exp || j.exp * 1000 > Date.now())) d = j; }catch(e){}
+    }
     try{ lt102('profileFail', String(pe && (pe.code || '') + ' ' + (pe.message || '')) + (d && d.sub ? ' -> idtoken' : '')); }catch(e){}
     if(d && d.sub) return { userId:d.sub, displayName:d.name || '', pictureUrl:d.picture || '' };
     throw pe;
@@ -12708,10 +12713,12 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.06';
-const APP_BUILD = 103;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.07';
+const APP_BUILD = 104;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.07', th:'แก้ล็อกอินบนคอม (ต่อ): อ่านรหัสผู้ใช้จากบัตร LINE โดยตรง', en:'Computer sign-in fix, part 2: read the user ID straight from the LINE token', items:[
+    ['ถ้า LINE ไม่ให้อ่านโปรไฟล์และไม่มีข้อมูลบัตรที่ถอดไว้ แอปถอดบัตรเองเพื่อเอารหัสผู้ใช้ ชื่อ และรูป', 'If LINE refuses the profile and has no decoded token, the app decodes the token itself for the user ID, name and picture']] },
   { v:'2027.01.06', th:'แก้ล็อกอินบนคอมเข้าไม่ได้หลังสแกน QR', en:'Fixed computer sign-in failing after scanning the QR code', items:[
     ['ถ้า LINE ไม่ให้อ่านโปรไฟล์ แอปใช้ชื่อและรหัสผู้ใช้จากบัตรยืนยันตัวตนของ LINE แทน', 'If LINE refuses the profile request, the app uses the name and user ID from the LINE sign-in token instead']] },
   { v:'2027.01.05', th:'แก้ล็อกอินบนคอม: สแกน QR แล้ววนกลับไปหน้า LINE', en:'Fixed computer sign-in looping back to LINE after scanning the QR code', items:[
