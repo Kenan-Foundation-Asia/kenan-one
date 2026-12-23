@@ -7140,6 +7140,9 @@ async function apiRaw(action, payload = {}, method = 'GET'){
   // POST อาจแนบรูป บนมือถือเน็ตช้าใช้เวลานานกว่า 20 วินาทีได้ จึงให้เวลามากกว่า
   const tm = ac ? setTimeout(() => ac.abort(), method === 'GET' ? 20000 : 45000) : null;
   let res;
+  /* v105: คำขอ GET ไม่ได้แนบเซสชันของแอป (st) ตอนเปิดแอปใหม่ LIFF ยังไม่พร้อม (ไม่มี idt) จึงถูกปฏิเสธ AUTH_REQUIRED แล้วพาไปล็อกอินใหม่
+     มีเซสชันแต่ไม่มี idt → ส่งเป็น POST ซึ่งแนบ st ในเนื้อคำขอ (ไม่ใส่ st ใน URL) */
+  if(method === 'GET' && !__idt() && __sess()?.uid === S.uid && S.uid) method = 'POST';
   if(method === 'GET'){
     const q = new URLSearchParams({ action, uid:S.uid||'', idt:__idt(), _t:Date.now(), ...payload });
     res = await fetch(`${base}?${q}`, { method:'GET', redirect:'follow', cache:'no-store',
@@ -12713,10 +12716,12 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.07';
-const APP_BUILD = 104;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.08';
+const APP_BUILD = 105;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.08', th:'บนคอม กดรีเฟรชแล้วไม่หลุดออกจากระบบ', en:'On a computer, refreshing the page no longer signs you out', items:[
+    ['ตอนเปิดแอปใหม่ แอปส่งการจำล็อกอินของเครื่องไปกับทุกคำขอ ไม่ต้องรอบัตร LINE', 'When the app reopens, every request carries this device\'s saved sign-in instead of waiting for the LINE token']] },
   { v:'2027.01.07', th:'แก้ล็อกอินบนคอม (ต่อ): อ่านรหัสผู้ใช้จากบัตร LINE โดยตรง', en:'Computer sign-in fix, part 2: read the user ID straight from the LINE token', items:[
     ['ถ้า LINE ไม่ให้อ่านโปรไฟล์และไม่มีข้อมูลบัตรที่ถอดไว้ แอปถอดบัตรเองเพื่อเอารหัสผู้ใช้ ชื่อ และรูป', 'If LINE refuses the profile and has no decoded token, the app decodes the token itself for the user ID, name and picture']] },
   { v:'2027.01.06', th:'แก้ล็อกอินบนคอมเข้าไม่ได้หลังสแกน QR', en:'Fixed computer sign-in failing after scanning the QR code', items:[
