@@ -8839,7 +8839,7 @@ ROUTES.home = async () => {
 
     <!-- ── โซน 3, ทางลัด ─────────────────────────────────────── -->
     <section class="hz hz-quick">
-      <div class="hz-h"><h3>${esc(t('hQuick'))}</h3></div>
+      <div class="hz-h"><h3 style="margin-right:auto">${esc(t('hQuick'))}</h3>${(S.driverMode || featHide('activity')) ? '' : `<button class="nb-all" data-go="activity" type="button">${esc(t('mAct'))} ${IC.chev}</button>`}</div>
       <div class="qa">${quickActions().map(q => `
         <button class="qa-b${featIsOff(q.go) ? ' is-off' : ''}" data-go="${q.go}"${q.tone ? ` data-tone="${q.tone}"` : ''}>
           <span class="qa-i">${q.ic}${q.badge ? `<span class="svi-b">${q.badge}</span>` : ''}</span>
@@ -10997,8 +10997,11 @@ ROUTES.notifications = async () => {
   let items = [];
   try{ const r = await apiRetry('getNotifications', {}, 'GET'); items = nApplyRead(r?.items || []); }catch(e){}
 
+  const act101 = (S.driverMode || featHide('activity')) ? '' : `<button class="btn soft" id="nAct101" type="button" style="width:100%;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px">${IC.clock}<span>${esc(t('mAct'))}</span>${IC.chev}</button>`;   // v101
+  const wireAct101 = () => { if($('#nAct101')) $('#nAct101').onclick = () => go('activity'); };
   if(!items.length){
-    $x('#list').innerHTML = emptyState(IC.bellBig, t('notifEmpty'), '');
+    $x('#list').innerHTML = act101 + emptyState(IC.bellBig, t('notifEmpty'), '');
+    wireAct101();
     paintNotifBadge(0);
     return;
   }
@@ -11066,7 +11069,7 @@ ROUTES.notifications = async () => {
     ${n.resolved ? '' : `<button class="n55go ${esc(b0)}" type="button">${esc(n.go ? nfCta(n) : (thL ? 'อ่าน' : 'Read'))}${IC.chev}</button>`}
     </div>`; };
 
-  $x('#list').innerHTML = `<div class="fb54"></div>
+  $x('#list').innerHTML = act101 + `<div class="fb54"></div>
     <button type="button" class="b54 mini" hidden>${ICA54}<span>${esc(thL ? 'เก็บรายการที่จบแล้วทั้งหมดที่เห็นอยู่' : 'Archive all finished items shown')}</span></button>` + B.map(b => {
     const rows = items.filter(n => (n.bucket || 'update') === b.k);
     if(!rows.length) return '';
@@ -11121,6 +11124,7 @@ ROUTES.notifications = async () => {
     if($('#nAsUsr')) $('#nAsUsr').onclick = () => { closeSheet(); go('activity'); };
   });
   nf54Wire(items, thL);
+  wireAct101();
   document.querySelectorAll('#list .nrow[data-go]').forEach(b => b.onclick = () => {
     const dest = b.dataset.go || 'my-parcels';
     const rec  = b.dataset.rec || '';
@@ -12687,10 +12691,16 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.02';
-const APP_BUILD = 99;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.04';
+const APP_BUILD = 101;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.04', th:'เปิด "กิจกรรมของฉัน" ได้จากหน้าแรกและหน้าแจ้งเตือน', en:'Open "My activity" from the home page and Notifications', items:[
+    ['หน้าแรก: ลิงก์ "กิจกรรมของฉัน" ที่หัวกล่องทางลัด', 'Home: a "My activity" link in the Shortcuts header'],
+    ['หน้าแจ้งเตือน: ปุ่ม "กิจกรรมของฉัน" ด้านบน ดูการจอง การยืม และเรื่องที่แจ้งทั้งหมด', 'Notifications: a "My activity" button at the top for all your bookings, loans and requests']] },
+  { v:'2027.01.03', th:'ประกาศจากอีเมลไม่แสดงลายเซ็นและอีเมลเก่าในเธรดแล้ว', en:'Announcements from email no longer show the signature and older emails in the thread', items:[
+    ['ตัดอีเมลเก่าที่ต่อท้ายมา (From: / Sent: …) และตารางลายเซ็น ออกจากเนื้อประกาศ ทั้งตอนอ่านและในฉบับร่างของผู้ดูแล', 'Older emails quoted at the end (From: / Sent: …) and the signature table are removed from the announcement, both when reading and in the admin draft'],
+    ['อีเมลที่ส่งต่อโดยไม่ได้เขียนอะไรเพิ่ม ยังคงเนื้อหาที่ส่งต่อไว้ ตัดแค่หัวอีเมล', 'A forwarded email with little text of its own keeps the forwarded content; only the email header lines are removed']] },
   { v:'2027.01.02', th:'แก้ล็อกอินบนคอมวนกลับไปหน้า LINE ไม่จบ', en:'Fixed signing in on a computer looping back to the LINE page', items:[
     ['บนคอม ถ้าบัตรล็อกอินของ LINE ที่จำไว้หมดอายุ แอปล้างแล้วพาไปล็อกอินใหม่ครั้งเดียว ไม่วนซ้ำ', 'On a computer, an expired LINE sign-in is cleared and you are taken to sign in once, without looping'],
     ['ถ้ายังเข้าไม่ได้ หน้าล็อกอินมีปุ่มล้างการล็อกอินแล้วลองใหม่ และแสดงรหัสตรวจสอบให้ส่งให้ทีมดูแล', 'If it still fails, the sign-in page has a button to clear the sign-in and try again, and shows a check code to send to the support team']] },
@@ -13305,7 +13315,42 @@ function newsPushHtml(pre, pv, fromEmail){
 const fmtBytes = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 /* ลิงก์ในเนื้อข่าวกดได้, escape ก่อนเสมอ แล้วค่อยครอบเฉพาะ URL (กัน HTML แทรก) */
 /* เนื้อข่าวคงรูปแบบจากอีเมล: **ตัวหนา**, "- " หัวข้อย่อย, [ข้อความ](ลิงก์), ลิงก์เปล่า, ทุกอย่างผ่าน esc() ก่อน */
-const linkify = s => {
+/* v100: ประกาศจากอีเมล ตัดอีเมลเก่าในเธรด (From:/Sent:) และตารางลายเซ็นที่หลุดมาจากการแปลงอีเมล
+   ไม่แก้ข้อมูลในฐานข้อมูล ทำตอนแสดงผลและตอนเปิดฉบับร่าง */
+function mailClean100(txt){
+  let L = String(txt || '').replace(/\r/g, '').split('\n');
+  if(L.length < 4) return String(txt || '');
+  const n = l => String(l || '').replace(/\*\*/g, '').replace(/^[\s>]+/, '').trim();
+  const HF = /^(from|จาก)\s*:/i, HS = /^(sent|date|ส่ง|วันที่ส่ง|วันที่)\s*:/i, HX = /^(from|จาก|sent|date|ส่ง|วันที่ส่ง|วันที่|to|ถึง|cc|สำเนาถึง|subject|เรื่อง)\s*:/i;
+  const SEP = /^(_{8,}|-{3,}\s*(original message|forwarded message)?\s*-*)$/i;
+  for(let i = 0; i < L.length; i++){
+    if(!HF.test(n(L[i]))) continue;
+    let ok = false;
+    for(let j = i + 1, seen = 0; j < L.length && seen < 6; j++){ const x = n(L[j]); if(!x) continue; seen++; if(HS.test(x)){ ok = true; break; } }
+    if(!ok) continue;
+    let st = i; while(st > 0 && (!n(L[st - 1]) || SEP.test(n(L[st - 1])))) st--;
+    const head = L.slice(0, st).filter(l => !/^\s*\|.*\|\s*$/.test(l)).join(' ').replace(/\s+/g, ' ').trim();
+    if(head.length >= 120){ L = L.slice(0, st); }
+    else {   // ส่งต่อโดยเขียนเพิ่มน้อย: เก็บเนื้อหาที่ส่งต่อ ตัดเฉพาะบรรทัดหัวอีเมล
+      let e = i; while(e < L.length && (!n(L[e]) || HX.test(n(L[e])))) e++;
+      L = L.slice(0, st).concat([''], L.slice(e));
+    }
+    break;
+  }
+  const TR = /^\s*\|.*\|\s*$/, out = [];
+  for(let i = 0; i < L.length; i++){
+    if(!TR.test(L[i])){ out.push(L[i]); continue; }
+    let j = i; while(j < L.length && TR.test(L[j])) j++;
+    const blk = L.slice(i, j).join(' ');
+    const hits = [/empowering people/i, /\(\+?66\)|\+66[\s\d-]{6,}/, /\bfloor\b|ratchadapisek|tower|bangkok\s*\d{5}|ชั้น\s*\d/i, /follow us|see our impact/i]
+      .filter(r => r.test(blk)).length;
+    if(hits < 2) out.push(...L.slice(i, j));
+    i = j - 1;
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+const linkify = s0 => {
+  const s = mailClean100(s0);
   const A = (u, txt) => `<a href="${u}" target="_blank" rel="noopener" style="word-break:break-all">${txt}</a>`;
   const fmt = l => esc(l).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])|\*\*([^*\n]+)\*\*/g,
       (m, lt, lu, bu, bd) => lt ? A(lu, lt) : bu ? A(bu, bu) : `<b>${bd}</b>`);
@@ -13344,6 +13389,7 @@ async function openNewsFile_v93(annId, fileId, download){
 /* patch45: แสดงเฉพาะภาษาต้นฉบับ อีกภาษาซ่อนไว้ใต้ "ประกาศสองภาษา" (ประกาศจากอีเมลยึดภาษาต้นฉบับ ผู้อ่านกดแปลเองได้) */
 function newsLangFields(d, p){
   const th = S.lang === 'th';
+  if(d && d.source === 'email'){ d = { ...d, body_th:mailClean100(d.body_th), body_en:mailClean100(d.body_en) }; }   // v100
   const hasTh = !!(d.title_th || d.body_th), hasEn = !!(d.title_en || d.body_en);
   const orig = d.translated === 'th' ? 'en' : d.translated === 'en' ? 'th' : (hasTh || !hasEn ? 'th' : 'en');
   const other = orig === 'th' ? 'en' : 'th';
