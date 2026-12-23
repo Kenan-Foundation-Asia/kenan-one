@@ -5957,6 +5957,11 @@ function __idt(){ try{ return (window.liff && liff.isLoggedIn()) ? (liff.getIDTo
    และถ้าบัตรที่ LINE จำไว้ในเบราว์เซอร์เสีย ก็วนกลับมาที่หน้าล็อกอินตลอด
    ตอนนี้: ล็อกอินใหม่ได้ทีละครั้ง ไม่เกิน 2 ครั้งใน 3 นาที ล้างค่าที่ LIFF จำไว้ก่อน แล้วหยุดที่หน้าล็อกอินพร้อมรหัสตรวจสอบ */
 let __relog99 = false;
+/* v102: บันทึกขั้นตอนล็อกอินบนเครื่องนี้ 12 รายการล่าสุด (ไม่มีบัตร/รหัสใดๆ) ไว้ดูว่าสะดุดตรงไหน */
+function lt102(step, info){
+  try{ const a = JSON.parse(localStorage.getItem('kn_lt') || '[]'); a.push({ t:new Date().toISOString().slice(5, 19), s:step, i:info === undefined ? '' : String(info).slice(0, 160), v:APP_BUILD });
+       localStorage.setItem('kn_lt', JSON.stringify(a.slice(-12))); }catch(e){}
+}
 function __liffWipe99(){
   try{ Object.keys(localStorage).forEach(k => { if(/^LIFF_STORE/.test(k)) localStorage.removeItem(k); }); }catch(e){}
   try{ Object.keys(sessionStorage).forEach(k => { if(/^LIFF_STORE/.test(k)) sessionStorage.removeItem(k); }); }catch(e){}
@@ -5976,6 +5981,7 @@ function __relogin99(err){
   if(__relog99) return; __relog99 = true;
   let n = 0; try{ const r = JSON.parse(sessionStorage.getItem('kn_relog') || 'null'); if(r && Date.now() - r.t < 180000) n = r.n || 0; }catch(e){}
   S.authInfo = (err || '') + ' · ' + __idtShape99() + ' · ' + new Date().toISOString().slice(0, 16);
+  lt102('relogin', S.authInfo);
   __sessClear();
   if(n >= 2){ S.authLoop = true; try{ go('gate'); }catch(e){} return; }
   try{ sessionStorage.setItem('kn_relog', JSON.stringify({ t:Date.now(), n:n + 1, info:S.authInfo })); }catch(e){}
@@ -12691,10 +12697,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.04';
-const APP_BUILD = 101;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.05';
+const APP_BUILD = 102;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.05', th:'แก้ล็อกอินบนคอม: สแกน QR แล้ววนกลับไปหน้า LINE', en:'Fixed computer sign-in looping back to LINE after scanning the QR code', items:[
+    ['หลังล็อกอิน LINE รอให้ระบบรับบัตรยืนยันตัวตนนานขึ้น (สูงสุด 15 วินาที) ไม่ตัดไปหน้าล็อกอินก่อนเสร็จ', 'After LINE sign-in, the app waits longer (up to 15 seconds) for the sign-in to finish instead of giving up early'],
+    ['ถ้ายังไม่สำเร็จ หยุดที่หน้าล็อกอินพร้อมรหัสตรวจสอบ ไม่พากลับไปหน้า LINE ซ้ำ', 'If it still fails, the app stops on the sign-in page with a check code instead of sending you back to LINE']] },
   { v:'2027.01.04', th:'เปิด "กิจกรรมของฉัน" ได้จากหน้าแรกและหน้าแจ้งเตือน', en:'Open "My activity" from the home page and Notifications', items:[
     ['หน้าแรก: ลิงก์ "กิจกรรมของฉัน" ที่หัวกล่องทางลัด', 'Home: a "My activity" link in the Shortcuts header'],
     ['หน้าแจ้งเตือน: ปุ่ม "กิจกรรมของฉัน" ด้านบน ดูการจอง การยืม และเรื่องที่แจ้งทั้งหมด', 'Notifications: a "My activity" button at the top for all your bookings, loans and requests']] },
@@ -22514,8 +22523,12 @@ async function boot(){
     return;
   }
 
-  const timeout = new Promise(r => setTimeout(() => r('timeout'), CFG.LIFF_TIMEOUT_MS));
-  const liffInit = liff.init({ liffId:CFG.LIFF_ID }).then(() => 'ok').catch(() => 'fail');
+  const hasCode102 = /[?&]code=/.test(location.search);   // v102: กลับมาจากหน้าล็อกอิน LINE
+  const timeout = new Promise(r => setTimeout(() => r('timeout'), hasCode102 ? 15000 : CFG.LIFF_TIMEOUT_MS));
+  let initErr102 = '';
+  lt102('boot', (hasCode102 ? 'code ' : '') + 'sess:' + (__sess() ? 1 : 0) + ' liffTok:' + (Object.keys(localStorage).some(k => /^LIFF_STORE.*IDToken$/.test(k)) ? 1 : 0));
+  const liffInit = liff.init({ liffId:CFG.LIFF_ID }).then(() => 'ok').catch(e => { initErr102 = String((e && (e.code || '') + ' ' + (e.message || '')) || e).slice(0, 140); lt102('initFail', initErr102); return 'fail'; });
+  const stop102 = why => { S.authLoop = true; S.authInfo = why + (initErr102 ? ' · ' + initErr102 : '') + ' · ' + new Date().toISOString().slice(0, 16); lt102('stop', why); };
   /* ทางลัดตอนมีเซสชันของแอปอยู่แล้ว: ไม่ต้องรอ LIFF เริ่มทำงานและดึงโปรไฟล์ก่อนถึงจะเรียกข้อมูล
      (เดิมรอ ~2-3 วินาทีทุกครั้งที่เปิดจาก Rich Menu) LIFF ตั้งต้นต่อเบื้องหลังสำหรับฟังก์ชันที่ต้องใช้ภายหลัง */
   const ss0 = __sess();
@@ -22533,14 +22546,18 @@ async function boot(){
   try{ if(START_AT && START_AT !== 'home' && await Promise.race([ liffInit, timeout ]) === 'ok'){ S.liffReady = true; await __askOpenMode(); } }catch(e){}
   try{
     const r = S.uid ? 'fast' : await Promise.race([ liffInit, timeout ]);
+    lt102('init', r + (r === 'ok' ? ' in:' + (liff.isLoggedIn() ? 1 : 0) : ''));
+    if(hasCode102 && r !== 'ok' && r !== 'fast') stop102('LIFF ' + r);
+    if(hasCode102 && r === 'timeout') liffInit.then(x => { let li = 0; try{ li = liff.isLoggedIn() ? 1 : 0; }catch(e){} lt102('lateInit', x + ' in:' + li); if(x === 'ok' && li) location.replace(location.pathname); });   // v102: เสร็จช้า เข้าแอปให้เอง
     if(r === 'ok'){
       S.liffReady = true;
       if(!liff.isLoggedIn()){
         const ss = __sess();                       // ยังอยู่ในเซสชัน 1.5 วันของแอป → ไม่ต้องล็อกอิน LINE ซ้ำ
         if(ss){ S.profile = ss.profile || { userId:ss.uid }; S.uid = ss.uid; }
-        else { liff.login(); return; }
+        else if(hasCode102){ stop102('LIFF no-login-after-code'); }   // v102: ไม่วนกลับไปหน้า LINE
+        else { lt102('login'); liff.login(); return; }
       }else{
-        S.profile = await liff.getProfile();
+        try{ S.profile = await liff.getProfile(); }catch(pe){ lt102('profileFail', String(pe && (pe.code || '') + ' ' + (pe.message || ''))); throw pe; }
         S.uid = S.profile.userId;
         try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
       }
