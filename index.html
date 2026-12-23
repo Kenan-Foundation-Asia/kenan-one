@@ -5952,6 +5952,35 @@ const MOCK = {
 
 /* ── 4. API, คุยกับ Apps Script เดิม (ไม่ต้องรื้อ backend) ───── */
 function __idt(){ try{ return (window.liff && liff.isLoggedIn()) ? (liff.getIDToken() || '') : ''; }catch(e){ return ''; } }
+/* v99: ล็อกอินบนคอมวนไม่จบ
+   เดิมทุกคำขอที่ได้ AUTH_EXPIRED สั่ง liff.logout() + liff.login() พร้อมกันหลายครั้ง (หน้าแรกยิงหลายคำขอพร้อมกัน)
+   และถ้าบัตรที่ LINE จำไว้ในเบราว์เซอร์เสีย ก็วนกลับมาที่หน้าล็อกอินตลอด
+   ตอนนี้: ล็อกอินใหม่ได้ทีละครั้ง ไม่เกิน 2 ครั้งใน 3 นาที ล้างค่าที่ LIFF จำไว้ก่อน แล้วหยุดที่หน้าล็อกอินพร้อมรหัสตรวจสอบ */
+let __relog99 = false;
+function __liffWipe99(){
+  try{ Object.keys(localStorage).forEach(k => { if(/^LIFF_STORE/.test(k)) localStorage.removeItem(k); }); }catch(e){}
+  try{ Object.keys(sessionStorage).forEach(k => { if(/^LIFF_STORE/.test(k)) sessionStorage.removeItem(k); }); }catch(e){}
+}
+function __idtShape99(){
+  try{
+    const tk = (window.liff && liff.isLoggedIn()) ? (liff.getIDToken() || '') : '';
+    if(!tk) return 'none';
+    const p = tk.split('.'); let h = {}, b = {};
+    try{ h = JSON.parse(atob(p[0].replace(/-/g, '+').replace(/_/g, '/'))); }catch(e){}
+    try{ b = JSON.parse(decodeURIComponent(escape(atob(p[1].replace(/-/g, '+').replace(/_/g, '/'))))); }catch(e){}
+    const left = b.exp ? Math.round((b.exp * 1000 - Date.now()) / 60000) : 'x';
+    return `p${p.length} l${tk.length} ${h.alg || '?'} exp${left}m aud${String(b.aud || '?').slice(-4)}`;
+  }catch(e){ return 'err'; }
+}
+function __relogin99(err){
+  if(__relog99) return; __relog99 = true;
+  let n = 0; try{ const r = JSON.parse(sessionStorage.getItem('kn_relog') || 'null'); if(r && Date.now() - r.t < 180000) n = r.n || 0; }catch(e){}
+  S.authInfo = (err || '') + ' · ' + __idtShape99() + ' · ' + new Date().toISOString().slice(0, 16);
+  __sessClear();
+  if(n >= 2){ S.authLoop = true; try{ go('gate'); }catch(e){} return; }
+  try{ sessionStorage.setItem('kn_relog', JSON.stringify({ t:Date.now(), n:n + 1, info:S.authInfo })); }catch(e){}
+  try{ if(window.liff){ liff.logout(); __liffWipe99(); liff.login(); } }catch(_){ __relog99 = false; }
+}
 /* เซสชันของแอป 36 ชม. (1.5 วัน): เซิร์ฟเวอร์ออกให้หลังล็อกอิน LINE สำเร็จ เก็บในเครื่องนี้
    ไว้ใช้ตอนที่ LINE ให้ล็อกอินใหม่บ่อยเกินไป (เช่นเปิดจากเบราว์เซอร์คอม), หมดอายุแล้วค่อยล็อกอิน LINE ใหม่ */
 const SESS_KEY = 'kn_sess';
@@ -7116,7 +7145,7 @@ async function apiRaw(action, payload = {}, method = 'GET'){
       j.error === 'RATE_LIMITED_USER' ? tooMany51(j) : j.error === 'BAD_PHOTO'
         ? (S.lang === 'th' ? 'ไฟล์ที่แนบไม่ใช่รูปภาพ ถ่ายหรือเลือกรูปใหม่' : 'That file is not a photo. Please take or pick a photo again.')
         : (S.lang === 'th' ? 'ข้อความยาวเกินไป ลองย่อให้สั้นลง' : 'That text is too long. Please shorten it.'), 'bad'), 0);   // patch51
-    if(j && action !== 'issueSession' && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')){ __sessClear(); try{ if(window.liff){ liff.logout(); liff.login(); } }catch(_){} }
+    if(j && action !== 'issueSession' && (j.error === 'AUTH_EXPIRED' || j.error === 'AUTH_REQUIRED')) __relogin99(j.error);   // v99: ไม่วนล็อกอิน
     // เก็บเวลาไว้ 12 รายการหลังสุด เอาไว้ดูว่าช้าที่เครือข่าย ที่ Apps Script หรือที่ชีท
     S.timings.unshift({ a:action, net:Math.round(performance.now()-t0),
                         srv:j?.ms ?? null, db:j?.dbMs ?? null });
@@ -12658,10 +12687,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.01';
-const APP_BUILD = 98;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.02';
+const APP_BUILD = 99;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.02', th:'แก้ล็อกอินบนคอมวนกลับไปหน้า LINE ไม่จบ', en:'Fixed signing in on a computer looping back to the LINE page', items:[
+    ['บนคอม ถ้าบัตรล็อกอินของ LINE ที่จำไว้หมดอายุ แอปล้างแล้วพาไปล็อกอินใหม่ครั้งเดียว ไม่วนซ้ำ', 'On a computer, an expired LINE sign-in is cleared and you are taken to sign in once, without looping'],
+    ['ถ้ายังเข้าไม่ได้ หน้าล็อกอินมีปุ่มล้างการล็อกอินแล้วลองใหม่ และแสดงรหัสตรวจสอบให้ส่งให้ทีมดูแล', 'If it still fails, the sign-in page has a button to clear the sign-in and try again, and shows a check code to send to the support team']] },
   { v:'2027.01.01', th:'แจ้งเตือนที่ต้องทำค้างไว้จนกว่าจะทำจริง และผู้ดูแลดูบันทึกการดำเนินการได้', en:'Notifications that need action stay until the job is really done, and admins can see who did what', items:[
     ['แจ้งเตือน "ต้องดำเนินการ" ไม่ย้ายออกแค่เพราะเปิดอ่าน จะย้ายเมื่อทำเสร็จจริง เช่น คืนอุปกรณ์ อนุมัติ หรือรับเรื่องแล้ว', 'A "Needs action" notification no longer moves away just because you opened it; it moves when the job is really done, such as an item returned, a request approved or an issue taken'],
     ['หมวดใหม่ "ดำเนินการแล้ว" บอกว่าใครทำ เมื่อไร', 'New "Done" section shows who did it and when'],
@@ -21901,10 +21933,17 @@ ROUTES.gate = async () => {
   $x('#main').innerHTML = `<div class="view" style="padding-top:26px">
     ${stepBar(ONBOARD(), 0)}
     ${emptyState(IC.info, t('needLogin'), t('needLoginBody'))}
-    <button class="btn primary" id="lg">${esc(t('loginLine'))}</button>
+    ${S.authLoop ? `<div class="note warn" style="display:block;margin-bottom:12px">${esc(S.lang === 'th'
+        ? 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จหลายครั้ง กด "ล้างการล็อกอินแล้วลองใหม่" ถ้ายังไม่ได้ ใช้บนมือถือผ่าน LINE ไปก่อน แล้วส่งรหัสตรวจสอบด้านล่างให้ทีมดูแล'
+        : 'LINE sign-in failed several times. Tap "Clear sign-in and try again". If it still fails, use the app on your phone in LINE for now and send the check code below to the support team.')}
+        <div style="margin-top:6px;font-size:12px;opacity:.8;overflow-wrap:anywhere">${esc((S.lang === 'th' ? 'รหัสตรวจสอบ: ' : 'Check code: ') + (S.authInfo || ''))}</div></div>
+      <button class="btn primary" id="lgW">${esc(S.lang === 'th' ? 'ล้างการล็อกอินแล้วลองใหม่' : 'Clear sign-in and try again')}</button>
+      <div style="height:10px"></div>` : ''}
+    <button class="btn ${S.authLoop ? 'soft' : 'primary'}" id="lg">${esc(t('loginLine'))}</button>
     <div style="height:10px"></div>
     <button class="btn ghost" id="dv2">${esc(t('dpIam'))}</button></div>`;
   $('#lg').onclick = () => { if(S.liffReady) liff.login(); else location.reload(); };
+  if($('#lgW')) $('#lgW').onclick = () => { try{ sessionStorage.removeItem('kn_relog'); if(window.liff && S.liffReady) liff.logout(); }catch(e){} __liffWipe99(); __sessClear(); location.replace(location.pathname); };
   $('#dv2').onclick = () => go('driver-pair');
 };
 
