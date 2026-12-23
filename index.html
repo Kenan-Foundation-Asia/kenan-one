@@ -5958,6 +5958,17 @@ function __idt(){ try{ return (window.liff && liff.isLoggedIn()) ? (liff.getIDTo
    ตอนนี้: ล็อกอินใหม่ได้ทีละครั้ง ไม่เกิน 2 ครั้งใน 3 นาที ล้างค่าที่ LIFF จำไว้ก่อน แล้วหยุดที่หน้าล็อกอินพร้อมรหัสตรวจสอบ */
 let __relog99 = false;
 /* v102: บันทึกขั้นตอนล็อกอินบนเครื่องนี้ 12 รายการล่าสุด (ไม่มีบัตร/รหัสใดๆ) ไว้ดูว่าสะดุดตรงไหน */
+/* v103: LINE ตอบ getProfile ว่า FORBIDDEN "The permission is not in LIFF app scope" บนเบราว์เซอร์คอม
+   ใช้ข้อมูลจากบัตร ID token (sub = userId, name, picture) แทน เซิร์ฟเวอร์ตรวจบัตรเดียวกันนี้อยู่แล้ว */
+async function liffProfile103(){
+  try{ return await liff.getProfile(); }
+  catch(pe){
+    const d = (function(){ try{ return liff.getDecodedIDToken(); }catch(e){ return null; } })();
+    try{ lt102('profileFail', String(pe && (pe.code || '') + ' ' + (pe.message || '')) + (d && d.sub ? ' -> idtoken' : '')); }catch(e){}
+    if(d && d.sub) return { userId:d.sub, displayName:d.name || '', pictureUrl:d.picture || '' };
+    throw pe;
+  }
+}
 function lt102(step, info){
   try{ const a = JSON.parse(localStorage.getItem('kn_lt') || '[]'); a.push({ t:new Date().toISOString().slice(5, 19), s:step, i:info === undefined ? '' : String(info).slice(0, 160), v:APP_BUILD });
        localStorage.setItem('kn_lt', JSON.stringify(a.slice(-12))); }catch(e){}
@@ -12697,10 +12708,12 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.05';
-const APP_BUILD = 102;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.06';
+const APP_BUILD = 103;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.06', th:'แก้ล็อกอินบนคอมเข้าไม่ได้หลังสแกน QR', en:'Fixed computer sign-in failing after scanning the QR code', items:[
+    ['ถ้า LINE ไม่ให้อ่านโปรไฟล์ แอปใช้ชื่อและรหัสผู้ใช้จากบัตรยืนยันตัวตนของ LINE แทน', 'If LINE refuses the profile request, the app uses the name and user ID from the LINE sign-in token instead']] },
   { v:'2027.01.05', th:'แก้ล็อกอินบนคอม: สแกน QR แล้ววนกลับไปหน้า LINE', en:'Fixed computer sign-in looping back to LINE after scanning the QR code', items:[
     ['หลังล็อกอิน LINE รอให้ระบบรับบัตรยืนยันตัวตนนานขึ้น (สูงสุด 15 วินาที) ไม่ตัดไปหน้าล็อกอินก่อนเสร็จ', 'After LINE sign-in, the app waits longer (up to 15 seconds) for the sign-in to finish instead of giving up early'],
     ['ถ้ายังไม่สำเร็จ หยุดที่หน้าล็อกอินพร้อมรหัสตรวจสอบ ไม่พากลับไปหน้า LINE ซ้ำ', 'If it still fails, the app stops on the sign-in page with a check code instead of sending you back to LINE']] },
@@ -22537,7 +22550,7 @@ async function boot(){
     liffInit.then(async r0 => {
       if(r0 !== 'ok') return;
       S.liffReady = true;
-      try{ if(liff.isLoggedIn()){ S.profile = await liff.getProfile(); } }catch(e){}
+      try{ if(liff.isLoggedIn()){ S.profile = await liffProfile103(); } }catch(e){}
       try{ if(location.search) history.replaceState({}, '', location.pathname + location.hash); }catch(e){}
       try{ __sessEnsure(); }catch(e){}
       try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
@@ -22557,7 +22570,7 @@ async function boot(){
         else if(hasCode102){ stop102('LIFF no-login-after-code'); }   // v102: ไม่วนกลับไปหน้า LINE
         else { lt102('login'); liff.login(); return; }
       }else{
-        try{ S.profile = await liff.getProfile(); }catch(pe){ lt102('profileFail', String(pe && (pe.code || '') + ' ' + (pe.message || ''))); throw pe; }
+        S.profile = await liffProfile103();
         S.uid = S.profile.userId;
         try{ liff.getFriendship().then(function(f){ if(f && f.friendFlag === false) __friendBar(); }).catch(function(){}); }catch(e){}
       }
