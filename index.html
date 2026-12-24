@@ -67,8 +67,8 @@
      ตั้งเป็นตัวแปรเพื่อให้ปรับทั้งระบบได้ที่เดียว และกันไม่ให้ใครใส่เลขเล็กกว่านี้
      เหตุผล: บนจอคอมอาจพออ่านไหว แต่ใน LINE WebView บนมือถือกับภาษาไทย เล็กเกินไป */
   --fs-h1:22px;      /* หัวหน้าจอ */
-  --fs-h2:17px;      /* หัวข้อส่วน */
-  --fs-body:15px;    /* เนื้อความหลัก */
+  --fs-h2:18px;      /* หัวข้อส่วน */
+  --fs-body:16px;    /* เนื้อความหลัก */
   --fs-cta:16px;     /* ปุ่มหลัก */
   --fs-sec:14px;     /* ข้อความรอง */
   --fs-meta:14px;    /* ข้อมูลประกอบที่ไม่สำคัญมาก, ต่ำกว่านี้ไม่มี */
@@ -80,7 +80,7 @@ html,body{margin:0;padding:0}
 body{
   font-family:var(--font);
   background:var(--bg);color:var(--ink);
-  font-size:15px;line-height:1.5;
+  font-size:16px;line-height:1.5;
   overscroll-behavior-y:none;
 }
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
@@ -142,7 +142,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
 .nav button{position:relative}
 .nav .ndot{position:absolute;top:3px;left:50%;margin-left:3px;min-width:16px;height:16px;
   padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;
-  font-size:var(--fs-meta);font-weight:800;line-height:16px;text-align:center}
+  font-size:var(--fs-meta);font-weight:700;line-height:16px;text-align:center}
 
 /* ── FAB: ปุ่มบันทึกพัสดุเข้า, เข้าถึงได้ 1 แตะจากทุกหน้า ──── */
 .fab{
@@ -161,30 +161,30 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
 /* ── Cards & layout ────────────────────────────────────────── */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
 .card + .card{margin-top:12px}
-.section-title{font-size:13px;font-weight:700;color:var(--ink-2);margin:22px 0 10px;letter-spacing:.01em}
+.section-title{font-size:14px;font-weight:700;color:var(--ink-2);margin:22px 0 10px;letter-spacing:.01em}
 .section-title:first-child{margin-top:0}
 .section-title .en{font-weight:500;color:var(--ink-3);font-size:var(--fs-meta);margin-left:6px}
 
 .greet{margin:0 0 18px}
-.greet h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em}
-.greet p{margin:3px 0 0;color:var(--ink-3);font-size:13px}
+.greet h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.greet p{margin:3px 0 0;color:var(--ink-3);font-size:14px}
 
 /* ── หน้าแรก: ทักทาย, สิ่งที่ค้าง, ตารางวันนี้ ─────────────── */
 .hgreet{margin-bottom:20px}
 .hdate{font-size:var(--fs-meta);font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--primary);margin-bottom:6px}
-.hgreet h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.2}
-.hgreet p{margin:5px 0 0;font-size:13.5px;color:var(--ink-3)}
+.hgreet h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.hgreet p{margin:5px 0 0;font-size:14px;color:var(--ink-3)}
 .todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:22px}
 .todoc{display:flex;align-items:baseline;gap:9px;padding:14px 15px;border-radius:var(--r);
   background:#EEF3FF;border:1px solid #D6E1FF;text-align:left}
-.todoc .n{font-size:25px;font-weight:800;line-height:1;color:var(--primary)}
+.todoc .n{font-size:28px;font-weight:700;line-height:1;color:var(--primary)}
 .todoc .l{font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.3}
 .todoc.warn{background:var(--warn-bg);border-color:#FDE49A}
 .todoc.warn .n{color:var(--warn)}
 .todoc.bad{background:var(--bad-bg);border-color:var(--bad-line)}
 .todoc.bad .n{color:var(--bad)}
-.quiet{font-size:13px;color:var(--ink-3);padding:16px 2px}
+.quiet{font-size:14px;color:var(--ink-3);padding:16px 2px}
 .hsplit{display:block}
 @media(min-width:900px){
   .hsplit{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:34px;align-items:start}
@@ -233,7 +233,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
   display:grid;place-items:center;color:var(--ink-3)
 }
 .row .body{flex:1;min-width:0}
-.row .t{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .s{font-size:12px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .go{color:var(--ink-3);flex:0 0 auto}
 .row .go svg{width:18px;height:18px;display:block}
@@ -245,7 +245,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
 
 /* ── Forms ─────────────────────────────────────────────────── */
 .field{margin-bottom:15px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
 .field label .en{font-weight:400;color:var(--ink-3);font-size:var(--fs-meta);margin-left:5px}
 .field label .req{color:var(--danger);margin-left:3px}
 .field input,.field select,.field textarea{
@@ -289,7 +289,7 @@ main{flex:1 1 auto;padding:16px 16px calc(var(--nav-h) + var(--safe-b) + 24px)}
 .shot img{width:100%;height:100%;object-fit:cover}
 .shot .ph{color:#fff;text-align:center;opacity:.85;padding:20px}
 .shot .ph svg{width:44px;height:44px;margin-bottom:8px}
-.shot .ph p{margin:0;font-size:13px;font-weight:600}
+.shot .ph p{margin:0;font-size:14px;font-weight:600}
 .shot .retake{
   position:absolute;right:10px;bottom:10px;
   padding:8px 14px;border-radius:99px;
@@ -315,8 +315,8 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 /* ── Empty state ───────────────────────────────────────────── */
 .empty{text-align:center;padding:44px 24px;color:var(--ink-3)}
 .empty svg{width:46px;height:46px;margin-bottom:12px;opacity:.5}
-.empty h3{margin:0 0 5px;font-size:15px;font-weight:700;color:var(--ink-2)}
-.empty p{margin:0;font-size:13px;line-height:1.6}
+.empty h3{margin:0 0 5px;font-size:16px;font-weight:700;color:var(--ink-2)}
+.empty p{margin:0;font-size:14px;line-height:1.6}
 
 /* ── Toast ─────────────────────────────────────────────────── */
 #toast{
@@ -344,8 +344,8 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 }
 #sheet.on{transform:none}
 #sheet .grip{width:38px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 14px}
-#sheet h3{margin:0 0 4px;font-size:17px;font-weight:700}
-#sheet .sub{margin:0 0 16px;font-size:13px;color:var(--ink-3)}
+#sheet h3{margin:0 0 4px;font-size:18px;font-weight:700}
+#sheet .sub{margin:0 0 16px;font-size:14px;color:var(--ink-3)}
 
 /* ── ดูรูปเต็มจอ + ซูม (ต้องอ่านจ่าหน้าซองให้ออก) ─────────────── */
 #lb{position:fixed;inset:0;z-index:90;background:#0B0F17;display:none;flex-direction:column}
@@ -354,15 +354,15 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
   padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;color:#fff;flex:0 0 auto}
 #lb .top b{font-size:14px;font-weight:700}
 #lb .x{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);
-  display:grid;place-items:center;color:#fff;font-size:20px;line-height:1}
+  display:grid;place-items:center;color:#fff;font-size:22px;line-height:1}
 #lbStage{flex:1;overflow:hidden;position:relative;touch-action:none;display:grid;place-items:center}
 #lbImg{max-width:100%;max-height:100%;transform-origin:center center;
   transition:transform .16s ease-out;will-change:transform;user-select:none;-webkit-user-drag:none}
 #lb .zoom{display:flex;gap:10px;justify-content:center;align-items:center;
   padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 16px);flex:0 0 auto}
 #lb .zb{min-width:56px;height:46px;padding:0 16px;border-radius:23px;background:rgba(255,255,255,.16);
-  color:#fff;font-size:19px;font-weight:800;display:grid;place-items:center}
-#lb .zb.wide{font-size:13.5px;font-weight:700}
+  color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center}
+#lb .zb.wide{font-size:14px;font-weight:700}
 #lb .hint{color:rgba(255,255,255,.55);font-size:var(--fs-meta);text-align:center;padding-bottom:4px}
 
 /* รูปใหญ่ใน sheet ยืนยันรับของ */
@@ -373,7 +373,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 /* ── ตัวเลือกผู้รับแบบค้นหา (40+ คน เลื่อนหาไม่ไหว) ────────────── */
 .picker-btn{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:var(--r);
   background:var(--surface);text-align:left;display:flex;align-items:center;gap:10px}
-.picker-btn .nm{flex:1;min-width:0;font-size:15px}
+.picker-btn .nm{flex:1;min-width:0;font-size:16px}
 .picker-btn .nm.ph{color:var(--ink-3)}
 .picker-btn .nm small{display:block;font-size:var(--fs-meta);color:var(--ink-3);font-weight:500}
 .picker-btn .ch{color:var(--ink-3);font-size:12px}
@@ -383,20 +383,20 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .pk-row{width:100%;display:flex;align-items:center;gap:11px;padding:11px 10px;
   border-radius:10px;text-align:left}
 .pk-row:active{background:var(--bg)}
-.pk-grp{position:sticky;top:0;z-index:1;padding:8px 10px 4px;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.02em;
+.pk-grp{position:sticky;top:0;z-index:1;padding:8px 10px 4px;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.02em;
   color:var(--ink-3);background:var(--card,#fff);border-bottom:1px solid var(--line)}
 .pk-row .av{width:34px;height:34px;border-radius:50%;background:#EEF3FF;color:var(--primary);
-  font-size:13px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+  font-size:14px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
 .pk-row .b{flex:1;min-width:0}
-.pk-row .t{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-row .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-row .s{font-size:var(--fs-meta);color:var(--ink-3)}
 .pk-row.unknown .av{background:var(--warn-bg);color:var(--warn)}
 .row img.av{object-fit:cover}
 .pk-row.place{align-items:flex-start}
-.pk-row.place .t{white-space:normal;overflow:visible;font-size:13.5px;line-height:1.45;
+.pk-row.place .t{white-space:normal;overflow:visible;font-size:14px;line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pk-row.place .pill{margin-top:2px}
-.pk-empty{text-align:center;padding:26px 10px;color:var(--ink-3);font-size:13px}
+.pk-empty{text-align:center;padding:26px 10px;color:var(--ink-3);font-size:14px}
 
 
 /* ── ตารางห้องประชุม 08:00-18:00 ─────────────────────────────── */
@@ -404,7 +404,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .gridscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ghead{display:flex;position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line)}
 .ghead .hcell{flex:0 0 84px;padding:8px 5px;text-align:center;border-left:1px solid var(--line)}
-.ghead .hcell .n{font-size:var(--fs-meta);font-weight:800;line-height:1.25}
+.ghead .hcell .n{font-size:var(--fs-meta);font-weight:700;line-height:1.25}
 .ghead .hcell .c{font-size:var(--fs-meta);color:var(--ink-3);font-weight:600}
 .ghead .corner{flex:0 0 34px}
 .gbody{display:flex;position:relative}
@@ -425,7 +425,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
   background:var(--surface);font-size:12px;font-weight:700;color:var(--ink-2);
   white-space:nowrap;line-height:1.25;text-align:center}
 .chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.chip .d{display:block;font-size:14.5px;font-weight:800;line-height:1.15}
+.chip .d{display:block;font-size:14px;font-weight:700;line-height:1.15}
 .mini{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
   font-size:var(--fs-meta);font-weight:700;color:var(--ink-2)}
 .mini.call{border-color:var(--primary);color:var(--primary)}
@@ -435,16 +435,16 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .tbox.hl{border-color:var(--primary);background:#F5F8FF}
 .tbox .k{font-size:var(--fs-meta);font-weight:700;color:var(--ink-3);margin-bottom:3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arrow{flex:0 0 auto;color:var(--ink-3);font-size:15px;font-weight:800}
+.arrow{flex:0 0 auto;color:var(--ink-3);font-size:16px;font-weight:700}
 /* การ์ดรถในหน้าจอง, อุตส่าห์ใส่รูปแล้ว ต้องเห็นว่ารถหน้าตายังไงจริงๆ
    และรูปคนขับต้องอยู่คู่กัน คนจองจะรู้ว่าไปเจอใครที่จุดนัด */
 /* วันเกิดขึ้นบนหน้าแรกให้ทุกคนเห็น แทนการยิง LINE หา 40 คน
    (40 คน × 3 วันเกิด/เดือน = 120 ข้อความ = 40% ของโควตาฟรีทั้งเดือน) */
 .bday{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);
   background:linear-gradient(100deg,#FFF7ED,#FEF2F2);border:1px solid #FED7AA;
-  font-size:13px;color:var(--ink-2);line-height:1.5;margin-bottom:18px}
-.bday .cake{font-size:24px;flex:0 0 auto}
-.ntag{font-size:var(--fs-meta);font-weight:800;padding:2px 7px;border-radius:99px;
+  font-size:14px;color:var(--ink-2);line-height:1.5;margin-bottom:18px}
+.bday .cake{font-size:28px;flex:0 0 auto}
+.ntag{font-size:var(--fs-meta);font-weight:700;padding:2px 7px;border-radius:99px;
   background:var(--neutral);color:var(--ink-2);letter-spacing:.01em}
 .ntag.hot{background:var(--bad-bg);color:var(--bad)}
 .imggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
@@ -456,7 +456,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .paxchip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;
   border-radius:99px;background:var(--brand-50,#EEF3FF);border:1px solid var(--brand-300,#D6E1FF);
   font-size:12px;font-weight:600;color:var(--primary)}
-.paxchip button{font-size:13px;line-height:1;color:var(--primary);opacity:.6}
+.paxchip button{font-size:14px;line-height:1;color:var(--primary);opacity:.6}
 /* รูปอยู่ซ้ายเต็มความสูงการ์ด ข้อมูลอยู่ขวา
    แบบเดิมรูปอยู่บนแล้ว crop กลางภาพ เห็นแค่กันชนกับกระจก ไม่รู้ว่ารถคันไหน
    วางแนวนอนแล้วสัดส่วนใกล้เคียงรูปรถจริง (กว้างกว่าสูง) จึงเห็นทั้งคัน */
@@ -470,39 +470,39 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .vphoto svg{width:36px;height:36px}
 .vbody{flex:1;min-width:0;padding:12px 13px;display:flex;flex-direction:column}
 .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.vname{font-size:15.5px;font-weight:800;line-height:1.25}
-.vplate{display:inline-block;font-size:var(--fs-meta);font-weight:800;letter-spacing:.02em;
+.vname{font-size:16px;font-weight:700;line-height:1.25}
+.vplate{display:inline-block;font-size:var(--fs-meta);font-weight:700;letter-spacing:.02em;
   border:1.5px solid var(--ink-2);border-radius:5px;padding:1px 7px;margin-top:5px}
 .vspec{font-size:var(--fs-meta);color:var(--ink-3);margin-top:5px;line-height:1.45}
 .vdrv{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:10px;
   border-top:1px solid var(--line)}
 .dav{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 auto;
   background:var(--brand-50,#EEF3FF);color:var(--primary);display:grid;place-items:center;
-  font-size:15px;font-weight:800}
-.dnm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  font-size:16px;font-weight:700}
+.dnm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dco{font-size:var(--fs-meta);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dtel{font-size:var(--fs-meta);font-weight:800;color:var(--primary);white-space:nowrap;flex:0 0 auto;
+.dtel{font-size:var(--fs-meta);font-weight:700;color:var(--primary);white-space:nowrap;flex:0 0 auto;
   border:1px solid var(--brand-300,#D6E1FF);background:var(--brand-50,#EEF3FF);border-radius:8px;padding:6px 9px}
-.vfree{font-size:var(--fs-meta);font-weight:800;margin-top:9px}
+.vfree{font-size:var(--fs-meta);font-weight:700;margin-top:9px}
 @media(max-width:520px){
   .vpic{flex:0 0 38%;min-height:118px}
   .dtel{padding:5px 7px;font-size:var(--fs-meta)}
 }
 
 .tin{border:none;background:transparent;width:100%;text-align:center;font-weight:700;
-  color:var(--ink);font-size:13px}
-.tin.big{font-size:17px;font-weight:800;margin-top:2px}
+  color:var(--ink);font-size:14px}
+.tin.big{font-size:18px;font-weight:700;margin-top:2px}
 .ptrow{display:flex;gap:10px}
 .ptline{flex:0 0 26px;display:flex;flex-direction:column;align-items:center;padding-top:20px}
 .ptdot{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;
-  font-size:var(--fs-meta);font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  font-size:var(--fs-meta);font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .ptdot.home{background:var(--ink-2)}
 .ptbar{flex:1;width:2px;background:var(--line);margin:3px 0}
 .ptbody{flex:1;min-width:0;padding-bottom:2px}
 .pthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.ptTag{font-size:var(--fs-meta);font-weight:800;color:var(--ink-3)}
+.ptTag{font-size:var(--fs-meta);font-weight:700;color:var(--ink-3)}
 .ptdel{font-size:var(--fs-meta);color:var(--bad);font-weight:700}
-.ptseg{font-size:var(--fs-meta);font-weight:800;color:var(--primary);padding:7px 2px 9px;text-align:center}
+.ptseg{font-size:var(--fs-meta);font-weight:700;color:var(--primary);padding:7px 2px 9px;text-align:center}
 .placebtn{text-align:left;justify-content:flex-start;line-height:1.4;white-space:normal;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .carleg{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:9px;
@@ -510,7 +510,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .carleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .gev.live{background:var(--warn)}
 .gev .p{font-size:8.5px;opacity:.85;line-height:1.2}
-.gev .t{font-size:var(--fs-meta);font-weight:800;line-height:1.2}
+.gev .t{font-size:var(--fs-meta);font-weight:700;line-height:1.2}
 .gev .w{font-size:var(--fs-meta);opacity:.9;line-height:1.25;margin-top:1px}
 .gnow{position:absolute;left:34px;right:0;height:2px;background:var(--bad);z-index:3}
 .gnow::before{content:'';position:absolute;left:-3px;top:-3px;width:8px;height:8px;
@@ -528,14 +528,14 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .legal{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
   padding:15px;max-height:38dvh;overflow:auto;
-  font-size:13px;line-height:1.75;color:var(--ink-2);
+  font-size:14px;line-height:1.75;color:var(--ink-2);
 }
-.legal h4{margin:14px 0 5px;font-size:13.5px;color:var(--ink);font-weight:700}
+.legal h4{margin:14px 0 5px;font-size:14px;color:var(--ink);font-weight:700}
 .legal h4:first-child{margin-top:0}
 .legal ul{margin:5px 0;padding-left:18px}
 .check{display:flex;gap:11px;align-items:flex-start;margin:15px 0;cursor:pointer}
 .check input{width:21px;height:21px;flex:0 0 auto;margin-top:1px;accent-color:var(--primary)}
-.check span{font-size:13.5px;line-height:1.55}
+.check span{font-size:14px;line-height:1.55}
 
 /* ── Lang toggle ───────────────────────────────────────────── */
 .langsw{display:inline-flex;background:var(--neutral);border-radius:9px;padding:2px}
@@ -551,7 +551,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 .note svg{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
 
 .contact-group{margin-bottom:18px}
-.contact-group > h3{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.contact-group > h3{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--ink-2)}
 .callbtn{
   width:42px;height:42px;border-radius:50%;flex:0 0 auto;
   background:var(--ok);color:#fff;display:grid;place-items:center;
@@ -586,7 +586,7 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
     position:sticky;top:0;height:100dvh;overflow-y:auto;
   }
   .topbar{grid-column:2;grid-row:1;height:66px;padding:0 26px}
-  .topbar h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .topbar h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
   .topbar .icon-btn{width:34px;height:34px;margin-left:-6px}
   .brand{display:none!important}
   main{grid-column:2;grid-row:2;max-width:1180px;padding:26px 30px 60px}
@@ -667,21 +667,21 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
 /* สลับภาษาต้องอยู่ตรงที่เห็นทันที ไม่ใช่ซ่อนในหน้าโปรไฟล์
    ออฟฟิศมีทั้งเจ้าหน้าที่ต่างชาติ และคนไทยที่ไม่สะดวกภาษาอังกฤษ */
 .langtop{display:flex;gap:2px;background:var(--neutral);border-radius:9px;padding:3px;flex:0 0 auto}
-.langtop button{padding:5px 12px;min-height:44px;border-radius:7px;font-size:var(--fs-meta);font-weight:800;color:var(--ink-3)}
+.langtop button{padding:5px 12px;min-height:44px;border-radius:7px;font-size:var(--fs-meta);font-weight:700;color:var(--ink-3)}
 .langtop button.on{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @media(min-width:900px){ .langtop{margin-left:auto} }
 
 .sbrand{display:flex;align-items:center;gap:10px;padding:20px 18px 18px}
 .sbrand .mark{width:36px;height:36px;flex:0 0 auto;
   background:none;border-radius:50%;padding:0;object-fit:contain;display:block}
-.sbrand .txt{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.sbrand .txt{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
 .sbrand .sub{font-size:var(--fs-meta);font-weight:600;color:rgba(255,255,255,.7)}
-.sgrp{font-size:var(--fs-meta);font-weight:800;
+.sgrp{font-size:var(--fs-meta);font-weight:700;
   color:rgba(255,255,255,.66);padding:16px 18px 7px}
 /* กลุ่มผู้ดูแลพับเก็บได้, พนักงานทั่วไปไม่เห็นเลย ผู้ดูแลเห็นหัวข้อเดียวจนกว่าจะกดเปิด */
 details.sadm{margin:0}
 details.sadm>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-  font-size:var(--fs-meta);font-weight:800;color:rgba(255,255,255,.66);padding:16px 18px 7px}
+  font-size:var(--fs-meta);font-weight:700;color:rgba(255,255,255,.66);padding:16px 18px 7px}
 details.sadm>summary::-webkit-details-marker{display:none}
 details.sadm>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   transform:rotate(45deg);margin-top:-3px;transition:transform .18s ease}
@@ -690,19 +690,19 @@ details.sadm>summary:focus-visible{outline:2px solid #fff;outline-offset:-2px;bo
 .slink .slk-n{display:block}
 #side nav{display:flex;flex-direction:column;padding:0 8px;gap:1px}
 .slink{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;
-  color:rgba(255,255,255,.76);font-size:13.5px;font-weight:600;text-align:left;width:100%}
+  color:rgba(255,255,255,.76);font-size:14px;font-weight:600;text-align:left;width:100%}
 .slink svg{width:19px;height:19px;flex:0 0 auto;opacity:.85}
 .slink:hover{background:rgba(255,255,255,.07);color:#fff}
 .slink.on{background:var(--primary);color:#fff}
 .slink.on svg{opacity:1}
 .nbc{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;
-  background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;vertical-align:middle}
+  background:var(--bad);color:#fff;font-size:12px;font-weight:700;line-height:1;vertical-align:middle}
 details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 .qa-i{position:relative}
 .emg-fyi{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--brand-50);border:2px solid var(--brand);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .emg-fyi-i{font-size:28px;line-height:1}
 .emg-fyi-t{flex:1 1 220px;min-width:0}
-.emg-fyi-t b{display:block;font-size:18px;font-weight:800;color:var(--brand)}
+.emg-fyi-t b{display:block;font-size:18px;font-weight:700;color:var(--brand)}
 .emg-fyi-t span{display:block;font-size:var(--fs-sec);color:var(--ink-2);margin-top:2px}
 .emg-fyi-r{flex:0 1 auto;display:flex;gap:8px;flex-wrap:wrap;font-size:var(--fs-meta);color:var(--ink-3)}
 .emg-adm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
@@ -715,12 +715,12 @@ details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 .nlbi{display:flex;align-items:center;gap:9px;font-weight:700;margin:4px 0 12px;cursor:pointer}
 .nlbi input{width:20px;height:20px}
 .slink .sb{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
-  background:var(--bad);color:#fff;font-size:var(--fs-meta);font-weight:800;line-height:19px;text-align:center}
+  background:var(--bad);color:#fff;font-size:var(--fs-meta);font-weight:700;line-height:19px;text-align:center}
 .sfoot{margin-top:auto;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.1)}
 .sme{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .sme .av{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;
-  display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto}
-.sme .n{font-size:13px;font-weight:700;line-height:1.25;
+  display:grid;place-items:center;font-size:14px;font-weight:700;flex:0 0 auto}
+.sme .n{font-size:14px;font-weight:700;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sme .d{font-size:var(--fs-meta);color:rgba(255,255,255,.5);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -736,7 +736,7 @@ details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 #sheet.wide .shot{max-width:380px}
 .fsec{margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
 .fsec:first-of-type{border-top:0;padding-top:0;margin-top:6px}
-.fsec h4{margin:0 0 3px;font-size:var(--fs-sec);font-weight:800;letter-spacing:.03em;
+.fsec h4{margin:0 0 3px;font-size:var(--fs-sec);font-weight:700;letter-spacing:.03em;
   text-transform:uppercase;color:var(--ink-3)}
 .fsec .why{margin:0 0 12px;font-size:12px;line-height:1.55;color:var(--ink-2)}
 .fhint{font-size:var(--fs-meta);line-height:1.5;color:var(--ink-3);margin:-8px 0 12px}
@@ -754,9 +754,9 @@ details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 .lbl .qr{flex:0 0 auto;width:26mm;height:26mm}
 .lbl .qr svg{width:100%;height:100%;display:block}
 .lbl .tx{min-width:0;flex:1}
-.lbl .nm{font-size:11pt;font-weight:800;line-height:1.15;
+.lbl .nm{font-size:11pt;font-weight:700;line-height:1.15;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lbl .tg{font-size:12pt;font-weight:800;letter-spacing:.06em;margin-top:1.5mm;
+.lbl .tg{font-size:12pt;font-weight:700;letter-spacing:.06em;margin-top:1.5mm;
   font-family:ui-monospace,Menlo,Consolas,monospace}
 .lbl .lo{font-size:8pt;color:#444;margin-top:1mm;line-height:1.2;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -764,7 +764,7 @@ details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
   border-radius:var(--r);background:var(--surface);width:100%;text-align:left;margin-bottom:7px}
 .lbpick.on{border-color:var(--primary);background:var(--primary-bg,#EEF2FF)}
 .lbpick .bx{width:20px;height:20px;border-radius:5px;border:2px solid var(--line);flex:0 0 auto;
-  display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+  display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}
 .lbpick.on .bx{background:var(--primary);border-color:var(--primary)}
 @media print{
   body *{visibility:hidden}
@@ -777,7 +777,7 @@ details.sadm>summary .nbc{margin-left:auto;margin-right:8px}
 /* ── QR ที่แสดงในหน้ารายละเอียดอุปกรณ์ ── */
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px;
   background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
-.qrbox .tg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:800;
+.qrbox .tg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;
   letter-spacing:.08em;color:#111}
 
 /* ── แถบล่างของโหมดคนขับ ──────────────────────────────────────
@@ -788,7 +788,7 @@ body.drvmode main{grid-column:1/-1!important;max-width:820px;margin:0 auto}
 @media(min-width:900px){ body.drvmode #app{grid-template-columns:1fr!important} }
 /* แถบล่างคนขับ: สามปุ่มเต็มความกว้าง ใหญ่ กดง่ายด้วยนิ้วโป้ง (ของเดิมเป็น flex เลยหดไปกองซ้ายล่าง) */
 body.drvmode .nav{display:grid!important;grid-template-columns:repeat(4,1fr);height:calc(76px + var(--safe-b))}
-body.drvmode .nav button{gap:5px;font-size:15px;font-weight:700;min-height:76px}
+body.drvmode .nav button{gap:5px;font-size:16px;font-weight:700;min-height:76px}
 body.drvmode .nav svg{width:30px;height:30px}
 body.drvmode .nav button.on{background:var(--brand-50);box-shadow:inset 0 3px 0 var(--brand)}
 body.drvmode main{padding-bottom:calc(76px + var(--safe-b) + 24px)}
@@ -798,7 +798,7 @@ body.drvmode .langtop{display:none!important}
 .drvcard{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
   padding:14px;margin-bottom:12px}
 .drvcard.live{border-color:var(--warn);border-width:2px}
-.drvbig{width:100%;padding:17px;font-size:16.5px;font-weight:800;border-radius:var(--r);margin-top:12px}
+.drvbig{width:100%;padding:17px;font-size:16px;font-weight:700;border-radius:var(--r);margin-top:12px}
 .stopline{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
 .stopline .dot{width:9px;height:9px;border-radius:50%;background:var(--line);
   flex:0 0 auto;margin-top:6px}
@@ -850,7 +850,7 @@ body.drvmode .langtop{display:none!important}
 .meli .go{ flex:0 0 auto; color:var(--ink-3) }
 .meli .go svg{ width:17px; height:17px }
 .verlink{ background:none; border:0; font:inherit; color:inherit; cursor:pointer; padding:6px 10px; text-decoration:underline; text-underline-offset:3px }
-.chlog{ margin:0 0 14px } .chlog b{ font-size:15px } .chlog span{ display:block; color:var(--ink-3); font-size:13px }
+.chlog{ margin:0 0 14px } .chlog b{ font-size:16px } .chlog span{ display:block; color:var(--ink-3); font-size:14px }
 .chlog ul{ margin:6px 0 0; padding-left:18px; font-size:14px; line-height:1.55 }
 .mever{ margin:16px 0 0; text-align:center; font-size:var(--fs-meta); color:var(--ink-3) }
 
@@ -968,7 +968,7 @@ body[data-acc] #main{ border-top:5px solid var(--brand); background:linear-gradi
 #panel.on{transform:none;visibility:visible}
 .pn-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);
   flex:0 0 auto;background:var(--surface)}
-.pn-h h3{margin:0;font-size:var(--fs-h2);font-weight:800;line-height:1.35;flex:1;min-width:0;
+.pn-h h3{margin:0;font-size:var(--fs-h2);font-weight:700;line-height:1.35;flex:1;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pnClose{width:36px;height:36px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line);
   background:var(--surface);color:var(--ink-2);font-size:18px;line-height:1;cursor:pointer}
@@ -1001,15 +1001,15 @@ body.pn-open{overflow:hidden}
   margin-top:3px;font-size:var(--fs-sec);color:var(--ink-2);line-height:1.5}
 .nwm{display:block;margin-top:5px;font-size:var(--fs-meta);color:var(--ink-3)}
 .nwr{flex:0 0 auto;display:flex;align-items:center;gap:7px;align-self:center}
-.nwdue{font-size:var(--fs-meta);font-weight:800;color:var(--warn);white-space:nowrap}
+.nwdue{font-size:var(--fs-meta);font-weight:700;color:var(--warn);white-space:nowrap}
 .nwr .go{width:18px;height:18px;color:var(--ink-3)}
 .nwr .go svg{width:18px;height:18px}
 
 .nwhead{padding-bottom:14px;border-bottom:1px solid var(--line)}
 .nwmeta{font-size:var(--fs-meta);color:var(--ink-3);font-weight:700}
 .nwtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.nwhead h2{margin:8px 0 0;font-size:20px;font-weight:800;line-height:1.35}
-.nwdue2{margin-top:8px;font-size:var(--fs-sec);font-weight:800;color:var(--warn)}
+.nwhead h2{margin:8px 0 0;font-size:22px;font-weight:700;line-height:1.35}
+.nwdue2{margin-top:8px;font-size:var(--fs-sec);font-weight:700;color:var(--warn)}
 .nwdue2.off{color:var(--ink-3)}
 .nwbody{margin-top:14px;font-size:var(--fs-body);color:var(--ink-2);line-height:1.75;
   white-space:pre-wrap}
@@ -1030,7 +1030,7 @@ body.pn-open{overflow:hidden}
 .prev-im{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;
   border:1px solid var(--line)}
 .prev-tx{display:grid;place-items:center;background:var(--brand-50);color:var(--brand);
-  font-size:28px;font-weight:800}
+  font-size:28px;font-weight:700}
 
 /* ══════════ กระดานเหตุฉุกเฉิน ══════════ */
 .emgrow{align-items:flex-start}
@@ -1048,20 +1048,20 @@ body.pn-open{overflow:hidden}
 .emgc:hover{border-color:var(--bad);color:var(--bad)}
 .emgkin{margin-top:6px;padding:8px 10px;border-radius:var(--r-sm);background:var(--bad-bg);
   font-size:var(--fs-meta);color:var(--ink-2);line-height:1.6}
-.emgkin a{font-weight:800;color:var(--bad)}
+.emgkin a{font-weight:700;color:var(--bad)}
 /* การ์ดคนบนกระดาน: ชื่อ → สถานะ (แถบสีใหญ่) → ปุ่มเรียงตามลำดับที่ควรทำ */
 .ecard{background:var(--card,#fff);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px;margin-top:10px}
 .ehead{display:flex;gap:12px;align-items:center}
 .ehead .body{min-width:0;flex:1}
 .ehead .av{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
-  background:var(--brand-50);color:var(--brand);font-weight:800;font-size:18px}
+  background:var(--brand-50);color:var(--brand);font-weight:700;font-size:18px}
 .ehead .av.no{background:var(--bad-bg);color:var(--bad)}
-.ehead .t{font-weight:800;font-size:16px}
+.ehead .t{font-weight:700;font-size:16px}
 .ehead .s{font-size:var(--fs-meta);color:var(--ink-3);margin-top:2px;white-space:normal}
 .estat{margin-top:12px;display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;
   border:1.5px solid var(--line);background:var(--bg-soft,#f4f6f8)}
 .estat .ei{font-size:22px;line-height:1}
-.estat b{display:block;font-size:17px;font-weight:800;line-height:1.25}
+.estat b{display:block;font-size:18px;font-weight:700;line-height:1.25}
 .estat small{display:block;font-size:var(--fs-meta);font-weight:600;margin-top:1px;opacity:.9}
 .estat.none{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
 .estat.help{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
@@ -1086,24 +1086,24 @@ body.pn-open{overflow:hidden}
 .ecard .emgkin{margin-top:0}
 .myq{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .myq-h{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
-.myq-h b{font-size:14.5px}.myq-h span{font-size:12px;color:var(--ink-3)}
+.myq-h b{font-size:14px}.myq-h span{font-size:12px;color:var(--ink-3)}
 .myq-r{display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .myq-r:first-of-type{border-top:0}
 .myq-t{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.myq-s{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+.myq-s{font-size:12px;color:var(--ink-3);white-space:nowrap}
 .ecard{padding:12px}
 .ehead{align-items:flex-start;justify-content:space-between}
 .estat{margin-top:0;display:block;padding:6px 11px;text-align:right;border-radius:10px;flex:0 0 auto;max-width:52%}
-.estat b{font-size:15px}
+.estat b{font-size:16px}
 .estat small{font-size:12px}
 .ewhere{margin-top:8px;font-size:14px;line-height:1.5}
-.ewhere span{font-weight:800;color:var(--ink-3);margin-right:4px}
+.ewhere span{font-weight:700;color:var(--ink-3);margin-right:4px}
 .eacts{margin-top:10px;gap:6px}
 .erow{display:flex;flex-wrap:wrap;gap:6px}
 .erow .ebtn{flex:1 1 auto;min-height:40px;padding:8px 12px;font-size:14px}
 .erow .emgkin{flex:1 1 100%}
 .elog{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg-soft,#f4f6f8)}
-.elog ul{margin:2px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.elog ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 .echips{display:flex;flex-wrap:wrap;gap:8px}
 .echip{padding:9px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;
   font-size:14px;font-weight:700;cursor:pointer;color:var(--ink,#111)}
@@ -1112,19 +1112,19 @@ body.pn-open{overflow:hidden}
 /* ══════════ ประโยคของผู้พัฒนา, หน้าจอแก้ไข ══════════ */
 .dlrow{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .dlno{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--brand-50);
-  color:var(--brand);font-size:var(--fs-meta);font-weight:800;display:grid;place-items:center}
+  color:var(--brand);font-size:var(--fs-meta);font-weight:700;display:grid;place-items:center}
 .dlf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .dlf textarea{width:100%;resize:vertical;font-size:var(--fs-sec);padding:9px 10px;
   border:1px solid var(--line);border-radius:var(--r-sm);font-family:inherit;line-height:1.55}
 .dlx{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);
-  background:var(--surface);color:var(--ink-3);cursor:pointer;font-size:13px}
+  background:var(--surface);color:var(--ink-3);cursor:pointer;font-size:14px}
 .dlx:hover{border-color:var(--danger);color:var(--danger)}
 
 /* ══════════ ปุ่มลงมือทำในศูนย์แจ้งเตือน ══════════
    "ต้องดำเนินการ" ที่กดแล้วได้แค่หน้ารายการ ก็ยังไม่ได้ทำให้ใครดำเนินการ
    ปุ่มจึงบอกกริยาที่ต้องทำจริง แทนคำว่า "เปิด" ที่ใช้ได้กับทุกอย่าง */
 .nrow.action .ncta{background:var(--brand);color:#fff;border-radius:999px;padding:6px 11px;
-  font-weight:800}
+  font-weight:700}
 .nrow.action .ncta svg{width:14px;height:14px}
 
 /* ══════════ รูปคนในแถวรายการ ══════════
@@ -1135,7 +1135,7 @@ body.pn-open{overflow:hidden}
    จนบังชื่อคนอื่นทั้งหน้า ที่ผ่านมารอดมาได้เพราะรูปเดิมเป็น thumbnail จิ๋วในชีท */
 .row .av{ width:38px; height:38px; flex:0 0 auto; border-radius:50%;
   background:var(--brand-50); color:var(--brand);
-  font-size:15px; font-weight:800; line-height:1;
+  font-size:16px; font-weight:700; line-height:1;
   display:grid; place-items:center; overflow:hidden }
 .row img.av{ object-fit:cover; display:block }
 .row .av.no{ background:var(--bad-bg); color:var(--bad) }
@@ -1150,7 +1150,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dveh{ display:flex; align-items:center; gap:9px; padding:7px 12px; border-radius:var(--r);
   background:var(--brand-50); color:var(--brand); font-size:14px; font-weight:700; margin-bottom:10px }
 .dveh svg{ width:22px; height:22px; flex:0 0 auto }
-.dsec{ margin:14px 0 8px; font-size:14px; font-weight:800; color:var(--ink-3);
+.dsec{ margin:14px 0 8px; font-size:14px; font-weight:700; color:var(--ink-3);
   letter-spacing:.02em }
 
 /* ── งานถัดไป: การ์ดใหญ่หนึ่งใบ ── */
@@ -1158,14 +1158,14 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   background:var(--surface); box-shadow:var(--shadow) }
 .dhero.live{ border-color:var(--ok); background:var(--ok-bg) }
 .dhero-h{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap }
-.dhero-t{ font-size:32px; font-weight:800; line-height:1; letter-spacing:-.01em;
+.dhero-t{ font-size:32px; font-weight:700; line-height:1; letter-spacing:-.01em;
   font-variant-numeric:tabular-nums; color:var(--brand) }
 .dhero.live .dhero-t{ color:var(--ok) }
-.dhero-d{ font-size:17px; font-weight:700; color:var(--ink-2) }
-.dhero-live{ margin-left:auto; font-size:13px; font-weight:800; color:#fff;
+.dhero-d{ font-size:18px; font-weight:700; color:var(--ink-2) }
+.dhero-live{ margin-left:auto; font-size:14px; font-weight:700; color:#fff;
   background:var(--ok); padding:4px 11px; border-radius:999px }
 .dhero-v{ margin-top:6px; font-size:16px; font-weight:700; color:var(--ink) }
-.dhero-r{ margin-top:2px; font-size:18px; font-weight:800; line-height:1.4; color:var(--ink) }
+.dhero-r{ margin-top:2px; font-size:18px; font-weight:700; line-height:1.4; color:var(--ink) }
 .dhero-m{ margin-top:6px; font-size:14px; line-height:1.5; color:var(--ink-2) }
 .dhero-n{ color:var(--ink-3) }
 
@@ -1174,8 +1174,8 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dstop{ display:flex; align-items:center; gap:10px; padding:3px 0 }
 .dstop-n{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid;
   place-items:center; background:var(--brand-50); color:var(--brand);
-  font-size:14px; font-weight:800 }
-.dstop-x{ flex:1; min-width:0; font-size:15px; font-weight:600; line-height:1.4 }
+  font-size:14px; font-weight:700 }
+.dstop-x{ flex:1; min-width:0; font-size:16px; font-weight:600; line-height:1.4 }
 .dstop.hit .dstop-n{ background:var(--ok); color:#fff }
 .dstop.hit .dstop-x{ color:var(--ink-3); text-decoration:line-through }
 .dstop-b{ flex:0 0 auto; padding:9px 14px; border-radius:999px; border:0;
@@ -1184,7 +1184,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 /* ── ปุ่มของคนขับ: สูง 64-68px มีสีเสมอ ── */
 .dbtn{ display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
   min-height:62px; margin-top:10px; border:0; border-radius:16px; cursor:pointer;
-  font-size:19px; font-weight:800; text-align:center; text-decoration:none;
+  font-size:18px; font-weight:700; text-align:center; text-decoration:none;
   padding:12px 14px; line-height:1.3 }
 .dbtn.go{ background:var(--brand); color:#fff }
 .dbtn.go:active{ background:var(--brand-700) }
@@ -1193,59 +1193,59 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   min-height:48px; font-size:16px }
 .dbtn.map{ background:var(--brand-50); color:var(--brand); min-height:48px; font-size:16px }
 .dbtn.off{ background:var(--surface); color:var(--danger); border:2px solid var(--danger);
-  min-height:56px; font-size:17px }
+  min-height:56px; font-size:18px }
 .dbtn-d{ width:12px; height:12px; border-radius:50%; background:#fff; flex:0 0 auto }
 .dhero-btns{ display:flex; gap:10px; margin-top:10px }
 .dhero-live.wait{ background:var(--brand-50); color:var(--brand) }
-.dhero-title{ margin-top:10px; font-size:20px; font-weight:800; line-height:1.35; color:var(--ink) }
-.dhero-code{ margin-top:2px; font-size:12.5px; font-weight:700; color:var(--ink-3); letter-spacing:.02em }
+.dhero-title{ margin-top:10px; font-size:22px; font-weight:700; line-height:1.35; color:var(--ink) }
+.dhero-code{ margin-top:2px; font-size:12px; font-weight:700; color:var(--ink-3); letter-spacing:.02em }
 .dinfo{ margin-top:10px; padding:4px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line) }
-.dkv{ display:flex; gap:10px; padding:6px 0; font-size:15px; line-height:1.45 }
-.dkv-k{ flex:0 0 92px; color:var(--ink-3); font-weight:700; font-size:13.5px; padding-top:1px }
+.dkv{ display:flex; gap:10px; padding:6px 0; font-size:16px; line-height:1.45 }
+.dkv-k{ flex:0 0 92px; color:var(--ink-3); font-weight:700; font-size:14px; padding-top:1px }
 .dkv-v{ flex:1; min-width:0; color:var(--ink); font-weight:600 }
-.dtel{ display:inline-block; margin-left:8px; padding:2px 12px; border-radius:999px; border:1.5px solid var(--brand); color:var(--brand); font-size:13px; font-weight:800; text-decoration:none }
-.dsec2{ margin:12px 0 6px; font-size:13px; font-weight:800; color:var(--ink-3); letter-spacing:.03em }
+.dtel{ display:inline-block; margin-left:8px; padding:2px 12px; border-radius:999px; border:1.5px solid var(--brand); color:var(--brand); font-size:14px; font-weight:700; text-decoration:none }
+.dsec2{ margin:12px 0 6px; font-size:14px; font-weight:700; color:var(--ink-3); letter-spacing:.03em }
 .dtrip{ list-style:none; margin:0; padding:0 }
 .dpt{ position:relative; display:flex; align-items:flex-start; gap:12px; padding:0 0 12px }
 .dpt:last-child{ padding-bottom:2px }
 .dpt::before{ content:''; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--line) }
 .dpt:last-child::before{ display:none }
-.dpt-n{ flex:0 0 28px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--brand-50); color:var(--brand); font-size:14px; font-weight:800; position:relative; z-index:1 }
+.dpt-n{ flex:0 0 28px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--brand-50); color:var(--brand); font-size:14px; font-weight:700; position:relative; z-index:1 }
 .dpt.start .dpt-n{ background:var(--surface); border:2.5px solid var(--ink-3); width:14px; height:14px; flex-basis:14px; margin:7px 7px 0 }
 .dpt.next .dpt-n{ background:var(--brand); color:#fff }
 .dpt.hit .dpt-n{ background:var(--ok); color:#fff }
 .dpt-x{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px }
-.dpt-x b{ font-size:16px; font-weight:800; line-height:1.35 }
-.dpt-x small{ font-size:13px; color:var(--ink-3); line-height:1.4 }
+.dpt-x b{ font-size:16px; font-weight:700; line-height:1.35 }
+.dpt-x small{ font-size:14px; color:var(--ink-3); line-height:1.4 }
 .dpt-x .dpt-s{ color:var(--ok); font-weight:700 }
 .dpt.hit .dpt-x b{ color:var(--ink-3); font-weight:700 }
-.dchk{ margin-top:12px; padding:8px 12px; border-radius:12px; background:var(--ok-bg); color:var(--ok); font-weight:800; font-size:14.5px; text-align:center }
+.dchk{ margin-top:12px; padding:8px 12px; border-radius:12px; background:var(--ok-bg); color:var(--ok); font-weight:700; font-size:14px; text-align:center }
 .dlink-n{ color:var(--ink-3); font-weight:600 }
 .dkey{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--brand); background:var(--surface) }
-.dkey b{ display:block; font-size:17px }
-.dkey > span{ display:block; margin:2px 0 8px; font-size:13.5px; color:var(--ink-2) }
+.dkey b{ display:block; font-size:18px }
+.dkey > span{ display:block; margin:2px 0 8px; font-size:14px; color:var(--ink-2) }
 .dkey.ok{ border-color:var(--ok); background:var(--ok-bg) }
 .dkey .dchk{ margin-top:0 }
 .sugl{ margin-top:6px; border:1.5px solid var(--line); border-radius:var(--r-lg); overflow:hidden; background:var(--card) }
-.sug{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:52px; padding:9px 14px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font-size:15px; color:var(--ink) }
+.sug{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:52px; padding:9px 14px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font-size:16px; color:var(--ink) }
 .sug:last-child{ border-bottom:0 }
-.sug span{ font-size:13px; color:var(--ink-3); word-break:break-all }
+.sug span{ font-size:14px; color:var(--ink-3); word-break:break-all }
 .sug:active{ background:var(--soft, rgba(0,0,0,.05)) }
 .dout{ margin-bottom:12px; padding:12px 14px; border-radius:var(--r-xl); border:2px solid var(--ok); background:var(--ok-bg) }
-.dout b{ display:block; font-size:17px }
-.dout span{ display:block; margin-top:2px; font-size:13.5px; color:var(--ink-2) }
-.dtl{ display:flex; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:15px }
-.dtl b{ flex:0 0 120px; color:var(--ink-3); font-size:13.5px } .dtl span{ flex:1; font-weight:600 }
-.dhint{ margin-top:12px; font-size:13.5px; line-height:1.45; color:var(--ink-3); text-align:center }
-.dstop-u{ flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3); font-size:12.5px; font-weight:700; cursor:pointer }
-.dstop-t{ flex:0 0 auto; font-size:13px; color:var(--ok); font-weight:700; font-variant-numeric:tabular-nums }
+.dout b{ display:block; font-size:18px }
+.dout span{ display:block; margin-top:2px; font-size:14px; color:var(--ink-2) }
+.dtl{ display:flex; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:16px }
+.dtl b{ flex:0 0 120px; color:var(--ink-3); font-size:14px } .dtl span{ flex:1; font-weight:600 }
+.dhint{ margin-top:12px; font-size:14px; line-height:1.45; color:var(--ink-3); text-align:center }
+.dstop-u{ flex:0 0 auto; padding:6px 10px; border-radius:999px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3); font-size:12px; font-weight:700; cursor:pointer }
+.dstop-t{ flex:0 0 auto; font-size:14px; color:var(--ok); font-weight:700; font-variant-numeric:tabular-nums }
 .dlink{ display:block; width:100%; margin-top:8px; padding:8px; background:none; border:0; color:var(--danger); font-size:14px; font-weight:700; text-align:center; text-decoration:underline; cursor:pointer }
 .dundo{ display:flex; align-items:center; gap:10px; margin-bottom:8px; padding:8px 12px; border-radius:12px; background:var(--warn-bg); color:var(--warn); font-size:14px; font-weight:700 }
 .dundo span{ flex:1 }
-.dundo button{ flex:0 0 auto; padding:7px 12px; border-radius:999px; border:0; background:var(--warn); color:#fff; font-weight:800; font-size:13.5px; cursor:pointer }
-.dmore{ display:block; width:100%; margin-top:8px; padding:11px; border-radius:var(--r-lg); border:1.5px dashed var(--line); background:none; color:var(--brand); font-size:15px; font-weight:700; cursor:pointer }
+.dundo button{ flex:0 0 auto; padding:7px 12px; border-radius:999px; border:0; background:var(--warn); color:#fff; font-weight:700; font-size:14px; cursor:pointer }
+.dmore{ display:block; width:100%; margin-top:8px; padding:11px; border-radius:var(--r-lg); border:1.5px dashed var(--line); background:none; color:var(--brand); font-size:16px; font-weight:700; cursor:pointer }
 .dhero-btns .dbtn{ margin-top:0; white-space:nowrap; min-height:46px; padding:8px 10px }
-.dgreet{ font-size:17px }
+.dgreet{ font-size:18px }
 
 /* ── งานอื่นๆ ── */
 .dlist{ display:flex; flex-direction:column; gap:9px }
@@ -1254,7 +1254,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   background:var(--surface) }
 .drow:active{ background:var(--brand-50) }
 .drow.off{ opacity:.62; cursor:default }
-.drow-t{ flex:0 0 auto; font-size:19px; font-weight:800; color:var(--brand);
+.drow-t{ flex:0 0 auto; font-size:18px; font-weight:700; color:var(--brand);
   font-variant-numeric:tabular-nums }
 .drow.off .drow-t{ color:var(--ink-3) }
 .drow-x{ flex:1; min-width:0 }
@@ -1267,11 +1267,11 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   padding:32px 18px; border-radius:var(--r-xl); border:2px dashed var(--line);
   color:var(--ink-3) }
 .dnone svg{ width:44px; height:44px; color:var(--brand-300) }
-.dnone b{ font-size:17px; color:var(--ink-2) }
+.dnone b{ font-size:18px; color:var(--ink-2) }
 .dnone span{ font-size:14px }
 
 /* ช่องกรอกของคนขับใหญ่กว่าที่อื่น, เลขไมล์พิมพ์กลางแดดด้วยนิ้วโป้ง */
-.dbig{ font-size:20px!important; padding:15px 14px!important; font-weight:700 }
+.dbig{ font-size:22px!important; padding:15px 14px!important; font-weight:700 }
 
 /* ตัวเลือกเหตุผล: แถวเต็มความกว้าง กดพลาดยาก */
 .dopts{ display:flex; flex-direction:column; gap:8px }
@@ -1279,7 +1279,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   border:2px solid var(--line); background:var(--surface); color:var(--ink);
   font-size:16px; font-weight:600; cursor:pointer }
 .dopt.on{ border-color:var(--brand); background:var(--brand-50); color:var(--brand);
-  font-weight:800 }
+  font-weight:700 }
 
 /* ══════════ ตารางงานของคนขับ (ฝั่งผู้ดูแล) ══════════ */
 .djrow .s{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.5 }
@@ -1311,7 +1311,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .ab-close{ margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line);
   font-size:var(--fs-body); font-weight:700; color:var(--brand);
   text-align:center; line-height:1.55 }
-.ab-h{ margin:22px 0 10px; font-size:var(--fs-h2); font-weight:800 }
+.ab-h{ margin:22px 0 10px; font-size:var(--fs-h2); font-weight:700 }
 
 /* ══════════ ลายเซ็นเป็นรูปมาสคอตจริง ══════════
    ของเดิมวาดเป็น SVG เอง รอบนี้ใช้รูปที่เจ้าตัวทำมา, เป็นตัวเขาจริงๆ มากกว่า */
@@ -1356,8 +1356,8 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .dev-e{ position:relative; min-width:0; padding:7px 2px 6px; border-radius:11px; border:1px solid var(--line);
   background:var(--surface); line-height:1; cursor:pointer;
   display:flex; flex-direction:column; align-items:center; gap:4px; transition:transform .12s ease }
-.dev-e i{ font-style:normal; font-size:19px; line-height:1 }
-.dev-e b{ font-size:11px; font-weight:600; color:var(--ink-2); white-space:nowrap }
+.dev-e i{ font-style:normal; font-size:18px; line-height:1 }
+.dev-e b{ font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap }
 .dev-e:hover{ border-color:var(--brand-300) }
 .dev-e:active{ transform:scale(.94) }
 .dev-e.given{ border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand) }
@@ -1419,7 +1419,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   background:var(--brand-50); border:1px solid transparent }
 .ag.warn{ background:var(--warn-bg); border-color:#F0DCBB }
 .ag.bad { background:var(--danger-bg); border-color:#F2CFCA }
-.ag b{ display:block; font-size:19px; font-weight:700; color:var(--ink);
+.ag b{ display:block; font-size:18px; font-weight:700; color:var(--ink);
   font-variant-numeric:tabular-nums }
 .ag span{ display:block; margin-top:2px; font-size:var(--fs-meta); color:var(--ink-2);
   line-height:1.3 }
@@ -1487,14 +1487,14 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .ch:active{ transform:scale(.95) }
 .ch.given{ border-color:var(--brand); background:#fff;
   box-shadow:inset 0 0 0 1px var(--brand) }
-.ch-e{ font-size:21px; line-height:1 }
+.ch-e{ font-size:22px; line-height:1 }
 .ch-n{ font-size:var(--fs-sec); font-weight:700; color:var(--brand);
   font-variant-numeric:tabular-nums; line-height:1.2 }
-.ch-l{ font-size:10.5px; color:var(--ink-3); text-align:center; line-height:1.25 }
+.ch-l{ font-size:12px; color:var(--ink-3); text-align:center; line-height:1.25 }
 .cheer-note{ margin:12px 0 0; text-align:center; font-size:var(--fs-meta); color:var(--ink-3) }
 @media(max-width:340px){ .cheer-row{ grid-template-columns:repeat(3,1fr) } }
 
-.ch-burst{ position:absolute; top:2px; right:8px; font-size:15px; color:var(--brand);
+.ch-burst{ position:absolute; top:2px; right:8px; font-size:16px; color:var(--brand);
   pointer-events:none; animation:chb .7s ease-out forwards }
 @keyframes chb{
   0%   { opacity:0; transform:translateY(4px) scale(.6) }
@@ -1693,7 +1693,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .cnt button:disabled{ color:var(--ink-3); opacity:.45; cursor:default }
 .cnt input.cntv{ border:0; background:transparent; text-align:center; font-family:inherit; width:84px; outline:none; padding:0; border-bottom:2px solid var(--line) }
 .cnt input.cntv:focus{ border-bottom-color:var(--primary) }
-.cnt .cntv{ font-size:26px; font-weight:700; color:var(--ink); min-width:56px;
+.cnt .cntv{ font-size:28px; font-weight:700; color:var(--ink); min-width:56px;
   text-align:center; font-variant-numeric:tabular-nums }
 .cnt .cntu{ font-size:var(--fs-sec); color:var(--ink-3) }
 
@@ -1716,7 +1716,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .fold > summary{ cursor:pointer; padding:15px; font-size:var(--fs-cta); font-weight:700;
   color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:10px }
 .fold > summary::-webkit-details-marker{ display:none }
-.fold > summary::after{ content:'▾'; color:var(--ink-3); font-size:13px; flex:0 0 auto }
+.fold > summary::after{ content:'▾'; color:var(--ink-3); font-size:14px; flex:0 0 auto }
 .fold[open] > summary::after{ content:'▴' }
 .fold > summary:hover{ background:var(--brand-50) }
 .fold-b{ padding:0 15px 15px }
@@ -1790,7 +1790,7 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
   border:1px dashed var(--line); border-radius:var(--r); background:var(--surface) }
 .allclear .ac-ic{ width:34px; height:34px; border-radius:50%; flex:0 0 auto;
   background:var(--ok-bg); color:var(--ok); display:grid; place-items:center;
-  font-size:17px; font-weight:800 }
+  font-size:18px; font-weight:700 }
 .allclear b{ font-size:var(--fs-body); color:var(--ink) }
 .allclear .ac-s{ font-size:var(--fs-sec); color:var(--ink-3); margin-top:2px }
 
@@ -1831,21 +1831,21 @@ body.drvmode{ --fs-body:17px; --fs-sec:15px; --fs-meta:13px }
 .gedit{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px }
 .gedit .gi{ position:relative; width:74px; height:74px; border-radius:10px; overflow:hidden; border:1.5px solid var(--line); background:var(--surface) }
 .gedit .gi img{ width:100%; height:100%; object-fit:cover; display:block }
-.gedit .gi .gai{ top:auto; bottom:3px; right:3px; width:auto; height:20px; border-radius:10px; padding:0 7px; font-size:11px; font-weight:800; background:var(--brand) }
+.gedit .gi .gai{ top:auto; bottom:3px; right:3px; width:auto; height:20px; border-radius:10px; padding:0 7px; font-size:12px; font-weight:700; background:var(--brand) }
 .gedit .gi .gcv{ top:3px; left:3px; right:auto; background:rgba(0,0,0,.6); color:#FFD34D; font-size:12px }
-.gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:13px; line-height:1; cursor:pointer }
+.gedit .gi button{ position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:14px; line-height:1; cursor:pointer }
 .kmascot{ text-align:center; margin:0 0 6px } .kmascot img{ display:block; margin:0 auto }
 .rcard.eq-mine{background:#ECFDF3;border-color:#86EFAC;box-shadow:inset 4px 0 0 var(--ok)}
 .rcard.eq-resv{background:#FFF7ED;border-color:#FDBA74;box-shadow:inset 4px 0 0 #F97316}
 .pill.eqp-mine{background:var(--ok);color:#fff}.pill.eqp-resv{background:#EA580C;color:#fff}
-.btn.dash-btn{background:var(--primary);color:#fff;border:0;box-shadow:0 4px 12px rgba(10,60,140,.28);font-weight:800}
+.btn.dash-btn{background:var(--primary);color:#fff;border:0;box-shadow:0 4px 12px rgba(10,60,140,.28);font-weight:700}
 .dstop-b.map{background:#fff;color:var(--brand);border:1.5px solid var(--brand);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-.dbtn.step{flex-direction:column;gap:2px}.dbtn.step small{font-size:15px;font-weight:600;opacity:.92}
+.dbtn.step{flex-direction:column;gap:2px}.dbtn.step small{font-size:16px;font-weight:600;opacity:.92}
 .fq-shot{margin:2px 0 6px}.fq-img{display:block;max-width:100%;max-height:230px;margin:0 auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .fq-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .fbph{margin:4px 0 6px}.fb-big{display:block;max-width:100%;margin:0 auto 12px;border-radius:10px;border:1px solid var(--line)}
 .is-off{ opacity:.5; filter:grayscale(1) }
-.off-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:9px; background:var(--neutral,#e5e7eb); color:var(--ink-3,#6b7280); font-size:11px; font-weight:700; line-height:1.6; vertical-align:middle; white-space:nowrap }
+.off-pill{ display:inline-block; margin-left:6px; padding:1px 8px; border-radius:9px; background:var(--neutral,#e5e7eb); color:var(--ink-3,#6b7280); font-size:12px; font-weight:700; line-height:1.6; vertical-align:middle; white-space:nowrap }
 .slink .off-pill{ margin-left:auto; background:rgba(255,255,255,.18); color:#fff }
 .qa-b .off-pill{ display:block; margin:3px auto 0; width:max-content }
 .atc-fold{ display:flex; align-items:center; gap:8px; width:100%; margin:10px 0 0; padding:11px 14px; border:1.5px dashed var(--line); border-radius:12px; background:var(--surface); color:var(--ink-2); font-weight:700; font-size:var(--fs-body); cursor:pointer }
@@ -1949,9 +1949,9 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
   --shadow:0 2px 0 rgba(11,79,108,.16); --shadow-lg:0 4px 0 rgba(11,79,108,.2);
   --tape-ink:#14191C }
 .topbar{ background:var(--bg) }
-.hdate, .hhead .hdate{ text-transform:none; letter-spacing:0; font-size:15px; font-weight:500; color:var(--ink-2) }
+.hdate, .hhead .hdate{ text-transform:none; letter-spacing:0; font-size:16px; font-weight:500; color:var(--ink-2) }
 .hhead{ padding:2px 0 14px }
-.hhead h2{ font-size:26px; font-weight:600; letter-spacing:0 }
+.hhead h2{ font-size:28px; font-weight:600; letter-spacing:0 }
 .hz-h h3{ font-weight:600 }
 .sgrp{ display:flex; align-items:center; gap:9px }
 .sgrp[data-fam]::before{ content:""; width:12px; height:12px; border-radius:3px; background:var(--fc,#fff); flex:none }
@@ -2111,7 +2111,7 @@ details.sadm .slink svg{color:#A3246B}
 .apk53 span{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;font-weight:700;font-size:var(--fs-sec);background:#FCE7F3;color:#A3246B;border:1.5px solid #F3B3D3}
 /* patch53b: รายการของฉันพับไว้ ไม่ดันปฏิทินลง */
 .myfold{border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:12px}
-.myfold>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink)}
+.myfold>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
 .myfold>summary::-webkit-details-marker{display:none}
 .myfold>summary small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-3);font-size:var(--fs-meta)}
 .myf-t{white-space:nowrap}
@@ -2126,7 +2126,7 @@ details.sadm .slink svg{color:#A3246B}
 .nwtg .nwdue{white-space:normal}
 /* patch53b: รถผู้บริหารในปฏิทินรถ = ล็อกไว้ */
 .gcol.gsec{background:repeating-linear-gradient(135deg,#FFF4E0 0 8px,#FFFCF5 8px 16px)}
-.gsec-l{position:absolute;top:4px;left:3px;right:3px;z-index:1;pointer-events:none;text-align:center;font-size:11px;font-weight:800;line-height:1.3;color:#92400E;background:rgba(255,251,235,.92);border:1px solid #FCD9A0;border-radius:8px;padding:4px 2px}
+.gsec-l{position:absolute;top:4px;left:3px;right:3px;z-index:1;pointer-events:none;text-align:center;font-size:12px;font-weight:700;line-height:1.3;color:#92400E;background:rgba(255,251,235,.92);border:1px solid #FCD9A0;border-radius:8px;padding:4px 2px}
 /* patch53b: อวยพรวันเกิด */
 .wsto{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
 .wsanon{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:var(--fs-sec);color:var(--ink-2);cursor:pointer}
@@ -2144,19 +2144,19 @@ details.sadm .slink svg{color:#A3246B}
 .camov-go{ width:68px; height:68px; border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,.45); box-shadow:0 0 0 2px #fff inset }
 .ctdh{ display:grid; grid-template-columns:repeat(2,5px); gap:3px; padding:12px 10px; margin-right:6px; touch-action:none; cursor:grab; align-content:center }
 .ctdh i{ width:5px; height:5px; border-radius:50%; background:var(--ink-3) }
-.ctno{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-right:8px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; font-weight:800 }
+.ctno{ display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; margin-right:8px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; font-weight:700 }
 #cl .row.dragging{ opacity:.85; box-shadow:0 8px 20px rgba(0,0,0,.22); position:relative; z-index:3; pointer-events:none; background:var(--surface) }
 #cl .row.dropbefore{ box-shadow:0 -3px 0 var(--brand) }
 #cl .row.dropafter{ box-shadow:0 3px 0 var(--brand) }
 .ctmv{ display:inline-flex; flex-direction:column; gap:2px; margin-right:6px }
-.ctmv span{ display:flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:7px; border:1px solid var(--line); font-size:11px; color:var(--ink-2); background:var(--surface) }
+.ctmv span{ display:flex; align-items:center; justify-content:center; width:34px; height:24px; border-radius:7px; border:1px solid var(--line); font-size:12px; color:var(--ink-2); background:var(--surface) }
 /* การ์ดรถ/เรื่องที่แจ้ง: ช่องรูปใหญ่ขึ้น ไอคอนชัด ตัวหนังสือใหญ่ขึ้น (ยังไม่มีรูปรถจริงในระบบ จึงใช้รูปล้อรถแทน) */
 .rcard .rphoto{ display:flex; align-items:center; justify-content:center; width:88px; height:68px; background:var(--brand-50); color:var(--brand) }
 .rcard .rphoto svg{ width:42px; height:42px }
-.rcard [style*="font-size:14.5px"]{ font-size:17px !important }
+.rcard [style*="font-size:14px"]{ font-size:18px !important }
 #il .row .thumb{ width:56px; height:56px }
 #il .row .thumb svg{ width:30px; height:30px }
-#il .row .t{ font-size:16.5px }
+#il .row .t{ font-size:16px }
 .nrow.resolved{ background:none; border-color:var(--line) }
 .nrow.resolved .ndotm{ background:var(--ink-3); opacity:.35 }
 .nrow.resolved .nt{ font-weight:500; color:var(--ink-2) }
@@ -2170,15 +2170,15 @@ details.sadm .slink svg{color:#A3246B}
   background:#FDECEC; color:#C62828; display:grid; place-items:center; z-index:1 }
 .n54 .n55c .n54a svg{ width:15px; height:15px }
 .n54 .n55c .n54a:hover{ background:#FAD4D4; color:#A51D1D }
-.n54 .n55c .n54a.armed{ width:auto; padding:0 10px; background:#C62828; color:#fff; font-size:12.5px; font-weight:800; display:flex; align-items:center }
+.n54 .n55c .n54a.armed{ width:auto; padding:0 10px; background:#C62828; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center }
 .n54[data-arch="1"] .n55c .n54a{ background:var(--neutral); color:var(--ink-2) }
 .n55go{ flex:0 0 66px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 4px;
   border-radius:var(--r); border:1px solid var(--brand-100, #D6E4FF); background:var(--brand-50); color:var(--brand);
-  font-size:12.5px; font-weight:800; line-height:1.25; text-align:center; overflow-wrap:anywhere; cursor:pointer }
+  font-size:12px; font-weight:700; line-height:1.25; text-align:center; overflow-wrap:anywhere; cursor:pointer }
 .n55go.action{ background:var(--brand); border-color:var(--brand); color:#fff }
 .n55go svg{ width:15px; height:15px }
 .a55l{ flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:6px; width:64px }
-.a55l .pill{ max-width:64px; font-size:11px; line-height:1.2; white-space:normal; text-align:center; padding:3px 6px }
+.a55l .pill{ max-width:64px; font-size:12px; line-height:1.2; white-space:normal; text-align:center; padding:3px 6px }
 .r54 .row.a54 .a55l .thumb{ margin:0 }
 /* อุปกรณ์: การ์ดวัน (แบบห้องประชุม) */
 .eq55-cv button{ flex:1 }
@@ -2186,24 +2186,24 @@ details.sadm .slink svg{color:#A3246B}
 .ed55.today{ border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-50) }
 .ed55.past{ background:var(--bg-2, #F6F7F9); opacity:.85 }
 .ed55-h{ display:flex; align-items:center; gap:8px; flex-wrap:wrap }
-.ed55-h b{ font-size:15px }
-.ed55-h small{ margin-left:auto; color:var(--ink-3); font-size:12.5px }
+.ed55-h b{ font-size:16px }
+.ed55-h small{ margin-left:auto; color:var(--ink-3); font-size:12px }
 .ed55-l{ display:flex; flex-direction:column; gap:6px; margin-top:8px }
 .ed55-r{ display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface) }
-.ed55-r .tm{ flex:0 0 auto; font-size:12.5px; font-weight:700; color:var(--brand); max-width:42%; line-height:1.3 }
+.ed55-r .tm{ flex:0 0 auto; font-size:12px; font-weight:700; color:var(--brand); max-width:42%; line-height:1.3 }
 .ed55-r .nm{ flex:1; min-width:0; font-size:14px; font-weight:700; line-height:1.3; overflow-wrap:anywhere }
-.ed55-r .nm small{ display:block; font-weight:500; color:var(--ink-3); font-size:12.5px }
+.ed55-r .nm small{ display:block; font-weight:500; color:var(--ink-3); font-size:12px }
 .ed55-b{ width:100%; margin-top:8px }
 /* ข่าว: ตารางในเนื้อหา + ตัวดูไฟล์ในแอป */
 .nwtbl{ overflow-x:auto; margin:8px 0 10px; -webkit-overflow-scrolling:touch }
 .nwtbl table{ border-collapse:collapse; min-width:60%; font-size:14px; line-height:1.45 }
 .nwtbl th, .nwtbl td{ border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top }
-.nwtbl th{ background:var(--brand-50); font-weight:800 }
+.nwtbl th{ background:var(--brand-50); font-weight:700 }
 .nwtbl tr:nth-child(even) td{ background:var(--bg-2, #F8F9FB) }
 .fv55{ position:fixed; inset:0; z-index:9999; background:#1F2329; display:flex; flex-direction:column }
 .fv55h{ display:flex; align-items:center; gap:10px; padding:10px 12px; padding-top:max(10px, env(safe-area-inset-top)); background:#111418; color:#fff }
 .fv55h b{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px }
-.fv55x{ width:36px; height:36px; border-radius:50%; border:0; background:rgba(255,255,255,.14); color:#fff; font-size:17px }
+.fv55x{ width:36px; height:36px; border-radius:50%; border:0; background:rgba(255,255,255,.14); color:#fff; font-size:18px }
 .fv55d{ background:#fff; color:#111; border:0 }
 .fv55b{ flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column }
 .fv55b iframe{ flex:1; width:100%; border:0; background:#fff }
@@ -2219,12 +2219,12 @@ details.sadm .slink svg{color:#A3246B}
 .dday55.past{ opacity:.78 }
 .dday55-h{ display:flex; align-items:center; gap:8px; margin-bottom:6px }
 .dday55-h b{ font-size:16px }
-.dday55-h small{ margin-left:auto; color:var(--ink-3); font-size:13.5px }
-.dday55 .drow-t small{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-3) }
-#dcv55 button{ flex:1; font-size:15px; padding:10px 6px }
+.dday55-h small{ margin-left:auto; color:var(--ink-3); font-size:14px }
+.dday55 .drow-t small{ display:block; font-size:12px; font-weight:600; color:var(--ink-3) }
+#dcv55 button{ flex:1; font-size:16px; padding:10px 6px }
 .dh55-sum{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:4px 0 6px }
 .dh55-sum div{ border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:10px 8px; text-align:center }
-.dh55-sum b{ display:block; font-size:21px; color:var(--brand) }
+.dh55-sum b{ display:block; font-size:22px; color:var(--brand) }
 .dh55-sum span{ font-size:12px; color:var(--ink-3); line-height:1.3 }
 .row.dr55{ cursor:pointer; align-items:flex-start }
 .row.dr55 .s{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
@@ -2233,14 +2233,14 @@ details.sadm .slink svg{color:#A3246B}
 #lbImg{ will-change:auto }
 /* patch56: ปฏิทินอุปกรณ์ */
 .eq56-by{ display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap }
-.eq56-by span{ font-size:13.5px; color:var(--ink-3); margin-right:2px }
+.eq56-by span{ font-size:14px; color:var(--ink-3); margin-right:2px }
 .eq56-by button{ border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600; cursor:pointer }
 .eq56-by button.on{ background:var(--brand); border-color:var(--brand); color:#fff }
 #epk56 .chip small{ font-weight:500; opacity:.75 }
 .eq56g .ghead .hcell, .eq56g .gcol{ flex:1 1 0; min-width:96px }
 .eq56g .ghead .hcell .n{ overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25 }
 .eq56g .ghead .hcell.tdy56{ background:var(--brand-50) }
-.eq56g .ghead .hcell.tdy56 .n, .eq56g .ghead .hcell.tdy56 .c{ color:var(--brand); font-weight:800 }
+.eq56g .ghead .hcell.tdy56 .n, .eq56g .ghead .hcell.tdy56 .c{ color:var(--brand); font-weight:700 }
 .eq56g .gcol.gpast56{ background:repeating-linear-gradient(135deg, transparent 0 8px, rgba(0,0,0,.025) 8px 16px) }
 .eq56g .gcol.gpast56 .hr{ cursor:not-allowed }
 .eq56g .gev{ overflow:hidden; text-align:left; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; padding:4px 6px }
@@ -2248,7 +2248,7 @@ details.sadm .slink svg{color:#A3246B}
 .gev.done56{ background:var(--neutral,#F1F3F6); border-color:var(--line); color:var(--ink-3) }
 /* patch56: ประวัติการขับ วันที่ + ชื่อวัน */
 .drow-t.dh56d{ min-width:34px; text-align:center; line-height:1.1 }
-.drow-t.dh56d small{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-3); margin-top:2px }
+.drow-t.dh56d small{ display:block; font-size:12px; font-weight:600; color:var(--ink-3); margin-top:2px }
 .dh55-sum span{ display:block }
 /* patch57: หน้าไม่กว้างเกินจอ (แถบวันที่ชื่อเต็มของคนขับเคยดันหน้าออกไป 820px) */
 #main{ width:100% }
@@ -2268,30 +2268,30 @@ details.sadm .slink svg{color:#A3246B}
 .dme57-av .ph{ display:grid; place-items:center; width:100%; height:100%; color:var(--brand) }
 .dme57-av .ph svg{ width:30px; height:30px }
 .dme57-av .cam{ position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; border:2px solid var(--surface, #fff) }
-.dme57-h .nm{ font-size:18px; font-weight:800 }
+.dme57-h .nm{ font-size:18px; font-weight:700 }
 .dme57-h .co{ font-size:var(--fs-sec); color:var(--ink-3) }
-.dme57-h .hi{ font-size:13px; color:var(--brand); margin-top:3px }
+.dme57-h .hi{ font-size:14px; color:var(--brand); margin-top:3px }
 .dme57-lic{ position:relative; display:block; width:100%; min-height:120px; border:1px solid var(--line); border-radius:14px; background:var(--neutral, #f1f3f6); padding:0; overflow:hidden; cursor:pointer }
 .dme57-lic img{ display:block; width:100%; max-height:240px; object-fit:contain; background:#fff }
 .dme57-lic .ld{ position:absolute; inset:0; display:grid; place-items:center; font-size:14px; color:var(--ink-3) }
 .dme57-lic.empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:18px; border-style:dashed; color:var(--brand) }
 .dme57-lic.empty svg{ width:28px; height:28px }
-.dme57-lic.empty span{ font-size:13.5px; color:var(--ink-3) }
+.dme57-lic.empty span{ font-size:14px; color:var(--ink-3) }
 .dme57-big{ display:block; width:160px; height:160px; border-radius:50%; object-fit:cover; margin:4px auto 14px; cursor:zoom-in }
 .dme57-big.lic{ width:100%; height:auto; max-height:260px; border-radius:12px; object-fit:contain; background:#fff }
 /* patch57: ปฏิทินยืมอุปกรณ์ เลือกหมวด → ชิ้น และแถบบอกสถานะ */
 .eq57-pick{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px }
 .eq57-pick label{ display:flex; flex-direction:column; gap:3px; min-width:0 }
-.eq57-pick label span{ font-size:13px; color:var(--ink-3); font-weight:600 }
-.eq57-pick select{ width:100%; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface, #fff); font-size:14.5px }
-.eq57-leg{ display:flex; flex-wrap:wrap; gap:6px 12px; margin:0 2px 8px; font-size:13px }
+.eq57-pick label span{ font-size:14px; color:var(--ink-3); font-weight:600 }
+.eq57-pick select{ width:100%; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface, #fff); font-size:14px }
+.eq57-leg{ display:flex; flex-wrap:wrap; gap:6px 12px; margin:0 2px 8px; font-size:14px }
 .eq57-leg span{ display:flex; align-items:center; gap:5px; color:var(--ink-2) }
 .eq57-leg i{ width:12px; height:12px; border-radius:3px; border:1.5px solid }
 .ev57{ gap:1px }
-.ev57 .s57{ align-self:flex-start; font-size:11.5px; font-weight:800; padding:1px 6px; border-radius:999px; color:#fff; line-height:1.4 }
-.ev57 .n57{ font-size:12.5px; font-weight:700; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ev57 .s57{ align-self:flex-start; font-size:12px; font-weight:700; padding:1px 6px; border-radius:999px; color:#fff; line-height:1.4 }
+.ev57 .n57{ font-size:12px; font-weight:700; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .ev57 .w57{ font-size:12px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.ev57 .t57{ font-size:11.5px; opacity:.75; line-height:1.25 }
+.ev57 .t57{ font-size:12px; opacity:.75; line-height:1.25 }
 .gev.st57-reserved, .eq57-leg .st57-reserved i{ background:#e7efff; border-color:#5b7fd6 }
 .gev.st57-out, .eq57-leg .st57-out i{ background:#fff3d6; border-color:#e0a100 }
 .gev.st57-overdue, .eq57-leg .st57-overdue i{ background:#ffe3e3; border-color:#e03131 }
@@ -2308,11 +2308,11 @@ body.fest-calm .topbar::after{ animation:none !important }
 .n54 > .nrow, .n54 > .row{ flex:1; min-width:0 }
 .n54i{ flex:0 0 auto; width:38px; height:38px; border-radius:11px; display:grid; place-items:center; margin-top:1px }
 .n54i svg{ width:22px; height:22px }
-.n54c{ display:block; font-size:12.5px; font-weight:800; letter-spacing:.01em; line-height:1.3; margin-bottom:2px }
+.n54c{ display:block; font-size:12px; font-weight:700; letter-spacing:.01em; line-height:1.3; margin-bottom:2px }
 .n54w{ font-weight:500; color:var(--ink-3) }
-.n54f{ display:flex; flex-direction:column; gap:1px; margin-top:4px; font-size:13px; color:var(--ink-2); line-height:1.45 }
+.n54f{ display:flex; flex-direction:column; gap:1px; margin-top:4px; font-size:14px; color:var(--ink-2); line-height:1.45 }
 .n54f span{ display:block; overflow-wrap:anywhere }
-.n54f i{ font-style:normal; color:var(--ink-3); margin-right:6px; font-size:12.5px }
+.n54f i{ font-style:normal; color:var(--ink-3); margin-right:6px; font-size:12px }
 .n54f i::after{ content:':' }
 .n54a{ flex:0 0 auto; width:40px; border-radius:var(--r); border:1px solid var(--line); background:var(--surface);
   color:var(--ink-3); display:grid; place-items:center; cursor:pointer }
@@ -2339,16 +2339,16 @@ body.fest-calm .topbar::after{ animation:none !important }
 .st54-tiles{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-bottom:10px }
 .st54-tile{ text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 12px 10px; cursor:pointer; display:flex; flex-direction:column; gap:3px; font:inherit; color:inherit }
 .st54-tile:hover, .st54-tile:focus-visible{ border-color:var(--brand); box-shadow:0 0 0 3px rgba(163,36,107,.10) }
-.st54-tile .v{ font-size:24px; font-weight:800; line-height:1.1 }
+.st54-tile .v{ font-size:28px; font-weight:700; line-height:1.1 }
 .st54-tile .v small{ font-size:14px; font-weight:700; margin-left:2px }
 .st54-tile .l{ font-size:var(--fs-meta); color:var(--ink-2) }
-.st54-tile .go{ font-size:11.5px; color:var(--brand); font-weight:700; margin-top:2px }
+.st54-tile .go{ font-size:12px; color:var(--brand); font-weight:700; margin-top:2px }
 .st54-card{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 10px }
-.st54-h{ font-weight:800; font-size:15px; color:var(--ink) }
+.st54-h{ font-weight:700; font-size:16px; color:var(--ink) }
 .st54-s{ font-size:var(--fs-meta); color:var(--ink-3); margin-top:2px }
 .st54-bars{ margin-top:8px }
 .st54-brow, .st54-mt{ width:100%; display:grid; grid-template-columns:minmax(80px,38%) 1fr auto; gap:10px; align-items:center; padding:6px 4px; border:0; background:none;
-  font:inherit; font-size:13.5px; color:var(--ink); cursor:pointer; border-radius:8px; text-align:left }
+  font:inherit; font-size:14px; color:var(--ink); cursor:pointer; border-radius:8px; text-align:left }
 .st54-brow:hover, .st54-mt:hover, .st54-al:hover{ background:var(--neutral,#f1f3f6) }
 .st54-brow .k, .st54-mt .k{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .st54-brow .tr, .st54-mt .tr{ height:10px; background:var(--neutral,#eef0f4); border-radius:4px; overflow:hidden }
@@ -2358,34 +2358,34 @@ body.fest-calm .topbar::after{ animation:none !important }
 .st54-mt .tr{ grid-column:1 / -1 }
 .st54-meter{ background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:6px 10px; margin:0 0 10px }
 .st54-cols{ position:relative; display:grid; grid-template-columns:repeat(var(--n),1fr); gap:2px; align-items:end; height:120px; margin-top:12px; padding-left:22px; border-bottom:1px solid var(--line) }
-.st54-cols .ymax{ position:absolute; left:0; top:-4px; font-size:11px; color:var(--ink-3) }
+.st54-cols .ymax{ position:absolute; left:0; top:-4px; font-size:12px; color:var(--ink-3) }
 .st54-cols .c{ height:100%; display:flex; align-items:flex-end; border:0; background:none; padding:0; cursor:pointer; min-width:0 }
 .st54-cols .c span{ display:block; width:100%; background:var(--brand,#A3246B); border-radius:4px 4px 0 0 }
 .st54-cols .c:hover span{ filter:brightness(1.15) }
-.st54-xax{ display:flex; justify-content:space-between; font-size:11px; color:var(--ink-3); padding:3px 0 0 22px }
-.st54-heat{ display:grid; grid-template-columns:30px repeat(var(--h),1fr); gap:2px; margin-top:10px; font-size:11px }
+.st54-xax{ display:flex; justify-content:space-between; font-size:12px; color:var(--ink-3); padding:3px 0 0 22px }
+.st54-heat{ display:grid; grid-template-columns:30px repeat(var(--h),1fr); gap:2px; margin-top:10px; font-size:12px }
 .st54-heat .hx{ text-align:center; color:var(--ink-3) }
 .st54-heat .wy{ color:var(--ink-2); align-self:center }
-.st54-heat .hc{ aspect-ratio:1.25; min-height:18px; border:0; border-radius:4px; font:inherit; font-size:10.5px; font-weight:700; cursor:pointer; padding:0 }
+.st54-heat .hc{ aspect-ratio:1.25; min-height:18px; border:0; border-radius:4px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:0 }
 .st54-heat .hc[tabindex="-1"]{ cursor:default }
 .st54-heat .hc:hover{ outline:2px solid var(--ink); outline-offset:-1px }
-.st54-leg{ display:flex; align-items:center; gap:3px; justify-content:flex-end; font-size:11px; color:var(--ink-3); margin-top:6px }
+.st54-leg{ display:flex; align-items:center; gap:3px; justify-content:flex-end; font-size:12px; color:var(--ink-3); margin-top:6px }
 .st54-leg i{ width:16px; height:9px; border-radius:2px; display:inline-block }
 .st54-stk{ display:flex; gap:2px; height:16px; margin-top:10px }
 .st54-stk button{ border:0; padding:0; cursor:pointer; min-width:4px }
 .st54-stk button:first-child{ border-radius:4px 0 0 4px } .st54-stk button:last-child{ border-radius:0 4px 4px 0 }
 .st54-lg{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px }
-.st54-lg button{ border:0; background:none; font:inherit; font-size:13px; color:var(--ink); display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding:3px 2px }
+.st54-lg button{ border:0; background:none; font:inherit; font-size:14px; color:var(--ink); display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding:3px 2px }
 .st54-lg i{ width:10px; height:10px; border-radius:3px; display:inline-block }
 .st54-lg small{ color:var(--ink-3) }
 .st54-hist{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin-top:10px }
 .st54-hist button{ border:0; background:none; font:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:0 }
 .st54-hist .bar{ height:80px; width:100%; display:flex; align-items:flex-end; border-bottom:1px solid var(--line) }
 .st54-hist .bar span{ display:block; width:100%; background:var(--brand,#A3246B); border-radius:4px 4px 0 0 }
-.st54-hist b{ font-size:12.5px } .st54-hist small{ font-size:11px; color:var(--ink-3); text-align:center }
+.st54-hist b{ font-size:12px } .st54-hist small{ font-size:12px; color:var(--ink-3); text-align:center }
 .st54-al{ display:block; width:100%; text-align:left; border:0; background:none; font:inherit; color:inherit; padding:8px 4px; border-top:1px solid var(--line); cursor:pointer; border-radius:8px }
 .st54-al .t{ font-weight:700; display:flex; gap:6px; align-items:center; flex-wrap:wrap } .st54-al .t small{ font-weight:500; color:var(--ink-3) }
-.st54-tip{ position:fixed; z-index:9999; pointer-events:none; background:#1f2330; color:#fff; font-size:12.5px; padding:5px 9px; border-radius:8px; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.18) }
+.st54-tip{ position:fixed; z-index:9999; pointer-events:none; background:#1f2330; color:#fff; font-size:12px; padding:5px 9px; border-radius:8px; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.18) }
 .st54-tip[hidden]{ display:none }
 /* ── patch54: อุปกรณ์ ── */
 .eq54-main{ width:100%; font-size:16px }
@@ -2393,19 +2393,19 @@ body.fest-calm .topbar::after{ animation:none !important }
 .eq54-opt{ display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:14px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font:inherit; color:var(--ink); cursor:pointer }
 .eq54-opt:hover{ border-color:var(--brand) }
 .eq54-opt > svg:first-child{ width:28px; height:28px; flex:0 0 auto; color:var(--brand) }
-.eq54-opt span{ flex:1; display:flex; flex-direction:column; gap:2px } .eq54-opt small{ color:var(--ink-3); font-size:13px; line-height:1.4 }
+.eq54-opt span{ flex:1; display:flex; flex-direction:column; gap:2px } .eq54-opt small{ color:var(--ink-3); font-size:14px; line-height:1.4 }
 .ew-nav{ display:flex; align-items:center; gap:8px } .ew-nav b{ flex:1; text-align:center }
 .ew-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface) }
 .ew{ display:grid; grid-template-columns:minmax(104px,1.6fr) repeat(7,minmax(36px,1fr)); gap:2px; padding:6px; min-width:360px }
 .ew-hd{ border:0; background:none; font:inherit; display:flex; flex-direction:column; align-items:center; padding:4px 0; border-radius:8px; cursor:pointer; color:var(--ink) }
-.ew-hd small{ font-size:11px; color:var(--ink-3) } .ew-hd b{ font-size:14px }
+.ew-hd small{ font-size:12px; color:var(--ink-3) } .ew-hd b{ font-size:14px }
 .ew-hd.today{ background:var(--brand); color:#fff } .ew-hd.today small{ color:#fff }
 .ew-hd.past{ opacity:.55 }
-.ew-n{ display:flex; flex-direction:column; justify-content:center; min-width:0; padding:2px 4px; font-size:12.5px; line-height:1.25 }
-.ew-n span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 } .ew-n small{ font-size:10.5px; color:var(--ink-3); font-family:ui-monospace,Menlo,monospace }
-.ew-c{ min-height:34px; border:0; border-radius:6px; font:inherit; font-size:11.5px; font-weight:700; cursor:pointer; padding:0; position:relative }
+.ew-n{ display:flex; flex-direction:column; justify-content:center; min-width:0; padding:2px 4px; font-size:12px; line-height:1.25 }
+.ew-n span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600 } .ew-n small{ font-size:12px; color:var(--ink-3); font-family:ui-monospace,Menlo,monospace }
+.ew-c{ min-height:34px; border:0; border-radius:6px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:0; position:relative }
 .ew-c sup{ font-size:9px; margin-left:1px }
-.ew-c.free{ background:#f3f6f9; color:var(--ink-3) } .ew-c.free span{ opacity:0; font-size:15px } .ew-c.free:hover span, .ew-c.free:focus-visible span{ opacity:1 }
+.ew-c.free{ background:#f3f6f9; color:var(--ink-3) } .ew-c.free span{ opacity:0; font-size:16px } .ew-c.free:hover span, .ew-c.free:focus-visible span{ opacity:1 }
 @media (hover:none){ .ew-c.free span{ opacity:.45 } }
 .ew-c.past{ background:repeating-linear-gradient(135deg,#f3f4f6 0 4px,#eceef1 4px 8px); cursor:default }
 .ew-c.mine{ background:#A3246B; color:#fff } .ew-c.resv{ background:#cce3fd; color:#0e3d7e } .ew-c.out{ background:#f2a600; color:#3a2a00 } .ew-c.done{ background:#e5e7eb; color:#555 }
@@ -2466,9 +2466,9 @@ body.fest-calm .topbar::after{ animation:none !important }
 .dbar.big{height:16px;border-radius:8px;margin-top:12px}
 .dbar i{display:block;height:100%}
 #vsBar{position:fixed;left:12px;bottom:84px;z-index:9998;display:flex;gap:8px;align-items:center;
-  background:#1d2b36;color:#fff;border-radius:999px;padding:8px 8px 8px 14px;font-size:13px;font-weight:600;
+  background:#1d2b36;color:#fff;border-radius:999px;padding:8px 8px 8px 14px;font-size:14px;font-weight:600;
   box-shadow:0 6px 20px rgba(0,0,0,.28);max-width:calc(100vw - 24px)}
-#vsBar button{background:#fff;color:#1d2b36;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+#vsBar button{background:#fff;color:#1d2b36;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
 @media print{
   #side, aside, #nav, nav, #vsBar, #fab, .noprint, #topbar, header, .tabbar{display:none!important}
   body{background:#fff!important}
@@ -7436,7 +7436,7 @@ IC.wheel = IC.sedan; IC.car = IC.sedan;
    3) ใต้หัวเป็นรายละเอียดที่ใช้ตัดสินใจได้เลย: โครงการ (รหัส+ชื่อ), ไปทำอะไร, วันเวลา, ต้นทาง → ปลายทาง, ห้อง, อุปกรณ์
    4) กรองตามหมวดได้ ค่าเริ่มต้นคือทั้งหมด และ "เก็บ" รายการที่จบแล้วเข้าที่เก็บได้ (นำกลับได้) */
 const CAT54 = {
-  car:   { th:'งานจองรถ',            en:'Car booking',       ic:() => IC.sedan,  bg:'#FDF0DE', fg:'#A85A00' },
+  car:   { th:'งานจองรถ',            en:'Car booking',       ic:() => IC.sedan,  bg:'#FDF0DE', fg:'#8A4A00' },
   room:  { th:'ห้องประชุม',           en:'Meeting room',      ic:() => IC.cal,    bg:'#E4F4EE', fg:'#0F7A5A' },
   zoom:  { th:'จอง Zoom',            en:'Zoom booking',      ic:() => IC.chat,   bg:'#E6EDFA', fg:'#0B3D91' },
   equip: { th:'ยืม-คืนอุปกรณ์',        en:'Equipment',         ic:() => IC.laptop, bg:'#EFEAFB', fg:'#6240B8' },
@@ -7445,7 +7445,7 @@ const CAT54 = {
   safety:{ th:'ความปลอดภัย',          en:'Safety',            ic:() => IC.sos,    bg:'#FDECEC', fg:'#B42318' },
   news:  { th:'ข่าวสาร',              en:'News',              ic:() => IC.news,   bg:'#F1F5F9', fg:'#334155' },
   people:{ th:'บัญชีและเพื่อนร่วมงาน', en:'Account & people',  ic:() => IC.user,   bg:'#FCE7F3', fg:'#A3246B' },
-  driver:{ th:'คนขับ',                en:'Drivers',           ic:() => IC.sedan,  bg:'#FDF0DE', fg:'#A85A00' },
+  driver:{ th:'คนขับ',                en:'Drivers',           ic:() => IC.sedan,  bg:'#FDF0DE', fg:'#8A4A00' },
   other: { th:'อื่นๆ',                en:'Other',             ic:() => IC.info,   bg:'#F1F5F9', fg:'#334155' }
 };
 const CAT_ORDER54 = ['car', 'room', 'zoom', 'equip', 'parcel', 'issue', 'safety', 'news', 'people', 'driver', 'other'];
@@ -8275,7 +8275,7 @@ function festModeLabel57(m){
 function festSheet57(after){
   const th = S.lang === 'th', cur = festMode57();
   const opt = (v, t1, t2) => `<button class="btn ${cur === v ? 'primary' : 'ghost'} fx57opt" data-v="${v}" type="button" style="margin-bottom:8px;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:10px 14px">
-    <b>${esc(t1)}${cur === v ? ' ✓' : ''}</b><span style="font-size:13px;font-weight:400;opacity:.85">${esc(t2)}</span></button>`;
+    <b>${esc(t1)}${cur === v ? ' ✓' : ''}</b><span style="font-size:14px;font-weight:400;opacity:.85">${esc(t2)}</span></button>`;
   sheet(`<h3>${esc(th ? 'ธีมเทศกาล' : 'Festive theme')}</h3>
     <p class="sub">${esc(th ? 'ช่วงเทศกาล แอปจะแต่งหน้ายิ้มและตกแต่งแถบด้านบน ถ้าโทรศัพท์ช้าหรือดูแล้วตาลาย ลดหรือปิดได้ ตั้งค่านี้จำไว้ในเครื่องนี้' : 'During festivals the app dresses up the smiley and decorates the top bar. If your phone feels slow or it is distracting, tone it down or turn it off. Saved on this device.')}</p>
     ${opt('all', th ? 'เต็ม' : 'Full', th ? 'ตกแต่ง + ของตกลงมาบนจอเบาๆ' : 'Decorations + gentle falling effects')}
@@ -8361,7 +8361,7 @@ function __helpOpen(name){
   o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center';
   o.innerHTML = '<div style="background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto">' +
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">' + __mascot(56) + '<div style="font-size:18px;font-weight:700">' + c.t + '</div></div>' +
-    '<ol style="margin:0 0 14px 20px;padding:0;font-size:15px;line-height:1.55">' + c.s.map(function(x){ return '<li style="margin-bottom:8px">' + x + '</li>'; }).join('') + '</ol>' +
+    '<ol style="margin:0 0 14px 20px;padding:0;font-size:16px;line-height:1.55">' + c.s.map(function(x){ return '<li style="margin-bottom:8px">' + x + '</li>'; }).join('') + '</ol>' +
     ((c.btns || []).map(function(b, i){ return '<button class="btn soft" data-hgo="' + b.go + '" style="width:100%;margin-bottom:8px">' + b.l + '</button>'; }).join('')) +
     ((S.driverMode || !S.uid) ? '' : '<button class="btn soft" id="helpFb" style="width:100%;margin-bottom:8px">💬 ' + (th ? 'ส่งความเห็น / แจ้งปัญหา' : 'Send feedback / report a problem') + '</button>') +
     '<button id="helpOk" class="btn primary" style="width:100%">' + (th ? 'เข้าใจแล้ว' : 'Got it') + '</button></div>';
@@ -8477,7 +8477,7 @@ function licWarn(exp){
   const days = Math.floor((Date.parse(exp) - Date.now()) / 86400000);
   if(isNaN(days) || days > 60) return '';
   const bad = days < 0;
-  return `<div style="font-size:var(--fs-meta);font-weight:800;margin-top:2px;color:${
+  return `<div style="font-size:var(--fs-meta);font-weight:700;margin-top:2px;color:${
     bad ? 'var(--bad)' : 'var(--warn)'}">${esc(bad ? t('licExpired') : t('licSoon')(days))}</div>`;
 }
 /* ชื่อการแจ้งเตือนต้องแปลฝั่งแอป ไม่ใช่ให้เซิร์ฟเวอร์ส่งข้อความไทยมาสำเร็จรูป
@@ -8774,8 +8774,8 @@ ROUTES.home = async () => {
         <div class="bdb-x">
           <b>${esc(t('dbBirthdays'))}</b>
           <span>${(d.birthdays || []).map(x =>
-            esc((x.nickname ? `${x.name} (${x.nickname})` : x.name) +
-                (x.age ? `, ${x.age} ${S.lang === 'th' ? 'ปี' : 'yrs'}` : ''))).join(', ')}</span>
+            '<span class="nw106">' + esc((x.nickname ? `${x.name} (${x.nickname})` : x.name) +
+                (x.age ? `, ${x.age} ${S.lang === 'th' ? 'ปี' : 'yrs'}` : '')) + '</span>').join(', ')}</span>
         </div>
         <button class="bdb-go" id="bdWish" type="button">${esc(S.lang === 'th' ? 'อวยพร' : 'Send wishes')}</button>
       </div></section>` : ''}
@@ -10139,10 +10139,10 @@ ROUTES.calltree = async (params = {}) => {
     const st = A.myStatus || '';
     const asked = st === 'help' || st === 'helping' || st === 'helped';
     const askBtns = `
-      <button class="btn g" id="bSafe" style="padding:24px;font-size:19px;border-radius:18px;background:var(--ok);color:#fff">
+      <button class="btn g" id="bSafe" style="padding:24px;font-size:18px;border-radius:18px;background:var(--ok);color:#fff">
         ${esc(t('emgSafe'))}<br><small style="font-size:12px;font-weight:600;opacity:.85">${esc(t('emgSafeSub'))}</small></button>
       <div style="height:11px"></div>
-      <button class="btn r" id="bHelp" style="padding:24px;font-size:19px;border-radius:18px;background:var(--bad);color:#fff">
+      <button class="btn r" id="bHelp" style="padding:24px;font-size:18px;border-radius:18px;background:var(--bad);color:#fff">
         ${esc(t('emgHelp'))}<br><small style="font-size:12px;font-weight:600;opacity:.85">${esc(t('emgHelpSub'))}</small></button>`;
 
     /* สถานะของฉัน, คนที่กดขอความช่วยเหลือแล้วเห็นแค่ "บันทึกแล้ว"
@@ -10161,11 +10161,11 @@ ROUTES.calltree = async (params = {}) => {
 
     $x('#alertBox').innerHTML = `
       <div class="alertbox${A.canSeeBoard ? ' adm' : ''}" id="altCard" ${A.canSeeBoard ? 'role="button" tabindex="0"' : ''} style="background:var(--bad);color:#fff;border-radius:18px;padding:17px;margin-bottom:14px">
-        <div style="font-size:var(--fs-meta);font-weight:800;opacity:.9;letter-spacing:.06em">${esc(fmtDate(A.alert.at))}</div>
-        ${A.alert.drill ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;margin-top:6px">🧪 ${esc(t('emgDrillTag'))}</div>` : ''}
-        ${A.alert.level && A.alert.level !== 'emergency' ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;margin:6px 0 0 6px">${A.alert.level === 'info' ? '📢 ' + esc(t('emgLvInfo')) : '⚠️ ' + esc(t('emgLvWatch'))}</div>` : ''}
-        <h3 style="margin:5px 0 6px;font-size:18px;font-weight:800;line-height:1.35">${esc(altTitle(A.alert))}</h3>
-        <p style="margin:0;font-size:13px;opacity:.93;white-space:pre-wrap">${esc(altBody(A.alert))}</p>
+        <div style="font-size:var(--fs-meta);font-weight:700;opacity:.9;letter-spacing:.06em">${esc(fmtDate(A.alert.at))}</div>
+        ${A.alert.drill ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;margin-top:6px">🧪 ${esc(t('emgDrillTag'))}</div>` : ''}
+        ${A.alert.level && A.alert.level !== 'emergency' ? `<div style="display:inline-block;background:rgba(255,255,255,.22);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700;margin:6px 0 0 6px">${A.alert.level === 'info' ? '📢 ' + esc(t('emgLvInfo')) : '⚠️ ' + esc(t('emgLvWatch'))}</div>` : ''}
+        <h3 style="margin:5px 0 6px;font-size:18px;font-weight:700;line-height:1.35">${esc(altTitle(A.alert))}</h3>
+        <p style="margin:0;font-size:14px;opacity:.93;white-space:pre-wrap">${esc(altBody(A.alert))}</p>
       </div>
       ${A.alert.level === 'info' ? `<div class="emg-fyi"><span class="emg-fyi-i" aria-hidden="true">📢</span>
           <div class="emg-fyi-t"><b>${esc(t('emgLvInfo'))}</b><span>${esc(t('emgLvInfoSub'))}</span></div>
@@ -10310,12 +10310,12 @@ ROUTES.calltree = async (params = {}) => {
             <div class="section-title">${esc(t('sumTitle'))}</div>
             <div class="tiles" style="margin-bottom:12px">
               <div class="tile" style="min-height:70px;background:var(--ok-bg);border-color:var(--ok-line)">
-                <div class="nm" style="font-size:24px;color:var(--ok)">${sm.safe}/${sm.total}</div>
+                <div class="nm" style="font-size:28px;color:var(--ok)">${sm.safe}/${sm.total}</div>
                 <div class="en">${esc(t('sumSafe'))}</div></div>
               <div class="tile" style="min-height:70px;background:var(--warn-bg);border-color:var(--warn-line)">
-                <div class="nm" style="font-size:24px;color:var(--warn)">${sm.wait}</div>
+                <div class="nm" style="font-size:28px;color:var(--warn)">${sm.wait}</div>
                 <div class="en">${esc(t('sumWait'))}</div></div>
-              ${sm.care ? `<div class="tile" style="min-height:70px"><div class="nm" style="font-size:24px">${sm.care}</div>
+              ${sm.care ? `<div class="tile" style="min-height:70px"><div class="nm" style="font-size:28px">${sm.care}</div>
                 <div class="en">${esc(t('sumCare'))}</div></div>` : ''}
             </div>
             ${team.length ? `<div class="section-title">${esc(t('sumTeam'))}</div>
@@ -10434,12 +10434,12 @@ ROUTES['safety-dash'] = async (params = {}) => {
       </div>
       <div class="tiles" style="margin-top:12px">
         <div class="tile" style="min-height:78px;background:var(--ok-bg);border-color:var(--ok-line)">
-          <div class="nm" style="font-size:26px;color:var(--ok)">${T.safe + (T.helped || 0)}</div><div class="en">${esc(t('dashSafe'))}</div></div>
+          <div class="nm" style="font-size:28px;color:var(--ok)">${T.safe + (T.helped || 0)}</div><div class="en">${esc(t('dashSafe'))}</div></div>
         <div class="tile" style="min-height:78px;background:var(--warn-bg);border-color:var(--warn-line)">
-          <div class="nm" style="font-size:26px;color:var(--warn)">${T.wait}</div><div class="en">${esc(t('dashWait'))}</div></div>
+          <div class="nm" style="font-size:28px;color:var(--warn)">${T.wait}</div><div class="en">${esc(t('dashWait'))}</div></div>
         <div class="tile" style="min-height:78px;background:var(--bad-bg);border-color:var(--bad-line)">
-          <div class="nm" style="font-size:26px;color:var(--bad)">${T.help}</div><div class="en">${esc(t('dashHelp'))}</div></div>
-        <div class="tile" style="min-height:78px"><div class="nm" style="font-size:26px">${T.helping || 0}</div>
+          <div class="nm" style="font-size:28px;color:var(--bad)">${T.help}</div><div class="en">${esc(t('dashHelp'))}</div></div>
+        <div class="tile" style="min-height:78px"><div class="nm" style="font-size:28px">${T.helping || 0}</div>
           <div class="en">${esc(t('dashCare'))}</div></div>
       </div>
 
@@ -10507,7 +10507,7 @@ ROUTES['alert-history'] = async () => {
   const items = h.items || [];
   $x('#hist').innerHTML = items.length ? `<div class="rows">${items.map(a => `
     <button class="row" data-id="${esc(a.alert_id)}">
-      <span class="av" style="font-size:20px">${a.drill ? '🧪' : kindIc(a.kind)}</span>
+      <span class="av" style="font-size:22px">${a.drill ? '🧪' : kindIc(a.kind)}</span>
       <div class="body"><div class="t">${esc(altTitle(a))}</div>
         <div class="s">${esc(fmtDate(a.at))}, ${a.answered}/${a.total} ${esc(t('repAnswered'))} (${a.rate}%)${
           a.helps ? ', ⚠ ' + a.helps + ' ' + esc(t('repHelpN')) : ''}</div></div>
@@ -10568,7 +10568,7 @@ ROUTES['alert-report'] = async (params = {}) => {
       <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(when(a.at))} → ${esc(when(a.closed_at))}, ${esc(t('repDuration'))} ${r.durationMin} ${esc(t('repMinU'))}</div>
     </div>
     <div class="tiles" style="margin-top:12px">
-      <div class="tile" style="min-height:78px;background:var(--ok-bg);border-color:var(--ok-line)"><div class="nm" style="font-size:26px;color:var(--ok)">${r.rate}%</div>
+      <div class="tile" style="min-height:78px;background:var(--ok-bg);border-color:var(--ok-line)"><div class="nm" style="font-size:28px;color:var(--ok)">${r.rate}%</div>
         <div class="en">${esc(t('repAnswered'))} ${r.answered}/${r.total}</div></div>
       <div class="tile" style="min-height:78px"><div class="nm" style="font-size:22px">${esc(fmtSecs(r.firstSec))}</div><div class="en">${esc(t('repFirst'))}</div></div>
       <div class="tile" style="min-height:78px"><div class="nm" style="font-size:22px">${esc(fmtSecs(r.medianSec))}</div><div class="en">${esc(t('repMedian'))}</div></div>
@@ -10787,10 +10787,10 @@ ROUTES['alert-board'] = async (params = {}) => {
 
   $x('#bd').innerHTML = `
     <div class="card" style="border-color:var(--bad,#DC2626)">
-      <div style="font-size:var(--fs-meta);font-weight:800;color:var(--bad,#DC2626)">${esc(fmtDate(b.alert.at))}</div>
+      <div style="font-size:var(--fs-meta);font-weight:700;color:var(--bad,#DC2626)">${esc(fmtDate(b.alert.at))}</div>
       ${b.alert.drill ? `<div class="pill wait" style="margin-top:6px">🧪 ${esc(t('emgDrillTag'))}</div>` : ''}
       ${b.alert.level && b.alert.level !== 'emergency' ? `<div style="margin-top:6px">${lvPill(b.alert.level)}</div>` : ''}
-      <h3 style="margin:5px 0 0;font-size:17px">${esc(altTitle(b.alert))}</h3>
+      <h3 style="margin:5px 0 0;font-size:18px">${esc(altTitle(b.alert))}</h3>
     </div>
     ${b.scope === 'team' ? `<div class="note info" style="margin-top:10px">${IC.info}<div>${esc(t('emgTeamScope'))}</div></div>` : ''}
     <div style="margin-top:12px">${otherAlertsHtml(b.others, 'alert-board')}</div>
@@ -10798,16 +10798,16 @@ ROUTES['alert-board'] = async (params = {}) => {
       🔔 ${esc(t('emgRemind').replace('{n}', b.none.length))}</button>` : ''}
     <div class="tiles" style="margin-top:12px">
       <div class="tile" style="min-height:76px;background:var(--bad-bg);border-color:var(--bad-line)">
-        <div class="nm" style="font-size:25px;color:var(--bad)">${b.help.length}</div>
+        <div class="nm" style="font-size:28px;color:var(--bad)">${b.help.length}</div>
         <div class="en">${esc(t('emgHelpN'))}</div></div>
       <div class="tile" style="min-height:76px;background:var(--warn-bg);border-color:var(--warn-line)">
-        <div class="nm" style="font-size:25px;color:var(--warn)">${b.none.length}</div>
+        <div class="nm" style="font-size:28px;color:var(--warn)">${b.none.length}</div>
         <div class="en">${esc(t('emgNone'))}</div></div>
       <div class="tile" style="min-height:76px;background:var(--ok-bg);border-color:var(--ok-line)">
-        <div class="nm" style="font-size:25px;color:var(--ok)">${b.safe.length + helped.length}</div>
+        <div class="nm" style="font-size:28px;color:var(--ok)">${b.safe.length + helped.length}</div>
         <div class="en">${esc(t('emgSafeN'))}</div></div>
       <div class="tile" style="min-height:76px">
-        <div class="nm" style="font-size:25px">${answered}/${b.total}</div>
+        <div class="nm" style="font-size:28px">${answered}/${b.total}</div>
         <div class="en">${esc(t('emgTotal'))}</div></div>
     </div>
     ${sec(t('emgHelpN'),  b.help,  'help',    'var(--bad)')}
@@ -12137,7 +12137,7 @@ document.addEventListener('click', e => {
 document.head.insertAdjacentHTML('beforeend', `<style>
 body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{bottom:200px!important}.ppk{position:fixed;inset:0;z-index:10045;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}
 .ppk-b{width:100%;max-width:520px;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
-.ppk-o{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 18px;border-radius:16px;border:2px solid var(--primary);background:var(--brand-50,#EEF6FB);color:var(--ink,#0f172a);font-size:19px;font-weight:800;text-align:left;cursor:pointer}
+.ppk-o{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 18px;border-radius:16px;border:2px solid var(--primary);background:var(--brand-50,#EEF6FB);color:var(--ink,#0f172a);font-size:18px;font-weight:700;text-align:left;cursor:pointer}
 .ppk-o span{font-size:28px;line-height:1}
 .ppk-cam{background:var(--primary);color:#fff}
 .ppk-b .btn + .btn, .ppk-b .ppk-x{margin-top:0}
@@ -12147,8 +12147,8 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 .pc-hero-i{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center}
 .pc-hero-i svg{width:28px;height:28px}
 .pc-hero-t{flex:1 1 auto;display:grid;gap:2px}
-.pc-hero-t b{font-size:20px;line-height:1.25}
-.pc-hero-t small{font-size:13.5px;opacity:.9}
+.pc-hero-t b{font-size:22px;line-height:1.25}
+.pc-hero-t small{font-size:14px;opacity:.9}
 .pc-hero-c svg{width:22px;height:22px}
 .home.pc-ofc .hz-att .atc{box-shadow:none;opacity:.92}
 .pc-cta .btn.is-off{opacity:.55}
@@ -12157,8 +12157,24 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 .pc-miss:empty{display:none}
 .field.pc-need > .picker-btn, .field.pc-need > input{outline:2px solid var(--bad,#C0392B);outline-offset:1px}
 .shot.pc-need{outline:3px solid var(--bad,#C0392B);outline-offset:2px}
-.pc-hint{color:var(--bad,#C0392B);font-size:13px;font-weight:700;margin-top:5px}
+.pc-hint{color:var(--bad,#C0392B);font-size:14px;font-weight:700;margin-top:5px}
 @media (min-width:900px){ .pc-cta{flex-direction:column;align-items:flex-end} .pc-miss{pointer-events:auto} }
+
+/* v106: อ่านง่ายขึ้น, ตัวหนาเหลือเฉพาะหัวข้อและชื่อรายการ, ข้อความรอง/ป้าย/เวลาใช้ 400-500 */
+.nw106{ white-space:nowrap }
+.nb-all{ color:var(--brand-700); font-weight:500 }
+.ntc-more, .ntc-tape span, .wk-t, .hdate, .ghours span, .seg2 button, .dev-e b{ font-weight:500 }
+.chip{ font-weight:500 } .chip .d{ font-weight:600 }
+.ghead .hcell .c, .n54c, .n54w{ font-weight:400 }
+.s57, .n57, .pill, .ntag, .atc-cta, .wk-dh, .myq-t, .nwt, .n55go{ font-weight:600 }
+.seg2 button.on{ font-weight:600 }
+.st57-out .s57{ background:#855000 } .st57-returned .s57, .st57-noshow .s57{ background:#5E666D }
+/* v106: มือถือ ทางลัดขึ้นมาใต้คำทักทาย (คอมใช้ grid เดิม) */
+@media(max-width:999px){
+  .home{ display:flex; flex-direction:column }
+  .home > .hz-news, .home > .hz-att, .home > .hz-week{ order:1 }
+  .home > .hz-help{ order:2 }
+}
 </style>`);
 
 /* v91: ประเภทของที่มาส่ง (ต้องตรงกับ KIND52 ฝั่งเซิร์ฟเวอร์) */
@@ -12172,7 +12188,7 @@ ROUTES['parcel-in'] = async () => {
       <div class="ph">${IC.cam}<p>${esc(t('inShoot'))}</p>
         <p style="opacity:.7;font-weight:400;margin-top:4px">${esc(t('inShootSub'))}</p></div>
     </div>
-    <button class="btn ghost" id="camMode" type="button" style="margin-top:8px;font-size:13px"></button>
+    <button class="btn ghost" id="camMode" type="button" style="margin-top:8px;font-size:14px"></button>
     <div style="margin-top:14px" id="afterShot" hidden>
       <button class="btn soft" id="scanBtn" type="button">${esc(t('inScan'))}</button>
       <div class="field" style="margin-top:16px">
@@ -12702,7 +12718,7 @@ function shortcutFold(){
 The icon opens LINE and goes straight to Kenan ONE.`;
   return `<details class="fold" id="hShort"><summary><span>${esc(th ? '📱 เพิ่มไอคอน Kenan ONE บนหน้าจอโทรศัพท์' : '📱 Add Kenan ONE to your home screen')}</span></summary>
     <div class="fold-b"><p style="margin:0;font-size:var(--fs-body);color:var(--ink-2);line-height:1.68;white-space:pre-line">${esc(body)}</p>
-      <p style="margin:10px 0 8px;font-size:13px;word-break:break-all;color:var(--ink-3)">${esc(appLink())}</p>
+      <p style="margin:10px 0 8px;font-size:14px;word-break:break-all;color:var(--ink-3)">${esc(appLink())}</p>
       <button class="btn primary" id="hShortCopy">${esc(th ? 'คัดลอกลิงก์' : 'Copy link')}</button></div></details>`;
 }
 function shortcutWire(open){
@@ -12716,10 +12732,16 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.08';
-const APP_BUILD = 105;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.09';
+const APP_BUILD = 106;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.09', th:'อ่านง่ายขึ้น: ตัวหนาน้อยลง ขนาดตัวอักษรเป็นระบบ ทางลัดขึ้นบนในมือถือ', en:'Easier to read: less bold text, a tidy type scale, shortcuts higher on phones', items:[
+    ['ลดตัวหนาในข้อความรอง ให้หัวข้อเด่นขึ้น', 'Less bold in secondary text so headings stand out'],
+    ['ขนาดตัวอักษรเหลือชุดเดียว 12/14/16/18/22/28', 'One type scale: 12/14/16/18/22/28'],
+    ['ลิงก์ "ดูทั้งหมด" สีเข้มขึ้น อ่านง่ายขึ้น', 'Darker "See all" links for better contrast'],
+    ['ชื่อคนไม่ถูกตัดกลางคำ', 'Names no longer break in the middle'],
+    ['ในมือถือ ทางลัดย้ายขึ้นมาใต้คำทักทาย', 'On phones, shortcuts now sit right under the greeting']] },
   { v:'2027.01.08', th:'บนคอม กดรีเฟรชแล้วไม่หลุดออกจากระบบ', en:'On a computer, refreshing the page no longer signs you out', items:[
     ['ตอนเปิดแอปใหม่ แอปส่งการจำล็อกอินของเครื่องไปกับทุกคำขอ ไม่ต้องรอบัตร LINE', 'When the app reopens, every request carries this device\'s saved sign-in instead of waiting for the LINE token']] },
   { v:'2027.01.07', th:'แก้ล็อกอินบนคอม (ต่อ): อ่านรหัสผู้ใช้จากบัตร LINE โดยตรง', en:'Computer sign-in fix, part 2: read the user ID straight from the LINE token', items:[
@@ -13209,14 +13231,14 @@ ROUTES.admin = async () => {
   const warn = known && pct >= 80;
   $x('#sum').innerHTML = `
     <div class="tiles">
-      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:23px">${Number(s.parcelsToday) || 0}</div>
+      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:22px">${Number(s.parcelsToday) || 0}</div>
         <div class="en">${esc(t('admParcelsToday'))}</div></div>
       <button class="tile" id="tUncl" style="min-height:82px;cursor:pointer">
-        <div class="nm" style="font-size:23px">${Number(s.unclaimed) || 0}</div>
+        <div class="nm" style="font-size:22px">${Number(s.unclaimed) || 0}</div>
         <div class="en">${esc(t('admUnclaimed'))}</div></button>
-      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:23px">${Number(s.unidentified) || 0}</div>
+      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:22px">${Number(s.unidentified) || 0}</div>
         <div class="en">${esc(t('admUnidentified'))}</div></div>
-      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:23px">${Number(s.users) || 0}</div>
+      <div class="tile" style="min-height:82px"><div class="nm" style="font-size:22px">${Number(s.users) || 0}</div>
         <div class="en">${esc(t('admUsers'))}</div></div>
     </div>
     <div class="note ${warn ? '' : 'info'}" style="margin-top:12px">${IC.info}<div>
@@ -14204,7 +14226,7 @@ ROUTES['admin-roles'] = async () => {
         v === lvl ? 'var(--primary)' : 'var(--line)'};margin-bottom:8px;background:${
         v === lvl ? 'var(--bk-bg,#EEF3FF)' : '#fff'}">
         <div class="body"><div class="t">${esc(th)}</div><div class="s">${esc(sub)}</div></div>
-        ${v === lvl ? '<span style="color:var(--primary);font-weight:800">✓</span>' : ''}
+        ${v === lvl ? '<span style="color:var(--primary);font-weight:700">✓</span>' : ''}
       </button>`;
     /* หัวหน้าทีม = ป้ายเสริม ติดได้กับทุกระดับ (ทีม = สำนักงานเดียวกัน + แผนกเดียวกัน) */
     const isLead = cur.split(',').map(s => s.trim()).includes('lead');
@@ -14212,7 +14234,7 @@ ROUTES['admin-roles'] = async () => {
     const tagBtn = (id, on, th, sub) => `<button class="row" id="${id}" style="border-radius:12px;border:1.5px solid ${
         on ? 'var(--primary)' : 'var(--line)'};margin-bottom:8px;background:${on ? 'var(--bk-bg,#EEF3FF)' : '#fff'}">
         <div class="body"><div class="t">${esc(th)}</div><div class="s">${esc(sub)}</div></div>
-        ${on ? '<span style="color:var(--primary);font-weight:800">✓</span>' : ''}</button>`;
+        ${on ? '<span style="color:var(--primary);font-weight:700">✓</span>' : ''}</button>`;
     sheet(`<h3>${esc(u.name_th)}</h3><p class="sub">${esc(u.email)}${
         u.department ? ', ' + esc(u.department) : ''}${u.office ? ', ' + esc(u.office) : ''}</p>
       ${opt('staff',   t('roleStaff'),   t('roleStaffSub'))}
@@ -14309,13 +14331,13 @@ ROUTES['admin-stats'] = async () => {
   const tiles = (sec, list) => { list.forEach(([l, v, u]) => rows.push([sec, l, v + (u || '')]));
     return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:6px">${list.map(([l, v, u]) => `
       <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px">
-        <div style="font-size:24px;font-weight:800;line-height:1.1">${nf(v)}${u ? `<span style="font-size:14px;font-weight:700;margin-left:2px">${esc(u)}</span>` : ''}</div>
+        <div style="font-size:28px;font-weight:700;line-height:1.1">${nf(v)}${u ? `<span style="font-size:14px;font-weight:700;margin-left:2px">${esc(u)}</span>` : ''}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:4px">${esc(l)}</div></div>`).join('')}</div>`; };
   const bars = (sec, title, list, unit) => {
     list = list || []; list.forEach(([k, v]) => rows.push([sec + ': ' + title, lbl(k), v + (unit || '')]));
     const mx = Math.max(1, ...list.map(x => Number(x[1]) || 0));
     return `<div class="section-title">${esc(title)}</div>${list.length && list.some(x => x[1]) ? `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px">${list.map(([k, v]) => `
-      <div style="display:grid;grid-template-columns:minmax(70px,38%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:13.5px">
+      <div style="display:grid;grid-template-columns:minmax(70px,38%) 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:14px">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(lbl(k))}">${esc(lbl(k))}</span>
         <span style="background:var(--neutral,#eef0f4);border-radius:6px;height:12px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round((Number(v) || 0) / mx * 100)}%;background:var(--brand)"></span></span>
         <b style="min-width:36px;text-align:right">${nf(v)}${esc(unit || '')}</b></div>`).join('')}</div>`
@@ -15122,7 +15144,7 @@ function qboxWire(){
 /* ทางออกภายนอก 2 ทาง อยู่ในรายการเดียวกับหมวดแผนก: IT Helpdesk (แทนหมวด IT) และ QuestionBox */
 function extRow(id, title, sub, pad){
   return `<button class="row xext" id="${id}" type="button" style="border:1.5px solid var(--line);border-radius:12px;margin-bottom:${pad}px;background:#fff;padding:9px 10px">
-    <div class="body"><div class="t" style="font-size:13.5px">${esc(title)}</div>
+    <div class="body"><div class="t" style="font-size:14px">${esc(title)}</div>
       <div class="s" style="font-size:var(--fs-meta)">${esc(sub)}</div></div>
     <span class="go">${IC.ext}</span></button>`;
 }
@@ -15146,15 +15168,15 @@ ROUTES.issues = async (params = {}) => {
   // ฟอร์มอยู่บนสุดเลย ไม่ต้องกดปุ่มเข้าอีกหน้า, เข้ามาก็แจ้งได้ทันที
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
-      <div style="font-size:16px;font-weight:800;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
+      <div style="font-size:16px;font-weight:700;letter-spacing:-.01em">${esc(t('isuNew'))}</div>
       <div style="font-size:12px;color:var(--ink-3);margin:2px 0 13px">${esc(t('isuDept'))}</div>
       <div id="cats">${itExtRow(7)}${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           'var(--line)'};border-radius:12px;margin-bottom:7px;
           background:#fff;padding:9px 10px">
-          <div class="body"><div class="t" style="font-size:13.5px">${esc(c.l)}</div>
+          <div class="body"><div class="t" style="font-size:14px">${esc(c.l)}</div>
             <div class="s" style="font-size:var(--fs-meta)">${esc(c.s)}</div></div>
-          <span class="ck" style="color:var(--primary);font-weight:800;visibility:hidden">✓</span>
+          <span class="ck" style="color:var(--primary);font-weight:700;visibility:hidden">✓</span>
         </button>`).join('')}${qboxExtRow(0)}</div>
 
       <div id="isuForm" hidden>
@@ -15232,13 +15254,13 @@ ROUTES['issue-new'] = async ({ about } = {}) => {
   setTitle(t('isuNew'));
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
-      <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:9px">${esc(t('isuDept'))}</div>
       <div id="cats">${itExtRow(8)}${ISSUE_FORM_DEPTS().map((c, i) => `
         <button class="row" data-v="${esc(c.v)}" style="border:1.5px solid ${
           'var(--line)'};border-radius:12px;margin-bottom:8px;
           background:#fff">
           <div class="body"><div class="t">${esc(c.l)}</div><div class="s">${esc(c.s)}</div></div>
-          <span class="ck" style="color:var(--primary);font-weight:800;visibility:hidden">✓</span>
+          <span class="ck" style="color:var(--primary);font-weight:700;visibility:hidden">✓</span>
         </button>`).join('')}${qboxExtRow(0)}</div>
     </div>
     <div class="card">
@@ -15376,7 +15398,7 @@ function issueUpdateSheet(d, i, id, opt){
         <button type="button" class="row" data-s="${esc(s2)}" style="border:1.5px solid ${s2 === sel ? 'var(--primary)' : 'var(--line)'};border-radius:12px;margin-bottom:8px;background:${s2 === sel ? 'var(--brand-50,#EEF3FF)' : '#fff'}">
           <div class="body"><div class="t">${esc((INFO[s2] || [issueStLabel(s2)])[0])}</div>
             ${INFO[s2] ? `<div class="s" style="white-space:normal">${esc(INFO[s2][1])}</div>` : ''}</div>
-          <span style="color:var(--primary);font-weight:800;visibility:${s2 === sel ? 'visible' : 'hidden'}">✓</span></button>`).join('')}</div></div>
+          <span style="color:var(--primary);font-weight:700;visibility:${s2 === sel ? 'visible' : 'hidden'}">✓</span></button>`).join('')}</div></div>
     <div class="field"><label>${esc(th ? 'บอกผู้แจ้งเพิ่มเติม (ไม่บังคับ)' : 'Message to the reporter (optional)')}</label>
       <textarea id="usN" rows="3" style="width:100%;resize:vertical" placeholder="${esc(th ? 'เช่น ช่างจะเข้าดูพรุ่งนี้ 10:00 / เปลี่ยนตลับหมึกแล้ว ลองใช้ดูอีกครั้ง' : 'e.g. technician comes tomorrow at 10:00 / cartridge replaced, please try again')}"></textarea></div>
     ${photoField('usPh', th ? 'แนบรูป (ไม่บังคับ)' : 'Attach a photo (optional)', img.v?.full || null, { optional:true, max:'200px', prompt:th ? 'ถ่ายรูปหรือเลือกรูป เช่น รูปหลังซ่อม' : 'Take or pick a photo, e.g. after the repair' })}
@@ -15440,7 +15462,7 @@ ROUTES['issue-detail'] = async ({ id } = {}) => {
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
         <div><div style="font-size:var(--fs-meta);color:var(--ink-3);font-weight:700">${esc(i.category)}${
           i.urgency === 'urgent' ? ', ⚠️ ' + esc(t('isuUrgent')) : ''}</div>
-          <div style="font-size:15px;font-weight:600;margin-top:4px;white-space:pre-wrap">${esc(i.detail)}</div>
+          <div style="font-size:16px;font-weight:600;margin-top:4px;white-space:pre-wrap">${esc(i.detail)}</div>
         </div>${issuePill(i)}
       </div>
       ${i.location ? `<div style="font-size:var(--fs-sec);color:var(--ink-2);margin-top:8px">📍 ${esc(i.location)}</div>` : ''}
@@ -15954,7 +15976,7 @@ ROUTES.rooms = async (params = {}) => {
     <button class="rcard" data-r="${esc(rm.resource_id)}">
       ${phImg(rm,'rphoto') || `<div class="rphoto">${IC.cal}</div>`}
       <div style="flex:1;min-width:0">
-        <div style="font-size:14.5px;font-weight:700">${esc(rm.name_th)}</div>
+        <div style="font-size:14px;font-weight:700">${esc(rm.name_th)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${
           esc([rm.capacity ? t('rmSeats')(rm.capacity) : '', rm.category, rm.note].filter(Boolean).join(', '))}</div>
       </div><span class="go">${IC.chev}</span>
@@ -16012,10 +16034,10 @@ function zoomCodeSheet(rm){
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;outline:none;touch-action:pan-y;
   -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
 .whc::-webkit-scrollbar{display:none}
-.whi{height:46px;line-height:46px;text-align:center;font-size:22px;font-weight:800;color:var(--ink-3);scroll-snap-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
+.whi{height:46px;line-height:46px;text-align:center;font-size:22px;font-weight:700;color:var(--ink-3);scroll-snap-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
 .whi.on{color:var(--ink)}
 .whp{height:46px}
-.whs{position:relative;z-index:1;font-size:22px;font-weight:800}
+.whs{position:relative;z-index:1;font-size:22px;font-weight:700}
 .gev.past{opacity:.62;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.05) 6px 12px)}
 .gev.past .t::before{content:'✓ '}
 .rqs-row.past{opacity:.55}
@@ -16161,7 +16183,7 @@ function roomQrPrint(id, name){
   if(!area){ area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
   area.innerHTML = `<div style="width:150mm;margin:15mm auto 0;text-align:center;font-family:sans-serif;color:#000">
     <div style="width:120mm;height:120mm;margin:0 auto">${QR.svg(roomUrl(id), 454, 2).replace('width="454" height="454"', 'width="100%" height="100%"')}</div>
-    <div style="font-size:28pt;font-weight:800;margin-top:6mm">${esc(name)}</div>
+    <div style="font-size:28pt;font-weight:700;margin-top:6mm">${esc(name)}</div>
     <div style="font-size:15pt;margin-top:3mm">สแกนดูว่าห้องว่างไหม และจองได้ทันที</div>
     <div style="font-size:12pt;color:#444;margin-top:1mm">Scan to see if the room is free and book it now</div></div>`;
   setTimeout(() => { window.print(); }, 120);
@@ -16284,7 +16306,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
 
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
-      <div style="font-size:13px;font-weight:600;margin-bottom:9px">${esc(kind === 'zoom' ? t('zoomPick') : t('rmPick'))}</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:9px">${esc(kind === 'zoom' ? t('zoomPick') : t('rmPick'))}</div>
       <div id="rp">${rooms.map((rm, i) => `
         <button class="row" data-v="${esc(rm.resource_id)}" style="border:1.5px solid ${
           (preRoom?rm.resource_id===preRoom:i===0)?'var(--primary)':'var(--line)'};border-radius:12px;
@@ -16292,7 +16314,7 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
           ${phImg(rm,'rphoto','width:52px;height:40px') || `<div class="rphoto" style="width:52px;height:40px">${IC.cal}</div>`}
           <div class="body"><div class="t">${esc(rm.name_th)}</div>
             <div class="s">${esc([rm.capacity?t('rmSeats')(rm.capacity):'', rm.note].filter(Boolean).join(', '))}</div></div>
-          <span class="ck" style="color:var(--primary);font-weight:800;${
+          <span class="ck" style="color:var(--primary);font-weight:700;${
             (preRoom?rm.resource_id===preRoom:i===0)?'':'visibility:hidden'}">✓</span>
         </button>`).join('')}</div>
     </div>
@@ -16511,7 +16533,7 @@ function paintEquipment(items){
     <button class="rcard ${v}" data-id="${esc(i.resource_id)}">
       ${phImg(i,'rphoto') || `<div class="rphoto">${IC.laptop}</div>`}
       <div style="flex:1;min-width:0">
-        <div style="font-size:14.5px;font-weight:700">${esc(i.name_th)}</div>
+        <div style="font-size:14px;font-weight:700">${esc(i.name_th)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${
           esc(i.available ? (i.storage_location || i.category || '')
                           : (i.holder ? t('eqBy')(i.holder) : t('eqOut')))}</div>
@@ -16836,7 +16858,7 @@ async function borrowSheet(i){
 /* ════════ patch49 B: อุปกรณ์ ════════ */
 (function(){ const st = document.createElement('style'); st.textContent = `
 .mdot.past{ background:#9AA3AF } .mbar.past{ background:#EEF0F3; color:#5B6472 }
-.eqst{ display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto }
+.eqst{ display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto }
 .eqst.reserved{ background:#EEF3FF; color:var(--primary) } .eqst.out{ background:var(--warn-bg); color:var(--warn) }
 .eqst.overdue,.eqst.noshow{ background:var(--danger-bg); color:var(--danger) } .eqst.returned{ background:var(--ok-bg); color:var(--ok) }
 .eqst.cancelled{ background:#F1F2F4; color:#6B7280 }
@@ -17751,7 +17773,7 @@ function declareSheet(){
   const st = { kind:'other', level:'watch' };
   const chip = (on, id, label) => `<button type="button" class="chip${on ? ' on' : ''}" id="${id}"
     style="padding:8px 12px;border-radius:999px;border:1.5px solid ${on ? 'var(--primary)' : 'var(--line)'};
-    background:${on ? 'var(--bk-bg,#EEF3FF)' : '#fff'};font-weight:${on ? 800 : 600};font-size:13.5px">${label}</button>`;
+    background:${on ? 'var(--bk-bg,#EEF3FF)' : '#fff'};font-weight:${on ? 800 : 600};font-size:14px">${label}</button>`;
   sheet(`<h3>${esc(t('emgDeclare'))}</h3>
     <div class="field"><label>${esc(t('emgKind'))}</label>
       <div id="aKinds" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
@@ -17889,7 +17911,7 @@ ROUTES['admin-drv'] = async () => {
       ${d.thumb ? `<img class="rphoto" style="width:56px;height:56px;border-radius:50%" src="${d.thumb}" alt="">`
                 : `<div class="rphoto" style="width:56px;height:56px;border-radius:50%">${IC.user}</div>`}
       <div style="flex:1;min-width:0">
-        <div style="font-size:14.5px;font-weight:700">${esc(d.name)}</div>
+        <div style="font-size:14px;font-weight:700">${esc(d.name)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc([d.company, d.phone].filter(Boolean).join(', '))}</div>
         ${d.vehicles ? `<div style="font-size:var(--fs-meta);color:var(--ok);font-weight:700;margin-top:2px">
           ${esc(t('carDriver'))}: ${esc(d.vehicles)}</div>` : ''}
@@ -18250,7 +18272,7 @@ ROUTES['admin-res'] = async () => {
         ${phImg(i,'rphoto') || `<div class="rphoto">${
           k==='room'?IC.cal:k==='vehicle'?IC.car:k==='zoom'?IC.chat:IC.laptop}</div>`}
         <div style="flex:1;min-width:0">
-          <div style="font-size:14.5px;font-weight:700">${esc(i.name_th)}</div>
+          <div style="font-size:14px;font-weight:700">${esc(i.name_th)}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc([
             i.capacity ? t('rmSeats')(i.capacity) : '', i.category, i.storage_location
           ].filter(Boolean).join(', '))}</div>
@@ -18964,12 +18986,12 @@ function tripSheet(x, r, refresh){
     </div>
     ${x.total_km ? `<div class="card" style="border-color:var(--primary);background:#F5F8FF;padding:12px">
       <div style="display:flex;gap:10px;text-align:center">
-        <div style="flex:1"><div style="font-size:18px;font-weight:800;color:var(--primary)">${x.total_km}</div>
+        <div style="flex:1"><div style="font-size:18px;font-weight:700;color:var(--primary)">${x.total_km}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carKm'))}</div></div>
-        <div style="flex:1"><div style="font-size:18px;font-weight:800;color:var(--primary)">${x.total_mins}</div>
+        <div style="flex:1"><div style="font-size:18px;font-weight:700;color:var(--primary)">${x.total_mins}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carMin'))}</div></div>
         ${x.co2_kg != null ? `<div style="flex:1">
-          <div style="font-size:18px;font-weight:800;color:var(--ok)">${x.co2_kg}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--ok)">${x.co2_kg}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carCo2Unit'))}</div></div>` : ''}
       </div></div>` : ''}
     ${stops.length ? `<div class="section-title" style="margin-top:4px">${esc(t('carStops'))}</div>
@@ -19033,7 +19055,7 @@ function pickFromList({ title, items, label, sub, current, search, group }){
         <button class="pk-row" data-i="${n}">
           <span class="b"><span class="t">${esc(label(i))}</span>
           ${sub ? `<span class="s">${esc(sub(i))}</span>` : ''}</span>
-          ${current && label(i) === current ? '<span style="color:var(--primary);font-weight:800">✓</span>' : ''}
+          ${current && label(i) === current ? '<span style="color:var(--primary);font-weight:700">✓</span>' : ''}
         </button>`; }).join('') : `<div class="pk-empty">${esc(t('pkNone'))}</div>`;
       document.querySelectorAll('#pll .pk-row').forEach(b => b.onclick = () => {
         const pick = hits[Number(b.dataset.i)];
@@ -19382,7 +19404,7 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
               ${v.plate ? `<span class="vplate">${esc(v.plate)}</span>` : ''}
               <div class="vspec">${esc(spec)}</div>
             </div>
-            <span class="ck" style="color:var(--primary);font-weight:800;font-size:18px;${on?'':'visibility:hidden'}">✓</span>
+            <span class="ck" style="color:var(--primary);font-weight:700;font-size:18px;${on?'':'visibility:hidden'}">✓</span>
           </div>
           <div class="vdrv">
             ${v.driver_thumb ? `<img class="dav" src="${v.driver_thumb}" alt="">`
@@ -19599,17 +19621,17 @@ ROUTES['car-new'] = async ({ date, veh:preVeh, hour } = {}) => {
     const co2 = f ? Math.round(f * route.total_km * 100) / 100 : null;
     const hrs = Math.floor(route.total_mins / 60), mm = route.total_mins % 60;
     $x('#sum').innerHTML = `<div class="card" style="border-color:var(--primary);background:#F5F8FF">
-      <div style="font-size:13px;font-weight:800;margin-bottom:9px">${esc(t('carSummary'))}</div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:9px">${esc(t('carSummary'))}</div>
       <div style="display:flex;gap:10px;text-align:center">
         <div style="flex:1">
-          <div style="font-size:20px;font-weight:800;color:var(--primary)">${route.total_km}</div>
+          <div style="font-size:22px;font-weight:700;color:var(--primary)">${route.total_km}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carKm'))}</div></div>
         <div style="flex:1">
-          <div style="font-size:20px;font-weight:800;color:var(--primary)">${
+          <div style="font-size:22px;font-weight:700;color:var(--primary)">${
             hrs ? hrs + ':' + String(mm).padStart(2,'0') : mm}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(hrs ? t('carDriveHr') : t('carMin'))}</div></div>
         <div style="flex:1">
-          <div style="font-size:20px;font-weight:800;color:${co2!=null?'var(--ok)':'var(--ink-3)'}">${
+          <div style="font-size:22px;font-weight:700;color:${co2!=null?'var(--ok)':'var(--ink-3)'}">${
             co2 != null ? co2 : '-'}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('carCo2Unit'))}</div></div>
       </div>
@@ -19726,7 +19748,7 @@ ROUTES.driver = async () => {
     return `<div class="card" style="margin-bottom:11px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
         <div style="min-width:0">
-          <div style="font-size:15px;font-weight:800">${esc(x.title || '-')}</div>
+          <div style="font-size:16px;font-weight:700">${esc(x.title || '-')}</div>
           <div style="font-size:12px;color:var(--ink-3);margin-top:2px">
             ${esc(veh?.name_th || '')}, ${esc(hhmm(x.start_at))} → ${esc(hhmm(x.end_at))}</div>
           <div style="font-size:12px;color:var(--ink-2);margin-top:3px">
@@ -19736,7 +19758,7 @@ ROUTES.driver = async () => {
         <div style="flex:0 0 auto;text-align:right">
           <span class="pill ${live?'new':''}" style="${live?'':'background:var(--neutral);color:var(--ink-3)'}">
             ${esc(carStName(x.status))}</span>
-          ${x.unbooked ? `<div style="font-size:var(--fs-meta);font-weight:800;color:var(--bad);margin-top:4px">
+          ${x.unbooked ? `<div style="font-size:var(--fs-meta);font-weight:700;color:var(--bad);margin-top:4px">
             ${esc(t('carUnbooked'))}</div>` : ''}
         </div>
       </div>
@@ -20217,7 +20239,7 @@ ROUTES['driver-jobs'] = async ({ id } = {}) => {
         <button class="btn ghost" data-dc="0" data-r="${esc(j.record_id)}" style="flex:1">${esc(S.lang === 'th' ? 'ไม่อนุมัติ' : 'Decline')}</button>
       </div></div>`).join('')}
     <div class="card">
-      <div style="font-size:17px;font-weight:800">${esc(r.driver.name)}</div>
+      <div style="font-size:18px;font-weight:700">${esc(r.driver.name)}</div>
       <div style="font-size:var(--fs-sec);color:var(--ink-3)">${
         esc([r.driver.company, r.driver.phone].filter(Boolean).join(', '))}</div>
       ${r.driver.phone ? `<a class="btn soft" href="tel:${esc(r.driver.phone)}"
@@ -20592,7 +20614,7 @@ ROUTES['driver-portal'] = async () => {
         if(dis) return;
         v.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:center;gap:8px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700;font-size:var(--fs-sec)">
           <button type="button" id="drvAlert" style="flex:1;text-align:left;color:inherit;font-weight:700">✓ ตอบเหตุแล้ว, ${esc(altTitle(A.alert))}, แตะเพื่อดู</button>
-          <button type="button" id="drvAlertX" aria-label="ปิด" style="font-size:20px;padding:2px 8px;color:inherit">✕</button></div>`);
+          <button type="button" id="drvAlertX" aria-label="ปิด" style="font-size:22px;padding:2px 8px;color:inherit">✕</button></div>`);
         $('#drvAlert').onclick = () => go('calltree');
         $('#drvAlertX').onclick = e => { try{ localStorage.setItem(disKey, '1'); }catch(_){} e.currentTarget.parentElement.remove(); };
         return;
@@ -20783,7 +20805,7 @@ ROUTES['driver-pair'] = async () => {
       <h3>${esc(t('dpPair'))}</h3><p>${esc(t('dpPairBody'))}</p></div>
     <div class="field"><label>${esc(t('dpPairCode'))}</label>
       <input id="pc" inputmode="numeric" maxlength="6" placeholder="000000"
-        style="font-size:26px;font-weight:800;letter-spacing:10px;text-align:center"></div>
+        style="font-size:28px;font-weight:700;letter-spacing:10px;text-align:center"></div>
     <button class="btn primary" id="pgo">${esc(t('dpPairGo'))}</button>
     <div id="preqBox" style="margin-top:6px"><button class="btn soft" id="preq">${esc(t('dpReq'))}</button></div>
     <button class="btn ghost" id="pbk">${esc(t('back') || t('cancel'))}</button></div>`;
@@ -20927,7 +20949,7 @@ ROUTES['admin-drvreq'] = async (params = {}) => {
     <button class="rcard" data-id="${esc(x.req_id)}">
       <div class="rphoto" style="width:48px;height:48px;border-radius:50%">${IC.user}</div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:14.5px;font-weight:700">${esc(x.display_name || '-')}</div>
+        <div style="font-size:14px;font-weight:700">${esc(x.display_name || '-')}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('drqWho'))}, ${esc(when(x.at))}</div>
         ${x.claimed_by ? `<div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(t('drqClaimed'))}: ${esc(x.claimed_by)}</div>` : ''}
         <div style="font-size:var(--fs-meta);font-weight:700;margin-top:2px;color:${stCol(x.status)}">● ${esc(stLbl(x.status))}</div>
@@ -21002,7 +21024,7 @@ ROUTES['driver-me'] = async () => {
       ${d.thumb ? `<img src="${d.thumb}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`
                 : `<div class="rphoto" style="width:64px;height:64px;border-radius:50%">${IC.user}</div>`}
       <div style="min-width:0">
-        <div style="font-size:18px;font-weight:800">${esc(d.name)}</div>
+        <div style="font-size:18px;font-weight:700">${esc(d.name)}</div>
         <div style="font-size:var(--fs-sec);color:var(--ink-3)">${esc(d.company || '')}</div>
       </div>
     </div>
@@ -21095,7 +21117,7 @@ ROUTES['admin-drvrep'] = async () => {
     <div class="card" style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div style="min-width:0">
-          <div style="font-size:14.5px;font-weight:800">${esc(KL[x.kind] || x.kind)}, ${esc(x.driver)}</div>
+          <div style="font-size:14px;font-weight:700">${esc(KL[x.kind] || x.kind)}, ${esc(x.driver)}</div>
           <div style="font-size:12px;color:var(--ink-2);margin-top:4px;white-space:pre-wrap">${esc(x.body)}</div>
           <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:4px">${esc(fmtDate(x.at))}</div>
         </div>
@@ -21596,12 +21618,12 @@ ROUTES['admin-dsr'] = async () => {
     <div class="card" style="margin-bottom:10px;${x.overdue ? 'border-color:var(--bad);border-width:2px' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div style="min-width:0">
-          <div style="font-size:14.5px;font-weight:800">${esc(KL[x.kind] || x.kind)}</div>
+          <div style="font-size:14px;font-weight:700">${esc(KL[x.kind] || x.kind)}</div>
           <div style="font-size:var(--fs-sec);color:var(--ink-2);margin-top:3px">${esc(x.who)}, ${esc(x.email)}</div>
           ${x.note ? `<div style="font-size:12px;color:var(--ink-2);margin-top:5px;white-space:pre-wrap">${esc(x.note)}</div>` : ''}
           <div style="font-size:var(--fs-meta);color:var(--ink-3);margin-top:5px">
             ${esc(x.request_id)}, ${esc(fmtDate(x.at))}</div>
-          ${x.status !== 'done' ? `<div style="font-size:var(--fs-meta);font-weight:800;margin-top:3px;color:${
+          ${x.status !== 'done' ? `<div style="font-size:var(--fs-meta);font-weight:700;margin-top:3px;color:${
             x.overdue ? 'var(--bad)' : 'var(--warn)'}">${
             esc(x.overdue ? t('admDsrOverdue')(x.due_at) : t('admDsrDue')(x.due_at))}</div>` : ''}
           ${x.outcome ? `<div style="font-size:12px;color:var(--ok);margin-top:5px">✓ ${esc(x.outcome)}</div>` : ''}
@@ -21749,11 +21771,11 @@ ROUTES.register = async () => {
       drv:'🚗 I am a driver', stf:'🏢 I am Kenan staff', out:'🧹 I am an outsourced worker (outsource / substitute housekeeper)',
       oh:'Outsourced worker', ob:'No code needed. Just add Kenan on LINE and message us in the chat whenever you need something.', add:'➕ Add Kenan on LINE', bk:'← Choose again'
     };
-    const bs = 'display:block;width:100%;min-height:64px;font-size:18px;font-weight:800;margin-top:12px;text-align:left;padding:14px 16px';
+    const bs = 'display:block;width:100%;min-height:64px;font-size:18px;font-weight:700;margin-top:12px;text-align:left;padding:14px 16px';
     $x('#main').innerHTML = `<div class="view">${stepBar(ONBOARD(), 2)}</div>
       <div id="roleOv" style="position:fixed;left:0;right:0;bottom:0;top:64px;z-index:60;background:rgba(15,30,40,.55);display:flex;align-items:center;justify-content:center;padding:18px">
         <div class="card" style="width:100%;max-width:420px;padding:22px">
-          ${ox ? `<h2 style="margin:0 0 8px">${esc(L.oh)}</h2><p style="margin:0 0 16px;font-size:17px;line-height:1.5">${esc(L.ob)}</p><a class="btn" href="https://line.me/R/ti/p/@974jmahd" style="${bs};text-align:center;text-decoration:none;margin-bottom:4px">${esc(L.add)}</a><button class="btn ghost" id="roleBack" style="${bs}">${esc(L.bk)}</button>`
+          ${ox ? `<h2 style="margin:0 0 8px">${esc(L.oh)}</h2><p style="margin:0 0 16px;font-size:18px;line-height:1.5">${esc(L.ob)}</p><a class="btn" href="https://line.me/R/ti/p/@974jmahd" style="${bs};text-align:center;text-decoration:none;margin-bottom:4px">${esc(L.add)}</a><button class="btn ghost" id="roleBack" style="${bs}">${esc(L.bk)}</button>`
           : `<h2 style="margin:0 0 4px">${esc(L.h)}</h2><p style="margin:0;color:var(--ink-3)">${esc(L.s)}</p>
           <button class="btn" id="roleStf" style="${bs}">${esc(L.stf)}</button>
           <button class="btn ghost" id="roleDrv" style="${bs}">${esc(L.drv)}</button>
@@ -21879,7 +21901,7 @@ ROUTES.otp = async () => {
         <label>${esc(t('otpLabel'))}</label>
         <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
                placeholder="000000"
-               style="text-align:center;font-size:30px;font-weight:800;letter-spacing:10px;padding:16px">
+               style="text-align:center;font-size:30px;font-weight:700;letter-spacing:10px;padding:16px">
         <div class="err" id="eOtp" hidden></div>
         <div class="hint" style="text-align:center">${esc(t('otpHint'))}</div>
       </div>
@@ -22141,7 +22163,7 @@ function zoomBox(b){
     return `<div class="zbox" style="border:1px solid #C5D4F2;background:#E6EDFA;border-radius:12px;padding:10px 12px;margin:0 0 12px">
       <div style="font-weight:700;margin-bottom:4px">🎥 ${esc(th ? 'ลิงก์ประชุม Zoom' : 'Zoom meeting link')}${DEMO ? ` <span style="font-weight:500;color:var(--ink-3)">(${esc(th ? 'ตัวอย่าง' : 'sample')})</span>` : ''}</div>
       <div style="word-break:break-all;font-size:14px">${esc(b.zoom_url)}</div>
-      ${b.zoom_pw ? `<div style="font-size:13px;margin-top:2px">${esc(th ? 'รหัสผ่าน' : 'Passcode')}: <b>${esc(b.zoom_pw)}</b></div>` : ''}
+      ${b.zoom_pw ? `<div style="font-size:14px;margin-top:2px">${esc(th ? 'รหัสผ่าน' : 'Passcode')}: <b>${esc(b.zoom_pw)}</b></div>` : ''}
       <div style="display:flex;gap:8px;margin-top:8px">
         <button type="button" class="mini zopen" data-u="${esc(b.zoom_url)}">${esc(th ? 'เปิด Zoom' : 'Open Zoom')}</button>
         <button type="button" class="mini zcopy" data-c="${esc(cp)}">${esc(th ? 'คัดลอกลิงก์' : 'Copy link')}</button></div></div>`;
@@ -22166,7 +22188,7 @@ function zoomResSec(it, kind){
     ? (th ? 'เชื่อมต่อ Zoom แล้ว จองบัญชีนี้เมื่อไร ผู้จองได้ลิงก์ประชุมและรหัสผ่านทันที' : 'Zoom is connected. Whoever books this account gets a meeting link and passcode right away.')
     : (th ? 'ยังไม่เปิดใช้: ลิงก์ Zoom อัตโนมัติจะเริ่มทำงานเมื่อ IT สร้าง Zoom app (Server-to-Server OAuth) และใส่ค่าในเซิร์ฟเวอร์แล้ว ระหว่างนี้จอง Zoom ได้ตามปกติ แต่ยังไม่มีลิงก์ให้'
           : 'Not on yet: automatic Zoom links start once IT creates the Zoom app (Server-to-Server OAuth) and adds its keys to the server. Until then Zoom bookings work as usual, without a link.');
-  const last = L ? `<div style="margin-top:4px;font-size:12.5px;color:var(--ink-3)">${esc(th ? 'ครั้งล่าสุด' : 'Last attempt')}: ${esc(String(L.at || '').slice(0, 16).replace('T', ' '))} ${L.ok ? '✅' : '⚠ ' + esc(zoomErrText(L.err))}</div>` : '';
+  const last = L ? `<div style="margin-top:4px;font-size:12px;color:var(--ink-3)">${esc(th ? 'ครั้งล่าสุด' : 'Last attempt')}: ${esc(String(L.at || '').slice(0, 16).replace('T', ' '))} ${L.ok ? '✅' : '⚠ ' + esc(zoomErrText(L.err))}</div>` : '';
   return `<div id="zmSec" ${kind === 'zoom' ? '' : 'hidden'}>
     <div class="fsec"><h4>${esc(th ? 'ลิงก์ประชุมอัตโนมัติ' : 'Automatic meeting link')}</h4>
       <p class="why">${esc(th ? 'ระบบสร้างห้องประชุมในบัญชี Zoom นี้ให้ผู้จอง แล้วส่งลิงก์ทาง LINE อีเมล และในแอป แก้เวลาหรือยกเลิกในแอป ห้องประชุมใน Zoom เปลี่ยนตาม'
@@ -22522,9 +22544,9 @@ async function boot(){
       font-size:var(--fs-meta);font-weight:600;text-align:center;padding:6px 12px;
       display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
       <span id="dmTx">${esc(demoBanner())}</span>
-      ${DEMO_DRIVER ? '' : `<select id="dmRole" aria-label="${esc(S.lang === 'en' ? 'View as' : 'ดูในฐานะ')}" style="border:1.5px solid #FCD34D;background:#fff;color:#92400E;font-weight:800;border-radius:8px;padding:3px 6px;font-size:var(--fs-meta)">${demoRoleOpts53()}</select>`}
-      <a href="?demo" id="dmStaff" style="color:#92400E;font-weight:800;${DEMO_DRIVER ? '' : 'display:none'}">${esc(demoSwitch(false))}</a>
-      <a href="?demo=driver" id="dmDrv" style="color:#92400E;font-weight:800;${DEMO_DRIVER ? 'display:none' : ''}">${esc(demoSwitch(true))}</a>
+      ${DEMO_DRIVER ? '' : `<select id="dmRole" aria-label="${esc(S.lang === 'en' ? 'View as' : 'ดูในฐานะ')}" style="border:1.5px solid #FCD34D;background:#fff;color:#92400E;font-weight:700;border-radius:8px;padding:3px 6px;font-size:var(--fs-meta)">${demoRoleOpts53()}</select>`}
+      <a href="?demo" id="dmStaff" style="color:#92400E;font-weight:700;${DEMO_DRIVER ? '' : 'display:none'}">${esc(demoSwitch(false))}</a>
+      <a href="?demo=driver" id="dmDrv" style="color:#92400E;font-weight:700;${DEMO_DRIVER ? 'display:none' : ''}">${esc(demoSwitch(true))}</a>
     </div>`);
     document.querySelector('.topbar').after(banner);
     if($('#dmRole')) $('#dmRole').onchange = e => {
@@ -22772,7 +22794,7 @@ function hol52Paint(){
 }
 (function hol52Wire(){
   const st = document.createElement('style');
-  st.textContent = `.mc.hol52 .mcd{color:var(--bad,#D33);font-weight:800}
+  st.textContent = `.mc.hol52 .mcd{color:var(--bad,#D33);font-weight:700}
     .mhol52{display:block;font-size:9.5px;line-height:1.15;color:var(--bad,#D33);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
     .chip.hol52{color:var(--bad,#D33)} .chip.hol52 .d{color:var(--bad,#D33)}
     .gcol.hol52{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(211,51,51,.05) 8px 16px)}
@@ -22780,7 +22802,7 @@ function hol52Paint(){
     .hol52n{font-size:12px;color:var(--bad,#D33);margin-top:5px;line-height:1.35}
     .busy52{font-size:12px;color:var(--bad,#D33);font-weight:600;margin-top:2px}
     #rp .row.busy52r{opacity:.55;background:var(--surface-2,#F4F5F7) !important}
-    .rinfo52{font-size:13px;color:var(--ink-2,#444);background:var(--surface-2,#F4F5F7);border-radius:10px;padding:8px 11px;margin:0 0 10px;line-height:1.55}`;
+    .rinfo52{font-size:14px;color:var(--ink-2,#444);background:var(--surface-2,#F4F5F7);border-radius:10px;padding:8px 11px;margin:0 0 10px;line-height:1.55}`;
   document.head.appendChild(st);
   let q = 0;
   const kick = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; hol52Paint(); }); };
@@ -22895,10 +22917,10 @@ function hol52Admin(r){
   }
   fs.insertAdjacentHTML('afterend', `<div class="card" style="margin-top:18px" id="hol52A">
       <div style="font-weight:700;margin-bottom:4px">${esc(th ? 'วันหยุดองค์กร' : 'Organisation holidays')}</div>
-      <div class="s" style="font-size:12.5px;color:var(--ink-3);margin-bottom:8px">${esc(th ? 'วันหยุดปี 2027 มีในระบบแล้ว เพิ่มวันหยุดพิเศษได้ที่นี่ บรรทัดละวัน รูปแบบ ปี-เดือน-วัน|ชื่อ เช่น 2027-03-01|วันหยุดพิเศษ' : '2027 holidays are built in. Add extra days here, one per line as YYYY-MM-DD|name, e.g. 2027-03-01|Company day')}</div>
+      <div class="s" style="font-size:12px;color:var(--ink-3);margin-bottom:8px">${esc(th ? 'วันหยุดปี 2027 มีในระบบแล้ว เพิ่มวันหยุดพิเศษได้ที่นี่ บรรทัดละวัน รูปแบบ ปี-เดือน-วัน|ชื่อ เช่น 2027-03-01|วันหยุดพิเศษ' : '2027 holidays are built in. Add extra days here, one per line as YYYY-MM-DD|name, e.g. 2027-03-01|Company day')}</div>
       <textarea id="hol52T" rows="4" style="width:100%;resize:vertical" placeholder="2027-03-01|วันหยุดพิเศษ"></textarea>
       <button class="btn ghost" id="hol52S" style="margin-top:8px">${esc(th ? 'บันทึกวันหยุดเพิ่มเติม' : 'Save extra holidays')}</button>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">${esc(th ? 'ดูวันหยุดทั้งหมด' : 'See all holidays')}</summary><div id="hol52L" style="font-size:12.5px;line-height:1.6;margin-top:6px"></div></details>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">${esc(th ? 'ดูวันหยุดทั้งหมด' : 'See all holidays')}</summary><div id="hol52L" style="font-size:12px;line-height:1.6;margin-top:6px"></div></details>
     </div>`);
   const list = () => { const el = $('#hol52L'); if(el) el.innerHTML = Object.keys(HOL52.map).sort().map(k => `${esc(fmtDMY(k) || k)} · ${esc(holName52(HOL52.map[k]))}${HOL52.map[k].extra ? ' ✎' : ''}`).join('<br>'); };
   (async () => { await hol52Load(true); const tA = $('#hol52T'); if(tA) tA.value = String(HOL52.extra || '').split(';').filter(Boolean).join('\n'); list(); })();
