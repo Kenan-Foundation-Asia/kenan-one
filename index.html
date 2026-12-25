@@ -2626,7 +2626,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-history','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
+            'driver-jobs','driver-keys','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -5491,6 +5491,9 @@ const MOCK = {
     { report_id:'DRP-0', at:'2026-09-02T18:40:00+07:00', kind:'leave', driver:'ประยูร ทางไกล',
       body:'ขอลาวันที่ 10 ก.ย. ไปต่อใบขับขี่', photo_id:'', status:'done' }] },
   driverReportClose:{ ok:true },
+  getKeyLog:{ ok:true, days:14, rec:'', drivers:[{ driver_id:'DRV-1', name:'สมพงษ์ ขับดี' }, { driver_id:'DRV-2', name:'ประยูร ทางไกล' }], items:[
+    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260904', in_at:'2026-09-04T07:42:00+07:00', in_id:'DRP-K1', out_at:'2026-09-04T18:05:00+07:00', out_id:'DRP-K2', out_photo:'', out_note:'' },
+    { driver_id:'DRV-2', driver:'ประยูร ทางไกล', day:'260904', in_at:'2026-09-04T07:55:00+07:00', in_id:'DRP-K3', out_at:'', out_id:'', out_photo:'', out_note:'' }] },
   /* คืนสองสถานะให้เห็นทั้งคู่ในพรีวิว: KN001 ว่าง, รหัสอื่นมีคนถืออยู่
      หน้าอุปกรณ์เปลี่ยนหน้าตาไปเลยระหว่างสองกรณีนี้ ต้องดูได้ทั้งสองแบบ */
   getItemByTag:(function(){
@@ -7893,7 +7896,7 @@ function maintenanceHtml(){
     <button class="btn primary" id="mtHome" style="margin-top:14px">${esc(th ? 'กลับหน้าแรก' : 'Back to home')}</button></div>`;
 }
 function paintSide(active){
-  if(active === 'admin-drvrep') active = 'admin-drv';
+  if(active === 'admin-drvrep' || active === 'driver-keys') active = 'admin-drv';
   if(active === 'labels') active = 'admin-res';   // patch53: พิมพ์ป้าย QR อยู่ในหน้าทรัพยากร      // สองแท็บของหน้าจัดการคนขับ ไฟเมนูข้างติดที่เดียวกัน
   const groups = SIDE_GROUPS();
   if(S.isOfficer || S.isAdmin){
@@ -11154,7 +11157,7 @@ ROUTES.notifications = async () => {
     const dest = b.dataset.go || 'my-parcels';
     const rec  = b.dataset.rec || '';
     { const nn = items.find(x => x.record_id === rec && x.go === dest && (x.bucket || 'update') === 'action'); if(nn) nMarkRead(nn); }
-    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq', 'cars', 'activity'].includes(dest)) ? { rec }
+    go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq', 'cars', 'activity', 'driver-keys', 'admin-drvrep'].includes(dest)) ? { rec }
          : (rec && dest === 'news-draft') ? { id:rec } : {});
   });
   paintNotifBadge(items.filter(n => (n.bucket || 'update') === 'action' && !n.arch).length);
@@ -12162,6 +12165,12 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 
 /* v106: อ่านง่ายขึ้น, ตัวหนาเหลือเฉพาะหัวข้อและชื่อรายการ, ข้อความรอง/ป้าย/เวลาใช้ 400-500 */
 .nw106{ white-space:nowrap }
+  .f107{ box-shadow:0 0 0 2px var(--brand) !important }
+  .k107 .k107h{ display:flex; justify-content:space-between; gap:8px; align-items:baseline }
+  .k107 .k107t{ display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:var(--fs-sec); color:var(--ink-2) }
+  .k107 .k107t b{ color:var(--ink); font-weight:600 }
+  .k107 img.sheet-photo{ margin-top:10px; cursor:zoom-in; max-height:320px; object-fit:cover }
+  .k107 .k107n{ margin-top:8px; font-size:var(--fs-meta); color:var(--ink-3) }
 .nb-all{ color:var(--brand-700); font-weight:500 }
 .ntc-more, .ntc-tape span, .wk-t, .hdate, .ghours span, .seg2 button, .dev-e b{ font-weight:500 }
 .chip{ font-weight:500 } .chip .d{ font-weight:600 }
@@ -12732,10 +12741,14 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.09';
-const APP_BUILD = 106;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.10';
+const APP_BUILD = 107;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.10', th:'กดแจ้งเตือนแล้วเปิดเรื่องนั้นพร้อมรูปได้ทันที', en:'Notifications open the exact item, photos included', items:[
+    ['ผู้ดูแลรถ: หน้าใหม่ "กุญแจ" ดูเวลารับ/คืนกุญแจ และรูปกุญแจที่คนขับวางไว้ ย้อนหลังได้', 'Car admins: new Keys tab with pickup and return times and the photo of the returned keys'],
+    ['แจ้งเตือนรับ/คืนกุญแจ เปิดรายการนั้นพร้อมรูปเลย', 'Key notices open that record with its photo'],
+    ['แจ้งเตือนเรื่องที่คนขับแจ้ง และเรื่องแจ้งใหม่ เปิดเรื่องนั้นเลย ไม่ต้องหาในรายการ', 'Driver reports and new requests open the exact item, not the whole list']] },
   { v:'2027.01.09', th:'อ่านง่ายขึ้น: ตัวหนาน้อยลง ขนาดตัวอักษรเป็นระบบ ทางลัดขึ้นบนในมือถือ', en:'Easier to read: less bold text, a tidy type scale, shortcuts higher on phones', items:[
     ['ลดตัวหนาในข้อความรอง ให้หัวข้อเด่นขึ้น', 'Less bold in secondary text so headings stand out'],
     ['ขนาดตัวอักษรเหลือชุดเดียว 12/14/16/18/22/28', 'One type scale: 12/14/16/18/22/28'],
@@ -13033,7 +13046,7 @@ var AREA_LBL = { ga:['GA: พัสดุ ห้อง เรื่องทั�
                  it:['IT และยืมอุปกรณ์','IT & equipment'], hr:['HR: ทำเนียบ ข่าว เหตุฉุกเฉิน','HR: directory, news, alerts'] };
 var AREA_SHORT = { ga:['GA','GA'], car:['รถ','Cars'], it:['IT','IT'], hr:['HR','HR'] };
 var GO_AREA = { 'parcel-in':'ga', 'unidentified':'ga', 'admin-parcels':'ga',
-  'admin-drv':'car', 'admin-drvrep':'car', 'admin-drvreq':'car', 'admin-drvcal':'car',
+  'admin-drv':'car', 'admin-drvrep':'car', 'driver-keys':'car', 'admin-drvreq':'car', 'admin-drvcal':'car',
   'eq-day':'it', 'admin-feedback':'it',
   'admin-news':'hr', 'news-draft':'hr', 'admin-approve':'hr', 'admin-contacts':'hr', 'admin-staff':'hr',
   'admin-teams':'hr', 'admin-dsr':'hr', 'safety-dash':'hr', 'alert-history':'hr' };
@@ -17845,11 +17858,64 @@ function drvTabs(cur){
     style="flex:1;padding:10px 6px;border-radius:10px;font-weight:700;font-size:var(--fs-sec);${cur === go_
       ? 'background:var(--surface,#fff);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)' : 'color:var(--ink-2)'}">${esc(label)}</button>`;
   return `<div id="drvTabs" style="display:flex;gap:4px;padding:4px;background:var(--neutral);border-radius:12px;margin-bottom:14px">
-    ${tab('admin-drv', th ? 'รายชื่อคนขับ' : 'Drivers')}${tab('admin-drvcal', th ? 'ปฏิทินงาน' : 'Calendar')}${tab('admin-drvrep', t('admDrvRep'))}</div>`;
+    ${tab('admin-drv', th ? 'คนขับ' : 'Drivers')}${tab('admin-drvcal', th ? 'ปฏิทิน' : 'Calendar')}${tab('admin-drvrep', th ? 'เรื่องแจ้ง' : 'Reports')}${tab('driver-keys', th ? 'กุญแจ' : 'Keys')}</div>`;
 }
 function wireDrvTabs(){
   document.querySelectorAll('#drvTabs [data-dtab]').forEach(b => b.onclick = () => go(b.dataset.dtab, {}, true));
 }
+
+/* ── v107: บันทึกรับ/คืนกุญแจของคนขับ (ผู้ดูแลรถ) ──────────────────────
+   แจ้งเตือนรับ/คืนกุญแจใน LINE ลิงก์มาที่นี่ (?go=driver-keys&rec=DRP-…) รายการนั้นขึ้นบนสุดพร้อมรูป
+   แตะรูปเพื่อดูเต็มจอ เลือกดูทีละคนขับ หรือย้อนหลัง 14 / 30 / 60 วันได้ */
+function keyDay107(d){
+  const s = String(d || '');
+  if(!/^\d{6}$/.test(s)) return s;
+  const dt = new Date(`20${s.slice(0,2)}-${s.slice(2,4)}-${s.slice(4,6)}T12:00:00+07:00`);
+  try{ return dt.toLocaleDateString(S.lang === 'th' ? 'th-TH' : 'en-GB', { timeZone:'Asia/Bangkok', weekday:'short', day:'numeric', month:'short', year:'numeric' }); }
+  catch(e){ return s; }
+}
+ROUTES['driver-keys'] = async (params = {}) => {
+  const th = S.lang === 'th';
+  setTitle(t('admDrv'));
+  const rec = params.rec || ''; delete params.rec;
+  const st = (S.k107 = S.k107 || { driver:'', days:14 });
+  $x('#main').innerHTML = `<div class="view">${drvTabs('driver-keys')}<div id="kf"></div><div id="kl">${skeleton(3)}</div></div>`;
+  wireDrvTabs();
+  let r = null;
+  try{ r = await apiRetry('getKeyLog', { days:st.days, driver_id:st.driver, rec }, 'GET'); }catch(e){}
+  if(!r?.ok){ $x('#kl').innerHTML = emptyState(IC.info, r?.error === 'FORBIDDEN' ? t('adminNo') : t('netErr'),
+    r?.error === 'FORBIDDEN' ? (th ? 'หน้านี้สำหรับเจ้าหน้าที่และผู้ดูแล' : 'For officers and admins') : ''); return; }
+  $x('#kf').innerHTML = `<div style="display:flex;gap:8px;margin-bottom:12px">
+      <select id="kDrv" style="flex:2;min-width:0"><option value="">${esc(th ? 'คนขับทุกคน' : 'All drivers')}</option>${
+        (r.drivers || []).map(d => `<option value="${esc(d.driver_id)}"${d.driver_id === st.driver ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select>
+      <select id="kDays" style="flex:1;min-width:0">${[14, 30, 60].map(n =>
+        `<option value="${n}"${n === st.days ? ' selected' : ''}>${n} ${th ? 'วัน' : 'days'}</option>`).join('')}</select></div>`;
+  $('#kDrv').onchange = e => { st.driver = e.target.value; go('driver-keys', {}, true); };
+  $('#kDays').onchange = e => { st.days = Number(e.target.value) || 14; go('driver-keys', {}, true); };
+  const items = (r.items || []).slice();
+  const hit = x => rec && (x.in_id === rec || x.out_id === rec);
+  { const fi = items.findIndex(hit); if(fi > 0) items.unshift(items.splice(fi, 1)[0]); }
+  if(!items.length){ $x('#kl').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีบันทึกรับ/คืนกุญแจในช่วงนี้' : 'No key records in this period', ''); return; }
+  const today = (() => { const p = bkkParts(new Date().toISOString()); return `${String(p.year).slice(2)}${p.month}${p.day}`; })();
+  $x('#kl').innerHTML = items.map(x => `
+    <div class="card k107${hit(x) ? ' f107' : ''}" style="margin-bottom:10px">
+      <div class="k107h"><div style="font-weight:700">${esc(x.driver)}</div>
+        <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(keyDay107(x.day))}</div></div>
+      <div class="k107t">
+        <span>${esc(th ? 'รับกุญแจ' : 'Picked up')} <b>${x.in_at ? esc(hhmm(x.in_at)) : '-'}</b></span>
+        <span>${esc(th ? 'คืนกุญแจ' : 'Returned')} <b>${x.out_at ? esc(hhmm(x.out_at)) : esc(x.day === today ? (th ? 'ยังไม่คืน' : 'Not yet') : (th ? 'ไม่ได้กดคืน' : 'Not returned in app'))}</b></span></div>
+      ${x.out_photo ? `<img class="sheet-photo" data-ph="${esc(x.out_photo)}" data-k107="${esc(x.driver + ', ' + keyDay107(x.day))}" alt="${esc(th ? 'รูปกุญแจที่คืน' : 'Photo of returned keys')}">` : ''}
+      ${x.out_note ? `<div class="k107n">💬 ${esc(x.out_note)}</div>` : ''}
+    </div>`).join('');
+  document.querySelectorAll('#kl img[data-k107]').forEach(im => im.onclick = () => openPhoto(im.dataset.ph, im.dataset.k107));
+  /* getPhotos ดึงได้ครั้งละ 12 รูป: รูปของรายการที่เปิดจากแจ้งเตือนอยู่บนสุดจึงขึ้นก่อน */
+  const left107 = () => [...document.querySelectorAll('#kl img[data-ph]')].filter(e => !photoCache[e.dataset.ph]).length;
+  for(let i = 0; i < 6; i++){
+    const before = left107();
+    await paintPhotos($('#kl'));                       // วาดรูปที่มีในเครื่องแล้ว + ดึงเพิ่มอีกไม่เกิน 12
+    if(!left107() || left107() >= before) break;
+  }
+};
 /* patch47: ปฏิทินงานคนขับ (รายเดือน) กรองตามคนขับได้ แตะวันเพื่อดูงานของวันนั้น */
 ROUTES['admin-drvcal'] = async (params = {}) => {
   setTitle(t('admDrv'));
@@ -21101,7 +21167,8 @@ function drvRepLabel(st){
   if(st === 'done') return t('dpRepDone');
   return t('dpRepOpen');
 }
-ROUTES['admin-drvrep'] = async () => {
+ROUTES['admin-drvrep'] = async (params = {}) => {
+  const focus107 = params.rec || ''; delete params.rec;   // v107: เปิดจากแจ้งเตือน ใช้ครั้งเดียว
   setTitle(t('admDrv'));
   $x('#main').innerHTML = `<div class="view">${drvTabs('admin-drvrep')}<div id="dr">${skeleton(3)}</div></div>`;
   wireDrvTabs();
@@ -21113,8 +21180,9 @@ ROUTES['admin-drvrep'] = async () => {
   }catch(e){ $x('#dr').innerHTML = emptyState(IC.info, t('netErr'), ''); return; }
   const KL = { leave:t('dpRepLeave'), vehicle:t('dpRepVeh'),
                incident:t('dpRepInc'), other:t('dpRepOther') };
+  if(focus107){ const fi = items.findIndex(x => x.report_id === focus107); if(fi > 0) items.unshift(items.splice(fi, 1)[0]); }
   $x('#dr').innerHTML = items.length ? items.map(x => `
-    <div class="card" style="margin-bottom:10px">
+    <div class="card${x.report_id === focus107 ? ' f107' : ''}" style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div style="min-width:0">
           <div style="font-size:14px;font-weight:700">${esc(KL[x.kind] || x.kind)}, ${esc(x.driver)}</div>
