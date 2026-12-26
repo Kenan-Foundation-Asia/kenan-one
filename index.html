@@ -2626,7 +2626,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-history','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','driver-keys','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
+            'driver-jobs','driver-keys','kenan-cal','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -4778,7 +4778,7 @@ function tagPicker(boxId, initial){
       const v = b.dataset.tag; sel = sel.includes(v) ? sel.filter(y => y !== v) : sel.concat(v); paint(); });
   };
   paint();
-  return { get: () => sel.slice() };
+  return { get: () => sel.slice(), set: a => { sel = [...new Set((a || []).map(tagTh))]; paint(); } };
 }
 
 /* ── 3.5 DEMO MODE, เปิดอัตโนมัติเมื่อยังไม่ได้ตั้งค่า GAS_URL
@@ -7571,7 +7571,7 @@ const HEAD54 = {
        'issue.new':'มีเรื่องแจ้งเข้ามาให้ทีมของคุณดูแล', 'issue.update':'เรื่องที่คุณแจ้งมีความคืบหน้า', 'issue.forwarded':'เรื่องที่คุณแจ้งถูกส่งต่อให้ทีมอื่นแล้ว',
        'alert':'ประกาศเหตุฉุกเฉิน', 'alert.help':'มีเพื่อนร่วมงานขอความช่วยเหลือ', 'alert.helping':'มีคนกำลังไปช่วยคุณ', 'alert.helped':'บันทึกว่าได้รับความช่วยเหลือแล้ว',
        'alert.unanswered':'คุณยังไม่ได้ตอบประกาศฉุกเฉิน', 'contact.check':'ถึงเวลาทวนข้อมูลติดต่อฉุกเฉินของคุณ',
-       'news.draft':'มีประกาศจากอีเมลรอคุณอนุมัติ', 'welcome':'ลงทะเบียนเรียบร้อย ใช้งานได้แล้ว', 'role.changed':'สิทธิ์การใช้งานของคุณถูกปรับ',
+       'news.draft':'มีประกาศจากอีเมลรอคุณอนุมัติ', 'news.due3':'อีก 3 วันหมดเขตประกาศ', 'news.due1':'พรุ่งนี้หมดเขตประกาศ', 'news.due0':'วันนี้วันสุดท้ายของประกาศ', 'welcome':'ลงทะเบียนเรียบร้อย ใช้งานได้แล้ว', 'role.changed':'สิทธิ์การใช้งานของคุณถูกปรับ',
        'reg.pending':'มีคนลงทะเบียนใหม่รอคุณอนุมัติ', 'reg.rejected':'การลงทะเบียนไม่ได้รับอนุมัติ', 'birthday':'สุขสันต์วันเกิด',
        'birthday.wish':'มีคนส่งคำอวยพรวันเกิดให้คุณ', 'driver.codeRequest':'คนขับขอรหัสเข้าใช้งาน รอคุณส่งรหัสให้', 'driver.codeRemind':'ยังไม่มีใครส่งรหัสให้คนขับ',
        'driver.paired':'คนขับผูกบัญชีสำเร็จ', 'driver.pairAbuse':'มีการกรอกรหัสคนขับผิดหลายครั้ง', 'admin.test':'ข้อความทดสอบ LINE ถึงคุณแล้ว' },
@@ -7588,7 +7588,7 @@ const HEAD54 = {
        'issue.new':'A new request came in for your team', 'issue.update':'There is progress on your request', 'issue.forwarded':'Your request was passed to another team',
        'alert':'Emergency announcement', 'alert.help':'A colleague is asking for help', 'alert.helping':'Someone is on the way to help you', 'alert.helped':'Marked as helped',
        'alert.unanswered':'You have not answered the emergency check yet', 'contact.check':'Time to check your emergency contact details',
-       'news.draft':'An email announcement is waiting for your approval', 'welcome':'Registration complete, you are all set', 'role.changed':'Your access was changed',
+       'news.draft':'An email announcement is waiting for your approval', 'news.due3':'A notice is due in 3 days', 'news.due1':'A notice is due tomorrow', 'news.due0':'A notice is due today', 'welcome':'Registration complete, you are all set', 'role.changed':'Your access was changed',
        'reg.pending':'A new registration is waiting for your approval', 'reg.rejected':'Your registration was not approved', 'birthday':'Happy birthday',
        'birthday.wish':'Someone sent you a birthday wish', 'driver.codeRequest':'A driver asked for a sign-in code', 'driver.codeRemind':'Nobody has sent the driver a code yet',
        'driver.paired':'A driver is now linked', 'driver.pairAbuse':'A wrong driver code was entered many times', 'admin.test':'Your LINE test message arrived' }
@@ -7833,6 +7833,7 @@ const SIDE_GROUPS = () => {
   ]},
   { g: th ? 'ข่าวและผู้คน' : 'News & people', fam:'amber', items:[
     { go:'news',          ic:IC.news, label:t('news') },
+    { go:'kenan-cal',     ic:IC.cal,  label:S.lang === 'th' ? 'ปฏิทินคีนัน' : 'Kenan calendar' },
     { go:'directory',     ic:IC.user, label:t('mDir') },
     { go:'other-systems', ic:IC.link, label:t('svOther') },
     { go:'about',         ic:IC.chat, label:t('abTitle') }
@@ -9027,6 +9028,8 @@ function SERVICE_GROUPS(){
         kw:'directory ทำเนียบ เบอร์ อีเมล ติดต่อ พนักงาน ใคร' },
       { ic:IC.news,  label:t('news'), sub:t('sv2News'), go:'news',
         kw:'news ข่าว ประกาศ hr วันหยุด' },
+      { ic:IC.cal,   label:S.lang === 'th' ? 'ปฏิทินคีนัน' : 'Kenan calendar', sub:S.lang === 'th' ? 'วันหยุดองค์กร และวันหมดเขตของประกาศ' : 'Holidays and announcement deadlines', go:'kenan-cal',
+        kw:'calendar ปฏิทิน วันหยุด หมดเขต เดดไลน์ deadline holiday' },
       { ic:IC.clock, label:t('mAct'), sub:t('sv2Act'), go:'activity',
         kw:'history ประวัติ รายการของฉัน การจองของฉัน' }
     ]}
@@ -11165,7 +11168,7 @@ ROUTES.notifications = async () => {
     const rec  = b.dataset.rec || '';
     { const nn = items.find(x => x.record_id === rec && x.go === dest && (x.bucket || 'update') === 'action'); if(nn) nMarkRead(nn); }
     go(dest, (rec && ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq', 'cars', 'activity', 'driver-keys', 'admin-drvrep'].includes(dest)) ? { rec }
-         : (rec && dest === 'news-draft') ? { id:rec } : {});
+         : (rec && (dest === 'news-draft' || dest === 'news')) ? { id:rec } : {});
   });
   paintNotifBadge(items.filter(n => (n.bucket || 'update') === 'action' && !n.arch).length);
 };
@@ -12173,6 +12176,42 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 /* v106: อ่านง่ายขึ้น, ตัวหนาเหลือเฉพาะหัวข้อและชื่อรายการ, ข้อความรอง/ป้าย/เวลาใช้ 400-500 */
 .nw106{ white-space:nowrap }
   .f107{ box-shadow:0 0 0 2px var(--brand) !important }
+  .ai110{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0 0 12px; padding:10px 12px; border-radius:12px; background:#F4F1FD; border:1px solid #DDD5F7 }
+  .ai110.on{ display:block }
+  .ai110h{ font-weight:700; margin-bottom:4px }
+  .ai110l{ font-size:14px; color:var(--ink-2); line-height:1.5 }
+  .ai110m{ font-size:13px; color:var(--ink-3) }
+  .ai110c{ display:flex; gap:8px; align-items:center; font-size:14px; margin:4px 0 }
+  .ai110c input{ width:18px; height:18px; accent-color:var(--brand) }
+  .kc110n{ display:flex; align-items:center; gap:8px; margin-bottom:8px }
+  .kc110n h3{ margin:0; min-width:150px; text-align:center }
+  .kc110k{ display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--ink-2); margin-bottom:8px }
+  .kc110k span{ display:flex; align-items:center; gap:6px }
+  .kc110dot{ display:inline-block; width:10px; height:10px; border-radius:50%; flex:none; margin-right:10px }
+  .kc110k .kc110dot{ margin-right:0 }
+  .kc110dot.hol{ background:#D64545 } .kc110dot.due{ background:var(--brand) }
+  .kc110g{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px }
+  .kc110w{ text-align:center; font-size:12px; font-weight:700; color:var(--ink-3); padding:2px 0 }
+  .kc110c{ min-height:64px; padding:4px; border-radius:10px; border:1px solid var(--line); background:var(--surface,#fff); text-align:left; display:flex; flex-direction:column; gap:2px; overflow:hidden; font:inherit; color:inherit; cursor:pointer }
+  .kc110c.off{ border:0; background:transparent; cursor:default }
+  .kc110c b{ font-size:13px }
+  .kc110c.we{ background:#F6F7F9 } .kc110c.we b{ color:var(--ink-3) }
+  .kc110c.hol{ background:#FDECEC } .kc110c.hol b{ color:#B42318 }
+  .kc110c.td{ box-shadow:0 0 0 2px var(--brand) inset }
+  .kc110e{ display:block; font-size:11px; line-height:1.3; padding:1px 4px; border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .kc110e.hol{ background:#F9D6D6; color:#8A1C1C } .kc110e.due{ background:var(--brand); color:#fff } .kc110e.more{ color:var(--ink-3) }
+  .kc110r{ width:100%; text-align:left; font:inherit; background:var(--surface,#fff) }
+  @media(max-width:520px){ .kc110c{ min-height:48px } .kc110e:not(.more){ font-size:0; height:6px; padding:0; margin-top:2px } }
+  @media(min-width:1000px){ .kc110c{ min-height:84px } }
+  .dr109b{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 8px; padding:10px 12px; border-radius:12px; background:var(--surface,#fff); border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.06) }
+  .dr109a{ display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer }
+  .dr109a input, .dr109c{ width:20px; height:20px; accent-color:var(--brand); flex:none }
+  .dr109c{ margin-right:10px; pointer-events:none }
+  .dr109n{ color:var(--ink-2); font-size:14px }
+  .dr109d{ margin-left:auto; background:var(--bad,#C62828) !important; color:#fff !important; border-color:transparent !important }
+  .dr109d:disabled{ opacity:.45 }
+  #drafts [hidden]{ display:none !important }
+  .nrow.dr109s{ box-shadow:0 0 0 2px var(--brand) inset }
 .n108s{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:14px; line-height:1.45; color:var(--ink-2); font-weight:400 }
 .k108{ display:flow-root }
 .k108p{ float:right; position:relative; width:88px; height:66px; margin:0 0 4px 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--neutral); cursor:zoom-in }
@@ -12757,10 +12796,17 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.11';
-const APP_BUILD = 108;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.13';
+const APP_BUILD = 110;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.13', th:'ปฏิทินคีนัน: วันหยุดองค์กรและวันหมดเขตประกาศ', en:'Kenan calendar: organisation holidays and announcement deadlines', items:[
+    ['เมนูใหม่ "ปฏิทินคีนัน" ดูวันหยุดองค์กรและวันหมดเขตของประกาศ แตะเพื่อเปิดประกาศนั้น', 'New "Kenan calendar" menu: holidays and announcement deadlines; tap to open the notice'],
+    ['เตือนก่อนหมดเขต: ในแอป 3 วันก่อนและวันสุดท้าย, LINE 1 วันก่อน', 'Deadline reminders: in the app 3 days before and on the day, LINE 1 day before'],
+    ['ผู้ดูแล: AI อ่านประกาศแล้วแนะนำแท็ก วันหมดเขต และวันหยุด ให้กดยืนยัน', 'Admins: AI reads a notice and suggests tags, deadline and holidays to confirm']] },
+  { v:'2027.01.12', th:'สถานะอ่านเข้าใจง่ายขึ้น และลบฉบับร่างได้ทีละหลายรายการ', en:'Clearer statuses; delete several drafts at once', items:[
+    ['กิจกรรมของฉัน: บอกสถานะเป็นประโยค เช่น "สถานะ: เลยเวลาแล้ว (ไม่ได้เช็กอิน)"', 'My activity: statuses read as a sentence, e.g. "Status: time has passed (not checked in)"'],
+    ['ผู้ดูแล: ฉบับร่างจากอีเมล HR เลือกหลายรายการแล้วลบทีเดียวได้', 'Admins: select several email drafts and delete them at once']] },
   { v:'2027.01.11', th:'แจ้งเตือนมีสรุปสั้นให้กวาดตาดู และรูปกุญแจเล็กลง', en:'Notifications show a short summary; smaller key photos', items:[
     ['แจ้งเตือนแต่ละรายการบอกเนื้อหาสั้นๆ เช่น ชื่อประกาศและผู้ส่ง ชื่อคนขับและเวลา ไม่ต้องกดเข้าไปดูทีละอัน', 'Each notification shows a short summary, e.g. the announcement title and sender, or the driver and time'],
     ['หน้ากุญแจ: รูปเป็นภาพเล็กข้างเวลา แตะเพื่อดูเต็มจอและซูม', 'Keys tab: small photo next to the times; tap to view full screen and zoom']] },
@@ -13519,6 +13565,7 @@ ROUTES['news-edit'] = async ({ id } = {}) => {
   $x('#main').innerHTML = `<div class="view">
     <div class="card">
       ${newsLangFields(a, 'e')}
+      <div id="eAi"></div>
       <div class="field"><label>${esc(t('admNewsTags'))}</label><div class="chips" id="eTagPick"></div></div>
       <div class="field"><label>${esc(t('admNewsImages'))}</label>
         <div id="eImgGrid" class="imggrid"></div>
@@ -13529,6 +13576,7 @@ ROUTES['news-edit'] = async ({ id } = {}) => {
     <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:10px 2px">${esc(th ? 'บันทึกแล้วไม่ส่งแจ้งเตือนซ้ำ' : 'Saving does not send notifications again')}</div>
     <button class="btn primary" id="eSave" type="button">${esc(th ? 'บันทึก' : 'Save')}</button></div>`;
   const etp = tagPicker('eTagPick', a.tags || []);
+  newsAi110('eAi', { title: () => ($('#eT')?.value || $('#eTE')?.value || ''), body: () => ($('#eB')?.value || $('#eBE')?.value || ''), tp: etp, due: () => $('#eDue') });
   /* รูปเดิม (keep) + รูปใหม่ (add) */
   let eKeep = [...(a.image_ids || [])], eAdd = [], eTouched = false;
   const ePaint = () => {
@@ -13578,6 +13626,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
     ${d.translated ? `<div class="note warn" style="margin-bottom:12px">🌐<div>${esc(d.translated === 'en' ? t('nwMtEn') : t('nwMtTh'))}</div></div>` : ''}
     <div class="card">
       ${newsLangFields(d, 'd')}
+      <div id="dAi"></div>
       <div class="field"><label>${esc(t('admNewsTags'))}</label><div class="chips" id="dTagPick"></div></div>
       <div class="field"><label>${esc(t('admNewsCta'))}</label>
         <input id="dCL" placeholder="${esc(t('admNewsCtaLabelPh'))}" style="margin-bottom:7px"><input id="dCU" type="url" placeholder="https://…"></div>
@@ -13603,6 +13652,7 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
     <button class="btn ghost" id="dDel" type="button" style="color:var(--bad);margin-top:8px">${esc(t('nwDiscard'))}</button>`;
 
   const dtp = tagPicker('dTagPick', d.tags || []);
+  newsAi110('dAi', { title: () => ($('#dT')?.value || $('#dTE')?.value || ''), body: () => ($('#dB')?.value || $('#dBE')?.value || ''), tp: dtp, due: () => $('#dDue'), auto:true });
   /* รูปในฉบับร่างโหลดผ่านลิงก์ชั่วคราว (ไฟล์เก็บแบบส่วนตัว) */
   const urlOf = async fid => { const r = await apiRetry('getNewsFileUrl', { id:d.id, file:fid }, 'GET'); return r?.ok ? r.url : ''; };
   document.querySelectorAll('#dr img[data-nf]').forEach(async im => { try{ const u = await urlOf(im.dataset.nf); if(u) im.src = u; }catch(e){} });
@@ -13646,6 +13696,110 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
   };
 };
 
+/* v110: AI อ่านประกาศ แนะนำแท็ก วันหมดเขต และวันหยุด ผู้ดูแลกดใช้เอง ไม่มีอะไรบันทึกจนกว่าจะเผยแพร่/บันทึก */
+const kcDay110 = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(S.lang === 'th' ? 'th-TH' : 'en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
+function newsAi110(boxId, o){
+  const box = document.getElementById(boxId); if(!box || !(S.isAdmin || DEMO)) return;
+  const th = S.lang === 'th';
+  const idle = (msg) => { box.innerHTML = `<div class="ai110"><button type="button" class="mini ai110b">✨ ${esc(th ? 'ให้ AI ช่วยเลือกแท็กและวันหมดเขต' : 'Let AI suggest tags and deadline')}</button>
+      ${msg ? `<span class="ai110m">${esc(msg)}</span>` : `<span class="ai110m">${esc(th ? 'AI อ่านหัวเรื่องและเนื้อหา คุณตรวจและแก้ได้ก่อนเผยแพร่' : 'AI reads the title and body; you can check and change it before publishing')}</span>`}</div>`;
+    box.querySelector('.ai110b').onclick = run; };
+  const ERR = { NO_KEY: th ? 'ยังไม่ได้ตั้งค่า AI บนเซิร์ฟเวอร์' : 'AI is not set up on the server', EMPTY: th ? 'ใส่หัวเรื่องหรือเนื้อหาก่อน' : 'Add a title or body first' };
+  async function run(){
+    const title = o.title(), body = o.body();
+    if(!String(title).trim() && !String(body).trim()){ idle(ERR.EMPTY); return; }
+    box.innerHTML = `<div class="ai110"><span class="ai110m">✨ ${esc(th ? 'AI กำลังอ่านประกาศ…' : 'AI is reading the notice…')}</span></div>`;
+    let r = null; try{ r = await api('newsSuggest', { title, body }, 'POST'); }catch(e){}
+    if(!r?.ok){ idle(ERR[r?.error] || (th ? 'AI ตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง หรือเลือกเอง' : 'AI could not answer now. Try again or choose yourself.')); return; }
+    if(r.tags?.length) o.tp.set(r.tags);
+    const dueEl = o.due(); let dueSet = false;
+    if(r.due && dueEl && !dueEl.value){ dueEl.value = r.due; dueSet = true; }
+    const parts = [];
+    parts.push(r.tags?.length ? (th ? 'เลือกแท็กให้แล้ว: ' : 'Tags chosen: ') + r.tags.map(tgl).join(', ') : (th ? 'AI ไม่แน่ใจเรื่องแท็ก เลือกเองได้' : 'AI was not sure about tags'));
+    if(r.due) parts.push((dueSet ? (th ? 'ใส่วันหมดเขตให้แล้ว: ' : 'Deadline set: ') : (th ? 'AI เห็นวันหมดเขต: ' : 'AI found a deadline: ')) + kcDay110(r.due) + (r.due_why ? ' (' + r.due_why + ')' : ''));
+    const hol = (r.holidays || []).filter(h => !h.known);
+    box.innerHTML = `<div class="ai110 on"><div class="ai110h">✨ ${esc(th ? 'AI แนะนำ ตรวจก่อนเผยแพร่' : 'AI suggestions, please check')}</div>
+      ${parts.map(p => `<div class="ai110l">${esc(p)}</div>`).join('')}
+      ${hol.length ? `<div class="ai110l" style="margin-top:6px">${esc(th ? 'ประกาศนี้พูดถึงวันหยุดที่ยังไม่อยู่ในปฏิทิน:' : 'This notice mentions holidays not yet in the calendar:')}</div>
+        ${hol.map(h => `<label class="ai110c"><input type="checkbox" data-hd="${esc(h.date)}" checked> ${esc(kcDay110(h.date))} ${esc(h.name_th || h.name_en || '')}</label>`).join('')}
+        <button type="button" class="mini" id="${boxId}H">${esc(th ? 'เพิ่มเป็นวันหยุดองค์กร' : 'Add as organisation holidays')}</button>` : ''}
+      <button type="button" class="mini ai110b" style="margin-top:6px">${esc(th ? 'ให้ AI อ่านใหม่' : 'Ask AI again')}</button></div>`;
+    box.querySelector('.ai110b').onclick = run;
+    const hb = document.getElementById(boxId + 'H');
+    if(hb) hb.onclick = async () => {
+      const items = hol.filter(h => box.querySelector(`[data-hd="${h.date}"]`)?.checked);
+      if(!items.length) return;
+      hb.disabled = true;
+      try{ const x = await api('addHolidays', { items }, 'POST'); if(!x?.ok) throw 0;
+        toast(th ? `เพิ่มวันหยุด ${x.added} วันแล้ว` : `Added ${x.added} holidays`, 'ok');
+        hb.textContent = th ? 'เพิ่มแล้ว' : 'Added'; S.kc110c = null;
+      }catch(e){ toast(t('netErr'), 'bad'); hb.disabled = false; }
+    };
+  }
+  if(o.auto) run(); else idle();
+}
+
+/* v110: ปฏิทินคีนัน วันหยุดองค์กร + วันหมดเขตของประกาศ */
+ROUTES['kenan-cal'] = async (params = {}) => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'ปฏิทินคีนัน' : 'Kenan calendar');
+  const pad = n => String(n).padStart(2, '0');
+  const tdy = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);   // วันนี้ตามเวลากรุงเทพ
+  const st = (S.kc110 = S.kc110 || { ym: tdy.slice(0, 7) });
+  const MON = th ? ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
+                 : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const WD = th ? ['อา','จ','อ','พ','พฤ','ศ','ส'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const [y, m] = st.ym.split('-').map(Number);
+  const first = `${y}-${pad(m)}-01`, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), last = `${y}-${pad(m)}-${pad(days)}`;
+  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  $x('#main').innerHTML = `<div class="view kc110">
+    <div class="kc110n"><button type="button" class="mini" id="kcP" aria-label="${esc(th ? 'เดือนก่อน' : 'Previous month')}">‹</button>
+      <h3>${esc(MON[m - 1] + ' ' + (th ? y + 543 : y))}</h3>
+      <button type="button" class="mini" id="kcN" aria-label="${esc(th ? 'เดือนถัดไป' : 'Next month')}">›</button>
+      <button type="button" class="mini" id="kcT" style="margin-left:auto">${esc(th ? 'เดือนนี้' : 'This month')}</button></div>
+    <div class="kc110k"><span><i class="kc110dot hol"></i>${esc(th ? 'วันหยุดองค์กร' : 'Organisation holiday')}</span><span><i class="kc110dot due"></i>${esc(th ? 'หมดเขตประกาศ' : 'Notice deadline')}</span></div>
+    <div class="kc110g" id="kcG">${skeleton(2)}</div>
+    <div class="section-title">${esc(th ? 'ในเดือนนี้' : 'This month')}</div>
+    <div id="kcL">${skeleton(2)}</div>
+    ${S.isAdmin ? `<button type="button" class="btn ghost" id="kcA" style="margin-top:12px">${esc(th ? 'แก้รายการวันหยุดองค์กร' : 'Edit organisation holidays')}</button>` : ''}</div>`;
+  const shift = k => { const d = new Date(Date.UTC(y, m - 1 + k, 1)); st.ym = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; ROUTES['kenan-cal'](); };
+  $('#kcP').onclick = () => shift(-1); $('#kcN').onclick = () => shift(1);
+  $('#kcT').onclick = () => { st.ym = tdy.slice(0, 7); ROUTES['kenan-cal'](); };
+  if($('#kcA')) $('#kcA').onclick = () => go('admin-features');
+  let r = null;
+  try{ r = await apiRetry('getKenanCal', { from:first, to:last }, 'GET'); }catch(e){}
+  if(!$('#kcG')) return;
+  if(!r?.ok){ $x('#kcG').innerHTML = `<div class="note info">${IC.info}<div>${esc(t('netErr'))}</div></div>`; $x('#kcL').innerHTML = ''; return; }
+  const byDay = {};
+  (r.holidays || []).forEach(h => (byDay[h.date] = byDay[h.date] || []).push({ k:'hol', name: th ? h.th : (h.en || h.th) }));
+  (r.deadlines || []).forEach(d => (byDay[d.date] = byDay[d.date] || []).push({ k:'due', name: th ? d.title_th : (d.title_en || d.title_th), id:d.id }));
+  let g = WD.map(w => `<div class="kc110w">${esc(w)}</div>`).join('') + '<div class="kc110c off"></div>'.repeat(lead);
+  for(let d = 1; d <= days; d++){
+    const k = `${y}-${pad(m)}-${pad(d)}`, wd = (lead + d - 1) % 7, it = byDay[k] || [];
+    g += `<button type="button" class="kc110c${wd === 0 || wd === 6 ? ' we' : ''}${k === tdy ? ' td' : ''}${it.some(x => x.k === 'hol') ? ' hol' : ''}" data-kd="${k}"${it.length ? '' : ' tabindex="-1"'}>
+      <b>${d}</b>${it.slice(0, 2).map(x => `<span class="kc110e ${x.k}">${esc(x.name)}</span>`).join('')}${it.length > 2 ? `<span class="kc110e more">+${it.length - 2}</span>` : ''}</button>`;
+  }
+  $x('#kcG').innerHTML = g;
+  const keys = Object.keys(byDay).sort();
+  const dLbl = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { weekday:'short', day:'numeric', month:'short', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
+  const left = k => { const n = Math.round((Date.parse(k + 'T12:00:00Z') - Date.parse(tdy + 'T12:00:00Z')) / 86400000);
+    return n === 0 ? (th ? 'วันนี้' : 'today') : n === 1 ? (th ? 'พรุ่งนี้' : 'tomorrow') : n > 1 ? (th ? `อีก ${n} วัน` : `in ${n} days`) : (th ? 'ผ่านไปแล้ว' : 'past'); };
+  $x('#kcL').innerHTML = keys.length ? `<div class="rows">${keys.map(k => byDay[k].map(x => `
+    <${x.id ? 'button type="button"' : 'div'} class="row kc110r" data-kr="${k}"${x.id ? ` data-nid="${esc(x.id)}"` : ''}>
+      <span class="kc110dot ${x.k}"></span>
+      <div class="body"><div class="t">${esc(x.name)}</div>
+        <div class="s">${esc(dLbl(k))} · ${esc(x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : (th ? 'หมดเขต' : 'Deadline'))} · ${esc(left(k))}</div></div>
+      ${x.id ? `<span class="go">${IC.chev}</span>` : ''}</${x.id ? 'button' : 'div'}>`).join('')).join('')}</div>`
+    : `<div class="empty"><p>${esc(th ? 'เดือนนี้ไม่มีวันหยุดหรือวันหมดเขต' : 'No holidays or deadlines this month')}</p></div>`;
+  document.querySelectorAll('#kcL [data-nid]').forEach(b => b.onclick = () => go('news', { id:b.dataset.nid }));
+  document.querySelectorAll('#kcG [data-kd]').forEach(b => b.onclick = () => {
+    const row = document.querySelector(`#kcL [data-kr="${b.dataset.kd}"]`); if(!row) return;
+    row.scrollIntoView({ behavior:'smooth', block:'center' });
+    document.querySelectorAll('#kcL .kc110r.f107').forEach(x => x.classList.remove('f107'));
+    document.querySelectorAll(`#kcL [data-kr="${b.dataset.kd}"]`).forEach(x => x.classList.add('f107'));
+  });
+};
+
 ROUTES['admin-news'] = async () => {
   setTitle(t('admPostNews'));
   $x('#main').innerHTML = `<div class="view">
@@ -13667,6 +13821,7 @@ ROUTES['admin-news'] = async () => {
       <div style="font-size:var(--fs-meta);color:var(--ink-3);margin:-4px 0 12px">${esc(S.lang === 'th' ? 'แต่ละคนเห็นภาษาที่ตั้งไว้ในแอป และกดสลับดูอีกภาษาได้' : 'Each person sees the language set in their app and can switch')}</div>
       </div>
 
+      <div id="nAi"></div>
       <div class="field"><label>${esc(t('admNewsTags'))}</label>
         <div class="chips" id="tagPick" style="margin-bottom:7px"></div>
         <input id="nTag" placeholder="${esc(t('admNewsTagsHint'))}"></div>
@@ -13693,20 +13848,70 @@ ROUTES['admin-news'] = async () => {
   /* แจ้งพนักงาน: ค่าตั้งต้นคือ "ไม่ส่ง" ทั้งไลน์และอีเมล, ติ๊กเองเมื่ออยากให้ถึงตัว (ไลน์กินโควตาต่อเดือน) */
   apiRetry('getNewsPushPreview', {}, 'GET').then(pv => { if($('#pushBox')) $x('#pushBox').innerHTML = newsPushHtml('p', pv); }).catch(() => {});
 
+  /* v109: โหมดเลือกหลายรายการ ลบทีเดียว (ใช้ discardNews ทีละรายการ ฉบับร่างเก็บแถวไว้ อีเมลเดิมไม่กลับมาเป็นร่าง) */
+  function wireDrafts109(items){
+    const th = S.lang === 'th', sel = new Set();
+    let on = false;
+    const rows = () => [...document.querySelectorAll('#drafts [data-dr]')];
+    const paint = () => {
+      $('#dr109b').hidden = !on; $('#dr109').hidden = on;
+      rows().forEach(b => { const c = b.querySelector('.dr109c'); c.hidden = !on; c.checked = sel.has(b.dataset.dr);
+        b.classList.toggle('dr109s', on && sel.has(b.dataset.dr)); const cta = b.querySelector('.ncta'); if(cta) cta.hidden = on; });
+      $('#dr109n').textContent = on ? (th ? `เลือกแล้ว ${sel.size} รายการ` : `${sel.size} selected`) : '';
+      $('#dr109del').disabled = !sel.size;
+      $('#dr109all').checked = sel.size > 0 && sel.size === items.length;
+    };
+    rows().forEach(b => b.onclick = () => {
+      if(!on) return go('news-draft', { id:b.dataset.dr });
+      sel.has(b.dataset.dr) ? sel.delete(b.dataset.dr) : sel.add(b.dataset.dr); paint();
+    });
+    $('#dr109').onclick = () => { on = true; paint(); };
+    $('#dr109x').onclick = () => { on = false; sel.clear(); paint(); };
+    $('#dr109all').onchange = e => { sel.clear(); if(e.target.checked) items.forEach(d => sel.add(d.id)); paint(); };
+    $('#dr109del').onclick = async () => {
+      const n = sel.size; if(!n) return;
+      const ok = await new Promise(res => { const st = stashSheet();
+        sheet(`<h3>${esc(th ? `ลบฉบับร่าง ${n} รายการ?` : `Delete ${n} drafts?`)}</h3>
+          <p class="sub">${esc(th ? 'พนักงานจะไม่เห็นประกาศเหล่านี้ และอีเมลฉบับเดิมจะไม่กลับมาเป็นฉบับร่างอีก' : 'Staff will not see these. The same emails will not come back as drafts.')}</p>
+          <button class="btn danger" id="d109Y">${esc(th ? `ลบ ${n} รายการ` : `Delete ${n}`)}</button>
+          <button class="btn ghost" id="d109N">${esc(t('cancel'))}</button>`);
+        $('#d109Y').onclick = () => { popSheet(st); res(true); }; $('#d109N').onclick = () => { popSheet(st); res(false); }; });
+      if(!ok) return;
+      const b = $('#dr109del'); b.disabled = true;
+      let done = 0, fail = 0;
+      for(const id of [...sel]){
+        b.textContent = th ? `กำลังลบ ${done + fail + 1}/${n}` : `Deleting ${done + fail + 1}/${n}`;
+        try{ const r = await apiRetry('discardNews', { id }, 'POST'); if(r?.ok) done++; else fail++; }catch(e){ fail++; }
+      }
+      toast(fail ? (th ? `ลบแล้ว ${done} รายการ, ไม่สำเร็จ ${fail} รายการ` : `Deleted ${done}, ${fail} failed`) : (th ? `ลบแล้ว ${done} รายการ` : `Deleted ${done}`), fail ? 'bad' : 'ok');
+      go('admin-news');
+    };
+    paint();
+  }
+
   /* ฉบับร่างที่ระบบรับมาจากอีเมล HR รออนุมัติ */
   apiRetry('getNewsDrafts', {}, 'GET').then(r => {
     const items = r?.items || []; if(!items.length || !$('#drafts')) return;
-    $x('#drafts').innerHTML = `<div class="nsec-h" style="margin:2px 0 8px"><h3>📨 ${esc(t('nwDraftTitle'))}</h3><span class="hz-n">${items.length}</span></div>
+    const th109 = S.lang === 'th';
+    $x('#drafts').innerHTML = `<div class="nsec-h" style="margin:2px 0 8px"><h3>📨 ${esc(t('nwDraftTitle'))}</h3><span class="hz-n">${items.length}</span>
+        <button type="button" class="mini" id="dr109" style="margin-left:auto">${esc(th109 ? 'เลือกหลายรายการ' : 'Select')}</button></div>
+      <div class="dr109b" id="dr109b" hidden>
+        <label class="dr109a"><input type="checkbox" id="dr109all"> ${esc(th109 ? 'เลือกทั้งหมด' : 'Select all')}</label>
+        <span id="dr109n" class="dr109n"></span>
+        <button type="button" class="mini" id="dr109x">${esc(t('cancel'))}</button>
+        <button type="button" class="mini dr109d" id="dr109del" disabled>${esc(th109 ? 'ลบที่เลือก' : 'Delete selected')}</button></div>
       <div class="nlist" style="margin-bottom:6px">${items.map(d => `<button class="nrow action" data-dr="${esc(d.id)}" style="border-width:2px;border-color:var(--warn)">
+        <input type="checkbox" class="dr109c" tabindex="-1" aria-label="${esc(th109 ? 'เลือก' : 'Select')}" hidden>
         <span class="ndotm" aria-hidden="true"></span>
         <span class="nbody"><span class="nt">${esc(d.title_th || d.title_en)}</span>
           <span class="ns">${esc(String(d.from || '').replace(/<.*>/, '').trim() || d.from || '-')}, ${esc(fmtDate(d.at))}${
             d.files.length ? ', ' + esc(t('nwDraftFiles').replace('{n}', d.files.length)) : ''}</span></span>
         <span class="ncta">${esc(t('nwReview'))} ${IC.chev}</span></button>`).join('')}</div>`;
-    document.querySelectorAll('#drafts [data-dr]').forEach(b => b.onclick = () => go('news-draft', { id:b.dataset.dr }));
+    wireDrafts109(items);
   }).catch(() => {});
 
   const tp = tagPicker('tagPick', []);
+  newsAi110('nAi', { title: () => ($('#nT1')?.value || ''), body: () => ($('#nB1')?.value || ''), tp, due: () => $('#nDue') });
 
   // รูปประกอบ สูงสุด 4 รูป
   let imgs = [];
@@ -14872,6 +15077,23 @@ const ACT_EV52 = {
   en:{ booked:'Booked', requested:'Requested', assigned:'Driver assigned', approved:'Approved', in_use:'In use',
        issued:'Picked up', reserved:'Reserved', returned:'Returned', checked_in:'Checked in', cancelled:'Cancelled',
        rejected:'Not approved', declined:'Not approved', closed:'Closed', done:'Done', resolved:'Done' } };
+/* v109: สถานะในหน้ารายละเอียดเป็นประโยคเต็ม "สถานะ: เลยเวลาแล้ว (ไม่ได้เช็กอิน)" */
+function stLine109(it, st, pill){
+  const th = S.lang === 'th', ty = it.type;
+  const WHY = {
+    expired: ty === 'room' ? (th ? 'ไม่ได้เช็กอิน' : 'not checked in')
+           : ty === 'car' ? (th ? 'ไม่มีบันทึกการเดินทาง' : 'no trip was recorded')
+           : ty === 'borrow' ? (th ? 'ไม่ได้มารับของ' : 'the item was not collected')
+           : (th ? 'เลยเวลาที่จองไว้' : 'the booked time is over'),
+    nodriver: th ? 'ไม่มีคนขับรับงาน' : 'no driver took the job',
+    used: ty === 'room' ? (th ? 'เช็กอินแล้ว' : 'checked in') : '',
+    upcoming: th ? 'ยังไม่ถึงเวลา' : 'not started yet',
+    live: th ? 'อยู่ในช่วงเวลาที่จอง' : 'within the booked time',
+    rejected: th ? 'ผู้อนุมัติไม่อนุมัติคำขอนี้' : 'the approver declined this request'
+  };
+  const why = WHY[st] || '';
+  return `<span class="pill ${pill[1]}">${esc((th ? 'สถานะ: ' : 'Status: ') + pill[0] + (why ? ' (' + why + ')' : ''))}</span>`;
+}
 async function actSheet52p(it, pill, typeLabel, st){
   const th = S.lang === 'th', rec = it.record_id || it.id || '', ty = it.type;
   const day = it.start_at ? String(it.start_at).slice(0, 10) : '';
@@ -14883,7 +15105,7 @@ async function actSheet52p(it, pill, typeLabel, st){
   const cat54 = catOfType54(ty, it.cx);
   sheet(`<div class="n54c" style="color:${(CAT54[cat54] || CAT54.other).fg};margin-bottom:2px">${esc(catLabel54(cat54))}</div>
     <h3>${esc(actHead54(it, st) || clean54(it.title) || typeLabel)}</h3>
-    <p class="sub">${pill[0] ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</p>
+    <p class="sub">${pill[0] ? stLine109(it, st, pill) : ''}</p>
     <div id="adB52">${skeleton(2)}</div>
     ${nav ? `<button class="btn primary" id="adGo52" type="button" style="margin-top:12px">${esc(nav.l)}</button>` : ''}
     <button class="btn ghost" id="adX52" type="button" style="margin-top:8px">${esc(t('close'))}</button>`);
@@ -14950,8 +15172,8 @@ ROUTES.activity = async (params = {}) => {
     open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
-    expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
-    nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    expired: [th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
+    nodriver:[th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
     used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
     cancelled:[th ? 'ยกเลิกแล้ว' : 'Cancelled', 'done'],
     rejected:[th ? 'ไม่อนุมัติ' : 'Not approved', 'done'],
@@ -14969,6 +15191,7 @@ ROUTES.activity = async (params = {}) => {
     if(s !== 'expired') return '';
     if(r.type === 'car') return th ? 'ไม่มีบันทึกการเดินทาง' : 'no trip recorded';
     if(r.type === 'borrow') return th ? 'ไม่ได้รับของ' : 'item not collected';
+    if(r.type === 'room') return th ? 'ไม่ได้เช็กอิน' : 'not checked in';   // v109
     return '';
   };
   /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
@@ -15044,8 +15267,8 @@ ROUTES.activity = async (params = {}) => {
     open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
-    expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
-    nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    expired: [th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
+    nodriver:[th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
     used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
     cancelled:[th ? 'ยกเลิกแล้ว' : 'Cancelled', 'done'],
     rejected:[th ? 'ไม่อนุมัติ' : 'Not approved', 'done'],
@@ -15056,6 +15279,7 @@ ROUTES.activity = async (params = {}) => {
     if(s !== 'expired') return '';
     if(r.type === 'car') return th ? 'ไม่มีบันทึกการเดินทาง' : 'No trip was recorded';
     if(r.type === 'borrow') return th ? 'ไม่ได้มารับของ' : 'The item was not collected';
+    if(r.type === 'room') return th ? 'ไม่ได้เช็กอิน' : 'Not checked in';   // v109
     return '';
   };
   items.forEach(r => {
@@ -23032,6 +23256,17 @@ if(typeof DEMO !== 'undefined' && DEMO && typeof MOCK === 'object'){
     HX52.extra.split(';').filter(Boolean).forEach(x => { const p = x.split('|'); m[p[0]] = { date:p[0], th:p[1] || 'วันหยุด', en:p[2] || p[1] || 'Holiday', extra:true }; });
     return Object.keys(m).sort().map(k => m[k]); };
   MOCK.getHolidays = () => ({ ok:true, items:hItems52(), extra:HX52.extra });
+  /* v110 เดโมปฏิทินคีนัน */
+  MOCK.getKenanCal = q => { const day = n => new Date(Date.now() + 7 * 3600000 + n * 86400000).toISOString().slice(0, 10);
+    const dl = [{ date:day(1), id:'N-1', title_th:'ส่งแบบฟอร์มรับทราบนโยบายค่าเดินทาง', title_en:'Travel policy acknowledgement form' },
+                { date:day(3), id:'N-2', title_th:'ลงทะเบียนอบรมความปลอดภัย', title_en:'Safety training sign-up' }];
+    return { ok:true, from:q.from, to:q.to, today:day(0),
+      holidays: hItems52().filter(h => h.date >= q.from && h.date <= q.to),
+      deadlines: dl.filter(d => d.date >= q.from && d.date <= q.to) }; };
+  MOCK.newsSuggest = q => ({ ok:true, tags:['HR','วันหยุด','ทั้งองค์กร'], due:new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10), due_why:'ส่งใบลา',
+    holidays:[{ date:new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10), name_th:'วันหยุดชดเชย', name_en:'Substitution day', known:false }] });
+  MOCK.addHolidays = q => { const add = (q.items || []).map(h => h.date + '|' + (h.name_th || 'วันหยุด') + (h.name_en ? '|' + h.name_en : ''));
+    HX52.extra = [HX52.extra].concat(add).filter(Boolean).join(';'); return { ok:true, added:add.length, skipped:[] }; };
   MOCK.setHolidaysExtra = q => { const rows = String(q.extra || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean);
     const bad = rows.filter(x => !/^\d{4}-\d{2}-\d{2}$/.test(x.split('|')[0]));
     if(bad.length) return { ok:false, error:'BAD_DATE', bad }; HX52.extra = rows.join(';'); return { ok:true, count:rows.length, extra:HX52.extra }; };
