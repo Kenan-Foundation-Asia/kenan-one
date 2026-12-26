@@ -2626,7 +2626,7 @@ const START_AT = (function(){
             'item','room-qr','labels','driver-portal','driver-history','driver-me','driver-report','driver-pair',
             'admin-drvrep','my-data','admin-dsr','services',
             'admin-people','admin-contacts','admin-devline','about-long',
-            'driver-jobs','driver-keys','kenan-cal','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log'].includes(g) ? g : null;
+            'driver-jobs','driver-keys','kenan-cal','admin-drvreq','safety-dash','alert-history','alert-report','admin-news','news-draft','admin-approve','admin-stats','issue-queue','admin-log','admin-cal'].includes(g) ? g : null;
   }catch(e){ return null; }
 })();
 /* ?rec=PCL-xxx → เปิดพัสดุชิ้นนั้นให้เลย (ลิงก์ที่ส่งไปในข้อความ LINE) */
@@ -7050,7 +7050,7 @@ function srvEn(v, d = 0){
    สลับธงสิทธิ์ฝั่งหน้าจอเป็นพนักงาน → เมนู/ปุ่มแอดมินหายไปเหมือนที่พนักงานเห็นจริง
    + ตัดคำขอที่เป็นของผู้ดูแลทิ้ง และลบธง can* ออกจากคำตอบของเซิร์ฟเวอร์ (เช่น canDeclare ของหน้าเหตุฉุกเฉิน)
    เป็นการจำลองหน้าจอเท่านั้น: สิทธิ์จริงยังตรวจที่เซิร์ฟเวอร์ตามบัญชีจริงเสมอ ไม่ได้ลดสิทธิ์ของบัญชี */
-const VS_BLOCK = new Set(['getContactsAdmin','saveContact','deleteContact','getDevLines','saveDevLines','getLinksAdmin','listFeedback',
+const VS_BLOCK = new Set(['getCalSettings','setCalSettings','getContactsAdmin','saveContact','deleteContact','getDevLines','saveDevLines','getLinksAdmin','listFeedback',
   'getAdminSummary','editAlert','restoreNews','recountPush','getUsersForAdmin','setUserRoles','setUserTeam','setUserScopes','getIssueQueue',
   'getDriversAdmin','getProjectsAdmin','getResourcesAdmin','getAlertBoard','getHelpMedia','getAlertDashboard',
   'createAlert','closeAlert','remindAlertNow','helpUpdate','getDriverRequests','claimDriverRequest','issueDriverRequest',
@@ -7924,6 +7924,7 @@ function paintSide(active){
       admin.push({ sub: th ? 'จัดการข้อมูล' : 'Manage data' },
         { go:'admin-people', ic:IC.user, label:t('admPeople') },
         { go:'admin-proj',   ic:IC.info, label:t('admProj') },
+        { go:'admin-cal',    ic:IC.cal,  label: th ? 'จัดการปฏิทิน' : 'Manage calendar' },
         { go:'admin-dsr',    ic:IC.info, label:t('admDsr') },
         { go:'admin-log',    ic:IC.info, label: th ? 'บันทึกการดำเนินการ' : 'Admin activity' });
     }
@@ -9050,6 +9051,7 @@ function SERVICE_GROUPS(){
       { ic:IC.user,   label:t('admPeople'), sub:t('admPeopleWhy'), go:'admin-people',
         kw:'คนขับ driver พนักงาน สิทธิ์ role staff เบอร์ฉุกเฉิน' },
       { ic:IC.info,   label:t('admProj'),  sub:t('svProjS'),  go:'admin-proj', kw:'โครงการ project' },
+      { ic:IC.cal,    label: S.lang === 'th' ? 'จัดการปฏิทิน' : 'Manage calendar', sub: S.lang === 'th' ? 'กิจกรรมภายใน สิทธิ์ของฝ่าย วันหยุดองค์กร' : 'Internal events, department rights, holidays', go:'admin-cal', kw:'ปฏิทิน calendar กิจกรรม event วันหยุด บัญชี จัดซื้อ' },
       { ic:IC.link,   label:t('lkManage'), sub:t('svLinkS'),  go:'admin-links',kw:'ลิงก์ ระบบอื่น' },
       { ic:IC.chat,   label:t('msgTitle'), sub:t('svMsgS'),   go:'admin-msgs', kw:'ข้อความ แจ้งเตือน line' },
       { ic:IC.info,   label: S.lang === 'th' ? 'บันทึกการดำเนินการ' : 'Admin activity',
@@ -12201,6 +12203,10 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
   .kc110e{ display:block; font-size:11px; line-height:1.3; padding:1px 4px; border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .kc110e.hol{ background:#F9D6D6; color:#8A1C1C } .kc110e.due{ background:var(--brand); color:#fff } .kc110e.more{ color:var(--ink-3) }
   .kc110r{ width:100%; text-align:left; font:inherit; background:var(--surface,#fff) }
+  .kc110dot.ev{ background:#1F8A5B } .kc110e.ev{ background:#DDF2E6; color:#14532D }
+  .kc111h{ display:flex; gap:8px; align-items:center; margin:4px 0 8px } .kc111h .section-title{ margin:0; flex:1 }
+  .kc111f .field label{ display:block } .kc111ck{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px }
+  .kc111ck input{ width:18px; height:18px }
   @media(max-width:520px){ .kc110c{ min-height:48px } .kc110e:not(.more){ font-size:0; height:6px; padding:0; margin-top:2px } }
   @media(min-width:1000px){ .kc110c{ min-height:84px } }
   .dr109b{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 8px; padding:10px 12px; border-radius:12px; background:var(--surface,#fff); border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.06) }
@@ -12796,10 +12802,15 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.13';
-const APP_BUILD = 110;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.14';
+const APP_BUILD = 111;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.14', th:'ปฏิทินคีนัน: เพิ่มกิจกรรมภายในของแต่ละฝ่ายได้', en:'Kenan calendar: departments can add their own events', items:[
+    ['ปุ่ม "เพิ่มกิจกรรม" ในปฏิทินคีนัน สำหรับผู้ดูแลและฝ่ายที่ได้รับสิทธิ์ เช่น บัญชี จัดซื้อ', 'An "Add event" button in the Kenan calendar for admins and permitted departments, e.g. Finance, Procurement'],
+    ['กิจกรรมภายในแสดงเป็นสีเขียว พร้อมชื่อฝ่าย แตะดูรายละเอียดได้', 'Internal events show in green with the department name; tap for details'],
+    ['แต่ละฝ่ายแก้และลบได้เฉพาะกิจกรรมของฝ่ายตัวเอง ผู้ดูแลแก้ได้ทั้งหมด', 'Each department edits only its own events; admins can edit all'],
+    ['เมนูผู้ดูแลใหม่ "จัดการปฏิทิน": เลือกฝ่ายที่เพิ่มกิจกรรมได้ ดูกิจกรรมที่จะถึง และแก้วันหยุดองค์กร', 'New admin menu "Manage calendar": choose departments that can add events, see upcoming events, edit holidays']] },
   { v:'2027.01.13', th:'ปฏิทินคีนัน: วันหยุดองค์กรและวันหมดเขตประกาศ', en:'Kenan calendar: organisation holidays and announcement deadlines', items:[
     ['เมนูใหม่ "ปฏิทินคีนัน" ดูวันหยุดองค์กรและวันหมดเขตของประกาศ แตะเพื่อเปิดประกาศนั้น', 'New "Kenan calendar" menu: holidays and announcement deadlines; tap to open the notice'],
     ['เตือนก่อนหมดเขต: ในแอป 3 วันก่อนและวันสุดท้าย, LINE 1 วันก่อน', 'Deadline reminders: in the app 3 days before and on the day, LINE 1 day before'],
@@ -13113,7 +13124,7 @@ var AREA_SHORT = { ga:['GA','GA'], car:['รถ','Cars'], it:['IT','IT'], hr:['H
 var GO_AREA = { 'parcel-in':'ga', 'unidentified':'ga', 'admin-parcels':'ga',
   'admin-drv':'car', 'admin-drvrep':'car', 'driver-keys':'car', 'admin-drvreq':'car', 'admin-drvcal':'car',
   'eq-day':'it', 'admin-feedback':'it',
-  'admin-news':'hr', 'news-draft':'hr', 'admin-approve':'hr', 'admin-contacts':'hr', 'admin-staff':'hr',
+  'admin-news':'hr', 'news-draft':'hr', 'admin-cal':'hr', 'admin-approve':'hr', 'admin-contacts':'hr', 'admin-staff':'hr',
   'admin-teams':'hr', 'admin-dsr':'hr', 'safety-dash':'hr', 'alert-history':'hr' };
 function areaList(){ return ['ga','car','it','hr']; }
 function myScopes(){ return String(S.me?.admin_scopes || '').split(',').map(x => x.trim()).filter(x => areaList().includes(x)); }
@@ -13232,6 +13243,7 @@ ROUTES.admin = async () => {
       <div class="admgrp">${esc(thA ? 'เนื้อหาและข้อความ' : 'Content & messages')}</div>
       <div class="admgrid">
         <button class="btn ghost" id="toNews">${esc(t('admPostNews'))}</button>
+        <button class="btn ghost" id="toCal">${esc(thA ? 'จัดการปฏิทิน' : 'Manage calendar')}</button>
         <button class="btn ghost" id="toLinks">${esc(t('lkManage'))}</button>
         <button class="btn ghost" id="toMsgs">${esc(t('msgTitle'))}</button>
         <button class="btn ghost" id="toFb">${esc(t('fbRead'))}</button>
@@ -13271,6 +13283,7 @@ ROUTES.admin = async () => {
   if($('#toVs'))    $('#toVs').onclick    = () => setViewStaff(true);
   if($('#toTestLine')) $('#toTestLine').onclick = testLine54;
   if($('#toNews'))  $('#toNews').onclick  = () => go('admin-news');
+  if($('#toCal'))   $('#toCal').onclick   = () => go('admin-cal');
   if($('#toRes'))   $('#toRes').onclick   = () => go('admin-res');
   if($('#toLbl'))   $('#toLbl').onclick   = () => go('labels');
   if($('#toProj'))  $('#toProj').onclick  = () => go('admin-proj');
@@ -13757,15 +13770,15 @@ ROUTES['kenan-cal'] = async (params = {}) => {
       <h3>${esc(MON[m - 1] + ' ' + (th ? y + 543 : y))}</h3>
       <button type="button" class="mini" id="kcN" aria-label="${esc(th ? 'เดือนถัดไป' : 'Next month')}">›</button>
       <button type="button" class="mini" id="kcT" style="margin-left:auto">${esc(th ? 'เดือนนี้' : 'This month')}</button></div>
-    <div class="kc110k"><span><i class="kc110dot hol"></i>${esc(th ? 'วันหยุดองค์กร' : 'Organisation holiday')}</span><span><i class="kc110dot due"></i>${esc(th ? 'หมดเขตประกาศ' : 'Notice deadline')}</span></div>
+    <div class="kc110k"><span><i class="kc110dot hol"></i>${esc(th ? 'วันหยุดองค์กร' : 'Organisation holiday')}</span><span><i class="kc110dot due"></i>${esc(th ? 'หมดเขตประกาศ' : 'Notice deadline')}</span><span><i class="kc110dot ev"></i>${esc(th ? 'กิจกรรมภายใน' : 'Internal event')}</span></div>
     <div class="kc110g" id="kcG">${skeleton(2)}</div>
-    <div class="section-title">${esc(th ? 'ในเดือนนี้' : 'This month')}</div>
+    <div class="kc111h"><div class="section-title">${esc(th ? 'ในเดือนนี้' : 'This month')}</div><span id="kcAddW"></span></div>
     <div id="kcL">${skeleton(2)}</div>
-    ${S.isAdmin ? `<button type="button" class="btn ghost" id="kcA" style="margin-top:12px">${esc(th ? 'แก้รายการวันหยุดองค์กร' : 'Edit organisation holidays')}</button>` : ''}</div>`;
+    ${S.isAdmin ? `<button type="button" class="btn ghost" id="kcA" style="margin-top:12px">${esc(th ? 'จัดการปฏิทิน' : 'Manage calendar')}</button>` : ''}</div>`;
   const shift = k => { const d = new Date(Date.UTC(y, m - 1 + k, 1)); st.ym = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; ROUTES['kenan-cal'](); };
   $('#kcP').onclick = () => shift(-1); $('#kcN').onclick = () => shift(1);
   $('#kcT').onclick = () => { st.ym = tdy.slice(0, 7); ROUTES['kenan-cal'](); };
-  if($('#kcA')) $('#kcA').onclick = () => go('admin-features');
+  if($('#kcA')) $('#kcA').onclick = () => go('admin-cal');
   let r = null;
   try{ r = await apiRetry('getKenanCal', { from:first, to:last }, 'GET'); }catch(e){}
   if(!$('#kcG')) return;
@@ -13773,6 +13786,15 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   const byDay = {};
   (r.holidays || []).forEach(h => (byDay[h.date] = byDay[h.date] || []).push({ k:'hol', name: th ? h.th : (h.en || h.th) }));
   (r.deadlines || []).forEach(d => (byDay[d.date] = byDay[d.date] || []).push({ k:'due', name: th ? d.title_th : (d.title_en || d.title_th), id:d.id }));
+  /* v111: กิจกรรมภายในของแต่ละฝ่าย กินหลายวันได้ แสดงทุกวันที่อยู่ในช่วง (เฉพาะในเดือนนี้) */
+  const evs = r.events || [];
+  evs.forEach(e => { let k = e.date > first ? e.date : first; const end = (e.end && e.end > e.date ? e.end : e.date);
+    for(let i = 0; i < 62 && k <= end && k <= last; i++){
+      (byDay[k] = byDay[k] || []).push({ k:'ev', name: th ? e.title_th : (e.title_en || e.title_th), ev:e });
+      const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); k = d.toISOString().slice(0, 10); } });
+  const canEd = !!r.can_edit;
+  if(canEd && $('#kcAddW')) $x('#kcAddW').innerHTML = `<button type="button" class="btn primary" id="kcAdd" style="width:auto;padding:8px 14px">＋ ${esc(th ? 'เพิ่มกิจกรรม' : 'Add event')}</button>`;
+  if($('#kcAdd')) $('#kcAdd').onclick = () => calEventSheet111({ date: tdy.slice(0, 7) === st.ym ? tdy : first }, r);
   let g = WD.map(w => `<div class="kc110w">${esc(w)}</div>`).join('') + '<div class="kc110c off"></div>'.repeat(lead);
   for(let d = 1; d <= days; d++){
     const k = `${y}-${pad(m)}-${pad(d)}`, wd = (lead + d - 1) % 7, it = byDay[k] || [];
@@ -13785,19 +13807,141 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   const left = k => { const n = Math.round((Date.parse(k + 'T12:00:00Z') - Date.parse(tdy + 'T12:00:00Z')) / 86400000);
     return n === 0 ? (th ? 'วันนี้' : 'today') : n === 1 ? (th ? 'พรุ่งนี้' : 'tomorrow') : n > 1 ? (th ? `อีก ${n} วัน` : `in ${n} days`) : (th ? 'ผ่านไปแล้ว' : 'past'); };
   $x('#kcL').innerHTML = keys.length ? `<div class="rows">${keys.map(k => byDay[k].map(x => `
-    <${x.id ? 'button type="button"' : 'div'} class="row kc110r" data-kr="${k}"${x.id ? ` data-nid="${esc(x.id)}"` : ''}>
+    <${x.id || x.ev ? 'button type="button"' : 'div'} class="row kc110r" data-kr="${k}"${x.id ? ` data-nid="${esc(x.id)}"` : ''}${x.ev ? ` data-nid="" data-eid="${esc(x.ev.id)}"` : ''}>
       <span class="kc110dot ${x.k}"></span>
       <div class="body"><div class="t">${esc(x.name)}</div>
-        <div class="s">${esc(dLbl(k))} · ${esc(x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : (th ? 'หมดเขต' : 'Deadline'))} · ${esc(left(k))}</div></div>
-      ${x.id ? `<span class="go">${IC.chev}</span>` : ''}</${x.id ? 'button' : 'div'}>`).join('')).join('')}</div>`
-    : `<div class="empty"><p>${esc(th ? 'เดือนนี้ไม่มีวันหยุดหรือวันหมดเขต' : 'No holidays or deadlines this month')}</p></div>`;
-  document.querySelectorAll('#kcL [data-nid]').forEach(b => b.onclick = () => go('news', { id:b.dataset.nid }));
+        <div class="s">${esc(dLbl(k))} · ${esc(x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : x.k === 'ev' ? (dept54(x.ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation')) : (th ? 'หมดเขต' : 'Deadline'))} · ${esc(left(k))}</div></div>
+      ${x.id || x.ev ? `<span class="go">${IC.chev}</span>` : ''}</${x.id || x.ev ? 'button' : 'div'}>`).join('')).join('')}</div>`
+    : `<div class="empty"><p>${esc(th ? 'เดือนนี้ยังไม่มีวันหยุด วันหมดเขต หรือกิจกรรม' : 'No holidays, deadlines or events this month')}</p></div>`;
+  document.querySelectorAll('#kcL [data-nid]').forEach(b => b.onclick = () => {
+    const ev = b.dataset.eid ? evs.find(e => String(e.id) === b.dataset.eid) : null;
+    if(ev) calEventView111(ev, r); else go('news', { id:b.dataset.nid }); });
   document.querySelectorAll('#kcG [data-kd]').forEach(b => b.onclick = () => {
-    const row = document.querySelector(`#kcL [data-kr="${b.dataset.kd}"]`); if(!row) return;
+    const row = document.querySelector(`#kcL [data-kr="${b.dataset.kd}"]`);
+    if(!row){ if(canEd) calEventSheet111({ date:b.dataset.kd }, r); return; }
     row.scrollIntoView({ behavior:'smooth', block:'center' });
     document.querySelectorAll('#kcL .kc110r.f107').forEach(x => x.classList.remove('f107'));
     document.querySelectorAll(`#kcL [data-kr="${b.dataset.kd}"]`).forEach(x => x.classList.add('f107'));
   });
+};
+
+/* v111: กิจกรรมภายในของฝ่าย (บัญชี จัดซื้อ ฯลฯ) ดู/เพิ่ม/แก้/ลบ
+   สิทธิ์: ผู้ดูแลแก้ได้ทุกกิจกรรม, พนักงานในฝ่ายที่ผู้ดูแลเปิดให้ แก้ได้เฉพาะกิจกรรมของฝ่ายตัวเอง (เซิร์ฟเวอร์ตรวจซ้ำ) */
+function calCanEdit111(ev, r){
+  if(!r || !r.can_edit) return false;
+  if(r.is_admin) return true;
+  return !!ev && String(ev.dept || '') === String(r.my_dept || '');
+}
+function calEventView111(ev, r){
+  const th = S.lang === 'th';
+  const dl = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { weekday:'short', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
+  const when = ev.end && ev.end > ev.date ? dl(ev.date) + ' – ' + dl(ev.end) : dl(ev.date);
+  const ok = calCanEdit111(ev, r);
+  sheet(`<h3>${esc(th ? ev.title_th : (ev.title_en || ev.title_th))}</h3>
+    <div class="s" style="color:var(--ink-2);margin:-4px 0 10px">${esc(when)}${ev.time ? ' · ' + esc(ev.time) : ''}</div>
+    <div class="s" style="margin-bottom:6px">${esc(th ? 'ฝ่าย' : 'Department')}: ${esc(dept54(ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'))}</div>
+    ${ev.note ? `<p style="white-space:pre-wrap;margin:8px 0 12px">${esc(ev.note)}</p>` : ''}
+    ${ev.by_name ? `<div class="s" style="font-size:12px;color:var(--ink-3);margin-bottom:12px">${esc(th ? 'เพิ่มโดย ' : 'Added by ')}${esc(ev.by_name)}</div>` : ''}
+    ${ok ? `<button class="btn primary" id="ce111E">${esc(th ? 'แก้ไข' : 'Edit')}</button>
+      <button class="btn ghost" id="ce111D" style="color:#B42318">${esc(th ? 'ลบกิจกรรม' : 'Delete event')}</button>` : ''}
+    <button class="btn ghost" id="ce111X">${esc(th ? 'ปิด' : 'Close')}</button>`);
+  $('#ce111X').onclick = closeSheet;
+  if($('#ce111E')) $('#ce111E').onclick = () => calEventSheet111(ev, r);
+  if($('#ce111D')) $('#ce111D').onclick = async () => {
+    if(!confirm2(th ? 'ลบกิจกรรมนี้ใช่ไหม' : 'Delete this event?')) return;
+    const b = $('#ce111D'); b.disabled = true;
+    let x = null; try{ x = await api('calEventDelete', { id:ev.id }, 'POST'); }catch(e){}
+    b.disabled = false;
+    if(!x?.ok){ toast(x?.error === 'FORBIDDEN' ? (th ? 'คุณลบได้เฉพาะกิจกรรมของฝ่ายตัวเอง' : 'You can only delete your own department\'s events') : t('netErr'), 'err'); return; }
+    closeSheet(); toast(th ? 'ลบแล้ว' : 'Deleted', 'ok'); calReload111();
+  };
+}
+function calReload111(){ if($('#ac111')) ROUTES['admin-cal'](); else if($('#kcG')) ROUTES['kenan-cal'](); }
+function calEventSheet111(ev, r){
+  const th = S.lang === 'th', isNew = !ev.id;
+  const depts = (r.depts && r.depts.length ? r.depts : Object.keys(DEPT54));
+  const deptSel = r.is_admin
+    ? `<select id="ce111P"><option value="">${esc(th ? 'ทั้งองค์กร' : 'Whole organisation')}</option>${depts.map(d => `<option value="${esc(d)}"${String(ev.dept || (isNew ? r.my_dept : '') || '') === d ? ' selected' : ''}>${esc(dept54(d))}</option>`).join('')}</select>`
+    : `<input id="ce111P" value="${esc(r.my_dept || '')}" disabled data-v="${esc(r.my_dept || '')}"><div class="s" style="font-size:12px;color:var(--ink-3);margin-top:4px">${esc(th ? 'เพิ่มได้เฉพาะกิจกรรมของฝ่ายคุณ' : 'You can add events for your department only')}</div>`;
+  sheet(`<h3>${esc(isNew ? (th ? 'เพิ่มกิจกรรมในปฏิทิน' : 'Add a calendar event') : (th ? 'แก้กิจกรรม' : 'Edit event'))}</h3>
+    <div class="kc111f">
+    <div class="field"><label>${esc(th ? 'ชื่อกิจกรรม' : 'Event name')}<span class="req">*</span></label>
+      <input id="ce111T" maxlength="120" value="${esc(ev.title_th || '')}" placeholder="${esc(th ? 'เช่น ปิดรับเอกสารเบิกจ่ายประจำเดือน' : 'e.g. Monthly reimbursement cut-off')}"></div>
+    <div class="field"><label>${esc(th ? 'ชื่อภาษาอังกฤษ (ถ้ามี)' : 'English name (optional)')}</label>
+      <input id="ce111TE" maxlength="120" value="${esc(ev.title_en || '')}"></div>
+    <div style="display:flex;gap:8px">
+      <div class="field" style="flex:1"><label>${esc(th ? 'วันที่' : 'Date')}<span class="req">*</span></label><input type="date" id="ce111D1" value="${esc(ev.date || '')}"></div>
+      <div class="field" style="flex:1"><label>${esc(th ? 'ถึงวันที่ (ถ้าหลายวัน)' : 'Until (if several days)')}</label><input type="date" id="ce111D2" value="${esc(ev.end && ev.end !== ev.date ? ev.end : '')}"></div></div>
+    <div class="field"><label>${esc(th ? 'เวลา (ถ้ามี)' : 'Time (optional)')}</label><input id="ce111TM" maxlength="40" value="${esc(ev.time || '')}" placeholder="${esc(th ? 'เช่น 09:00–12:00' : 'e.g. 09:00–12:00')}"></div>
+    <div class="field"><label>${esc(th ? 'ฝ่าย' : 'Department')}</label>${deptSel}</div>
+    <div class="field"><label>${esc(th ? 'รายละเอียด (ถ้ามี)' : 'Details (optional)')}</label><textarea id="ce111N" rows="3" maxlength="1000">${esc(ev.note || '')}</textarea></div>
+    </div>
+    <div class="s" style="font-size:12px;color:var(--ink-3);margin-bottom:10px">${esc(th ? 'ทุกคนในองค์กรเห็นกิจกรรมนี้ในปฏิทินคีนัน อย่าใส่ข้อมูลส่วนบุคคล' : 'Everyone in the organisation sees this in the Kenan calendar. Do not add personal data.')}</div>
+    <button class="btn primary" id="ce111S">${esc(th ? 'บันทึก' : 'Save')}</button>
+    <button class="btn ghost" id="ce111C">${esc(t('cancel'))}</button>`, { wide:true });
+  $('#ce111C').onclick = closeSheet;
+  $('#ce111S').onclick = async () => {
+    const q = { title_th:$('#ce111T').value.trim(), title_en:$('#ce111TE').value.trim(), date:$('#ce111D1').value, end:$('#ce111D2').value || '',
+      time:$('#ce111TM').value.trim(), note:$('#ce111N').value.trim(), dept: r.is_admin ? $('#ce111P').value : (r.my_dept || '') };
+    if(ev.id) q.id = ev.id;
+    if(!q.title_th){ toast(th ? 'ใส่ชื่อกิจกรรมก่อน' : 'Enter the event name', 'err'); $('#ce111T').focus(); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(q.date)){ toast(th ? 'เลือกวันที่ก่อน' : 'Pick a date', 'err'); return; }
+    if(q.end && q.end < q.date){ toast(th ? 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม' : 'The end date cannot be before the start', 'err'); return; }
+    const b = $('#ce111S'); b.disabled = true;
+    let x = null; try{ x = await api('calEventSave', q, 'POST'); }catch(e){}
+    b.disabled = false;
+    if(!x?.ok){ toast(x?.error === 'FORBIDDEN' ? (th ? 'คุณยังไม่ได้รับสิทธิ์เพิ่มกิจกรรมของฝ่ายนี้' : 'You are not allowed to add events for this department') : (x?.error === 'TOO_LONG' ? (th ? 'กิจกรรมยาวได้ไม่เกิน 62 วัน' : 'An event can last at most 62 days') : t('netErr')), 'err'); return; }
+    closeSheet(); toast(th ? 'บันทึกแล้ว' : 'Saved', 'ok'); calReload111();
+  };
+}
+/* v111: หน้าผู้ดูแล "จัดการปฏิทิน" */
+ROUTES['admin-cal'] = async () => {
+  const th = S.lang === 'th';
+  setTitle(th ? 'จัดการปฏิทิน' : 'Manage calendar');
+  $x('#main').innerHTML = `<div class="view" id="ac111">
+    <div class="note info" style="margin-bottom:12px">${IC.info}<div>${esc(th ? 'ปฏิทินคีนันแสดงวันหยุดองค์กร (แดง) วันหมดเขตประกาศ (น้ำเงิน) และกิจกรรมภายในของแต่ละฝ่าย (เขียว)' : 'The Kenan calendar shows organisation holidays (red), notice deadlines (blue) and department events (green)')}</div></div>
+    <div class="admgrid" style="margin-bottom:12px">
+      <button class="btn ghost" id="ac111V">📅 ${esc(th ? 'เปิดปฏิทินคีนัน' : 'Open Kenan calendar')}</button>
+      <button class="btn ghost" id="ac111H">${esc(th ? 'แก้วันหยุดองค์กร' : 'Edit organisation holidays')}</button></div>
+    <div class="kc111h"><div class="section-title">${esc(th ? 'กิจกรรมที่จะถึง' : 'Upcoming events')}</div>
+      <button type="button" class="btn primary" id="ac111A" style="width:auto;padding:8px 14px">＋ ${esc(th ? 'เพิ่มกิจกรรม' : 'Add event')}</button></div>
+    <div id="ac111L">${skeleton(2)}</div>
+    <div class="section-title" style="margin-top:18px">${esc(th ? 'ฝ่ายที่เพิ่มกิจกรรมได้' : 'Departments that can add events')}</div>
+    <div class="card" id="ac111P">${skeleton(1)}</div></div>`;
+  $('#ac111V').onclick = () => go('kenan-cal');
+  $('#ac111H').onclick = () => go('admin-features');
+  const tdy = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+  const end = new Date(Date.now() + 7 * 3600000 + 366 * 86400000).toISOString().slice(0, 10);
+  let r = null, cs = null;
+  try{ [r, cs] = await Promise.all([apiRetry('getKenanCal', { from:tdy, to:end }, 'GET'), apiRetry('getCalSettings', {}, 'GET')]); }catch(e){}
+  if(!$('#ac111L')) return;
+  if(!r?.ok){ $x('#ac111L').innerHTML = `<div class="note info">${IC.info}<div>${esc(t('netErr'))}</div></div>`; }
+  else{
+    r.is_admin = true; r.can_edit = true;
+    if(cs?.ok && cs.all_depts) r.depts = cs.all_depts;
+    $('#ac111A').onclick = () => calEventSheet111({ date:tdy }, r);
+    const evs = (r.events || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    const dl = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
+    $x('#ac111L').innerHTML = evs.length ? `<div class="rows">${evs.map(e => `<button type="button" class="row kc110r" data-eid="${esc(e.id)}">
+        <span class="kc110dot ev"></span><div class="body"><div class="t">${esc(th ? e.title_th : (e.title_en || e.title_th))}</div>
+        <div class="s">${esc(dl(e.date) + (e.end && e.end > e.date ? ' – ' + dl(e.end) : ''))} · ${esc(dept54(e.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'))}</div></div>
+        <span class="go">${IC.chev}</span></button>`).join('')}</div>`
+      : `<div class="empty"><p>${esc(th ? 'ยังไม่มีกิจกรรมใน 12 เดือนข้างหน้า' : 'No events in the next 12 months')}</p></div>`;
+    document.querySelectorAll('#ac111L [data-eid]').forEach(b => b.onclick = () => { const e = evs.find(x => String(x.id) === b.dataset.eid); if(e) calEventView111(e, r); });
+  }
+  if(!cs?.ok){ $x('#ac111P').innerHTML = `<div class="s">${esc(t('netErr'))}</div>`; return; }
+  const on = new Set(cs.depts || []);
+  const all = Array.from(new Set([...(cs.all_depts || []), ...on])).sort();
+  $x('#ac111P').innerHTML = `<div class="s" style="font-size:13px;color:var(--ink-3);margin-bottom:6px">${esc(th ? 'พนักงานในฝ่ายที่เลือก เพิ่ม แก้ และลบกิจกรรมของฝ่ายตัวเองได้ ผู้ดูแลทำได้ทุกฝ่ายเสมอ' : 'Staff in the chosen departments can add, edit and delete their own department\'s events. Admins can always manage all.')}</div>
+    ${all.map(d => `<label class="kc111ck"><input type="checkbox" value="${esc(d)}"${on.has(d) ? ' checked' : ''}> ${esc(dept54(d))}</label>`).join('')}
+    <button class="btn primary" id="ac111S" style="margin-top:12px">${esc(th ? 'บันทึกสิทธิ์' : 'Save permissions')}</button>`;
+  $('#ac111S').onclick = async () => {
+    const depts = Array.from(document.querySelectorAll('#ac111P input:checked')).map(i => i.value);
+    const b = $('#ac111S'); b.disabled = true;
+    let x = null; try{ x = await api('setCalSettings', { depts }, 'POST'); }catch(e){}
+    b.disabled = false;
+    toast(x?.ok ? (th ? 'บันทึกสิทธิ์แล้ว' : 'Permissions saved') : t('netErr'), x?.ok ? 'ok' : 'err');
+  };
 };
 
 ROUTES['admin-news'] = async () => {
@@ -21179,7 +21323,7 @@ const ACT98 = {
   createAlert:['ประกาศเหตุฉุกเฉิน', 'Declared an emergency'], closeAlert:['ปิดเหตุฉุกเฉิน', 'Closed an emergency'], editAlert:['แก้ประกาศฉุกเฉิน', 'Edited an emergency'], remindAlertNow:['เตือนซ้ำเหตุฉุกเฉิน', 'Re-sent an emergency reminder'],
   helpUpdate:['อัปเดตการช่วยเหลือ', 'Updated a help request'], markByPhone:['บันทึกว่าโทรถามแล้ว', 'Marked as reached by phone'],
   updateIssue:['อัปเดตเรื่องแจ้ง', 'Updated an issue'], forwardIssue:['ส่งต่อเรื่องแจ้ง', 'Forwarded an issue'], assignParcel:['ระบุเจ้าของพัสดุ', 'Assigned a parcel'], logParcel:['ลงพัสดุ', 'Logged a parcel'],
-  claimParcel:['บันทึกรับพัสดุแทน', 'Recorded a parcel pickup for someone'], dsrClose:['ปิดคำขอสิทธิ์ข้อมูล', 'Closed a data request'], setHolidaysExtra:['แก้วันหยุด', 'Edited holidays'],
+  claimParcel:['บันทึกรับพัสดุแทน', 'Recorded a parcel pickup for someone'], dsrClose:['ปิดคำขอสิทธิ์ข้อมูล', 'Closed a data request'], setHolidaysExtra:['แก้วันหยุด', 'Edited holidays'], calEventSave:['บันทึกกิจกรรมในปฏิทิน', 'Saved a calendar event'], calEventDelete:['ลบกิจกรรมในปฏิทิน', 'Deleted a calendar event'], setCalSettings:['แก้สิทธิ์เพิ่มกิจกรรมของฝ่าย', 'Changed which departments can add events'],
   backfillAssetTags:['เติมรหัสอุปกรณ์', 'Filled asset tags'], editBooking:['แก้การจองของคนอื่น', 'Changed someone else\'s booking'],
   cancelRoomBooking:['ยกเลิกการจองห้องของคนอื่น', 'Cancelled someone else\'s room booking'], cancelCarBooking:['ยกเลิกการจองรถของคนอื่น', 'Cancelled someone else\'s car booking'],
   cancelReservation:['ยกเลิกการจองอุปกรณ์ของคนอื่น', 'Cancelled someone else\'s equipment booking'], returnItem:['รับคืนอุปกรณ์แทน', 'Returned an item for someone'],
@@ -23263,6 +23407,23 @@ if(typeof DEMO !== 'undefined' && DEMO && typeof MOCK === 'object'){
     return { ok:true, from:q.from, to:q.to, today:day(0),
       holidays: hItems52().filter(h => h.date >= q.from && h.date <= q.to),
       deadlines: dl.filter(d => d.date >= q.from && d.date <= q.to) }; };
+  /* v111 เดโมกิจกรรมภายใน */
+  const CE111 = (S.ce111 = S.ce111 || { depts:['Finance and Accounting','Procurement'], items:[
+    { id:'CE-1', date:new Date(Date.now() + 7 * 3600000 + 5 * 86400000).toISOString().slice(0, 10), end:'', title_th:'ปิดรับเอกสารเบิกจ่ายประจำเดือน', title_en:'Monthly reimbursement cut-off', dept:'Finance and Accounting', time:'', note:'ส่งใบเสร็จตัวจริงที่ฝ่ายบัญชีภายใน 16:00', by_name:'ฝ่ายบัญชี' },
+    { id:'CE-2', date:new Date(Date.now() + 7 * 3600000 + 9 * 86400000).toISOString().slice(0, 10), end:new Date(Date.now() + 7 * 3600000 + 10 * 86400000).toISOString().slice(0, 10), title_th:'ตรวจนับพัสดุประจำปี', title_en:'Annual stock count', dept:'Procurement', time:'09:00–16:00', note:'', by_name:'ฝ่ายจัดซื้อ' }] });
+  const gKC110 = MOCK.getKenanCal;
+  MOCK.getKenanCal = q => { const v = gKC110(q), adm = !!S.isAdmin, md = S.me?.department || '';
+    return Object.assign(v, { events: CE111.items.filter(e => (e.end || e.date) >= q.from && e.date <= q.to),
+      is_admin: adm, my_dept: md, can_edit: adm || CE111.depts.includes(md), depts: Object.keys(DEPT54) }); };
+  MOCK.calEventSave = q => { const adm = !!S.isAdmin, md = S.me?.department || '';
+    if(!adm && !(CE111.depts.includes(md) && q.dept === md)) return { ok:false, error:'FORBIDDEN' };
+    if(q.id){ const e = CE111.items.find(x => x.id === q.id); if(!e) return { ok:false, error:'NOT_FOUND' };
+      if(!adm && e.dept !== md) return { ok:false, error:'FORBIDDEN' }; Object.assign(e, q); return { ok:true, id:e.id }; }
+    const id = 'CE-' + Date.now(); CE111.items.push(Object.assign({ id, by_name:S.me?.name_th || '' }, q)); return { ok:true, id }; };
+  MOCK.calEventDelete = q => { const i = CE111.items.findIndex(x => x.id === q.id); if(i < 0) return { ok:false, error:'NOT_FOUND' };
+    if(!S.isAdmin && CE111.items[i].dept !== (S.me?.department || '')) return { ok:false, error:'FORBIDDEN' }; CE111.items.splice(i, 1); return { ok:true }; };
+  MOCK.getCalSettings = () => ({ ok:true, depts:CE111.depts.slice(), all_depts:['Business and Economy','Education','Finance and Accounting','General Administration','HR','IT','Partnership and Communications','Procurement','Social Impact and Innovation'] });
+  MOCK.setCalSettings = q => { CE111.depts = (q.depts || []).slice(); return { ok:true, depts:CE111.depts.slice() }; };
   MOCK.newsSuggest = q => ({ ok:true, tags:['HR','วันหยุด','ทั้งองค์กร'], due:new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10), due_why:'ส่งใบลา',
     holidays:[{ date:new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10), name_th:'วันหยุดชดเชย', name_en:'Substitution day', known:false }] });
   MOCK.addHolidays = q => { const add = (q.items || []).map(h => h.date + '|' + (h.name_th || 'วันหยุด') + (h.name_en ? '|' + h.name_en : ''));
