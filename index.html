@@ -12173,6 +12173,15 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 /* v106: อ่านง่ายขึ้น, ตัวหนาเหลือเฉพาะหัวข้อและชื่อรายการ, ข้อความรอง/ป้าย/เวลาใช้ 400-500 */
 .nw106{ white-space:nowrap }
   .f107{ box-shadow:0 0 0 2px var(--brand) !important }
+  .dr109b{ position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 8px; padding:10px 12px; border-radius:12px; background:var(--surface,#fff); border:1px solid var(--line); box-shadow:0 2px 8px rgba(0,0,0,.06) }
+  .dr109a{ display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer }
+  .dr109a input, .dr109c{ width:20px; height:20px; accent-color:var(--brand); flex:none }
+  .dr109c{ margin-right:10px; pointer-events:none }
+  .dr109n{ color:var(--ink-2); font-size:14px }
+  .dr109d{ margin-left:auto; background:var(--bad,#C62828) !important; color:#fff !important; border-color:transparent !important }
+  .dr109d:disabled{ opacity:.45 }
+  #drafts [hidden]{ display:none !important }
+  .nrow.dr109s{ box-shadow:0 0 0 2px var(--brand) inset }
 .n108s{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:14px; line-height:1.45; color:var(--ink-2); font-weight:400 }
 .k108{ display:flow-root }
 .k108p{ float:right; position:relative; width:88px; height:66px; margin:0 0 4px 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--neutral); cursor:zoom-in }
@@ -12757,10 +12766,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.11';
-const APP_BUILD = 108;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.12';
+const APP_BUILD = 109;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.12', th:'สถานะอ่านเข้าใจง่ายขึ้น และลบฉบับร่างได้ทีละหลายรายการ', en:'Clearer statuses; delete several drafts at once', items:[
+    ['กิจกรรมของฉัน: บอกสถานะเป็นประโยค เช่น "สถานะ: เลยเวลาแล้ว (ไม่ได้เช็กอิน)"', 'My activity: statuses read as a sentence, e.g. "Status: time has passed (not checked in)"'],
+    ['ผู้ดูแล: ฉบับร่างจากอีเมล HR เลือกหลายรายการแล้วลบทีเดียวได้', 'Admins: select several email drafts and delete them at once']] },
   { v:'2027.01.11', th:'แจ้งเตือนมีสรุปสั้นให้กวาดตาดู และรูปกุญแจเล็กลง', en:'Notifications show a short summary; smaller key photos', items:[
     ['แจ้งเตือนแต่ละรายการบอกเนื้อหาสั้นๆ เช่น ชื่อประกาศและผู้ส่ง ชื่อคนขับและเวลา ไม่ต้องกดเข้าไปดูทีละอัน', 'Each notification shows a short summary, e.g. the announcement title and sender, or the driver and time'],
     ['หน้ากุญแจ: รูปเป็นภาพเล็กข้างเวลา แตะเพื่อดูเต็มจอและซูม', 'Keys tab: small photo next to the times; tap to view full screen and zoom']] },
@@ -13693,17 +13705,66 @@ ROUTES['admin-news'] = async () => {
   /* แจ้งพนักงาน: ค่าตั้งต้นคือ "ไม่ส่ง" ทั้งไลน์และอีเมล, ติ๊กเองเมื่ออยากให้ถึงตัว (ไลน์กินโควตาต่อเดือน) */
   apiRetry('getNewsPushPreview', {}, 'GET').then(pv => { if($('#pushBox')) $x('#pushBox').innerHTML = newsPushHtml('p', pv); }).catch(() => {});
 
+  /* v109: โหมดเลือกหลายรายการ ลบทีเดียว (ใช้ discardNews ทีละรายการ ฉบับร่างเก็บแถวไว้ อีเมลเดิมไม่กลับมาเป็นร่าง) */
+  function wireDrafts109(items){
+    const th = S.lang === 'th', sel = new Set();
+    let on = false;
+    const rows = () => [...document.querySelectorAll('#drafts [data-dr]')];
+    const paint = () => {
+      $('#dr109b').hidden = !on; $('#dr109').hidden = on;
+      rows().forEach(b => { const c = b.querySelector('.dr109c'); c.hidden = !on; c.checked = sel.has(b.dataset.dr);
+        b.classList.toggle('dr109s', on && sel.has(b.dataset.dr)); const cta = b.querySelector('.ncta'); if(cta) cta.hidden = on; });
+      $('#dr109n').textContent = on ? (th ? `เลือกแล้ว ${sel.size} รายการ` : `${sel.size} selected`) : '';
+      $('#dr109del').disabled = !sel.size;
+      $('#dr109all').checked = sel.size > 0 && sel.size === items.length;
+    };
+    rows().forEach(b => b.onclick = () => {
+      if(!on) return go('news-draft', { id:b.dataset.dr });
+      sel.has(b.dataset.dr) ? sel.delete(b.dataset.dr) : sel.add(b.dataset.dr); paint();
+    });
+    $('#dr109').onclick = () => { on = true; paint(); };
+    $('#dr109x').onclick = () => { on = false; sel.clear(); paint(); };
+    $('#dr109all').onchange = e => { sel.clear(); if(e.target.checked) items.forEach(d => sel.add(d.id)); paint(); };
+    $('#dr109del').onclick = async () => {
+      const n = sel.size; if(!n) return;
+      const ok = await new Promise(res => { const st = stashSheet();
+        sheet(`<h3>${esc(th ? `ลบฉบับร่าง ${n} รายการ?` : `Delete ${n} drafts?`)}</h3>
+          <p class="sub">${esc(th ? 'พนักงานจะไม่เห็นประกาศเหล่านี้ และอีเมลฉบับเดิมจะไม่กลับมาเป็นฉบับร่างอีก' : 'Staff will not see these. The same emails will not come back as drafts.')}</p>
+          <button class="btn danger" id="d109Y">${esc(th ? `ลบ ${n} รายการ` : `Delete ${n}`)}</button>
+          <button class="btn ghost" id="d109N">${esc(t('cancel'))}</button>`);
+        $('#d109Y').onclick = () => { popSheet(st); res(true); }; $('#d109N').onclick = () => { popSheet(st); res(false); }; });
+      if(!ok) return;
+      const b = $('#dr109del'); b.disabled = true;
+      let done = 0, fail = 0;
+      for(const id of [...sel]){
+        b.textContent = th ? `กำลังลบ ${done + fail + 1}/${n}` : `Deleting ${done + fail + 1}/${n}`;
+        try{ const r = await apiRetry('discardNews', { id }, 'POST'); if(r?.ok) done++; else fail++; }catch(e){ fail++; }
+      }
+      toast(fail ? (th ? `ลบแล้ว ${done} รายการ, ไม่สำเร็จ ${fail} รายการ` : `Deleted ${done}, ${fail} failed`) : (th ? `ลบแล้ว ${done} รายการ` : `Deleted ${done}`), fail ? 'bad' : 'ok');
+      go('admin-news');
+    };
+    paint();
+  }
+
   /* ฉบับร่างที่ระบบรับมาจากอีเมล HR รออนุมัติ */
   apiRetry('getNewsDrafts', {}, 'GET').then(r => {
     const items = r?.items || []; if(!items.length || !$('#drafts')) return;
-    $x('#drafts').innerHTML = `<div class="nsec-h" style="margin:2px 0 8px"><h3>📨 ${esc(t('nwDraftTitle'))}</h3><span class="hz-n">${items.length}</span></div>
+    const th109 = S.lang === 'th';
+    $x('#drafts').innerHTML = `<div class="nsec-h" style="margin:2px 0 8px"><h3>📨 ${esc(t('nwDraftTitle'))}</h3><span class="hz-n">${items.length}</span>
+        <button type="button" class="mini" id="dr109" style="margin-left:auto">${esc(th109 ? 'เลือกหลายรายการ' : 'Select')}</button></div>
+      <div class="dr109b" id="dr109b" hidden>
+        <label class="dr109a"><input type="checkbox" id="dr109all"> ${esc(th109 ? 'เลือกทั้งหมด' : 'Select all')}</label>
+        <span id="dr109n" class="dr109n"></span>
+        <button type="button" class="mini" id="dr109x">${esc(t('cancel'))}</button>
+        <button type="button" class="mini dr109d" id="dr109del" disabled>${esc(th109 ? 'ลบที่เลือก' : 'Delete selected')}</button></div>
       <div class="nlist" style="margin-bottom:6px">${items.map(d => `<button class="nrow action" data-dr="${esc(d.id)}" style="border-width:2px;border-color:var(--warn)">
+        <input type="checkbox" class="dr109c" tabindex="-1" aria-label="${esc(th109 ? 'เลือก' : 'Select')}" hidden>
         <span class="ndotm" aria-hidden="true"></span>
         <span class="nbody"><span class="nt">${esc(d.title_th || d.title_en)}</span>
           <span class="ns">${esc(String(d.from || '').replace(/<.*>/, '').trim() || d.from || '-')}, ${esc(fmtDate(d.at))}${
             d.files.length ? ', ' + esc(t('nwDraftFiles').replace('{n}', d.files.length)) : ''}</span></span>
         <span class="ncta">${esc(t('nwReview'))} ${IC.chev}</span></button>`).join('')}</div>`;
-    document.querySelectorAll('#drafts [data-dr]').forEach(b => b.onclick = () => go('news-draft', { id:b.dataset.dr }));
+    wireDrafts109(items);
   }).catch(() => {});
 
   const tp = tagPicker('tagPick', []);
@@ -14872,6 +14933,23 @@ const ACT_EV52 = {
   en:{ booked:'Booked', requested:'Requested', assigned:'Driver assigned', approved:'Approved', in_use:'In use',
        issued:'Picked up', reserved:'Reserved', returned:'Returned', checked_in:'Checked in', cancelled:'Cancelled',
        rejected:'Not approved', declined:'Not approved', closed:'Closed', done:'Done', resolved:'Done' } };
+/* v109: สถานะในหน้ารายละเอียดเป็นประโยคเต็ม "สถานะ: เลยเวลาแล้ว (ไม่ได้เช็กอิน)" */
+function stLine109(it, st, pill){
+  const th = S.lang === 'th', ty = it.type;
+  const WHY = {
+    expired: ty === 'room' ? (th ? 'ไม่ได้เช็กอิน' : 'not checked in')
+           : ty === 'car' ? (th ? 'ไม่มีบันทึกการเดินทาง' : 'no trip was recorded')
+           : ty === 'borrow' ? (th ? 'ไม่ได้มารับของ' : 'the item was not collected')
+           : (th ? 'เลยเวลาที่จองไว้' : 'the booked time is over'),
+    nodriver: th ? 'ไม่มีคนขับรับงาน' : 'no driver took the job',
+    used: ty === 'room' ? (th ? 'เช็กอินแล้ว' : 'checked in') : '',
+    upcoming: th ? 'ยังไม่ถึงเวลา' : 'not started yet',
+    live: th ? 'อยู่ในช่วงเวลาที่จอง' : 'within the booked time',
+    rejected: th ? 'ผู้อนุมัติไม่อนุมัติคำขอนี้' : 'the approver declined this request'
+  };
+  const why = WHY[st] || '';
+  return `<span class="pill ${pill[1]}">${esc((th ? 'สถานะ: ' : 'Status: ') + pill[0] + (why ? ' (' + why + ')' : ''))}</span>`;
+}
 async function actSheet52p(it, pill, typeLabel, st){
   const th = S.lang === 'th', rec = it.record_id || it.id || '', ty = it.type;
   const day = it.start_at ? String(it.start_at).slice(0, 10) : '';
@@ -14883,7 +14961,7 @@ async function actSheet52p(it, pill, typeLabel, st){
   const cat54 = catOfType54(ty, it.cx);
   sheet(`<div class="n54c" style="color:${(CAT54[cat54] || CAT54.other).fg};margin-bottom:2px">${esc(catLabel54(cat54))}</div>
     <h3>${esc(actHead54(it, st) || clean54(it.title) || typeLabel)}</h3>
-    <p class="sub">${pill[0] ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</p>
+    <p class="sub">${pill[0] ? stLine109(it, st, pill) : ''}</p>
     <div id="adB52">${skeleton(2)}</div>
     ${nav ? `<button class="btn primary" id="adGo52" type="button" style="margin-top:12px">${esc(nav.l)}</button>` : ''}
     <button class="btn ghost" id="adX52" type="button" style="margin-top:8px">${esc(t('close'))}</button>`);
@@ -14950,8 +15028,8 @@ ROUTES.activity = async (params = {}) => {
     open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
-    expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
-    nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    expired: [th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
+    nodriver:[th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
     used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
     cancelled:[th ? 'ยกเลิกแล้ว' : 'Cancelled', 'done'],
     rejected:[th ? 'ไม่อนุมัติ' : 'Not approved', 'done'],
@@ -14969,6 +15047,7 @@ ROUTES.activity = async (params = {}) => {
     if(s !== 'expired') return '';
     if(r.type === 'car') return th ? 'ไม่มีบันทึกการเดินทาง' : 'no trip recorded';
     if(r.type === 'borrow') return th ? 'ไม่ได้รับของ' : 'item not collected';
+    if(r.type === 'room') return th ? 'ไม่ได้เช็กอิน' : 'not checked in';   // v109
     return '';
   };
   /* กดแต่ละรายการแล้วพาไปหน้าของเรื่องนั้น (เดิมเป็นแถวเฉยๆ กดแล้วไม่เกิดอะไร) */
@@ -15044,8 +15123,8 @@ ROUTES.activity = async (params = {}) => {
     open:    [th ? 'ยังไม่จบ' : 'Open', 'wait'],
     live:    [th ? 'กำลังใช้งาน' : 'In use', 'wait'],
     upcoming:[th ? 'กำลังจะถึง' : 'Upcoming', 'new'],
-    expired: [th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
-    nodriver:[th ? 'ผ่านไปแล้ว' : 'Past', 'done'],
+    expired: [th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
+    nodriver:[th ? 'เลยเวลาแล้ว' : 'Time passed', 'done'],
     used:    [th ? 'ใช้แล้ว' : 'Used', 'done'],
     cancelled:[th ? 'ยกเลิกแล้ว' : 'Cancelled', 'done'],
     rejected:[th ? 'ไม่อนุมัติ' : 'Not approved', 'done'],
@@ -15056,6 +15135,7 @@ ROUTES.activity = async (params = {}) => {
     if(s !== 'expired') return '';
     if(r.type === 'car') return th ? 'ไม่มีบันทึกการเดินทาง' : 'No trip was recorded';
     if(r.type === 'borrow') return th ? 'ไม่ได้มารับของ' : 'The item was not collected';
+    if(r.type === 'room') return th ? 'ไม่ได้เช็กอิน' : 'Not checked in';   // v109
     return '';
   };
   items.forEach(r => {
