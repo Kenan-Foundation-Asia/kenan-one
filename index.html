@@ -7546,6 +7546,13 @@ function facts54(cx, cat, n){
   }
   return F;
 }
+/* v108: สรุปสั้นของแจ้งเตือนที่ไม่มีรายละเอียดแบบช่อง: เนื้อความ (ข้อความทั่วไป) หรือ brief จากเซิร์ฟเวอร์
+   ตัดลิงก์ทิ้ง รวมบรรทัดด้วย · และตัดเหลือ 2 บรรทัด ให้กวาดตาแล้วเลือกกดได้ */
+function sum108(n){
+  let tx = String(n.brief || n.body || '');
+  tx = tx.replace(/https?:\/\/\S+/g, '').split('\n').map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x)).join(' · ');
+  return tx ? `<span class="n108s">${esc(tx.slice(0, 220))}</span>` : '';
+}
 const fxHtml54 = F => F.length ? `<span class="n54f">${F.map(([l, v]) => `<span><i>${esc(l)}</i>${esc(v)}</span>`).join('')}</span>` : '';
 const fxRows54 = F => F.length ? `<div class="rows" style="margin:4px 0 12px">${F.map(([l, v]) => `<div class="row"><div class="body"><div class="s">${esc(l)}</div><div class="t" style="white-space:pre-wrap">${esc(v)}</div></div></div>`).join('')}</div>` : '';
 
@@ -11089,7 +11096,7 @@ ROUTES.notifications = async () => {
       <span class="nbody">
         <span class="n54c" style="color:${c.fg}">${esc(catLabel54(n.cat54))}<span class="n54w"> · ${esc(ago54(n.at))}</span></span>
         <span class="nt">${esc(head54(n))}</span>
-        ${fxHtml54(facts54(n.cx, n.cat54, n))}
+        ${(() => { const F = facts54(n.cx, n.cat54, n); return F.length ? fxHtml54(F) : sum108(n); })()}
         ${n.resolved ? `<span class="ns nres">${esc(doneTx(n))}</span>` : ''}
       </span>
     </button>
@@ -12166,6 +12173,15 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
 /* v106: อ่านง่ายขึ้น, ตัวหนาเหลือเฉพาะหัวข้อและชื่อรายการ, ข้อความรอง/ป้าย/เวลาใช้ 400-500 */
 .nw106{ white-space:nowrap }
   .f107{ box-shadow:0 0 0 2px var(--brand) !important }
+.n108s{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:14px; line-height:1.45; color:var(--ink-2); font-weight:400 }
+.k108{ display:flow-root }
+.k108p{ float:right; position:relative; width:88px; height:66px; margin:0 0 4px 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--neutral); cursor:zoom-in }
+.k108p img{ width:100%; height:100%; object-fit:cover; display:block }
+.k108p span{ position:absolute; right:3px; bottom:3px; font-size:12px; line-height:1; padding:3px; border-radius:6px; background:rgba(255,255,255,.85) }
+@media(min-width:1000px){ .k108p{ width:120px; height:90px } }
+/* v108: กรอบดูรูปเต็มจอ เดิม max-height:100% ใช้ไม่ได้ในกริด รูปแนวตั้งจึงแสดงขนาดจริง ล้นจอและถูกตัด ที่ 100% เลื่อนไม่ได้ */
+#lbStage{ min-height:0 }
+#lbImg{ position:absolute; inset:0; width:100%; height:100%; max-width:none; max-height:none; object-fit:contain }
   .k107 .k107h{ display:flex; justify-content:space-between; gap:8px; align-items:baseline }
   .k107 .k107t{ display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:var(--fs-sec); color:var(--ink-2) }
   .k107 .k107t b{ color:var(--ink); font-weight:600 }
@@ -12741,10 +12757,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.10';
-const APP_BUILD = 107;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.11';
+const APP_BUILD = 108;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.11', th:'แจ้งเตือนมีสรุปสั้นให้กวาดตาดู และรูปกุญแจเล็กลง', en:'Notifications show a short summary; smaller key photos', items:[
+    ['แจ้งเตือนแต่ละรายการบอกเนื้อหาสั้นๆ เช่น ชื่อประกาศและผู้ส่ง ชื่อคนขับและเวลา ไม่ต้องกดเข้าไปดูทีละอัน', 'Each notification shows a short summary, e.g. the announcement title and sender, or the driver and time'],
+    ['หน้ากุญแจ: รูปเป็นภาพเล็กข้างเวลา แตะเพื่อดูเต็มจอและซูม', 'Keys tab: small photo next to the times; tap to view full screen and zoom']] },
   { v:'2027.01.10', th:'กดแจ้งเตือนแล้วเปิดเรื่องนั้นพร้อมรูปได้ทันที', en:'Notifications open the exact item, photos included', items:[
     ['ผู้ดูแลรถ: หน้าใหม่ "กุญแจ" ดูเวลารับ/คืนกุญแจ และรูปกุญแจที่คนขับวางไว้ ย้อนหลังได้', 'Car admins: new Keys tab with pickup and return times and the photo of the returned keys'],
     ['แจ้งเตือนรับ/คืนกุญแจ เปิดรายการนั้นพร้อมรูปเลย', 'Key notices open that record with its photo'],
@@ -17898,16 +17917,16 @@ ROUTES['driver-keys'] = async (params = {}) => {
   if(!items.length){ $x('#kl').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีบันทึกรับ/คืนกุญแจในช่วงนี้' : 'No key records in this period', ''); return; }
   const today = (() => { const p = bkkParts(new Date().toISOString()); return `${String(p.year).slice(2)}${p.month}${p.day}`; })();
   $x('#kl').innerHTML = items.map(x => `
-    <div class="card k107${hit(x) ? ' f107' : ''}" style="margin-bottom:10px">
+    <div class="card k107${hit(x) ? ' f107' : ''}${x.out_photo ? ' k108' : ''}" style="margin-bottom:10px">
+      ${x.out_photo ? `<button type="button" class="k108p" data-k107="${esc(x.driver + ', ' + keyDay107(x.day))}" data-ph108="${esc(x.out_photo)}" aria-label="${esc(th ? 'ดูรูปกุญแจที่คืนเต็มจอ' : 'View the key photo full screen')}"><img data-ph="${esc(x.out_photo)}" alt=""><span>🔍</span></button>` : ''}
       <div class="k107h"><div style="font-weight:700">${esc(x.driver)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(keyDay107(x.day))}</div></div>
       <div class="k107t">
         <span>${esc(th ? 'รับกุญแจ' : 'Picked up')} <b>${x.in_at ? esc(hhmm(x.in_at)) : '-'}</b></span>
         <span>${esc(th ? 'คืนกุญแจ' : 'Returned')} <b>${x.out_at ? esc(hhmm(x.out_at)) : esc(x.day === today ? (th ? 'ยังไม่คืน' : 'Not yet') : (th ? 'ไม่ได้กดคืน' : 'Not returned in app'))}</b></span></div>
-      ${x.out_photo ? `<img class="sheet-photo" data-ph="${esc(x.out_photo)}" data-k107="${esc(x.driver + ', ' + keyDay107(x.day))}" alt="${esc(th ? 'รูปกุญแจที่คืน' : 'Photo of returned keys')}">` : ''}
       ${x.out_note ? `<div class="k107n">💬 ${esc(x.out_note)}</div>` : ''}
     </div>`).join('');
-  document.querySelectorAll('#kl img[data-k107]').forEach(im => im.onclick = () => openPhoto(im.dataset.ph, im.dataset.k107));
+  document.querySelectorAll('#kl .k108p').forEach(b => b.onclick = () => openPhoto(b.dataset.ph108, b.dataset.k107));
   /* getPhotos ดึงได้ครั้งละ 12 รูป: รูปของรายการที่เปิดจากแจ้งเตือนอยู่บนสุดจึงขึ้นก่อน */
   const left107 = () => [...document.querySelectorAll('#kl img[data-ph]')].filter(e => !photoCache[e.dataset.ph]).length;
   for(let i = 0; i < 6; i++){
@@ -22185,7 +22204,9 @@ let lbZ = 1, lbX = 0, lbY = 0;
 function lbApply(){
   /* patch54: ไม่ให้ลากรูปหลุดออกนอกจอ (เดิมลากแรงๆ แล้วรูปหายไปทั้งรูป) */
   const st = $('#lbStage'), im = $('#lbImg');
-  if(st && im && lbZ > 1){ const mx = Math.max(0, (im.offsetWidth * lbZ - st.clientWidth) / 2 + 40), my = Math.max(0, (im.offsetHeight * lbZ - st.clientHeight) / 2 + 40);
+  if(st && im && lbZ > 1){ const ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0;   // v108
+    const cw = ar ? Math.min(st.clientWidth, st.clientHeight * ar) : im.offsetWidth, ch = ar ? Math.min(st.clientHeight, st.clientWidth / ar) : im.offsetHeight;
+    const mx = Math.max(0, (cw * lbZ - st.clientWidth) / 2 + 40), my = Math.max(0, (ch * lbZ - st.clientHeight) / 2 + 40);
     lbX = Math.max(-mx, Math.min(mx, lbX)); lbY = Math.max(-my, Math.min(my, lbY)); }
   $('#lbImg').style.transform = `translate(${lbX}px,${lbY}px) scale(${lbZ})`;
   if(st) st.style.cursor = lbZ > 1 ? 'grab' : 'zoom-in';
