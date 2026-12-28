@@ -5492,7 +5492,7 @@ const MOCK = {
       body:'ขอลาวันที่ 10 ก.ย. ไปต่อใบขับขี่', photo_id:'', status:'done' }] },
   driverReportClose:{ ok:true },
   getKeyLog:{ ok:true, days:14, rec:'', drivers:[{ driver_id:'DRV-1', name:'สมพงษ์ ขับดี' }, { driver_id:'DRV-2', name:'ประยูร ทางไกล' }], items:[
-    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260904', in_at:'2026-09-04T07:42:00+07:00', in_id:'DRP-K1', out_at:'2026-09-04T18:05:00+07:00', out_id:'DRP-K2', out_photo:'', out_note:'' },
+    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260904', in_at:'2026-09-04T07:42:00+07:00', in_id:'DRP-K1', out_at:'2026-09-04T18:05:00+07:00', out_id:'DRP-K2', out_photo:'', out_note:'', in_photo:'', in_photo_ok:true },
     { driver_id:'DRV-2', driver:'ประยูร ทางไกล', day:'260904', in_at:'2026-09-04T07:55:00+07:00', in_id:'DRP-K3', out_at:'', out_id:'', out_photo:'', out_note:'' }] },
   /* คืนสองสถานะให้เห็นทั้งคู่ในพรีวิว: KN001 ว่าง, รหัสอื่นมีคนถืออยู่
      หน้าอุปกรณ์เปลี่ยนหน้าตาไปเลยระหว่างสองกรณีนี้ ต้องดูได้ทั้งสองแบบ */
@@ -12226,6 +12226,12 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
   .nrow.dr109s{ box-shadow:0 0 0 2px var(--brand) inset }
 .n108s{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin-top:3px; font-size:14px; line-height:1.45; color:var(--ink-2); font-weight:400 }
 .k108{ display:flow-root }
+.k113{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px }
+.k113s{ border:1px solid var(--line); border-radius:10px; padding:8px; background:var(--surface, #fff) }
+.k113s.in{ border-left:4px solid #2563EB } .k113s.out{ border-left:4px solid #16A34A }
+.k113l{ font-size:var(--fs-meta); font-weight:700; color:var(--ink-2); margin-bottom:6px }
+.k113s .k108p{ float:none; width:100%; height:auto; aspect-ratio:4/3; margin:0 }
+.k113n{ aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:8px; background:var(--neutral); color:var(--ink-3); font-size:var(--fs-meta); padding:6px }
 .k108p{ float:right; position:relative; width:88px; height:66px; margin:0 0 4px 12px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--neutral); cursor:zoom-in }
 .k108p img{ width:100%; height:100%; object-fit:cover; display:block }
 .k108p span{ position:absolute; right:3px; bottom:3px; font-size:12px; line-height:1; padding:3px; border-radius:6px; background:rgba(255,255,255,.85) }
@@ -12808,10 +12814,15 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.15';
-const APP_BUILD = 112;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.16';
+const APP_BUILD = 113;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.16', th:'กุญแจรถ: รูปตอนรับกับรูปตอนคืนแยกชัด และสวิตช์เตือนปฏิทินทาง LINE', en:'Car keys: separate pickup and return photos; LINE switch for calendar reminders', items:[
+    ['หน้ากุญแจ (ผู้ดูแลรถ): รูปตอนรับ (ขอบฟ้า) และรูปตอนคืน (ขอบเขียว) วางคู่กัน มีเวลากำกับ ถ้าไม่มีรูปบอกเหตุผล', 'Keys page: pickup photo (blue) and return photo (green) side by side with times; says why when a photo is missing'],
+    ['เปิดรูปเต็มจอแล้วหัวข้อบอกชัด เช่น "รับกุญแจ 07:42 · ชื่อ · วัน"', 'Full-screen photo title says which one, e.g. "Key picked up 07:42 · name · day"'],
+    ['คนขับ: รับกุญแจต้องถ่ายรูปเหมือนตอนคืน (เปิดใช้เมื่อเซิร์ฟเวอร์อัปเดตแล้ว)', 'Drivers: key pickup takes a photo too, like return (once the server is updated)'],
+    ['จัดการปฏิทิน: เปิด/ปิดส่งเตือนล่วงหน้าทาง LINE เห็นจำนวนคนและข้อความโดยประมาณก่อนยืนยัน', 'Manage calendar: turn LINE advance reminders on/off, with people and message estimate before confirming']] },
   { v:'2027.01.15', th:'ปฏิทินคีนัน: นำเข้าหลายรายการ, Cut-off และวันจ่ายเงิน', en:'Kenan calendar: bulk import, cut-offs and paydays', items:[
     ['นำเข้ากิจกรรมทีละหลายรายการจาก CSV หรือวางตารางจาก Excel/Sheets ดูตัวอย่างก่อนบันทึก และข้ามรายการซ้ำ (วันที่+ฝ่าย+ชื่อ) ให้เอง', 'Import many events from CSV or a pasted Excel/Sheets table, with a preview; duplicates (date+department+name) are skipped'],
     ['ประเภทใหม่ "Cut-off" (สีส้ม) และ "วันจ่ายเงิน" (สีม่วง) แสดงเป็นรายการทั้งวัน', 'New types "Cut-off" (orange) and "Payday" (purple), shown as all-day items'],
@@ -14069,7 +14080,26 @@ ROUTES['admin-cal'] = async () => {
   $x('#ac111P').innerHTML = `<div class="s" style="font-size:13px;color:var(--ink-3);margin-bottom:6px">${esc(th ? 'พนักงานในฝ่ายที่เลือก เพิ่ม แก้ และลบกิจกรรมของฝ่ายตัวเองได้ ผู้ดูแลทำได้ทุกฝ่ายเสมอ' : 'Staff in the chosen departments can add, edit and delete their own department\'s events. Admins can always manage all.')}</div>
     ${all.map(d => `<label class="kc111ck"><input type="checkbox" value="${esc(d)}"${on.has(d) ? ' checked' : ''}> ${esc(dept54(d))}</label>`).join('')}
     <button class="btn primary" id="ac111S" style="margin-top:12px">${esc(th ? 'บันทึกสิทธิ์' : 'Save permissions')}</button>
-    <div class="s" style="font-size:13px;color:var(--ink-3);margin-top:12px">🔔 ${esc(th ? 'การแจ้งเตือนล่วงหน้าทาง LINE: ปิดอยู่ (ค่าเริ่มต้น) จะเปิดได้หลังอัปเดตถัดไป และจะถามยืนยันก่อนเริ่มส่งจริง' : 'LINE advance reminders: off (default). Available after the next update, with a confirmation before anything is sent.')}</div>`;
+    <div id="ac113L" style="margin-top:14px"></div>`;
+  /* v113: สวิตช์ส่งเตือนล่วงหน้าทาง LINE (patch69) ค่าเริ่มต้นปิด เปิดต้องยืนยันพร้อมเห็นผลต่อโควตา */
+  const paintLine113 = () => {
+    if(cs.line_users == null){ $x('#ac113L').innerHTML = `<div class="s" style="font-size:13px;color:var(--ink-3)">🔔 ${esc(th ? 'เตือนล่วงหน้าทาง LINE: ปิดอยู่ (เซิร์ฟเวอร์ยังไม่รองรับ)' : 'LINE advance reminders: off (server not updated)')}</div>`; return; }
+    $x('#ac113L').innerHTML = `<div class="s" style="font-size:13px;color:var(--ink-2)"><b>🔔 ${esc(th ? 'เตือนล่วงหน้า' : 'Advance reminders')}</b><br>${esc(th
+        ? `ตอนนี้เตือนในหน้าแจ้งเตือนของแอป${cs.remind_line ? ' และส่ง LINE' : ' (ยังไม่ส่ง LINE)'} รวมทุกรายการของวันเป็นข้อความเดียวต่อคน · มีรายการตั้งเตือน ${cs.remind_items} รายการ ใน ${cs.remind_days} วัน`
+        : `Reminders show in app notifications${cs.remind_line ? ' and LINE' : ' (LINE off)'}, one combined message per person per day · ${cs.remind_items} items on ${cs.remind_days} days`)}</div>
+      <button class="btn ${cs.remind_line ? 'ghost' : 'primary'}" id="ac113B" style="margin-top:8px">${esc(cs.remind_line ? (th ? 'ปิดการส่ง LINE' : 'Turn LINE off') : (th ? 'เปิดส่ง LINE' : 'Turn LINE on'))}</button>`;
+    $('#ac113B').onclick = async () => {
+      const turnOn = !cs.remind_line;
+      if(turnOn && !confirm2(th
+        ? `เปิดส่งเตือนทาง LINE?\nจะส่งถึงพนักงานที่ผูก LINE ${cs.line_users} คน วันละไม่เกิน 1 ข้อความต่อคน เฉพาะวันที่มีรายการเตือน (ตอนนี้ ${cs.remind_days} วัน ≈ ${cs.line_users * cs.remind_days} ข้อความ) นับรวมในโควตา LINE OA`
+        : `Turn on LINE reminders?\nSends to ${cs.line_users} linked staff, at most 1 message per person per day, only on reminder days (now ${cs.remind_days} days ≈ ${cs.line_users * cs.remind_days} messages), counted in the LINE OA quota.`)) return;
+      const b = $('#ac113B'); b.disabled = true;
+      let x = null; try{ x = await api('setCalSettings', { remind_line: turnOn ? '1' : '0' }, 'POST'); }catch(e){}
+      if(x?.ok){ cs.remind_line = !!x.remind_line; toast(cs.remind_line ? (th ? 'เปิดส่ง LINE แล้ว' : 'LINE on') : (th ? 'ปิดส่ง LINE แล้ว' : 'LINE off'), 'ok'); paintLine113(); }
+      else{ toast(calErr112(x), 'err'); b.disabled = false; }
+    };
+  };
+  paintLine113();
   $('#ac111S').onclick = async () => {
     const depts = Array.from(document.querySelectorAll('#ac111P input:checked')).map(i => i.value);
     const b = $('#ac111S'); b.disabled = true;
@@ -18396,6 +18426,18 @@ function keyDay107(d){
   try{ return dt.toLocaleDateString(S.lang === 'th' ? 'th-TH' : 'en-GB', { timeZone:'Asia/Bangkok', weekday:'short', day:'numeric', month:'short', year:'numeric' }); }
   catch(e){ return s; }
 }
+/* v113: รูปรับและรูปคืนแยกกันชัด ป้ายบอกว่ารูปไหนตอนรับ รูปไหนตอนคืน พร้อมเวลา
+   เปิดเต็มจอแล้วหัวข้อบอก "รับกุญแจ 07:42 · ชื่อ · วัน" ไม่ต้องเดา */
+function keySlot113(x, k, th){
+  const ph = k === 'in' ? x.in_photo : x.out_photo, at = k === 'in' ? x.in_at : x.out_at;
+  const lab = (k === 'in' ? (th ? 'รูปตอนรับ' : 'Pickup photo') : (th ? 'รูปตอนคืน' : 'Return photo')) + (at ? ' ' + hhmm(at) : '');
+  const cap = (k === 'in' ? (th ? 'รับกุญแจ' : 'Key picked up') : (th ? 'คืนกุญแจ' : 'Key returned')) + (at ? ' ' + hhmm(at) : '') + ' · ' + x.driver + ' · ' + keyDay107(x.day);
+  const none = !at ? (k === 'in' ? (th ? 'ยังไม่รับ' : 'Not yet') : (th ? 'ยังไม่คืน' : 'Not yet'))
+    : (k === 'in' && !x.in_photo_ok ? (th ? 'ตอนรับยังไม่ต้องถ่าย' : 'Not required then') : (th ? 'ไม่มีรูป' : 'No photo'));
+  return `<div class="k113s ${k}"><div class="k113l">${esc(lab)}</div>${ph
+    ? `<button type="button" class="k108p" data-k107="${esc(cap)}" data-ph108="${esc(ph)}" aria-label="${esc(cap)}"><img data-ph="${esc(ph)}" alt=""><span>🔍</span></button>`
+    : `<div class="k113n">${esc(none)}</div>`}</div>`;
+}
 ROUTES['driver-keys'] = async (params = {}) => {
   const th = S.lang === 'th';
   setTitle(t('admDrv'));
@@ -18420,13 +18462,13 @@ ROUTES['driver-keys'] = async (params = {}) => {
   if(!items.length){ $x('#kl').innerHTML = emptyState(IC.info, th ? 'ยังไม่มีบันทึกรับ/คืนกุญแจในช่วงนี้' : 'No key records in this period', ''); return; }
   const today = (() => { const p = bkkParts(new Date().toISOString()); return `${String(p.year).slice(2)}${p.month}${p.day}`; })();
   $x('#kl').innerHTML = items.map(x => `
-    <div class="card k107${hit(x) ? ' f107' : ''}${x.out_photo ? ' k108' : ''}" style="margin-bottom:10px">
-      ${x.out_photo ? `<button type="button" class="k108p" data-k107="${esc(x.driver + ', ' + keyDay107(x.day))}" data-ph108="${esc(x.out_photo)}" aria-label="${esc(th ? 'ดูรูปกุญแจที่คืนเต็มจอ' : 'View the key photo full screen')}"><img data-ph="${esc(x.out_photo)}" alt=""><span>🔍</span></button>` : ''}
+    <div class="card k107${hit(x) ? ' f107' : ''}" style="margin-bottom:10px">
       <div class="k107h"><div style="font-weight:700">${esc(x.driver)}</div>
         <div style="font-size:var(--fs-meta);color:var(--ink-3)">${esc(keyDay107(x.day))}</div></div>
       <div class="k107t">
         <span>${esc(th ? 'รับกุญแจ' : 'Picked up')} <b>${x.in_at ? esc(hhmm(x.in_at)) : '-'}</b></span>
         <span>${esc(th ? 'คืนกุญแจ' : 'Returned')} <b>${x.out_at ? esc(hhmm(x.out_at)) : esc(x.day === today ? (th ? 'ยังไม่คืน' : 'Not yet') : (th ? 'ไม่ได้กดคืน' : 'Not returned in app'))}</b></span></div>
+      ${(x.in_photo || x.out_photo) ? `<div class="k113">${keySlot113(x, 'in', th)}${keySlot113(x, 'out', th)}</div>` : ''}
       ${x.out_note ? `<div class="k107n">💬 ${esc(x.out_note)}</div>` : ''}
     </div>`).join('');
   document.querySelectorAll('#kl .k108p').forEach(b => b.onclick = () => openPhoto(b.dataset.ph108, b.dataset.k107));
@@ -21221,6 +21263,7 @@ ROUTES['driver-portal'] = async () => {
       const act = b.dataset.act;
       if(act === 'keyout') return keyOutSheet();
       if(act !== 'keyin') return odoSheet(act, b.dataset.r);
+      if((S.drvKeys || {}).in_photo_ok) return keyInSheet();     // v113: หลังบ้านรองรับรูปตอนรับแล้ว
       b.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', { act:'keyin' }, 'POST');
@@ -21266,12 +21309,33 @@ ROUTES['driver-portal'] = async () => {
     });
   }
 
+  /* v113: รับกุญแจพร้อมรูป เห็นคู่กับรูปตอนคืน ผู้ดูแลเทียบได้ว่ากุญแจอยู่ครบทั้งเช้าและเย็น */
+  function keyInSheet(){
+    const ph = { v:null };
+    sheet(`<h3>รับกุญแจ เริ่มงานวันนี้</h3>
+      <p class="sub">ถ่ายรูปกุญแจตอนหยิบจากที่วาง (รูปนี้จะขึ้นเป็น "รูปตอนรับ" คู่กับ "รูปตอนคืน" ตอนเย็น)</p>
+      ${photoField('kip', 'รูปตอนรับกุญแจ', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
+      <button class="btn primary dbtn go" id="kigo">ยืนยัน รับกุญแจแล้ว</button>
+      <button class="btn ghost" id="kicx">ยกเลิก</button>`);
+    wirePhoto('kip', ph);
+    $('#kicx').onclick = closeSheet;
+    $('#kigo').onclick = async () => {
+      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
+      const g = $('#kigo'); g.disabled = true;
+      try{
+        const r = await apiRetry('driverJobAct', { act:'keyin', photo:ph.v.full }, 'POST');
+        if(r?.ok === false) throw r;
+        closeSheet(); toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
+      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
+    };
+  }
+
   /* เลิกงาน คืนกุญแจ: ต้องถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้ เพื่อให้เช้าวันต่อไปหาเจอและตรวจย้อนหลังได้ */
   function keyOutSheet(){
     const ph = { v:null };
     sheet(`<h3>เลิกงาน คืนกุญแจ</h3>
       <p class="sub">วางกุญแจไว้ที่เดิมที่ออฟฟิศ แล้วถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้ครับ</p>
-      ${photoField('kop', 'รูปกุญแจที่วางไว้', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
+      ${photoField('kop', 'รูปตอนคืนกุญแจ (ตรงที่วางไว้)', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
       <button class="btn primary dbtn ret" id="kogo">ยืนยัน คืนกุญแจแล้ว</button>
       <button class="btn ghost" id="kocx">ยกเลิก</button>`);
     wirePhoto('kop', ph);
@@ -23573,8 +23637,9 @@ if(typeof DEMO !== 'undefined' && DEMO && typeof MOCK === 'object'){
     const id = 'CE-' + Date.now(); CE111.items.push(Object.assign({ id, by_name:S.me?.name_th || '' }, q)); return { ok:true, id }; };
   MOCK.calEventDelete = q => { const i = CE111.items.findIndex(x => x.id === q.id); if(i < 0) return { ok:false, error:'NOT_FOUND' };
     if(!S.isAdmin && CE111.items[i].dept !== (S.me?.department || '')) return { ok:false, error:'FORBIDDEN' }; CE111.items.splice(i, 1); return { ok:true }; };
-  MOCK.getCalSettings = () => ({ ok:true, depts:CE111.depts.slice(), all_depts:['Business and Economy','Education','Finance and Accounting','General Administration','HR','IT','Partnership and Communications','Procurement','Social Impact and Innovation'] });
-  MOCK.setCalSettings = q => { CE111.depts = (q.depts || []).slice(); return { ok:true, depts:CE111.depts.slice() }; };
+  MOCK.getCalSettings = () => ({ ok:true, remind_line:!!CE111.line, line_users:42, remind_items:CE111.items.filter(e => e.remind !== '' && e.remind != null).length, remind_days:3, depts:CE111.depts.slice(), all_depts:['Business and Economy','Education','Finance and Accounting','General Administration','HR','IT','Partnership and Communications','Procurement','Social Impact and Innovation'] });
+  MOCK.setCalSettings = q => { if(q.remind_line != null){ CE111.line = q.remind_line === '1'; return { ok:true, remind_line:CE111.line }; }
+    CE111.depts = (q.depts || []).slice(); return { ok:true, depts:CE111.depts.slice(), remind_line:!!CE111.line }; };
   MOCK.newsSuggest = q => ({ ok:true, tags:['HR','วันหยุด','ทั้งองค์กร'], due:new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10), due_why:'ส่งใบลา',
     holidays:[{ date:new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10), name_th:'วันหยุดชดเชย', name_en:'Substitution day', known:false }] });
   MOCK.addHolidays = q => { const add = (q.items || []).map(h => h.date + '|' + (h.name_th || 'วันหยุด') + (h.name_en ? '|' + h.name_en : ''));
