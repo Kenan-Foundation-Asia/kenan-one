@@ -12814,10 +12814,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.16';
-const APP_BUILD = 113;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.17';
+const APP_BUILD = 114;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.17', th:'ปฏิทินคีนัน: สัปดาห์เริ่มวันจันทร์ และแสดงภาษาอังกฤษครบขึ้น', en:'Kenan calendar: weeks start on Monday; more English', items:[
+    ['ตารางเดือนเริ่มวันจันทร์ เสาร์-อาทิตย์อยู่ท้ายสัปดาห์', 'The month grid starts on Monday, with the weekend at the end'],
+    ['โหมดภาษาอังกฤษ: ชื่อกิจกรรม Cut-off/วันจ่ายเงิน และเวลา "ก่อน 12:00" เป็นภาษาอังกฤษ', 'English mode: cut-off and payday event names and "before 12:00" times in English']] },
   { v:'2027.01.16', th:'กุญแจรถ: รูปตอนรับกับรูปตอนคืนแยกชัด และสวิตช์เตือนปฏิทินทาง LINE', en:'Car keys: separate pickup and return photos; LINE switch for calendar reminders', items:[
     ['หน้ากุญแจ (ผู้ดูแลรถ): รูปตอนรับ (ขอบฟ้า) และรูปตอนคืน (ขอบเขียว) วางคู่กัน มีเวลากำกับ ถ้าไม่มีรูปบอกเหตุผล', 'Keys page: pickup photo (blue) and return photo (green) side by side with times; says why when a photo is missing'],
     ['เปิดรูปเต็มจอแล้วหัวข้อบอกชัด เช่น "รับกุญแจ 07:42 · ชื่อ · วัน"', 'Full-screen photo title says which one, e.g. "Key picked up 07:42 · name · day"'],
@@ -13784,10 +13787,10 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   const st = (S.kc110 = S.kc110 || { ym: tdy.slice(0, 7) });
   const MON = th ? ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
                  : ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const WD = th ? ['อา','จ','อ','พ','พฤ','ศ','ส'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const WD = th ? ['จ','อ','พ','พฤ','ศ','ส','อา'] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];   // v114: สัปดาห์เริ่มวันจันทร์
   const [y, m] = st.ym.split('-').map(Number);
   const first = `${y}-${pad(m)}-01`, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), last = `${y}-${pad(m)}-${pad(days)}`;
-  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;   // จ=0 … อา=6
   $x('#main').innerHTML = `<div class="view kc110">
     <div class="kc110n"><button type="button" class="mini" id="kcP" aria-label="${esc(th ? 'เดือนก่อน' : 'Previous month')}">‹</button>
       <h3>${esc(MON[m - 1] + ' ' + (th ? y + 543 : y))}</h3>
@@ -13822,7 +13825,7 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   const evs = allEv.filter(e => (!ft || ft === (e.type || 'event')) && (!fd || (e.dept || '') === fd));
   evs.forEach(e => { let k = e.date > first ? e.date : first; const end = (e.end && e.end > e.date ? e.end : e.date);
     for(let i = 0; i < 62 && k <= end && k <= last; i++){
-      (byDay[k] = byDay[k] || []).push({ k:calType112(e.type).c, name: th ? e.title_th : (e.title_en || e.title_th), ev:e });
+      (byDay[k] = byDay[k] || []).push({ k:calType112(e.type).c, name: calTitle114(e), ev:e });
       const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); k = d.toISOString().slice(0, 10); } });
   const canEd = !!r.can_edit;
   if(canEd && $('#kcAddW')) $x('#kcAddW').innerHTML = `<button type="button" class="mini" id="kcImp" style="margin-right:6px">${esc(th ? 'นำเข้า' : 'Import')}</button><button type="button" class="btn primary" id="kcAdd" style="width:auto;padding:8px 14px">＋ ${esc(th ? 'เพิ่มกิจกรรม' : 'Add event')}</button>`;
@@ -13831,7 +13834,7 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   let g = WD.map(w => `<div class="kc110w">${esc(w)}</div>`).join('') + '<div class="kc110c off"></div>'.repeat(lead);
   for(let d = 1; d <= days; d++){
     const k = `${y}-${pad(m)}-${pad(d)}`, wd = (lead + d - 1) % 7, it = byDay[k] || [];
-    g += `<button type="button" class="kc110c${wd === 0 || wd === 6 ? ' we' : ''}${k === tdy ? ' td' : ''}${it.some(x => x.k === 'hol') ? ' hol' : ''}" data-kd="${k}"${it.length ? '' : ' tabindex="-1"'}>
+    g += `<button type="button" class="kc110c${wd >= 5 ? ' we' : ''}${k === tdy ? ' td' : ''}${it.some(x => x.k === 'hol') ? ' hol' : ''}" data-kd="${k}"${it.length ? '' : ' tabindex="-1"'}>
       <b>${d}</b>${it.slice(0, 2).map(x => `<span class="kc110e ${x.k}">${esc(x.name)}</span>`).join('')}${it.length > 2 ? `<span class="kc110e more">+${it.length - 2}</span>` : ''}</button>`;
   }
   $x('#kcG').innerHTML = g;
@@ -13843,7 +13846,7 @@ ROUTES['kenan-cal'] = async (params = {}) => {
     <${x.id || x.ev ? 'button type="button"' : 'div'} class="row kc110r" data-kr="${k}"${x.id ? ` data-nid="${esc(x.id)}"` : ''}${x.ev ? ` data-nid="" data-eid="${esc(x.ev.id)}"` : ''}>
       <span class="kc110dot ${x.k}"></span>
       <div class="body"><div class="t">${esc(x.name)}</div>
-        <div class="s">${esc(dLbl(k))} · ${esc(x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : x.ev ? (calType112(x.ev.type).l + ' · ' + (dept54(x.ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation')) + (x.ev.time ? ' · ' + x.ev.time : '')) : (th ? 'หมดเขต' : 'Deadline'))} · ${esc(left(k))}</div></div>
+        <div class="s">${esc(dLbl(k))} · ${esc(x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : x.ev ? (calType112(x.ev.type).l + ' · ' + (dept54(x.ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation')) + (x.ev.time ? ' · ' + calTime114(x.ev.time) : '')) : (th ? 'หมดเขต' : 'Deadline'))} · ${esc(left(k))}</div></div>
       ${x.id || x.ev ? `<span class="go">${IC.chev}</span>` : ''}</${x.id || x.ev ? 'button' : 'div'}>`).join('')).join('')}</div>`
     : `<div class="empty"><p>${esc(ft || fd ? (th ? 'ไม่มีรายการตามตัวกรองนี้ในเดือนนี้' : 'Nothing matches this filter this month') : (th ? 'เดือนนี้ยังไม่มีวันหยุด วันหมดเขต หรือกิจกรรม' : 'No holidays, deadlines or events this month'))}</p></div>`;
   document.querySelectorAll('#kcL [data-nid]').forEach(b => b.onclick = () => {
@@ -13860,6 +13863,17 @@ ROUTES['kenan-cal'] = async (params = {}) => {
 
 /* v111: กิจกรรมภายในของฝ่าย (บัญชี จัดซื้อ ฯลฯ) ดู/เพิ่ม/แก้/ลบ
    สิทธิ์: ผู้ดูแลแก้ได้ทุกกิจกรรม, พนักงานในฝ่ายที่ผู้ดูแลเปิดให้ แก้ได้เฉพาะกิจกรรมของฝ่ายตัวเอง (เซิร์ฟเวอร์ตรวจซ้ำ) */
+/* v114: ภาษาอังกฤษ ใช้ title_en ถ้ามี ถ้าไม่มีแปลชื่อที่ใช้บ่อย (กิจกรรมบัญชี/จัดซื้อ) และคำว่า "ก่อน" ในช่องเวลา */
+const CAL_EN114 = [[/Cut-off\s*ขอเงินทดรอง/, 'Cut-off: cash advance requests'], [/Cut-off\s*ส่งเอกสารจัดซื้อ/, 'Cut-off: purchasing documents'],
+  [/วันจ่ายเงินทดรอง\s*\(เข้าบัญชีผู้ขอ\)/, 'Cash advance payout (to requester\'s account)'], [/วันจ่ายเงินทดรอง/, 'Cash advance payout'], [/วันจ่าย\s*vendor/i, 'Vendor payment day']];
+function calTitle114(e){
+  if(S.lang === 'th' || !e) return e ? e.title_th : '';
+  if(e.title_en) return e.title_en;
+  let s = String(e.title_th || '');
+  for(const [re, en] of CAL_EN114) if(re.test(s)) return s.replace(re, en);
+  return s;
+}
+function calTime114(t){ return S.lang === 'th' ? t : String(t || '').replace(/^ก่อน\s*/, 'before ').replace(/^หลัง\s*/, 'after ').replace(/\s*น\.$/, ''); }
 function calType112(t){
   const th = S.lang === 'th';
   return t === 'cutoff' ? { v:'cutoff', c:'co', l:'Cut-off' } : t === 'payday' ? { v:'payday', c:'pd', l: th ? 'วันจ่ายเงิน' : 'Payday' }
@@ -13973,8 +13987,8 @@ function calEventView111(ev, r){
   const dl = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { weekday:'short', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
   const when = ev.end && ev.end > ev.date ? dl(ev.date) + ' – ' + dl(ev.end) : dl(ev.date);
   const ok = calCanEdit111(ev, r);
-  sheet(`<h3>${esc(th ? ev.title_th : (ev.title_en || ev.title_th))}</h3>
-    <div class="s" style="color:var(--ink-2);margin:-4px 0 10px"><span class="kc110dot ${calType112(ev.type).c}" style="margin-right:6px"></span>${esc(calType112(ev.type).l)} · ${esc(when)} · ${esc(th ? 'ทั้งวัน' : 'All day')}${ev.time ? ' · ' + esc(ev.time) : ''}</div>
+  sheet(`<h3>${esc(calTitle114(ev))}</h3>
+    <div class="s" style="color:var(--ink-2);margin:-4px 0 10px"><span class="kc110dot ${calType112(ev.type).c}" style="margin-right:6px"></span>${esc(calType112(ev.type).l)} · ${esc(when)} · ${esc(th ? 'ทั้งวัน' : 'All day')}${ev.time ? ' · ' + esc(calTime114(ev.time)) : ''}</div>
     ${ev.remind === 0 || ev.remind ? `<div class="s" style="font-size:13px;margin-bottom:6px">🔔 ${esc(ev.remind === 0 ? (th ? 'เตือนวันนั้น' : 'Reminder on the day') : (th ? `เตือนล่วงหน้า ${ev.remind} วัน` : `Reminder ${ev.remind} day(s) before`))}</div>` : ''}
     <div class="s" style="margin-bottom:6px">${esc(th ? 'ฝ่าย' : 'Department')}: ${esc(dept54(ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'))}</div>
     ${ev.note ? `<p style="white-space:pre-wrap;margin:8px 0 12px">${esc(ev.note)}</p>` : ''}
@@ -14068,7 +14082,7 @@ ROUTES['admin-cal'] = async () => {
     const evs = (r.events || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     const dl = k => { try{ return new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){ return k; } };
     $x('#ac111L').innerHTML = evs.length ? `<div class="rows">${evs.map(e => `<button type="button" class="row kc110r" data-eid="${esc(e.id)}">
-        <span class="kc110dot ${calType112(e.type).c}"></span><div class="body"><div class="t">${esc(th ? e.title_th : (e.title_en || e.title_th))}</div>
+        <span class="kc110dot ${calType112(e.type).c}"></span><div class="body"><div class="t">${esc(calTitle114(e))}</div>
         <div class="s">${esc(dl(e.date) + (e.end && e.end > e.date ? ' – ' + dl(e.end) : ''))} · ${esc(calType112(e.type).l)} · ${esc(dept54(e.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'))}</div></div>
         <span class="go">${IC.chev}</span></button>`).join('')}</div>`
       : `<div class="empty"><p>${esc(th ? 'ยังไม่มีกิจกรรมใน 12 เดือนข้างหน้า' : 'No events in the next 12 months')}</p></div>`;
