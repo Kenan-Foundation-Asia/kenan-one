@@ -7862,6 +7862,8 @@ function nMarkRead(n){
 }
 function nApplyRead(items){
   const s = nReadSet();
+  /* v114: แจ้งว่าคนขับรับ/คืนกุญแจ เป็นเรื่องให้ทราบ (ดูรูปได้) ไม่มีอะไรต้องกดดำเนินการ จึงไม่ค้างใน "ต้องดำเนินการ" */
+  items.forEach(n => { if(/driver-keys/.test(String(n.go || '') + ' ' + String(n.link || '')) || (String(n.event) === 'ops.notice' && /กุญแจ|keys/i.test(String(n.title || '')))) { if((n.bucket || 'update') === 'action') n.bucket = 'update'; } });
   /* v98: เปิดอ่านอย่างเดียวไม่ถือว่าทำแล้ว รายการย้ายเมื่อเซิร์ฟเวอร์ยืนยันว่าทำแล้ว (n.resolved) ไปหมวด "ดำเนินการแล้ว" */
   void s; items.forEach(n => { if(((n.bucket || 'update') === 'action' || n.bucket === 'done') && n.resolved) n.bucket = 'done'; });
   return items;
@@ -12206,6 +12208,16 @@ body:has(#sheet.on) #helpFab{display:none!important}body:has(.pc-cta) #helpFab{b
   .kc110dot.ev{ background:#1F8A5B } .kc110e.ev{ background:#DDF2E6; color:#14532D }
   .kc110dot.co{ background:#C2410C } .kc110e.co{ background:#FFE4D5; color:#9A3412 }
   .kc110dot.pd{ background:#7C3AED } .kc110e.pd{ background:#EDE4FF; color:#5B21B6 }
+  .kc110c.sel{ box-shadow:0 0 0 2px var(--brand) inset; background:var(--brand-50,#EEF4FB) }
+  .kc114p{ position:fixed; z-index:60; background:var(--surface,#fff); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(16,24,40,.18); padding:12px; max-height:min(70vh,520px); overflow:auto }
+  .kc114h{ display:flex; align-items:flex-start; gap:8px; margin-bottom:8px } .kc114h > div{ flex:1; min-width:0 } .kc114h b{ display:block; font-size:15px } .kc114h small{ color:var(--ink-3); font-size:12px }
+  .kc114x{ border:0; background:none; font-size:16px; line-height:1; padding:6px; border-radius:8px; color:var(--ink-3); cursor:pointer } .kc114x:hover{ background:var(--line) }
+  .kc114l{ display:flex; flex-direction:column; gap:6px }
+  .kc114i{ display:flex; align-items:flex-start; gap:8px; width:100%; text-align:left; font:inherit; color:inherit; background:#F8FAFC; border:1px solid var(--line); border-radius:10px; padding:9px 10px }
+  button.kc114i{ cursor:pointer } button.kc114i:hover{ border-color:var(--brand) }
+  .kc114i .kc110dot{ margin:5px 0 0 } .kc114i .b{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
+  .kc114i .t{ font-weight:700; font-size:14px } .kc114i .s{ font-size:12px; color:var(--ink-2) } .kc114i .n{ font-size:12px; color:#9A3412; white-space:pre-wrap }
+  .kc114i .go{ color:var(--ink-3) } .kc114e{ color:var(--ink-3); margin:4px 0 } .kc114a{ margin-top:10px; width:100% }
   .kc112f{ display:flex; gap:8px; margin:0 0 10px } .kc112f select{ flex:1; min-width:0; padding:8px; border:1px solid var(--line); border-radius:10px; font:inherit; background:var(--surface,#fff) }
   .kc112t{ width:100%; border-collapse:collapse; font-size:13px } .kc112t td,.kc112t th{ padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top }
   .kc112t .st{ white-space:nowrap; font-weight:700 } .kc112t .st.ok{ color:#1F8A5B } .kc112t .st.dup{ color:var(--ink-3) } .kc112t .st.bad{ color:#B42318 }
@@ -12818,9 +12830,12 @@ const APP_VER = '2027.01.17';
 const APP_BUILD = 114;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
-  { v:'2027.01.17', th:'ปฏิทินคีนัน: สัปดาห์เริ่มวันจันทร์ และแสดงภาษาอังกฤษครบขึ้น', en:'Kenan calendar: weeks start on Monday; more English', items:[
+  { v:'2027.01.17', th:'ปฏิทินคีนัน: เริ่มวันจันทร์ ป๊อปอัปรายวัน ภาษาเป็นทางการ', en:'Kenan calendar: Monday start, day pop-up, clearer wording', items:[
     ['ตารางเดือนเริ่มวันจันทร์ เสาร์-อาทิตย์อยู่ท้ายสัปดาห์', 'The month grid starts on Monday, with the weekend at the end'],
-    ['โหมดภาษาอังกฤษ: ชื่อกิจกรรม Cut-off/วันจ่ายเงิน และเวลา "ก่อน 12:00" เป็นภาษาอังกฤษ', 'English mode: cut-off and payday event names and "before 12:00" times in English']] },
+    ['กดวันในตาราง ขึ้นป๊อปอัปข้างๆ ไม่ต้องเลื่อนลงไปหา (มือถือเป็นแผ่นเลื่อนขึ้น)', 'Tapping a day opens a pop-up beside it instead of scrolling down (a sheet on phones)'],
+    ['ชื่อกิจกรรม ประเภท และหมายเหตุ ใช้ภาษาทางการทั้งไทยและอังกฤษ', 'Event names, types and notes use standard Thai and English'],
+    ['กุญแจรถ: วันก่อนเริ่มถ่ายรูปตอนรับขึ้น "ไม่มีข้อมูล" และมีวิธีถ่ายรูปให้คนขับ', 'Car keys: days before pickup photos began show "No data"; drivers get photo tips'],
+    ['แจ้งเตือนรับ/คืนกุญแจ เป็นเรื่องให้ทราบ ไม่ค้างใน "ต้องดำเนินการ"', 'Key pickup/return alerts are for information and no longer stay under "Action needed"']] },
   { v:'2027.01.16', th:'กุญแจรถ: รูปตอนรับกับรูปตอนคืนแยกชัด และสวิตช์เตือนปฏิทินทาง LINE', en:'Car keys: separate pickup and return photos; LINE switch for calendar reminders', items:[
     ['หน้ากุญแจ (ผู้ดูแลรถ): รูปตอนรับ (ขอบฟ้า) และรูปตอนคืน (ขอบเขียว) วางคู่กัน มีเวลากำกับ ถ้าไม่มีรูปบอกเหตุผล', 'Keys page: pickup photo (blue) and return photo (green) side by side with times; says why when a photo is missing'],
     ['เปิดรูปเต็มจอแล้วหัวข้อบอกชัด เช่น "รับกุญแจ 07:42 · ชื่อ · วัน"', 'Full-screen photo title says which one, e.g. "Key picked up 07:42 · name · day"'],
@@ -13780,6 +13795,7 @@ function newsAi110(boxId, o){
 
 /* v110: ปฏิทินคีนัน วันหยุดองค์กร + วันหมดเขตของประกาศ */
 ROUTES['kenan-cal'] = async (params = {}) => {
+  calPopClose114();
   const th = S.lang === 'th';
   setTitle(th ? 'ปฏิทินคีนัน' : 'Kenan calendar');
   const pad = n => String(n).padStart(2, '0');
@@ -13796,9 +13812,9 @@ ROUTES['kenan-cal'] = async (params = {}) => {
       <h3>${esc(MON[m - 1] + ' ' + (th ? y + 543 : y))}</h3>
       <button type="button" class="mini" id="kcN" aria-label="${esc(th ? 'เดือนถัดไป' : 'Next month')}">›</button>
       <button type="button" class="mini" id="kcT" style="margin-left:auto">${esc(th ? 'เดือนนี้' : 'This month')}</button></div>
-    <div class="kc110k"><span><i class="kc110dot hol"></i>${esc(th ? 'วันหยุดองค์กร' : 'Organisation holiday')}</span><span><i class="kc110dot due"></i>${esc(th ? 'หมดเขตประกาศ' : 'Notice deadline')}</span><span><i class="kc110dot ev"></i>${esc(th ? 'กิจกรรมภายใน' : 'Internal event')}</span><span><i class="kc110dot co"></i>Cut-off</span><span><i class="kc110dot pd"></i>${esc(th ? 'วันจ่ายเงิน' : 'Payday')}</span></div>
+    <div class="kc110k"><span><i class="kc110dot hol"></i>${esc(th ? 'วันหยุดองค์กร' : 'Organisation holiday')}</span><span><i class="kc110dot due"></i>${esc(th ? 'หมดเขตประกาศ' : 'Notice deadline')}</span><span><i class="kc110dot ev"></i>${esc(th ? 'กิจกรรมภายใน' : 'Internal event')}</span><span><i class="kc110dot co"></i>${esc(th ? 'วันปิดรับเอกสาร' : 'Cut-off')}</span><span><i class="kc110dot pd"></i>${esc(th ? 'วันจ่ายเงิน' : 'Payment date')}</span></div>
     <div class="kc112f"><select id="kcFT" aria-label="${esc(th ? 'ประเภท' : 'Type')}">${[['', th ? 'ทุกประเภท' : 'All types'], ['hol', th ? 'วันหยุดองค์กร' : 'Holidays'], ['due', th ? 'หมดเขตประกาศ' : 'Notice deadlines'],
-        ['event', th ? 'กิจกรรมภายใน' : 'Internal events'], ['cutoff', 'Cut-off'], ['payday', th ? 'วันจ่ายเงิน' : 'Paydays']].map(o => `<option value="${o[0]}"${(st.ft || '') === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>
+        ['event', th ? 'กิจกรรมภายใน' : 'Internal events'], ['cutoff', th ? 'วันปิดรับเอกสาร' : 'Cut-off'], ['payday', th ? 'วันจ่ายเงิน' : 'Payment dates']].map(o => `<option value="${o[0]}"${(st.ft || '') === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>
       <select id="kcFD" aria-label="${esc(th ? 'ฝ่าย' : 'Department')}"><option value="">${esc(th ? 'ทุกฝ่าย' : 'All departments')}</option></select></div>
     <div class="kc110g" id="kcG">${skeleton(2)}</div>
     <div class="kc111h"><div class="section-title">${esc(th ? 'ในเดือนนี้' : 'This month')}</div><span id="kcAddW"></span></div>
@@ -13852,31 +13868,70 @@ ROUTES['kenan-cal'] = async (params = {}) => {
   document.querySelectorAll('#kcL [data-nid]').forEach(b => b.onclick = () => {
     const ev = b.dataset.eid ? evs.find(e => String(e.id) === b.dataset.eid) : null;
     if(ev) calEventView111(ev, r); else go('news', { id:b.dataset.nid }); });
-  document.querySelectorAll('#kcG [data-kd]').forEach(b => b.onclick = () => {
-    const row = document.querySelector(`#kcL [data-kr="${b.dataset.kd}"]`);
-    if(!row){ if(canEd) calEventSheet111({ date:b.dataset.kd }, r); return; }
-    row.scrollIntoView({ behavior:'smooth', block:'center' });
-    document.querySelectorAll('#kcL .kc110r.f107').forEach(x => x.classList.remove('f107'));
-    document.querySelectorAll(`#kcL [data-kr="${b.dataset.kd}"]`).forEach(x => x.classList.add('f107'));
+  /* v114: กดวันในตาราง = ป๊อปอัปข้างๆ วันนั้น (จอมือถือเป็นแผ่นเลื่อนขึ้น) ไม่ต้องเลื่อนลงไปหาในรายการ */
+  document.querySelectorAll('#kcG [data-kd]').forEach(b => b.onclick = ev0 => { ev0.stopPropagation();
+    const k = b.dataset.kd, it = byDay[k] || [];
+    if(!it.length && canEd){ calEventSheet111({ date:k }, r); return; }
+    calDayPop114(b, k, it, { r, canEd, evs, left });
   });
 };
 
+function calPopClose114(){ const p = document.getElementById('kc114pop'); if(p) p.remove(); document.querySelectorAll('.kc110c.sel').forEach(x => x.classList.remove('sel')); }
+function calDayPop114(cell, k, items, c){
+  const th = S.lang === 'th';
+  calPopClose114();
+  let lbl = k; try{ lbl = new Date(k + 'T12:00:00+07:00').toLocaleDateString(th ? 'th-TH' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Bangkok' }); }catch(e){}
+  const sub = x => x.k === 'hol' ? (th ? 'วันหยุดองค์กร' : 'Organisation holiday') : x.ev
+    ? [calType112(x.ev.type).l, dept54(x.ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'), x.ev.time ? calTime114(x.ev.time) : ''].filter(Boolean).join(' · ')
+    : (th ? 'หมดเขตประกาศ' : 'Notice deadline');
+  const html = `<div class="kc114h"><div><b>${esc(lbl)}</b><small>${esc(c.left(k))}</small></div><button type="button" class="kc114x" data-px aria-label="${esc(th ? 'ปิด' : 'Close')}">✕</button></div>
+    <div class="kc114l">${items.length ? items.map((x, i) => `<${x.ev || x.id ? 'button type="button"' : 'div'} class="kc114i" data-pi="${i}">
+      <span class="kc110dot ${x.k}"></span><span class="b"><span class="t">${esc(x.name)}</span><span class="s">${esc(sub(x))}</span>${x.ev && x.ev.note ? `<span class="n">${esc(calNote114(x.ev.note))}</span>` : ''}</span>
+      ${x.ev || x.id ? `<span class="go">${IC.chev}</span>` : ''}</${x.ev || x.id ? 'button' : 'div'}>`).join('') : `<p class="kc114e">${esc(th ? 'ไม่มีรายการในวันนี้' : 'Nothing on this day')}</p>`}</div>
+    ${c.canEd ? `<button type="button" class="btn ghost kc114a" data-pa>＋ ${esc(th ? 'เพิ่มกิจกรรมวันนี้' : 'Add an event on this day')}</button>` : ''}`;
+  const wire = root => {
+    root.querySelectorAll('[data-px]').forEach(b => b.onclick = () => { calPopClose114(); closeSheet(); });
+    root.querySelectorAll('[data-pi]').forEach(b => b.onclick = () => { const x = items[Number(b.dataset.pi)];
+      if(!x || !(x.ev || x.id)) return; calPopClose114();
+      if(x.ev) calEventView111(c.evs.find(e => String(e.id) === String(x.ev.id)) || x.ev, c.r); else { closeSheet(); go('news', { id:x.id }); } });
+    root.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { calPopClose114(); calEventSheet111({ date:k }, c.r); });
+  };
+  if(window.innerWidth < 760){ sheet(`<div class="kc114s">${html}</div>`); wire($('#sheetBody')); return; }
+  const p = document.createElement('div'); p.id = 'kc114pop'; p.className = 'kc114p'; p.setAttribute('role', 'dialog'); p.innerHTML = html;
+  document.body.appendChild(p); cell.classList.add('sel'); wire(p);
+  const R = cell.getBoundingClientRect(), W = Math.min(340, window.innerWidth - 24), H = p.offsetHeight, gap = 8;
+  let x = R.right + gap; if(x + W > window.innerWidth - 12) x = R.left - gap - W; if(x < 12) x = Math.max(12, Math.min(window.innerWidth - W - 12, R.left));
+  let y = Math.min(Math.max(12, R.top), window.innerHeight - H - 12);
+  p.style.cssText = `left:${x}px;top:${Math.max(12, y)}px;width:${W}px`;
+  const off = e => { if(!document.getElementById('kc114pop')){ done(); return; } if(!p.contains(e.target) && !cell.contains(e.target)){ calPopClose114(); done(); } };
+  const esc2 = e => { if(e.key === 'Escape'){ calPopClose114(); done(); } };
+  const done = () => { document.removeEventListener('mousedown', off, true); document.removeEventListener('keydown', esc2); window.removeEventListener('scroll', cls, true); window.removeEventListener('hashchange', cls); };
+  const cls = e => { if(e && e.type === 'scroll' && p.contains(e.target)) return; calPopClose114(); done(); };
+  setTimeout(() => { document.addEventListener('mousedown', off, true); document.addEventListener('keydown', esc2); window.addEventListener('scroll', cls, true); window.addEventListener('hashchange', cls); }, 0);
+  const f = p.querySelector('[data-pi]') || p.querySelector('[data-px]'); if(f) f.focus({ preventScroll:true });
+}
 /* v111: กิจกรรมภายในของฝ่าย (บัญชี จัดซื้อ ฯลฯ) ดู/เพิ่ม/แก้/ลบ
    สิทธิ์: ผู้ดูแลแก้ได้ทุกกิจกรรม, พนักงานในฝ่ายที่ผู้ดูแลเปิดให้ แก้ได้เฉพาะกิจกรรมของฝ่ายตัวเอง (เซิร์ฟเวอร์ตรวจซ้ำ) */
 /* v114: ภาษาอังกฤษ ใช้ title_en ถ้ามี ถ้าไม่มีแปลชื่อที่ใช้บ่อย (กิจกรรมบัญชี/จัดซื้อ) และคำว่า "ก่อน" ในช่องเวลา */
-const CAL_EN114 = [[/Cut-off\s*ขอเงินทดรอง/, 'Cut-off: cash advance requests'], [/Cut-off\s*ส่งเอกสารจัดซื้อ/, 'Cut-off: purchasing documents'],
-  [/วันจ่ายเงินทดรอง\s*\(เข้าบัญชีผู้ขอ\)/, 'Cash advance payout (to requester\'s account)'], [/วันจ่ายเงินทดรอง/, 'Cash advance payout'], [/วันจ่าย\s*vendor/i, 'Vendor payment day']];
+const CAL_EN114 = [   // ชื่อเดิมที่นำเข้าก่อน patch72 และชื่อใหม่ → ภาษาอังกฤษ
+  [/Cut-off\s*ขอเงินทดรอง|วันสุดท้ายยื่นขอเงินทดรองจ่าย/, 'Cash advance request deadline'], [/Cut-off\s*ส่งเอกสารจัดซื้อ|วันสุดท้ายส่งเอกสารจัดซื้อ/, 'Procurement document deadline'],
+  [/วันจ่ายเงินทดรอง(\s*\(เข้าบัญชีผู้ขอ\))?|วันโอนเงินทดรองจ่าย\S*/, 'Cash advance payment date'], [/วันจ่าย\s*vendor|วันจ่ายเงินผู้ขาย/i, 'Vendor payment date']];
 function calTitle114(e){
   if(S.lang === 'th' || !e) return e ? e.title_th : '';
   if(e.title_en) return e.title_en;
   let s = String(e.title_th || '');
-  for(const [re, en] of CAL_EN114) if(re.test(s)) return s.replace(re, en);
+  for(const [re, en] of CAL_EN114) if(re.test(s)) return en;
   return s;
 }
-function calTime114(t){ return S.lang === 'th' ? t : String(t || '').replace(/^ก่อน\s*/, 'before ').replace(/^หลัง\s*/, 'after ').replace(/\s*น\.$/, ''); }
+function calTime114(t){ return S.lang === 'th' ? t : String(t || '').replace(/^(ก่อน|ภายใน)\s*/, 'by ').replace(/^หลัง\s*/, 'after ').replace(/\s*น\.$/, ''); }
+/* หมายเหตุสองภาษา: บรรทัดสุดท้ายเป็นอังกฤษล้วน = ฉบับอังกฤษ แสดงเฉพาะภาษาที่เลือก */
+function calNote114(n){
+  const L = String(n || '').split('\n'), en = L.length > 1 && /^[\x20-\x7E⚠️]+$/.test(L[L.length - 1]);
+  return !en ? String(n || '') : S.lang === 'th' ? L.slice(0, -1).join('\n') : L[L.length - 1];
+}
 function calType112(t){
   const th = S.lang === 'th';
-  return t === 'cutoff' ? { v:'cutoff', c:'co', l:'Cut-off' } : t === 'payday' ? { v:'payday', c:'pd', l: th ? 'วันจ่ายเงิน' : 'Payday' }
+  return t === 'cutoff' ? { v:'cutoff', c:'co', l: th ? 'วันปิดรับเอกสาร' : 'Cut-off' } : t === 'payday' ? { v:'payday', c:'pd', l: th ? 'วันจ่ายเงิน' : 'Payment date' }
     : { v:'event', c:'ev', l: th ? 'กิจกรรม' : 'Event' };
 }
 /* v112: ข้อความผิดพลาดตามสาเหตุจริง (เดิมขึ้น "เชื่อมต่อไม่ได้" ทุกกรณี) */
@@ -13991,7 +14046,7 @@ function calEventView111(ev, r){
     <div class="s" style="color:var(--ink-2);margin:-4px 0 10px"><span class="kc110dot ${calType112(ev.type).c}" style="margin-right:6px"></span>${esc(calType112(ev.type).l)} · ${esc(when)} · ${esc(th ? 'ทั้งวัน' : 'All day')}${ev.time ? ' · ' + esc(calTime114(ev.time)) : ''}</div>
     ${ev.remind === 0 || ev.remind ? `<div class="s" style="font-size:13px;margin-bottom:6px">🔔 ${esc(ev.remind === 0 ? (th ? 'เตือนวันนั้น' : 'Reminder on the day') : (th ? `เตือนล่วงหน้า ${ev.remind} วัน` : `Reminder ${ev.remind} day(s) before`))}</div>` : ''}
     <div class="s" style="margin-bottom:6px">${esc(th ? 'ฝ่าย' : 'Department')}: ${esc(dept54(ev.dept) || (th ? 'ทั้งองค์กร' : 'Whole organisation'))}</div>
-    ${ev.note ? `<p style="white-space:pre-wrap;margin:8px 0 12px">${esc(ev.note)}</p>` : ''}
+    ${ev.note ? `<p style="white-space:pre-wrap;margin:8px 0 12px">${esc(calNote114(ev.note))}</p>` : ''}
     ${ev.by_name ? `<div class="s" style="font-size:12px;color:var(--ink-3);margin-bottom:12px">${esc(th ? 'เพิ่มโดย ' : 'Added by ')}${esc(ev.by_name)}</div>` : ''}
     ${ok ? `<button class="btn primary" id="ce111E">${esc(th ? 'แก้ไข' : 'Edit')}</button>
       <button class="btn ghost" id="ce111D" style="color:#B42318">${esc(th ? 'ลบกิจกรรม' : 'Delete event')}</button>` : ''}
@@ -18447,7 +18502,7 @@ function keySlot113(x, k, th){
   const lab = (k === 'in' ? (th ? 'รูปตอนรับ' : 'Pickup photo') : (th ? 'รูปตอนคืน' : 'Return photo')) + (at ? ' ' + hhmm(at) : '');
   const cap = (k === 'in' ? (th ? 'รับกุญแจ' : 'Key picked up') : (th ? 'คืนกุญแจ' : 'Key returned')) + (at ? ' ' + hhmm(at) : '') + ' · ' + x.driver + ' · ' + keyDay107(x.day);
   const none = !at ? (k === 'in' ? (th ? 'ยังไม่รับ' : 'Not yet') : (th ? 'ยังไม่คืน' : 'Not yet'))
-    : (k === 'in' && !x.in_photo_ok ? (th ? 'ตอนรับยังไม่ต้องถ่าย' : 'Not required then') : (th ? 'ไม่มีรูป' : 'No photo'));
+    : (k === 'in' && !x.in_photo_ok ? (th ? 'ไม่มีข้อมูล' : 'No data') : (th ? 'ไม่มีรูป' : 'No photo'));
   return `<div class="k113s ${k}"><div class="k113l">${esc(lab)}</div>${ph
     ? `<button type="button" class="k108p" data-k107="${esc(cap)}" data-ph108="${esc(ph)}" aria-label="${esc(cap)}"><img data-ph="${esc(ph)}" alt=""><span>🔍</span></button>`
     : `<div class="k113n">${esc(none)}</div>`}</div>`;
@@ -21323,11 +21378,19 @@ ROUTES['driver-portal'] = async () => {
     });
   }
 
+  /* v114: วิธีถ่ายรูปกุญแจ ให้รูปใช้ตรวจย้อนหลังได้จริง */
+  function keyGuide114(k){
+    return `<div class="note info" style="margin:0 0 10px">${IC.info}<div><b>ถ่ายอย่างไรให้ใช้ได้</b><ul style="margin:4px 0 0 18px;padding:0">
+      <li>${k === 'in' ? 'ถ่ายก่อนหยิบ ให้เห็นกุญแจในที่วางตามปกติ' : 'ถ่ายหลังวางเสร็จ ให้เห็นกุญแจอยู่ในที่วางตามปกติ'}</li>
+      <li>ให้เห็นกุญแจครบทุกดอก พร้อมพวงกุญแจหรือป้ายที่บอกว่าเป็นรถคันไหน</li>
+      <li>ถ่ายในที่สว่าง ถือนิ่งๆ ไม่เบลอ ถ่ายใกล้พอให้เห็นชัด แต่ยังเห็นที่วางด้วย</li></ul></div></div>`;
+  }
   /* v113: รับกุญแจพร้อมรูป เห็นคู่กับรูปตอนคืน ผู้ดูแลเทียบได้ว่ากุญแจอยู่ครบทั้งเช้าและเย็น */
   function keyInSheet(){
     const ph = { v:null };
     sheet(`<h3>รับกุญแจ เริ่มงานวันนี้</h3>
-      <p class="sub">ถ่ายรูปกุญแจตอนหยิบจากที่วาง (รูปนี้จะขึ้นเป็น "รูปตอนรับ" คู่กับ "รูปตอนคืน" ตอนเย็น)</p>
+      <p class="sub">ถ่ายรูปกุญแจตรงที่วางก่อนหยิบไปใช้ รูปนี้จะขึ้นคู่กับรูปตอนคืนตอนเย็น</p>
+      ${keyGuide114('in')}
       ${photoField('kip', 'รูปตอนรับกุญแจ', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
       <button class="btn primary dbtn go" id="kigo">ยืนยัน รับกุญแจแล้ว</button>
       <button class="btn ghost" id="kicx">ยกเลิก</button>`);
@@ -21348,7 +21411,8 @@ ROUTES['driver-portal'] = async () => {
   function keyOutSheet(){
     const ph = { v:null };
     sheet(`<h3>เลิกงาน คืนกุญแจ</h3>
-      <p class="sub">วางกุญแจไว้ที่เดิมที่ออฟฟิศ แล้วถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้ครับ</p>
+      <p class="sub">วางกุญแจไว้ที่เดิมที่ออฟฟิศ แล้วถ่ายรูปกุญแจตรงตำแหน่งที่วางไว้</p>
+      ${keyGuide114('out')}
       ${photoField('kop', 'รูปตอนคืนกุญแจ (ตรงที่วางไว้)', null, { prompt:'แตะเพื่อถ่ายรูปกุญแจ' })}
       <button class="btn primary dbtn ret" id="kogo">ยืนยัน คืนกุญแจแล้ว</button>
       <button class="btn ghost" id="kocx">ยกเลิก</button>`);
