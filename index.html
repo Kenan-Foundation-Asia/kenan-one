@@ -2393,6 +2393,7 @@ body.fest-calm .topbar::after{ animation:none !important }
 .eq54-opt{ display:flex; align-items:center; gap:12px; text-align:left; width:100%; padding:14px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font:inherit; color:var(--ink); cursor:pointer }
 .eq54-opt:hover{ border-color:var(--brand) }
 .eq54-opt > svg:first-child{ width:28px; height:28px; flex:0 0 auto; color:var(--brand) }
+.eq54-opt > svg:last-child{ width:18px; height:18px; flex:0 0 auto }
 .eq54-opt span{ flex:1; display:flex; flex-direction:column; gap:2px } .eq54-opt small{ color:var(--ink-3); font-size:14px; line-height:1.4 }
 .ew-nav{ display:flex; align-items:center; gap:8px } .ew-nav b{ flex:1; text-align:center }
 .ew-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--surface) }
@@ -12830,10 +12831,12 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.18';
-const APP_BUILD = 115;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.19';
+const APP_BUILD = 116;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.19', th:'แก้หน้าเลือกวิธียืมอุปกรณ์', en:'Fixed the equipment choice screen', items:[
+    ['ลูกศรในปุ่มตัวเลือกกลับมาขนาดปกติ อ่านข้อความได้เต็ม', 'The arrow on each option is back to normal size, so the text reads in full']] },
   { v:'2027.01.18', th:'โหมดเดโมตรงกับของจริง', en:'Demo mode matches the live app', items:[
     ['ตัวอย่างปฏิทินใช้ชื่อกิจกรรมแบบใหม่ และมีรายการรอยืนยัน', 'Calendar samples use the new event names, including one awaiting confirmation'],
     ['คนขับในเดโมถ่ายรูปตอนรับกุญแจพร้อมวิธีถ่าย และแจ้งเตือนกุญแจอยู่ในกลุ่มอัปเดต', 'Demo drivers take a pickup photo with tips; key alerts sit under updates']] },
