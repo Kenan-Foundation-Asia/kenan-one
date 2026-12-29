@@ -5406,7 +5406,7 @@ const MOCK = {
           requester_dept:'General Administration', passengers:'', items:'',
           stops:[{ to:'กระทรวงศึกษาธิการ', km:9.4 }],
           odo_out:'128412', odo_in:'128454', stop_log:[{ i:0 }] }],
-      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110', keys:{ in_at:'', out_at:'' }, key_ask:/keyask/.test(location.search) ? { report_id:'DRP-KA', day:'', at:new Date().toISOString() } : null,
+      office:'มูลนิธิคีนันแห่งเอเซีย ชั้น 16 อาคารซีทีไอ ทาวเวอร์ 191/63 ถนนรัชดาภิเษก แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110', keys:{ in_at:'', out_at:'', in_photo_ok:true }, key_ask:/keyask/.test(location.search) ? { report_id:'DRP-KA', day:'', at:new Date().toISOString() } : null,
       reports:[{ report_id:'DRP-1', at:`${k}T07:10:00+07:00`, kind:'vehicle',
                  body:'ยางหน้าซ้ายลมอ่อน เติมแล้วแต่ควรให้ช่างดู', status:'open' }] };
   })(),
@@ -5422,7 +5422,7 @@ const MOCK = {
     }
     if(q.act === 'keyin' || q.act === 'keyout'){
       const K = MOCK.driverPortal.keys;
-      if(q.act === 'keyin') K.in_at = K.in_at || new Date().toISOString();
+      if(q.act === 'keyin'){ if(K.in_photo_ok && !q.photo) return { ok:false, error:'NEED_PHOTO' }; K.in_at = K.in_at || new Date().toISOString(); }
       else{
         if(!q.photo) return { ok:false, error:'NEED_PHOTO' };
         if(J.some(x => x.status === 'in_use')) return { ok:false, error:'FINISH_FIRST' };
@@ -5492,8 +5492,10 @@ const MOCK = {
       body:'ขอลาวันที่ 10 ก.ย. ไปต่อใบขับขี่', photo_id:'', status:'done' }] },
   driverReportClose:{ ok:true },
   getKeyLog:{ ok:true, days:14, rec:'', drivers:[{ driver_id:'DRV-1', name:'สมพงษ์ ขับดี' }, { driver_id:'DRV-2', name:'ประยูร ทางไกล' }], items:[
-    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260904', in_at:'2026-09-04T07:42:00+07:00', in_id:'DRP-K1', out_at:'2026-09-04T18:05:00+07:00', out_id:'DRP-K2', out_photo:'', out_note:'', in_photo:'', in_photo_ok:true },
-    { driver_id:'DRV-2', driver:'ประยูร ทางไกล', day:'260904', in_at:'2026-09-04T07:55:00+07:00', in_id:'DRP-K3', out_at:'', out_id:'', out_photo:'', out_note:'' }] },
+    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260904', in_at:'2026-09-04T07:42:00+07:00', in_id:'DRP-K1', out_at:'2026-09-04T18:05:00+07:00', out_id:'DRP-K2', out_photo:'PH-KOUT1', out_note:'', in_photo:'PH-KIN1', in_photo_ok:true },
+    { driver_id:'DRV-2', driver:'ประยูร ทางไกล', day:'260904', in_at:'2026-09-04T07:55:00+07:00', in_id:'DRP-K3', out_at:'', out_id:'', out_photo:'', out_note:'', in_photo:'PH-KIN2', in_photo_ok:true },
+    /* วันก่อนเริ่มถ่ายรูปตอนรับ: ช่องรูปตอนรับขึ้น "ไม่มีข้อมูล" */
+    { driver_id:'DRV-1', driver:'สมพงษ์ ขับดี', day:'260903', in_at:'2026-09-03T07:38:00+07:00', in_id:'DRP-K0', out_at:'2026-09-03T17:50:00+07:00', out_id:'DRP-K00', out_photo:'PH-KOUT0', out_note:'', in_photo:'', in_photo_ok:false }] },
   /* คืนสองสถานะให้เห็นทั้งคู่ในพรีวิว: KN001 ว่าง, รหัสอื่นมีคนถืออยู่
      หน้าอุปกรณ์เปลี่ยนหน้าตาไปเลยระหว่างสองกรณีนี้ ต้องดูได้ทั้งสองแบบ */
   getItemByTag:(function(){
@@ -5723,6 +5725,8 @@ const MOCK = {
     { event:'alert',          bucket:'info',   at:'2026-08-28T08:00:00Z', record_id:'', go:'',
       title:'🚨 ประกาศฉุกเฉิน: ซ้อมอพยพหนีไฟ',
       body:'วันนี้ 14:00 ทุกคนลงจุดรวมพลหน้าอาคารทันทีที่ได้ยินสัญญาณ\nถ้าติดภารกิจนอกออฟฟิศ ให้ตอบว่า "ปลอดภัย" ในหน้าเบอร์ฉุกเฉิน' },
+    { event:'ops.notice',     bucket:'action', at:'2026-08-30T00:45:00Z', record_id:'DRP-K1', go:'driver-keys',
+      title:'🔑 คนขับรับกุญแจแล้ว', body:'คนขับ: สมพงษ์ ขับดี\nเวลา: 07:42 น.' },
     { event:'welcome',        bucket:'info',   at:'2026-08-28T07:40:00Z', record_id:'', go:'',
       body:'ลงทะเบียนเรียบร้อย ใช้งาน Kenan ONE ได้ทันที' }]},
   scanParcelPhoto:{ ok:true, recipientName:'วราภรณ์', trackingNo:'TH99887766554' },
@@ -12826,10 +12830,13 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.17';
-const APP_BUILD = 114;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.18';
+const APP_BUILD = 115;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.18', th:'โหมดเดโมตรงกับของจริง', en:'Demo mode matches the live app', items:[
+    ['ตัวอย่างปฏิทินใช้ชื่อกิจกรรมแบบใหม่ และมีรายการรอยืนยัน', 'Calendar samples use the new event names, including one awaiting confirmation'],
+    ['คนขับในเดโมถ่ายรูปตอนรับกุญแจพร้อมวิธีถ่าย และแจ้งเตือนกุญแจอยู่ในกลุ่มอัปเดต', 'Demo drivers take a pickup photo with tips; key alerts sit under updates']] },
   { v:'2027.01.17', th:'ปฏิทินคีนัน: เริ่มวันจันทร์ ป๊อปอัปรายวัน ภาษาเป็นทางการ', en:'Kenan calendar: Monday start, day pop-up, clearer wording', items:[
     ['ตารางเดือนเริ่มวันจันทร์ เสาร์-อาทิตย์อยู่ท้ายสัปดาห์', 'The month grid starts on Monday, with the weekend at the end'],
     ['กดวันในตาราง ขึ้นป๊อปอัปข้างๆ ไม่ต้องเลื่อนลงไปหา (มือถือเป็นแผ่นเลื่อนขึ้น)', 'Tapping a day opens a pop-up beside it instead of scrolling down (a sheet on phones)'],
@@ -23686,8 +23693,10 @@ if(typeof DEMO !== 'undefined' && DEMO && typeof MOCK === 'object'){
       deadlines: dl.filter(d => d.date >= q.from && d.date <= q.to) }; };
   /* v111 เดโมกิจกรรมภายใน */
   const CE111 = (S.ce111 = S.ce111 || { depts:['Finance and Accounting','Procurement'], items:[
-    { id:'CE-1', date:new Date(Date.now() + 7 * 3600000 + 5 * 86400000).toISOString().slice(0, 10), end:'', title_th:'⏰ Cut-off ขอเงินทดรอง', title_en:'Advance request cut-off', dept:'Finance and Accounting', time:'ก่อน 12:00', note:'ตัวอย่างในโหมดเดโม', by_name:'ฝ่ายบัญชี', type:'cutoff', remind:1 },
-    { id:'CE-3', date:new Date(Date.now() + 7 * 3600000 + 8 * 86400000).toISOString().slice(0, 10), end:'', title_th:'💰 วันจ่ายเงินทดรอง', title_en:'Advance payday', dept:'Finance and Accounting', time:'', note:'', by_name:'ฝ่ายบัญชี', type:'payday', remind:'' },
+    { id:'CE-1', date:new Date(Date.now() + 7 * 3600000 + 5 * 86400000).toISOString().slice(0, 10), end:'', title_th:'วันสุดท้ายยื่นขอเงินทดรองจ่าย', title_en:'Cash advance request deadline', dept:'Finance and Accounting', time:'ภายใน 12:00 น.', note:'', by_name:'ฝ่ายบัญชี', type:'cutoff', remind:1 },
+    { id:'CE-3', date:new Date(Date.now() + 7 * 3600000 + 8 * 86400000).toISOString().slice(0, 10), end:'', title_th:'วันโอนเงินทดรองจ่ายเข้าบัญชีผู้ขอ', title_en:'Cash advance payment date', dept:'Finance and Accounting', time:'', note:'', by_name:'ฝ่ายบัญชี', type:'payday', remind:'' },
+    { id:'CE-4', date:new Date(Date.now() + 7 * 3600000 + 5 * 86400000).toISOString().slice(0, 10), end:'', title_th:'วันสุดท้ายส่งเอกสารจัดซื้อ', title_en:'Procurement document deadline', dept:'Procurement', time:'ภายใน 18:00 น.', note:'⚠️ วันที่ยังรอฝ่ายจัดซื้อยืนยัน\n⚠️ Date to be confirmed by Procurement', by_name:'ฝ่ายจัดซื้อ', type:'cutoff', remind:'' },
+    { id:'CE-5', date:new Date(Date.now() + 7 * 3600000 + 15 * 86400000).toISOString().slice(0, 10), end:'', title_th:'วันจ่ายเงินผู้ขาย', title_en:'Vendor payment date', dept:'Procurement', time:'', note:'', by_name:'ฝ่ายจัดซื้อ', type:'payday', remind:'' },
     { id:'CE-2', date:new Date(Date.now() + 7 * 3600000 + 9 * 86400000).toISOString().slice(0, 10), end:new Date(Date.now() + 7 * 3600000 + 10 * 86400000).toISOString().slice(0, 10), title_th:'ตรวจนับพัสดุประจำปี', title_en:'Annual stock count', dept:'Procurement', time:'09:00–16:00', note:'', by_name:'ฝ่ายจัดซื้อ' }] });
   const gKC110 = MOCK.getKenanCal;
   MOCK.getKenanCal = q => { const v = gKC110(q), adm = !!S.isAdmin, md = S.me?.department || '';
