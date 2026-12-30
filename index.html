@@ -7938,6 +7938,37 @@ function nMarkRead(n){
 }
 /* v119: แจ้งเตือนทั่วไป (ops.notice) เช่น "อีก 30 นาทีถึงเวลาประชุม" เป็นเรื่องให้ทราบ ไม่ใช่งานที่ต้องทำ
    จัดหมวดตามเลขรายการ พาไปดูรายการนั้น และแปลหัวเรื่อง/รายละเอียดที่รู้จักในหน้าอังกฤษ */
+/* v120: แจ้งเตือนเก่า/จบแล้ว ต้องเปิดดู "เรื่องนั้น" ได้เสมอ ไม่ใช่พาไปหน้ารวม */
+const REC_DEST120 = ['my-parcels', 'issues', 'issue-queue', 'admin-drvreq', 'cars', 'activity', 'driver-keys', 'admin-drvrep'];
+function go2Label120(g, th){
+  const L = { rooms:['ไปหน้าห้องประชุม', 'Go to meeting rooms'], cars:['ไปหน้ารถ', 'Go to vehicles'], equipment:['ไปหน้าอุปกรณ์', 'Go to equipment'],
+    calltree:['ไปหน้าเหตุฉุกเฉิน', 'Go to the emergency page'], 'admin-approve':['ไปหน้าอนุมัติบัญชี', 'Go to account approvals'],
+    'admin-drv':['ไปหน้าจัดการคนขับ', 'Go to drivers'], profile:['ไปหน้าโปรไฟล์', 'Go to my profile'], news:['ไปหน้าข่าวสาร', 'Go to news'],
+    activity:['ไปหน้ากิจกรรมของฉัน', 'Go to my activity'], 'my-parcels':['ไปหน้าพัสดุของฉัน', 'Go to my parcels'], issues:['ไปหน้าเรื่องที่แจ้ง', 'Go to my requests'] }[g];
+  return L ? L[th ? 0 : 1] : (th ? 'ไปหน้าที่เกี่ยวข้อง' : 'Go to the related page');
+}
+/* เหตุฉุกเฉิน: ยังเปิดอยู่ → หน้าตอบกลับ · จบแล้ว → รายงานของเหตุการณ์นั้น (ถ้ามีสิทธิ์) · ไม่มีสิทธิ์ → แผ่นรายละเอียดบอกว่าจบแล้ว */
+async function alertOpen120(n){
+  const id = String(n.record_id || n.id || '');
+  let A = null; try{ A = await apiRetry('getActiveAlert', id ? { alert_id:id } : {}, 'GET'); }catch(e){}
+  if(A?.active && (!id || !A.alert || !A.alert.alert_id || A.alert.alert_id === id)){ go('calltree', id ? { id } : {}); return true; }
+  if(id){ let r = null; try{ r = await api('getAlertReport', { alert_id:id }, 'GET'); }catch(e){}
+    if(r?.ok){ go('alert-report', { id }); return true; } }
+  n.ended120 = 1; return false;
+}
+/* ประกาศที่พิจารณาแล้ว: หาประกาศจริงจากเลขหรือชื่อ ในหน้าข่าวสาร คลัง และถังขยะ (ผู้ดูแล) */
+async function newsOpen120(n){
+  const id = String(n.record_id || n.id || '');
+  const ttl = String(n.body || n.brief || '').split('\n')[0].replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s*·\s*(จาก|from)\s.*$/i, '').trim().toLowerCase();
+  const hit = a => String(a.id) === id || (ttl && [a.title_th, a.title_en].some(x => x && String(x).trim().toLowerCase() === ttl));
+  let L = [];
+  try{ const [a, b] = await Promise.all([apiRetry('getAnnouncements', {}, 'GET'), apiRetry('getNewsArchive', {}, 'GET')]);
+       L = (a?.items || []).concat(b?.items || []); }catch(e){}
+  const f = L.find(hit);
+  if(f){ go('news', { id:f.id }); return true; }
+  if(S.isAdmin){ try{ const t2 = await apiRetry('getNewsArchive', { trash:'1' }, 'GET'); if((t2?.items || []).some(hit)){ n.newsTrash120 = 1; return false; } }catch(e){} }
+  n.newsGone120 = 1; return false;
+}
 const OPS_ACT119 = /^(admin-(approve|drvreq|drvrep|dsr|news)|issue-queue|news-draft)$/;
 function ops119(n){
   if(!n || String(n.event) !== 'ops.notice') return n;
@@ -11173,6 +11204,15 @@ ROUTES.notifications = async () => {
   const DRV_DET = /^car\.(cancelreq(\.(ok|no))?|cancelled\.pax|driver\.off|needdriver)$/;
   items.forEach(n => { if(DRV_DET.test(String(n.event))) n.go = ''; });
   items.forEach(n => { if(!n.go && !DRV_DET.test(String(n.event))){ const m = EV_GO.find(([re]) => re.test(String(n.event))); if(m) n.go = m[1]; } });
+  /* v120: เหตุฉุกเฉิน และประกาศที่พิจารณาแล้ว ต้องตรวจก่อนว่าเรื่องนั้นยังอยู่ไหม แล้วค่อยพาไป
+     เรื่องเก่า/จบแล้วที่พาไปได้แค่หน้ารวม เปิดแผ่นรายละเอียดของเรื่องนั้นก่อน พร้อมปุ่มไปหน้าที่เกี่ยวข้อง */
+  items.forEach(n => { const ev = String(n.event), g = n.go || '';
+    if(!n.record_id && n.id) n.record_id = n.id;
+    if(/^alert/.test(ev)){ n.alert120 = 1; n.go2 = 'calltree'; n.go = ''; return; }
+    if(ev === 'news.draft' && n.resolved){ n.news120 = 1; n.go = ''; return; }
+    const recOk = (REC_DEST120.includes(g) && n.record_id && !(n.resolved && /^(cars|admin-drvreq|admin-drvrep)$/.test(g)))   // หน้าอนุมัติเปิดเฉพาะเรื่องที่ยังรอ
+      || ((g === 'news' || g === 'news-draft') && n.record_id && !n.resolved);
+    if(g && !recOk && ((n.bucket || 'update') !== 'action' || n.resolved)){ n.go2 = g === 'home' ? '' : g; n.go = ''; } });
 
   /* กริยาต่อเหตุการณ์, ไม่มีในตาราง ค่อยใช้คำกลาง
      เขียนไว้ที่เดียว จะได้ไม่ต้องไล่แก้ทั้งฝั่งเซิร์ฟเวอร์และฝั่งแอปเวลาเพิ่มเหตุการณ์ */
@@ -11216,7 +11256,7 @@ ROUTES.notifications = async () => {
       </span>
     </button>
     ${n.key54 ? `<button class="n54a" type="button" title="${esc(n.arch ? (thL ? 'นำกลับ' : 'Restore') : (thL ? 'เก็บเข้าที่เก็บ' : 'Archive'))}" aria-label="${esc(n.arch ? (thL ? 'นำกลับ' : 'Restore') : (thL ? 'เก็บเข้าที่เก็บ' : 'Archive'))}">${n.arch ? ICU54 : ICA54}</button>` : ''}</div>
-    ${n.resolved ? '' : `<button class="n55go ${esc(b0)}" type="button">${esc(n.go ? nfCta(n) : (thL ? 'อ่าน' : 'Read'))}${IC.chev}</button>`}
+    ${n.resolved ? '' : `<button class="n55go ${esc(b0)}" type="button">${esc(n.go ? nfCta(n) : (n.alert120 || n.news120) ? (thL ? 'เปิดดู' : 'Open') : (thL ? 'อ่าน' : 'Read'))}${IC.chev}</button>`}
     </div>`; };
 
   $x('#list').innerHTML = act101 + `<div class="fb54"></div>
@@ -11233,8 +11273,14 @@ ROUTES.notifications = async () => {
 
   /* แท็บ "ข้อมูล" (เช่นประกาศฉุกเฉิน) กดอ่านรายละเอียดได้, เดิมแถวพวกนี้กดไม่ติด
      คนที่เห็นแจ้งเตือนแล้วอยากรู้ว่าเกิดอะไรขึ้นจึงไม่มีทางอ่านต่อ */
-  document.querySelectorAll('#list .nrow[data-i]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#list .nrow[data-i]').forEach(b => b.onclick = async () => {
     const n = items[Number(b.dataset.i)] || {};
+    if((n.alert120 || n.news120) && !b.dataset.busy){   // v120
+      b.dataset.busy = '1'; b.style.opacity = '.6';
+      let done = false; try{ done = n.alert120 ? await alertOpen120(n) : await newsOpen120(n); }catch(e){}
+      delete b.dataset.busy; b.style.opacity = '';
+      if(done){ nMarkRead(n); return; }
+    }
     nMarkRead(n);   // v98: เปิดอ่านแล้วยังอยู่ "ต้องดำเนินการ" จนกว่าจะทำจริง
     const th = S.lang === 'th';
     const isAlert = /^alert/.test(String(n.event));
@@ -11254,10 +11300,18 @@ ROUTES.notifications = async () => {
              <div class="section-title" style="margin-top:14px">${esc(th ? 'หรือดูในฐานะผู้ใช้' : 'Or view as a user')}</div>
              <button class="btn soft" id="nAsUsr" type="button">${esc(th ? 'ผู้ใช้: ดูรายการของฉัน' : 'User: my bookings')}</button>`
           : `<button class="btn primary" id="nAsUsr" type="button" style="margin-top:12px">${esc(th ? 'ดูรายการของฉัน' : 'My bookings')}</button>`) : ''}
-      ${isAlert ? `<button class="btn primary" id="nGoSos" style="margin-top:12px" type="button">${esc(th ? 'ไปหน้าเบอร์ฉุกเฉิน / ตอบกลับ' : 'Open emergency page / respond')}</button>` : ''}
+      ${n.resolved ? `<div class="note ok" style="display:block;margin-top:10px">${esc(doneTx(n))}</div>` : ''}
+      ${n.ended120 ? `<div class="note ok" style="display:block;margin-top:10px">${esc(th ? 'เหตุการณ์นี้จบแล้ว ไม่ต้องตอบเพิ่ม' : 'This incident has ended. No reply is needed.')}</div>` : ''}
+      ${n.newsTrash120 ? `<div class="note warn" style="display:block;margin-top:10px">${esc(th ? 'ประกาศนี้ถูกย้ายไปถังขยะแล้ว' : 'This announcement was moved to the trash')}</div>
+         <button class="btn soft" id="nTr120" type="button" style="margin-top:10px">${esc(th ? 'เปิดถังขยะประกาศ' : 'Open announcement trash')}</button>` : ''}
+      ${n.newsGone120 ? `<div class="note info" style="display:block;margin-top:10px">${esc(th ? 'ประกาศนี้พิจารณาแล้ว แต่ไม่ได้เผยแพร่ (ไม่อนุมัติ หรือถูกลบถาวร) จึงไม่มีหน้าให้เปิด' : 'This announcement was reviewed but not published (rejected or deleted), so there is no page to open.')}</div>` : ''}
+      ${n.go2 && !(isAlert && !n.ended120) ? `<button class="btn soft" id="nGo2" type="button" style="margin-top:10px">${esc(go2Label120(n.go2, th))}</button>` : ''}
+      ${isAlert && !n.ended120 ? `<button class="btn primary" id="nGoSos" style="margin-top:12px" type="button">${esc(th ? 'ไปหน้าเบอร์ฉุกเฉิน / ตอบกลับ' : 'Open emergency page / respond')}</button>` : ''}
       <button class="btn ghost" id="nX" style="margin-top:9px" type="button">${esc(t('close'))}</button>`);
     $('#nX').onclick = closeSheet;
-    if($('#nGoSos')) $('#nGoSos').onclick = () => { closeSheet(); go('calltree'); };
+    if($('#nGoSos')) $('#nGoSos').onclick = () => { closeSheet(); go('calltree', n.record_id ? { id:n.record_id } : {}); };
+    if($('#nGo2')) $('#nGo2').onclick = () => { closeSheet(); go(n.go2); };
+    if($('#nTr120')) $('#nTr120').onclick = () => { closeSheet(); go('news-trash'); };
     if($('#nAsAdm')) $('#nAsAdm').onclick = () => { closeSheet(); go('driver-jobs', { id:n.driver_id }); };
     const decide = async ok => {
       // กันกดซ้ำ: ปิดปุ่มทั้งคู่ระหว่างรอ
@@ -12934,10 +12988,14 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.22';
-const APP_BUILD = 119;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.23';
+const APP_BUILD = 120;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.23', th:'เปิดดูแจ้งเตือนย้อนหลังได้ครบ', en:'Every notification opens its own item', items:[
+    ['แจ้งเตือนเหตุฉุกเฉิน: ถ้ายังเปิดอยู่ไปหน้าตอบกลับ ถ้าจบแล้วเปิดรายงานของเหตุการณ์นั้น หรือบอกว่าจบแล้ว', 'Emergency notifications open the reply page while active, and the report or an "ended" note afterwards'],
+    ['ประกาศที่พิจารณาแล้ว เปิดประกาศฉบับนั้น ถ้าไม่ได้เผยแพร่หรืออยู่ในถังขยะ จะบอกให้ทราบ', 'Reviewed announcements open that announcement, or say if it was not published or is in the trash'],
+    ['แจ้งเตือนเก่าที่เคยพาไปหน้ารวม เปิดรายละเอียดของเรื่องนั้นก่อน พร้อมปุ่มไปหน้าที่เกี่ยวข้อง', 'Older notifications that used to open a general page now show their own details first, with a button to the related page']]},
   { v:'2027.01.22', th:'วันที่แบบไทย และแจ้งเตือนที่ไม่ต้องทำอะไร', en:'Thai dates and clearer notifications', items:[
     ['หน้าภาษาไทยแสดงวันที่แบบไทย เช่น 22 ธ.ค. 2569', 'Thai pages show Thai dates, for example 22 ธ.ค. 2569'],
     ['แจ้งเตือนก่อนถึงเวลาประชุมย้ายไป "อัปเดต" ไม่ค้างใน "ต้องดำเนินการ" กดแล้วเปิดการจองนั้น', 'Meeting reminders move to Updates instead of Needs action, and open the booking when tapped'],
@@ -15736,7 +15794,8 @@ ROUTES.activity = async (params = {}) => {
   if(params.rec){ const rid = params.rec; delete params.rec;
     if(!document.querySelector(`#al .row[data-rec="${CSS.escape(rid)}"]`)) more53();
     const rb = document.querySelector(`#al .row[data-rec="${CSS.escape(rid)}"]`);
-    if(rb){ rb.scrollIntoView({ block:'center' }); rb.style.boxShadow = '0 0 0 2px var(--brand)'; setTimeout(() => rb.click(), 350); } }
+    if(rb){ rb.scrollIntoView({ block:'center' }); rb.style.boxShadow = '0 0 0 2px var(--brand)'; setTimeout(() => rb.click(), 350); }
+    else toast(S.lang === 'th' ? 'ไม่พบรายการนี้แล้ว อาจถูกยกเลิกหรือลบไป' : 'This item is no longer here. It may have been cancelled or removed.', 'bad'); }
 };
 
 /* ── patch54: กิจกรรมของฉัน เขียนใหม่ ──
@@ -15844,7 +15903,8 @@ ROUTES.activity = async (params = {}) => {
     const w = document.querySelector(`#al .n54[data-key="${CSS.escape(rid)}"]`);
     if(w && w.dataset.arch === '1'){ $('#al').dataset.f = 'arch'; $('#al').querySelector('.f54 .chip[data-f="arch"]')?.click(); }
     const rb = document.querySelector(`#al .row[data-rec="${CSS.escape(rid)}"]`);
-    if(rb){ rb.scrollIntoView({ block:'center' }); rb.style.boxShadow = '0 0 0 2px var(--brand)'; setTimeout(() => rb.click(), 350); } }
+    if(rb){ rb.scrollIntoView({ block:'center' }); rb.style.boxShadow = '0 0 0 2px var(--brand)'; setTimeout(() => rb.click(), 350); }
+    else toast(S.lang === 'th' ? 'ไม่พบรายการนี้แล้ว อาจถูกยกเลิกหรือลบไป' : 'This item is no longer here. It may have been cancelled or removed.', 'bad'); }
 };
 
 /* ── แจ้งเหตุ ────────────────────────────────────────────────── */
