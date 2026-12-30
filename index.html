@@ -329,7 +329,21 @@ details.svall>summary:focus-visible{outline:2px solid var(--brand);outline-offse
   transition:.22s;
 }
 #toast.on{transform:none;opacity:1}
-#toast.ok{background:var(--ok)}
+#toast.ok,#toast.okq{background:var(--ok)}
+/* v118: ป๊อปอัปกลางจอเมื่อทำรายการสำเร็จ */
+#okp{position:fixed;inset:0;z-index:10050;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:20px}
+#okp.on{display:flex}
+#okp .okb{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:22px 18px 14px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.25);animation:okin .28s ease}
+@keyframes okin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+#okp .oki{width:60px;height:60px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#E4F4EE;color:var(--ok)}
+#okp.wait .oki{background:#FDF0DE;color:#A85A00}
+#okp h3{margin:0 0 4px;font-size:18px;line-height:1.4}
+#okp .oks{color:var(--ink-2,#55636A);font-size:14px;line-height:1.5;margin-bottom:10px;white-space:pre-line}
+#okp .okr{background:#F6F9FA;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;font-size:14px;margin-bottom:12px}
+#okp .okr div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+#okp .okr span{color:var(--ink-3,#8A989E)}#okp .okr b{font-weight:600;text-align:right}
+#okp .okb .btn{width:100%;margin-top:8px}
+#okp .oku{background:none;border:0;color:var(--danger);font:inherit;font-size:14px;text-decoration:underline;padding:10px 6px 4px;cursor:pointer}
 #toast.bad{background:var(--danger)}
 
 /* ── Bottom sheet, ยืนยันเร็วๆ โดยไม่ต้องเปลี่ยนหน้า ────────── */
@@ -2560,6 +2574,7 @@ body.fest-calm .topbar::after{ animation:none !important }
 </aside>
 <div id="zoom"><img id="zoomImg" alt=""></div>
 <div id="toast"></div>
+<div id="okp" role="dialog" aria-modal="true" aria-labelledby="okpT"></div>
 
 <div id="lb">
   <div class="top"><b id="lbTitle"></b><button class="x" id="lbX" aria-label="ปิด">✕</button></div>
@@ -7333,10 +7348,46 @@ let toastTimer;
 function toast(msg, kind = ''){
   msg = bizToast52(msg);
   const n = $('#toast');
+  if(kind === 'ok'){ okPop({ title:msg }); return; }   // v118: งานสำคัญขึ้นป๊อปอัปกลางจอ
+  if(kind === 'okq') kind = 'ok';                       // v118: เรื่องเล็ก ยังเป็นแถบด้านล่าง
   n.textContent = msg; n.className = 'on ' + kind;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => n.className = kind, 2600);
 }
+/* v118: ป๊อปอัปเมื่อทำรายการสำเร็จ
+   okNext({ rows, sub, icon, wait, undo:{ label, run } }) ตั้งรายละเอียดก่อนเรียก toast(..., 'ok') ภายใน 4 วินาที
+   ปุ่มหลัก "รับทราบ" ปิดป๊อปอัป · "ย้อนกลับ" = ยกเลิกสิ่งที่เพิ่งทำ (มีเฉพาะจุดที่ระบบยกเลิกได้จริง) */
+function okWhen(a, z){ const x = fmtDate(a), y = fmtDate(z); return x.split(' ')[0] === y.split(' ')[0] ? x + '–' + (y.split(' ')[1] || '') : x + ' – ' + y; }
+function okNext(o){ S._okx = Object.assign({ at:Date.now() }, o); }
+function okThai(){ const st = S.stack || [], top = st[st.length - 1]; return S.lang === 'th' || /^driver/.test(top?.name || ''); }
+function okClose(){ const m = $('#okp'); if(m){ m.className = ''; m.innerHTML = ''; } S._okOpen = 0; }
+function okPop(o){
+  const m = $('#okp'); if(!m) return;
+  const x = S._okx && Date.now() - S._okx.at < 4000 ? S._okx : null; S._okx = null;
+  o = Object.assign({}, x || {}, o);
+  if(S._okOpen && Date.now() - S._okOpen < 2500 && m.classList.contains('on') && !x){   // ข้อความที่สองตามมาติดๆ: ต่อท้าย ไม่ทับ
+    const sb = m.querySelector('.oks'); if(sb){ sb.textContent = (sb.textContent ? sb.textContent + '\n' : '') + o.title; return; }
+  }
+  const th = okThai();
+  const rows = (o.rows || []).filter(r => r && r[1] !== '' && r[1] != null);
+  m.innerHTML = `<div class="okb"><div class="oki">${o.icon || (o.wait ? '⏳' : '✓')}</div>
+    <h3 id="okpT">${esc(o.title)}</h3><div class="oks">${esc(o.sub || '')}</div>
+    ${rows.length ? `<div class="okr">${rows.map(r => `<div><span>${esc(r[0])}</span><b>${esc(String(r[1]))}</b></div>`).join('')}</div>` : ''}
+    <button class="btn primary" id="okpOk">${th ? 'รับทราบ' : 'OK'}</button>
+    ${o.undo ? `<button class="oku" id="okpUn">${esc(o.undo.label || (th ? 'ย้อนกลับ (ยกเลิกสิ่งที่เพิ่งทำ)' : 'Undo'))}</button>` : ''}</div>`;
+  m.className = 'on' + (o.wait ? ' wait' : ''); S._okOpen = Date.now();
+  $('#okpOk').onclick = okClose;
+  if(o.undo) $('#okpUn').onclick = async () => {
+    const b = $('#okpUn'); b.disabled = true; b.textContent = th ? 'กำลังย้อนกลับ…' : 'Undoing…';
+    let ok = false; try{ ok = await o.undo.run(); }catch(e){}
+    okClose();
+    toast(ok ? (th ? 'ย้อนกลับแล้ว' : 'Undone') : (o.undo.fail || (th ? 'ย้อนกลับไม่ได้ ลองใหม่อีกครั้ง' : 'Could not undo. Please try again.')), ok ? 'okq' : 'bad');
+  };
+  setTimeout(() => $('#okpOk')?.focus(), 60);
+}
+document.addEventListener('click', e => { if(e.target && e.target.id === 'okp') okClose(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && S._okOpen) okClose(); });
+window.addEventListener('popstate', () => { if(S._okOpen && Date.now() - S._okOpen > 800) okClose(); });
 function sheet(html, opt){
   const was = $('#sheet').classList.contains('on');
   $x('#sheetBody').innerHTML = html;
@@ -7682,7 +7733,7 @@ function arch54Wire(root, kind, items, repaint){
       const keys = [...root.querySelectorAll('.n54:not([hidden])[data-done="1"]')].map(w => w.dataset.key).filter(Boolean);
       if(!keys.length) return;
       setLocal(keys, true);
-      if(await save(keys, true)) toast(th ? `เก็บแล้ว ${keys.length} รายการ ดูได้ที่ "ที่เก็บ"` : `Archived ${keys.length}. See them under "Archive".`, 'ok');
+      if(await save(keys, true)) toast(th ? `เก็บแล้ว ${keys.length} รายการ ดูได้ที่ "ที่เก็บ"` : `Archived ${keys.length}. See them under "Archive".`, 'okq');
       else setLocal(keys, false);
       return;
     }
@@ -7698,7 +7749,7 @@ function arch54Wire(root, kind, items, repaint){
       b._t55 = setTimeout(() => { b.classList.remove('armed'); b.innerHTML = ICA54; }, 3500); return; }
     b.classList.remove('armed'); clearTimeout(b._t55);
     setLocal([k], on);
-    if(await save([k], on)) toast(on ? (th ? 'เก็บแล้ว ดูหรือนำกลับได้ที่ "ที่เก็บ"' : 'Archived. Find or restore it under "Archive".') : (th ? 'นำกลับมาแล้ว' : 'Restored'), 'ok');
+    if(await save([k], on)) toast(on ? (th ? 'เก็บแล้ว ดูหรือนำกลับได้ที่ "ที่เก็บ"' : 'Archived. Find or restore it under "Archive".') : (th ? 'นำกลับมาแล้ว' : 'Restored'), 'okq');
     else setLocal([k], !on);
   }, true);
   bar(); apply();
@@ -8980,7 +9031,7 @@ ROUTES.home = async () => {
           const r = await apiRetry('sendBirthdayWish', { to: JSON.stringify(names), message: msg, sticker: stk, anon: $('#wsAnon').checked ? 'true' : '' }, 'POST');
           if(r?.ok === false) throw 0;
           try{ const w = wishedSet(); names.forEach(n => w.add(n)); localStorage.setItem(wkey, JSON.stringify([...w])); }catch(e){}
-          closeSheet(); paintWish(); toast(th ? 'ส่งคำอวยพรแล้ว เจ้าของวันเกิดจะได้รับทันที' : 'Wishes sent, they will get it right away', 'ok');
+          closeSheet(); paintWish(); toast(th ? 'ส่งคำอวยพรแล้ว เจ้าของวันเกิดจะได้รับทันที' : 'Wishes sent, they will get it right away', 'okq');
         }catch(e){ b.disabled = false; toast(t('netErr'), 'bad'); }
       };
     };
@@ -9306,7 +9357,7 @@ function wireDevBox(){
         if(a.mine?.[k]){ toast(t('chAlready'), ''); return; }
         a.mine = a.mine || {}; a.mine[k] = 1; a.total = (a.total || 0) + 1;
         b.classList.add('given'); paint(); burst(b);
-        toast(cheerReply(k), 'ok');
+        toast(cheerReply(k), 'okq');
         let okd = false;
         try{ const r = await apiRetry('sendCheer', { kind:k }, 'POST'); okd = r?.ok !== false; }catch(e){}
         if(!okd){   // ส่งไม่ถึง: คืนสถานะ ให้กดใหม่ได้
@@ -9542,6 +9593,9 @@ ROUTES.news = async ({ id, archive, trash } = {}) => {
     if($('#nwDel')) $('#nwDel').onclick = async () => {
       if(!window.confirm(S.lang === 'th' ? 'ลบประกาศนี้? ประกาศจะย้ายไปถังขยะ ผู้ดูแลนำกลับมาแสดงได้' : 'Delete this announcement? It moves to the trash, where admins can restore it.')) return;
       try{ const r = await apiRetry('archiveNews', { id:a.id }, 'POST'); if(!r?.ok) throw 0;
+           okNext({ icon:'🗑', sub:S.lang === 'th' ? 'พนักงานจะไม่เห็นประกาศนี้แล้ว' : 'Staff will no longer see this announcement',
+             undo:{ label:S.lang === 'th' ? 'ย้อนกลับ (นำประกาศกลับมาแสดง)' : 'Undo (restore the announcement)',
+               run: async () => { const x = await apiRetry('restoreNews', { id:a.id }, 'POST'); if(!x?.ok) return false; go(arc ? 'news-archive' : 'news', {}, true); return true; } } });
            toast(S.lang === 'th' ? 'ย้ายไปถังขยะแล้ว' : 'Moved to trash', 'ok'); closePanel(); go(arc ? 'news-archive' : 'news', {}, true); }
       catch(e){ toast(t('netErr'), 'bad'); }
     };
@@ -9911,7 +9965,7 @@ ROUTES['admin-contacts'] = async () => {
             return apiRetry('saveContact', { contact_id:x.contact_id, group:x.group, name_th:x.name_th, name_en:x.name_en,
               phone:x.phone, region:x.region || '', sort_order:x.sort_order, is_active:x.is_active }, 'POST');
           }).filter(Boolean));
-          clearCache(); toast(S.lang === 'th' ? 'บันทึกลำดับแล้ว' : 'Order saved', 'ok');
+          clearCache(); toast(S.lang === 'th' ? 'บันทึกลำดับแล้ว' : 'Order saved', 'okq');
         }catch(e){ toast(t('netErr'), 'bad'); }
       };
       document.addEventListener('pointermove', move, { passive:false });
@@ -10568,7 +10622,7 @@ ROUTES['alert-history'] = async () => {
         <p class="ab-body" style="margin:6px 0 0">${esc(t('ccRpHow'))}</p>`;
       document.querySelectorAll('#ccRep [data-cc]').forEach(b => b.onclick = () => {
         const k = b.dataset.cc;
-        if(k === 'up'){ toast(t('ccUpHint'), 'ok'); return; }
+        if(k === 'up'){ toast(t('ccUpHint'), 'okq'); return; }
         const rows = (c.list || []).filter(x => k === 'missing' ? x.missing : true);
         sheet(`<h3>${esc(k === 'missing' ? t('ccListMissing') : t('ccListDue'))} (${rows.length})</h3>
           ${rows.length ? `<div class="rows">${rows.map(x => `<div class="row"><div class="body"><div class="t">${esc(x.name || '-')}</div>
@@ -10651,8 +10705,8 @@ ROUTES['alert-report'] = async (params = {}) => {
   ].filter(Boolean).join('\n');
   $('#rpPrint').onclick = () => window.print();
   $('#rpCopy').onclick = async () => {
-    try{ await navigator.clipboard.writeText(summary()); toast(t('repCopied'), 'ok'); }
-    catch(e){ toast(summary().slice(0, 120), 'ok'); }
+    try{ await navigator.clipboard.writeText(summary()); toast(t('repCopied'), 'okq'); }
+    catch(e){ toast(summary().slice(0, 120), 'okq'); }
   };
   $('#rpBack').onclick = () => go('alert-history');
 };
@@ -10869,7 +10923,7 @@ ROUTES['alert-board'] = async (params = {}) => {
     x.disabled = true;
     try{
       const r = await apiRetry('markByPhone', { alert_id:b.alert.alert_id, user_id:x.dataset.u, status:x.dataset.ph }, 'POST');
-      if(r?.error === 'ALREADY_ANSWERED'){ toast(t('phTaken'), 'ok'); go('alert-board', { id:b.alert.alert_id }, true); return; }
+      if(r?.error === 'ALREADY_ANSWERED'){ toast(t('phTaken'), 'okq'); go('alert-board', { id:b.alert.alert_id }, true); return; }
       if(!r?.ok) throw 0;
       toast(t('phDone'), 'ok'); go('alert-board', { id:b.alert.alert_id }, true);
     }catch(e){ toast(t('netErr'), 'bad'); x.disabled = false; }
@@ -11511,7 +11565,7 @@ ROUTES.about = async ({ act } = {}) => {
     a.mine = a.mine || {}; a.mine[k] = 1;
     a.tally[k] = (a.tally[k] || 0) + 1; a.total = (a.total || 0) + 1;
     $x('#abTotal').textContent = a.total;
-    paint(); burst(b); toast(cheerReply(k), 'ok');
+    paint(); burst(b); toast(cheerReply(k), 'okq');
     let okd = false;
     try{ const r = await apiRetry('sendCheer', { kind:k }, 'POST'); okd = r?.ok !== false; }catch(e){}
     if(!okd){   // ส่งไม่ถึง: คืนตัวเลข ให้กดใหม่ได้
@@ -12837,16 +12891,20 @@ function shortcutWire(open){
   if(open){ d.open = true; setTimeout(() => d.scrollIntoView({ block:'start', behavior:'smooth' }), 60); }
   $('#hShortCopy').onclick = async () => {
     const th = S.lang === 'th';
-    try{ await navigator.clipboard.writeText(appLink()); toast(th ? 'คัดลอกลิงก์แล้ว เปิด Safari หรือ Chrome แล้ววางได้เลย' : 'Link copied. Paste it in Safari or Chrome.', 'ok'); }
+    try{ await navigator.clipboard.writeText(appLink()); toast(th ? 'คัดลอกลิงก์แล้ว เปิด Safari หรือ Chrome แล้ววางได้เลย' : 'Link copied. Paste it in Safari or Chrome.', 'okq'); }
     catch(e){ toast(th ? 'คัดลอกไม่ได้ กดค้างที่ลิงก์ด้านบนเพื่อคัดลอกเอง' : 'Could not copy. Press and hold the link above to copy it.'); }
   };
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.20';
-const APP_BUILD = 117;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.21';
+const APP_BUILD = 118;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.21', th:'แจ้งผลชัดขึ้นเมื่อทำรายการสำเร็จ', en:'Clearer confirmation when something is done', items:[
+    ['งานสำคัญ เช่น จองห้อง จองรถ แจ้งเรื่อง เผยแพร่ประกาศ งานคนขับ ขึ้นป๊อปอัปกลางจอ กด "รับทราบ" เพื่อปิด', 'Important actions such as bookings, issues, announcements and driver steps now show a pop-up in the middle of the screen. Tap "OK" to close it.'],
+    ['ถ้ายกเลิกได้ จะมีปุ่ม "ย้อนกลับ" ยกเลิกสิ่งที่เพิ่งทำได้ทันที เช่น การจองที่เพิ่งทำ ประกาศที่เพิ่งลบ คนขับกดกลับถึงผิด', 'Where possible, an "Undo" link cancels what you just did, such as a new booking, a removed announcement or a driver tapping "back at office" by mistake.'],
+    ['เรื่องเล็ก เช่น คัดลอกลิงก์ ใส่ของลงรายการ ยังแจ้งด้วยแถบเล็กด้านล่างเหมือนเดิม', 'Small actions such as copying a link or adding an item still show the small bar at the bottom.']]},
   { v:'2027.01.20', th:'ปรับภาษาในแอปให้เป็นทางการและสม่ำเสมอ', en:'Clearer, more consistent wording', items:[
     ['ข้อความของระบบใช้ภาษากลาง ไม่ลงท้าย "ครับ" (หน้าเกี่ยวกับและข้อความจากผู้พัฒนายังเป็นเสียงของผู้เขียน)', 'System messages use a neutral voice; the About page and developer notes keep the author\'s voice'],
     ['ใช้คำเดียวกันทั้งแอป: "LINE" แทน "ไลน์", "เชื่อมต่อไม่ได้" แทน "ต่อเน็ตไม่ได้", "ผู้ดูแล" แทน "แอดมิน"', 'One term per idea across the app: LINE, connection errors, admin'],
@@ -13769,9 +13827,10 @@ ROUTES['news-draft'] = async ({ id } = {}) => {
         push_line: $('#dLine')?.checked ? '1' : '', push_email: $('#dMail')?.checked ? '1' : ''
       }, 'POST');
       if(!r?.ok) throw 0;
+      { const th = S.lang === 'th', pu = r.push || {};   // v118
+        okNext({ icon:'📣', sub: pu.lineBlocked ? t('nwPushLineWarn').replace('{need}', pu.need).replace('{room}', pu.room) : '',
+          rows: (pu.line || pu.email) ? [[th ? 'ส่ง LINE' : 'Sent on LINE', (pu.line || 0) + (th ? ' คน' : '')], [th ? 'ส่งอีเมล' : 'Sent by email', (pu.email || 0) + (th ? ' คน' : '')]] : [] }); }
       toast(t('nwPublished'), 'ok');
-      if(r.push?.lineBlocked) setTimeout(() => toast(t('nwPushLineWarn').replace('{need}', r.push.need).replace('{room}', r.push.room), 'bad'), 1500);
-      else if(r.push?.line || r.push?.email) setTimeout(() => toast(t('nwPushedTo').replace('{l}', r.push.line || 0).replace('{e}', r.push.email || 0), 'ok'), 1500);
       S.stack = []; go('news');
     }catch(e){ toast(t('netErr'), 'bad'); btn.disabled = false; btn.textContent = t('nwPublish'); }
   };
@@ -14787,7 +14846,7 @@ ROUTES['admin-teams'] = async () => {
       if(!next.includes('staff')) next.unshift('staff');
       b.disabled = true;
       try{ const r = await apiRetry('setUserRoles', { target_id:u.kenan_user_id, roles:next.join(',') }, 'POST'); if(r?.ok === false) throw 0;
-           u.roles = next.join(','); toast(t('roleSaved'), 'ok'); reopen(key); }
+           u.roles = next.join(','); toast(t('roleSaved'), 'okq'); reopen(key); }
       catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
     });
     document.querySelectorAll('#sheetBody [data-mv]').forEach(b => b.onclick = async () => {
@@ -15063,8 +15122,8 @@ ROUTES['admin-stats'] = async () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
       a.download = `kenan-one-stats-${P.tab}-${rg.from}_${rg.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
     }catch(e){}
-    try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'ok'); }
-    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
+    try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'okq'); }
+    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'okq'); }
   };
   load();
 };
@@ -15382,8 +15441,8 @@ ROUTES['admin-stats'] = async () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8' }));
       a.download = `kenan-one-stats-${P.tab}-${rg.from}_${rg.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
     }catch(e){}
-    try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'ok'); }
-    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
+    try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'okq'); }
+    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'okq'); }
   };
   load();
 };
@@ -15465,7 +15524,7 @@ ROUTES.directory = async (dirP = {}) => {
           <a href="tel:${esc(p.emg.phone)}">${esc(t('ctCall'))} ${esc(p.emg.phone)}</a></div>`;
       };
       if($('#cp')) $('#cp').onclick = async () => {
-        try{ await navigator.clipboard.writeText(p.phone); toast(t('dirCopied'), 'ok'); }
+        try{ await navigator.clipboard.writeText(p.phone); toast(t('dirCopied'), 'okq'); }
         catch(e){ toast(p.phone); }
       };
     });
@@ -17113,6 +17172,11 @@ ROUTES['room-new'] = async ({ date, room:preRoom, hour, kind:k0 } = {}) => {
         b.disabled = false; return;
       }
       if(r?.ok === false) throw 0;
+      { const th = S.lang === 'th', rid = r?.record_id;   // v118
+        okNext({ rows:[[th ? 'หัวข้อ' : 'Subject', title], [th ? 'เวลา' : 'When', okWhen(sIso, eIso)]],
+          undo: rid ? { label:th ? 'ย้อนกลับ (ยกเลิกการจองนี้)' : 'Undo (cancel this booking)',
+            run: async () => { const x = await apiRetry('cancelRoomBooking', { record_id:rid }, 'POST'); if(x?.ok === false) return false;
+              clearCache(); go('rooms', { date:d, kind }, true); return true; } } : null }); }
       toast(t('rmOk'), 'ok');
       S.stack = [{ name:'home', params:{} }]; go('rooms', { date:d, kind });
       if(kind === 'zoom') zoomAfterBook(r);                                   // patch49F
@@ -17969,7 +18033,7 @@ function eqCartItemHook(i){
     if($('#ebAddI')) $('#ebAddI').onclick = () => {
       const r = eqCartAdd(i);
       if(r === 'full'){ toast(th ? `ใส่ได้ไม่เกิน ${EQC_MAX} ชิ้นต่อครั้ง` : `Up to ${EQC_MAX} items at a time`, 'bad'); return; }
-      toast(th ? `เพิ่ม ${eqcName(i)} แล้ว` : `Added ${eqcName(i)}`, 'ok'); paint();
+      toast(th ? `เพิ่ม ${eqcName(i)} แล้ว` : `Added ${eqcName(i)}`, 'okq'); paint();
     };
     if($('#ebOpenI')) $('#ebOpenI').onclick = () => go('eq-book', {});
   };
@@ -18197,7 +18261,7 @@ ROUTES['eq-book'] = async (params = {}) => {
       box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const x = look(b.dataset.add); if(!x) return;
         const r = eqCartAdd(x);
         if(r === 'full'){ toast(th ? `ใส่ได้ไม่เกิน ${EQC_MAX} ชิ้นต่อครั้ง` : `Up to ${EQC_MAX} items at a time`, 'bad'); return; }
-        toast(th ? `เพิ่ม ${eqcName(x)} แล้ว` : `Added ${eqcName(x)}`, 'ok'); paint(); });
+        toast(th ? `เพิ่ม ${eqcName(x)} แล้ว` : `Added ${eqcName(x)}`, 'okq'); paint(); });
       box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { eqCartRm(b.dataset.rm); toast(th ? 'เอาออกจากรายการแล้ว' : 'Removed from the list'); paint(); });
       box.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const x = look(b.dataset.pv); if(x && x.photo_id) openPhoto(x.photo_id, eqcName(x)); });
     }
@@ -18337,7 +18401,7 @@ ROUTES['eq-book'] = async (params = {}) => {
     if(eqCart().items.some(y => y.resource_id === x.resource_id)){ toast(th ? `${eqcName(x)} อยู่ในรายการแล้ว` : `${eqcName(x)} is already in the list`); return after({ x, dup:true }); }
     if(!x.free) return after({ bad:true, x, msg:(th ? 'ไม่ว่างในช่วงเวลาที่เลือก: ' : 'Not free at this time: ') + eqcWhy(x) });
     if(eqCartAdd(x) === 'full') return after({ bad:true, x, msg: th ? `ใส่ได้ไม่เกิน ${EQC_MAX} ชิ้นต่อครั้ง` : `Up to ${EQC_MAX} items at a time` });
-    toast(th ? `เพิ่ม ${eqcName(x)} แล้ว` : `Added ${eqcName(x)}`, 'ok');
+    toast(th ? `เพิ่ม ${eqcName(x)} แล้ว` : `Added ${eqcName(x)}`, 'okq');
     paint(); after({ x });
   };
   $('#ebScan').onclick = scanAdd;
@@ -18709,8 +18773,8 @@ ROUTES['admin-drv'] = async () => {
             <button class="btn ghost" id="dcc">${esc(t('close'))}</button>`);
           $('#dcc').onclick = () => { closeSheet(); clearCache(); go('admin-drv', {}, true); };
           $('#dcp').onclick = async () => {
-            try{ await navigator.clipboard.writeText(r.code); toast(t('admDrvPairCopied'),'ok'); }
-            catch(e){ toast(r.code,'ok'); }
+            try{ await navigator.clipboard.writeText(r.code); toast(t('admDrvPairCopied'),'okq'); }
+            catch(e){ toast(r.code,'okq'); }
           };
         }, 240);
       }catch(e){ toast(t('netErr'),'bad'); if($('#dpair')) $('#dpair').disabled = false; }
@@ -19175,7 +19239,7 @@ ROUTES['admin-res'] = async () => {
         coverFrom = b.dataset.cov; clearCover = false; img.v = null;
         const bx = document.getElementById('rphs'); bx.innerHTML = '<img id="rphNew" alt="">';
         loadPhoto(coverFrom, document.getElementById('rphNew')); $('#cvDel').hidden = false;
-        toast(S.lang === 'th' ? 'จะตั้งเป็นรูปปกเมื่อกดบันทึก' : 'Will be the cover once you save', 'ok');
+        toast(S.lang === 'th' ? 'จะตั้งเป็นรูปปกเมื่อกดบันทึก' : 'Will be the cover once you save', 'okq');
       });
       document.querySelectorAll('#gEdit [data-ai]').forEach(b => b.onclick = () => aiFromGallery(b.dataset.ai));
       document.querySelectorAll('#gEdit [data-rm]').forEach(b => b.onclick = () => { gAdd.splice(Number(b.dataset.rm), 1); paintG(); });
@@ -19362,10 +19426,17 @@ function carTestTog(el){
 }
 function carBookedToast(res){
   const th = S.lang === 'th';
+  if(!res?.is_test){   // v118: รายละเอียด + ยกเลิกคำขอที่เพิ่งส่ง
+    const rid = res?.record_id;
+    okNext({ wait: !!res?.pending_sec, sub: res?.pending_sec ? (th ? 'ผลการอนุมัติจะแจ้งทาง LINE' : 'You will get the answer on LINE') : '',
+      undo: rid && !res?.count ? { label:th ? 'ย้อนกลับ (ยกเลิกการจองรถนี้)' : 'Undo (cancel this car booking)',
+        run: async () => { const x = await apiRetry('cancelCarBooking', { record_id:rid }, 'POST'); if(x?.ok === false) return false;
+          clearCache(); go('cars', {}, true); return true; } } : null });
+  }
   if(res?.is_test) return toast(th ? '🧪 ทดลองจองแล้ว ไม่มีการแจ้งใคร ลบได้ที่ตารางรถ' : '🧪 Practice booking saved. Nobody was told. Delete it from the car schedule.', 'ok');
   if(res?.pending_sec){
     const who = res.approver_name || (th ? 'เลขา' : 'the secretary');
-    return toast(th ? `ส่งคำขอให้ ${who} อนุมัติแล้ว ผลจะแจ้งทาง LINE` : `Request sent to ${who}. You will get the answer on LINE.`, 'ok');
+    return toast(th ? `ส่งคำขอให้ ${who} อนุมัติแล้ว` : `Request sent to ${who} for approval`, 'ok');
   }
   return toast(t('carOk'), 'ok');
 }
@@ -21317,7 +21388,7 @@ ROUTES['driver-portal'] = async () => {
         const r = await apiRetry('driverJobAct', { act:'unbooked', resource_id:$('#uv').value,
           ordered_by:who, dest, purpose:$('#upp').value.trim(), odo:$('#uod').value.trim() }, 'POST');
         if(r?.ok === false) throw r;
-        closeSheet(); toast('บันทึกว่าออกเดินทางแล้ว', 'ok'); go('driver-portal', {}, true);
+        closeSheet(); okNext({ icon:'🚗', sub:'ขับปลอดภัย' }); toast('ออกเดินทางแล้ว', 'ok'); go('driver-portal', {}, true);
       }catch(e){
         toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อน'
             : e?.error === 'NO_VEHICLE' ? 'ไม่พบรถคันนี้ เลือกใหม่อีกครั้ง' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad');
@@ -21364,7 +21435,7 @@ ROUTES['driver-portal'] = async () => {
       try{
         const r = await apiRetry('driverJobAct', { act:'keyin' }, 'POST');
         if(r?.ok === false) throw 0;
-        toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
+        okNext({ icon:'🔑', sub:'ขั้นต่อไป: กด "ออกเดินทาง" เมื่อเริ่มงานแรก' }); toast('รับกุญแจแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }), 'ok'); go('driver-portal', {}, true);
       }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
     document.querySelectorAll('[data-map]').forEach(a => a.onclick = e => { e.preventDefault(); openExternal(a.href); });
@@ -21429,7 +21500,7 @@ ROUTES['driver-portal'] = async () => {
       try{
         const r = await apiRetry('driverJobAct', { act:'keyin', photo:ph.v.full }, 'POST');
         if(r?.ok === false) throw r;
-        closeSheet(); toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
+        closeSheet(); okNext({ icon:'🔑', sub:'ขั้นต่อไป: กด "ออกเดินทาง" เมื่อเริ่มงานแรก' }); toast('รับกุญแจแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }), 'ok'); go('driver-portal', {}, true);
       }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
     };
   }
@@ -21451,7 +21522,7 @@ ROUTES['driver-portal'] = async () => {
       try{
         const r = await apiRetry('driverJobAct', { act:'keyout', photo:ph.v.full }, 'POST');
         if(r?.ok === false) throw r;
-        closeSheet(); toast('คืนกุญแจแล้ว บันทึกเวลาเรียบร้อย', 'ok'); go('driver-portal', {}, true);
+        closeSheet(); okNext({ icon:'🔑', sub:'บันทึกเวลาคืนกุญแจเรียบร้อย งานวันนี้เสร็จแล้ว' }); toast('คืนกุญแจแล้ว ' + new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' }), 'ok'); go('driver-portal', {}, true);
       }catch(e){
         toast(e?.error === 'FINISH_FIRST' ? 'ยังมีงานที่กำลังเดินทางอยู่ กดกลับถึงออฟฟิศให้จบก่อน' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad');
         g.disabled = false;
@@ -21500,7 +21571,12 @@ ROUTES['driver-portal'] = async () => {
       try{
         const r = await apiRetry('driverJobAct', { record_id:rec, act, odo:$('#od').value.trim() }, 'POST');
         if(r?.ok === false) throw r;
-        closeSheet(); toast(out ? 'บันทึกว่าออกเดินทางแล้ว' : 'บันทึกว่ากลับถึงแล้ว', 'ok');
+        { const od = $('#od').value.trim();   // v118
+          okNext({ icon: out ? '🚗' : '🏁', rows: od ? [['เลขไมล์', Number(od).toLocaleString('th-TH')]] : [],
+            sub: out ? 'ขับปลอดภัย กดถึงจุดแวะเมื่อไปถึง' : '',
+            undo: out ? null : { label:'กดผิด ย้อนกลับ (ภายใน 30 นาที)', fail:'ย้อนไม่ได้ (เกิน 30 นาที หรือเชื่อมต่อไม่ได้) แจ้งผู้ดูแล',
+              run: async () => { const x = await apiRetry('driverJobAct', { record_id:rec, act:'undo' }, 'POST'); if(x?.ok === false) return false; go('driver-portal', {}, true); return true; } } }); }
+        closeSheet(); toast(out ? 'ออกเดินทางแล้ว' : 'กลับถึงออฟฟิศแล้ว', 'ok');
         go('driver-portal', {}, true);
       }catch(e){
         if(e?.error === 'NOT_ACTIVE'){ closeSheet(); toast('งานนี้ถูกยกเลิกหรือจบไปแล้ว กดออกเดินทางไม่ได้', 'bad'); go('driver-portal', {}, true); return; }   // patch52c
@@ -22965,11 +23041,11 @@ document.addEventListener('click', async e => {
   e.preventDefault(); e.stopPropagation();
   const th = S.lang === 'th';
   if(o.classList.contains('zcopy')){
-    try{ await navigator.clipboard.writeText(o.dataset.c || ''); toast(th ? 'คัดลอกลิงก์แล้ว' : 'Link copied', 'ok'); }
+    try{ await navigator.clipboard.writeText(o.dataset.c || ''); toast(th ? 'คัดลอกลิงก์แล้ว' : 'Link copied', 'okq'); }
     catch(_){ toast(th ? 'คัดลอกไม่ได้ กดค้างที่ลิงก์เพื่อคัดลอก' : 'Could not copy. Long-press the link to copy it.', 'bad'); }
     return;
   }
-  if(DEMO){ toast(th ? 'โหมดทดลอง: นี่คือลิงก์ตัวอย่าง ไม่ได้สร้างห้องประชุมจริง' : 'Demo: this is a sample link, no real meeting was created', 'ok'); return; }
+  if(DEMO){ toast(th ? 'โหมดทดลอง: นี่คือลิงก์ตัวอย่าง ไม่ได้สร้างห้องประชุมจริง' : 'Demo: this is a sample link, no real meeting was created', 'okq'); return; }
   openExternal(o.dataset.u);
 }, true);
 /* โหมดทดลอง: การจอง Zoom ของฉันมีลิงก์ตัวอย่าง (ปลอม) ให้เห็นหน้าตาจริง */
@@ -24369,7 +24445,7 @@ ROUTES.equipment = async (params = {}) => {
     if(!key.startsWith('c:')){
       const it = res[key];
       if(it){ const r = eqCartAdd(it);
-        if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'ok');
+        if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'okq');
         else if(r === 'full') toast(th ? 'รายการจองเต็มแล้ว' : 'Your booking list is full', 'bad'); }
     }
     eqBook55(day);
@@ -24683,7 +24759,7 @@ ROUTES.equipment = async (params = {}) => {
     if(day < today){ toast(th ? 'วันที่ผ่านไปแล้ว จองย้อนหลังไม่ได้' : 'That day has passed. Past bookings are not allowed.'); return; }
     const it = key ? res[key] : null;
     if(it){ const r = eqCartAdd(it);
-      if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'ok');
+      if(r === 'ok') toast(th ? `ใส่ ${eqcName(it)} ในรายการจองแล้ว` : `${eqcName(it)} added to your booking list`, 'okq');
       else if(r === 'full') toast(th ? 'รายการจองเต็มแล้ว' : 'Your booking list is full', 'bad'); }
     eqBook55(day);
   });
