@@ -5755,6 +5755,8 @@ const MOCK = {
       body:'วันนี้ 14:00 ทุกคนลงจุดรวมพลหน้าอาคารทันทีที่ได้ยินสัญญาณ\nถ้าติดภารกิจนอกออฟฟิศ ให้ตอบว่า "ปลอดภัย" ในหน้าเบอร์ฉุกเฉิน' },
     { event:'ops.notice',     bucket:'action', at:'2026-08-30T00:45:00Z', record_id:'DRP-K1', go:'driver-keys',
       title:'🔑 คนขับรับกุญแจแล้ว', body:'คนขับ: สมพงษ์ ขับดี\nเวลา: 07:42 น.' },
+    { event:'ops.notice',     bucket:'action', at:'2026-08-30T02:25:00Z', record_id:'RB-9', go:'rooms',
+      title:'⏰ อีกประมาณ 30 นาทีถึงเวลาประชุม', body:'📌 ประชุมทีม\n📍 ห้องประชุมใหญ่\n📅 3 ม.ค. 14:00-15:00\nถึงห้องแล้ว สแกน QR ที่ประตูเพื่อเช็กอิน\nไม่ได้ใช้แล้ว? กรุณายกเลิกในแอป ให้เพื่อนจองต่อได้' },
     { event:'welcome',        bucket:'info',   at:'2026-08-28T07:40:00Z', record_id:'', go:'',
       body:'ลงทะเบียนเรียบร้อย ใช้งาน Kenan ONE ได้ทันที' }]},
   scanParcelPhoto:{ ok:true, recipientName:'วราภรณ์', trackingNo:'TH99887766554' },
@@ -7357,7 +7359,7 @@ function toast(msg, kind = ''){
 /* v118: ป๊อปอัปเมื่อทำรายการสำเร็จ
    okNext({ rows, sub, icon, wait, undo:{ label, run } }) ตั้งรายละเอียดก่อนเรียก toast(..., 'ok') ภายใน 4 วินาที
    ปุ่มหลัก "รับทราบ" ปิดป๊อปอัป · "ย้อนกลับ" = ยกเลิกสิ่งที่เพิ่งทำ (มีเฉพาะจุดที่ระบบยกเลิกได้จริง) */
-function okWhen(a, z){ const x = fmtDate(a), y = fmtDate(z); return x.split(' ')[0] === y.split(' ')[0] ? x + '–' + (y.split(' ')[1] || '') : x + ' – ' + y; }
+function okWhen(a, z){ const x = fmtDate(a), y = fmtDate(z); return dayKey(a) === dayKey(z) ? x + '–' + y.split(' ').pop() : x + ' – ' + y; }
 function okNext(o){ S._okx = Object.assign({ at:Date.now() }, o); }
 function okThai(){ const st = S.stack || [], top = st[st.length - 1]; return S.lang === 'th' || /^driver/.test(top?.name || ''); }
 function okClose(){ const m = $('#okp'); if(m){ m.className = ''; m.innerHTML = ''; } S._okOpen = 0; }
@@ -7441,14 +7443,17 @@ addEventListener('keydown', e => {
 
 const MON3 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 /* รูปแบบวันที่ทั้งแอป: DD/MMM/YYYY เช่น 01/JAN/2025 (ปี ค.ศ., เดือนอังกฤษตัวใหญ่ ทั้งสองภาษา) */
-function fmtDMY(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '/' + MON3[Number(m[2]) - 1] + '/' + m[1] : ''; }
+/* v119: หน้าภาษาไทยแสดงวันที่แบบไทย เช่น 22 ธ.ค. 2569 (พ.ศ.) · หน้าอังกฤษคงแบบเดิม 22/DEC/2026 */
+const MON_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function dTxt119(d, m, y){ return S.lang === 'th' ? Number(d) + ' ' + MON_TH[Number(m) - 1] + ' ' + (Number(y) + 543) : d + '/' + MON3[Number(m) - 1] + '/' + y; }
+function fmtDMY(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? dTxt119(m[3], m[2], m[1]) : ''; }
 /* เบอร์โทรใช้กติกาเดียวกันทุกฟอร์ม: ตัวเลข 9-15 หลัก (เว้นวรรค ขีด + ได้) */
 const phoneOk = v => { const s = String(v || '').trim(); return /^\+?[0-9\-\s()]+$/.test(s) && s.replace(/\D/g, '').length >= 9 && s.replace(/\D/g, '').length <= 15; };
 function fmtDate(v){
   if(!v) return '-';
   const d = new Date(v); if(isNaN(d)) return String(v);
   const p = bkkParts(d);
-  return p.day + '/' + MON3[Number(p.month) - 1] + '/' + p.year + ' ' + p.hour + ':' + p.minute;
+  return dTxt119(p.day, p.month, p.year) + ' ' + p.hour + ':' + p.minute;
 }
 /* ช่องวันที่ของเบราว์เซอร์แสดงตามภาษาเครื่อง เปลี่ยนรูปแบบไม่ได้ จึงวางป้ายรูปแบบของเราทับ
    ช่องจริงยังอยู่ (โปร่งใส) กดแล้วเปิดปฏิทินตามปกติ ค่าที่ส่งยังเป็นค่าเดิม */
@@ -7545,6 +7550,7 @@ function catOfEv54(n){
   if(/^driver\./.test(ev)) return 'driver';
   if(/^(welcome|role\.|reg\.|birthday)/.test(ev)) return 'people';
   if(ev === 'book.changed') return cx ? catOfType54(cx.y, cx) : 'room';
+  if(ev === 'ops.notice' && n.cat119) return n.cat119;   // v119
   return 'other';
 }
 /* โครงการ: รหัส · ชื่อ (ชื่อจากเซิร์ฟเวอร์ก่อน ไม่มีค่อยหาในรายการโครงการที่โหลดไว้) */
@@ -7618,6 +7624,7 @@ function facts54(cx, cat, n){
    ตัดลิงก์ทิ้ง รวมบรรทัดด้วย · และตัดเหลือ 2 บรรทัด ให้กวาดตาแล้วเลือกกดได้ */
 function sum108(n){
   let tx = String(n.brief || n.body || '');
+  if(String(n.event) === 'ops.notice') tx = opsEn119(tx);
   tx = tx.replace(/https?:\/\/\S+/g, '').split('\n').map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x)).join(' · ');
   return tx ? `<span class="n108s">${esc(tx.slice(0, 220))}</span>` : '';
 }
@@ -7663,7 +7670,8 @@ const HEAD54 = {
 };
 function head54(n){
   const ev = String(n && n.event || '');
-  if((ev === 'birthday.wish' || ev === 'ops.notice') && n.title) return String(n.title).replace(/^[^\p{L}\p{N}]+/u, '');
+  if(ev === 'ops.notice' && n.title) return opsEn119(String(n.title).replace(/^[^\p{L}\p{N}]+/u, ''));
+  if(ev === 'birthday.wish' && n.title) return String(n.title).replace(/^[^\p{L}\p{N}]+/u, '');
   const h = (HEAD54[S.lang === 'th' ? 'th' : 'en'] || {})[ev];
   if(h) return h;
   return String(evLabel(n) || '').replace(/^[^\p{L}\p{N}]+/u, '');
@@ -7928,7 +7936,35 @@ function nReadSet(){ try{ return new Set(JSON.parse(localStorage.getItem(NREAD_K
 function nMarkRead(n){
   try{ const s = nReadSet(); s.add(nKey(n)); localStorage.setItem(NREAD_KEY, JSON.stringify([...s].slice(-300))); }catch(e){}
 }
+/* v119: แจ้งเตือนทั่วไป (ops.notice) เช่น "อีก 30 นาทีถึงเวลาประชุม" เป็นเรื่องให้ทราบ ไม่ใช่งานที่ต้องทำ
+   จัดหมวดตามเลขรายการ พาไปดูรายการนั้น และแปลหัวเรื่อง/รายละเอียดที่รู้จักในหน้าอังกฤษ */
+const OPS_ACT119 = /^(admin-(approve|drvreq|drvrep|dsr|news)|issue-queue|news-draft)$/;
+function ops119(n){
+  if(!n || String(n.event) !== 'ops.notice') return n;
+  const rid = String(n.record_id || n.id || '');
+  if(!n.record_id && rid) n.record_id = rid;
+  n.cat119 = /^(ROOM|RB)-/.test(rid) ? 'room' : /^ZOOM-/.test(rid) ? 'zoom' : /^CAR-/.test(rid) ? 'car' : /^(BRW|LOAN)-/.test(rid) ? 'equip' : /^DRP-/.test(rid) ? 'driver' : '';
+  if(!OPS_ACT119.test(String(n.go || '')) && (n.bucket || 'update') === 'action') n.bucket = 'update';
+  if(/^(ROOM|RB|ZOOM|CAR|BRW|LOAN)-/.test(rid) && !/driver-keys/.test(String(n.go || ''))){ n.go = 'activity'; n.cta119 = 1; }
+  return n;
+}
+const OPS_EN119 = [
+  [/อีกประมาณ\s*(\d+)\s*นาทีถึงเวลาประชุม/g, 'Your meeting starts in about $1 minutes'],
+  [/อีกประมาณ\s*(\d+)\s*นาทีถึงเวลา/g, 'Starts in about $1 minutes'],
+  [/คนขับคืนกุญแจแล้ว/g, 'The driver returned the car keys'], [/คนขับรับกุญแจแล้ว/g, 'The driver picked up the car keys'],
+  [/ถึงห้องแล้ว\s*สแกน\s*QR\s*ที่ประตูเพื่อเช็กอิน/g, 'When you arrive, scan the QR code on the door to check in'],
+  [/ไม่ได้ใช้แล้ว\s*\??\s*กรุณายกเลิกในแอป\s*ให้เพื่อนจองต่อได้/g, 'Not using it? Please cancel it in the app so colleagues can book the room'],
+  [/ห้อง\s+(?=[A-Za-z0-9])/g, 'Room '], [/ทดสอบ/g, 'Test'], [/(\d{1,2}:\d{2})\s*น\./g, '$1']
+];
+function opsEn119(tx){
+  tx = String(tx || ''); if(S.lang === 'th' || !/[\u0E00-\u0E7F]/.test(tx)) return tx;
+  tx = tx.replace(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/g,
+    (m, d, mo) => d + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][MON_TH.indexOf(mo)]);
+  OPS_EN119.forEach(([re, to]) => { tx = tx.replace(re, to); });
+  return tx;
+}
 function nApplyRead(items){
+  items.forEach(ops119);
   const s = nReadSet();
   /* v114: แจ้งว่าคนขับรับ/คืนกุญแจ เป็นเรื่องให้ทราบ (ดูรูปได้) ไม่มีอะไรต้องกดดำเนินการ จึงไม่ค้างใน "ต้องดำเนินการ" */
   items.forEach(n => { if(/driver-keys/.test(String(n.go || '') + ' ' + String(n.link || '')) || (String(n.event) === 'ops.notice' && /กุญแจ|keys/i.test(String(n.title || '')))) { if((n.bucket || 'update') === 'action') n.bucket = 'update'; } });
@@ -11140,7 +11176,8 @@ ROUTES.notifications = async () => {
 
   /* กริยาต่อเหตุการณ์, ไม่มีในตาราง ค่อยใช้คำกลาง
      เขียนไว้ที่เดียว จะได้ไม่ต้องไล่แก้ทั้งฝั่งเซิร์ฟเวอร์และฝั่งแอปเวลาเพิ่มเหตุการณ์ */
-  const nfCta = n => n.go === 'activity' ? (S.lang === 'th' ? 'ดูในประวัติ' : 'View in history')
+  const nfCta = n => n.cta119 ? (S.lang === 'th' ? 'ดูการจอง' : 'View booking')
+                   : n.go === 'activity' ? (S.lang === 'th' ? 'ดูในประวัติ' : 'View in history')
                    : ((t('nfCtas') || {})[String(n.event)] || t('nfOpen'));
 
   const B = [
@@ -11206,7 +11243,7 @@ ROUTES.notifications = async () => {
       <p class="sub">${esc(fmtDate(n.at))}</p>
       ${fxRows54(facts54(n.cx, n.cat54, n))}
       ${n.body || n.detail
-        ? `<div class="note ${isAlert ? 'warn' : 'info'}" style="display:block;white-space:pre-wrap">${esc(n.body || n.detail)}</div>`
+        ? `<div class="note ${isAlert ? 'warn' : 'info'}" style="display:block;white-space:pre-wrap">${esc(String(n.event) === 'ops.notice' ? opsEn119(n.body || n.detail) : (n.body || n.detail))}</div>`
         : `<div class="note info" style="display:block">${esc(th ? 'ข้อความนี้ไม่มีรายละเอียดเพิ่มเติม' : 'No further details for this message.')}</div>`}
       ${DRV_DET.test(String(n.event)) ? ((S.isAdmin || S.isOfficer)
           ? `<div class="section-title" style="margin-top:14px">${esc(th ? 'ทำต่อในฐานะผู้ดูแล' : 'Continue as admin')}</div>
@@ -12897,10 +12934,14 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.21';
-const APP_BUILD = 118;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.22';
+const APP_BUILD = 119;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.22', th:'วันที่แบบไทย และแจ้งเตือนที่ไม่ต้องทำอะไร', en:'Thai dates and clearer notifications', items:[
+    ['หน้าภาษาไทยแสดงวันที่แบบไทย เช่น 22 ธ.ค. 2569', 'Thai pages show Thai dates, for example 22 ธ.ค. 2569'],
+    ['แจ้งเตือนก่อนถึงเวลาประชุมย้ายไป "อัปเดต" ไม่ค้างใน "ต้องดำเนินการ" กดแล้วเปิดการจองนั้น', 'Meeting reminders move to Updates instead of Needs action, and open the booking when tapped'],
+    ['แจ้งเตือนทั่วไปจัดหมวดถูกต้อง และแสดงเป็นภาษาอังกฤษในหน้าอังกฤษ', 'General notices go in the right category and show in English on English pages']]},
   { v:'2027.01.21', th:'แจ้งผลชัดขึ้นเมื่อทำรายการสำเร็จ', en:'Clearer confirmation when something is done', items:[
     ['งานสำคัญ เช่น จองห้อง จองรถ แจ้งเรื่อง เผยแพร่ประกาศ งานคนขับ ขึ้นป๊อปอัปกลางจอ กด "รับทราบ" เพื่อปิด', 'Important actions such as bookings, issues, announcements and driver steps now show a pop-up in the middle of the screen. Tap "OK" to close it.'],
     ['ถ้ายกเลิกได้ จะมีปุ่ม "ย้อนกลับ" ยกเลิกสิ่งที่เพิ่งทำได้ทันที เช่น การจองที่เพิ่งทำ ประกาศที่เพิ่งลบ คนขับกดกลับถึงผิด', 'Where possible, an "Undo" link cancels what you just did, such as a new booking, a removed announcement or a driver tapping "back at office" by mistake.'],
@@ -21205,7 +21246,7 @@ function drvDayWord(iso){
   const tm = new Date(); tm.setDate(tm.getDate() + 1);
   if(d === today) return 'วันนี้';
   if(d === dayKey(tm)) return 'พรุ่งนี้';
-  return fmtDate(iso).split(' ').slice(0, 2).join(' ');
+  { const p = bkkParts(new Date(iso)); return Number(p.day) + ' ' + MON_TH[Number(p.month) - 1]; }
 }
 
 
