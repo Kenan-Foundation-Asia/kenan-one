@@ -2744,14 +2744,14 @@ const T = {
     dbToday:'ตารางของคุณวันนี้', dbNoBookings:'วันนี้ไม่มีจองห้องหรือจองรถ',
     dbQuick:'ทางลัด',
 
-    greet:n=>`สวัสดีครับ ${n}`, greetSub:'วันนี้มีอะไรให้ช่วยไหม',
+    greet:n=>`สวัสดี ${n}`, greetSub:'วันนี้มีอะไรให้ช่วยไหม',
     loading:'กำลังโหลด…', retry:'ลองอีกครั้ง', cancel:'ยกเลิก', save:'บันทึก',
     back:'ย้อนกลับ', close:'ปิด', confirm:'ยืนยัน', soon:'เร็วๆ นี้',
     netErr:'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง',
     netErrHint:'เซิร์ฟเวอร์อาจกำลังตื่นจากพัก ลองกดใหม่สัก 1-2 ครั้ง',
     diag:'ดูรายละเอียดปัญหา',
     offlineTitle:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้',
-    offlineBody:'ยังโหลดข้อมูลของคุณไม่ได้ กดลองใหม่อีกครั้งครับ',
+    offlineBody:'ยังโหลดข้อมูลของคุณไม่ได้ กดลองใหม่อีกครั้ง',
 
     mParcel:'พัสดุและไปรษณีย์', mParcelEn:'Parcel & Mail',
     mCall:'เหตุฉุกเฉิน',  mCallEn:'Emergency',
@@ -2767,7 +2767,7 @@ const T = {
     backHome:'กลับหน้าแรก',
     adminTitle:'เมนูผู้ดูแล',
     adminNo:'เฉพาะผู้ดูแลระบบ',
-    adminNoBody:'ถ้าคุณต้องบันทึกพัสดุเข้าระบบเป็นประจำ แจ้ง IT เพื่อขอสิทธิ์ผู้ดูแลได้ครับ',
+    adminNoBody:'ถ้าคุณต้องบันทึกพัสดุเข้าระบบเป็นประจำ แจ้ง IT เพื่อขอสิทธิ์ผู้ดูแลได้',
     adminToday:'ภาพรวมวันนี้',
     admParcelsToday:'พัสดุเข้าวันนี้', admUnclaimed:'ยังไม่มารับ',
     admUnidentified:'ไม่ทราบผู้รับ', admUsers:'ผู้ใช้ที่ลงทะเบียน',
@@ -2801,7 +2801,7 @@ const T = {
     emgConfirmBody:'ข้อความจะส่งถึงทุกคนทันทีทั้งทาง LINE และอีเมล ใช้เฉพาะกรณีจริงเท่านั้น',
     emgSentTo:n=>`ส่งถึง ${n} คนแล้ว`,
     assignTo:'ระบุผู้รับให้พัสดุนี้', assigned:'ระบุผู้รับและแจ้งเตือนแล้ว',
-    issueSoon:'หมวดแจ้งเหตุกำลังพัฒนา ตอนนี้แจ้ง IT หรือ Admin ตามช่องทางเดิมไปก่อนครับ',
+    issueSoon:'หมวดแจ้งเหตุกำลังพัฒนา ตอนนี้แจ้ง IT หรือ Admin ตามช่องทางเดิมไปก่อน',
     prPosition:'ตำแหน่งงาน', prPositionPh:'เช่น Program Officer',
     prPhone:'เบอร์ติดต่อ', prShowPhone:'เปิดเผยเบอร์ในทำเนียบบุคลากร',
     prShowPhoneSub:'ถ้าปิดไว้ เพื่อนร่วมงานจะเห็นแค่อีเมล',
@@ -2919,7 +2919,7 @@ const T = {
     carNoFree:'ไม่มีรถว่างในช่วงเวลานี้',
     carGrab:'บันทึกว่าไม่มีรถ แล้วไปใช้ Grab แทน',
     carGrabHint:'',
-    carGrabOk:'บันทึกไว้แล้ว ขอบคุณครับ',
+    carGrabOk:'บันทึกแล้ว ขอบคุณ',
     carCancel:'ยกเลิกการจอง', carCancelled:'ยกเลิกแล้ว',
     carTapSlot:'แตะช่องว่างในตารางเพื่อจองรถคันนั้น',
     carUnbooked:'ไม่ได้จองล่วงหน้า', carLegMine:'ของฉัน',
@@ -3004,7 +3004,7 @@ const T = {
     carSeatsShort:(cap, n) => `นั่งได้ ${cap} ที่, ไป ${n} คน อาจไม่พอ`,
     /* ── ระบบอื่นๆ ของคีนัน, เกี่ยวกับ ONE, แก้ข้อความแจ้งเตือน ── */
     svOne:'บริการใน ' + APP_NAME + '', svOther:'ระบบอื่นๆ ของคีนัน',
-    svLinkS:'เพิ่มหรือแก้ทางเข้าระบบอื่น', svMsgS:'แก้ข้อความที่ส่งเข้าไลน์',
+    svLinkS:'เพิ่มหรือแก้ทางเข้าระบบอื่น', svMsgS:'แก้ข้อความที่ส่งเข้า LINE',
     lkOther:'อื่นๆ',
     lkEmpty:'ยังไม่มีทางเข้าระบบอื่น',
     lkEmptyBody:'เมื่อผู้ดูแลเพิ่มลิงก์เข้ามา จะมาขึ้นตรงนี้',
@@ -3122,18 +3122,18 @@ const T = {
     chSub:'ขอบคุณที่เข้ามาใช้งาน ทุกความคิดเห็นมีส่วนช่วยให้เราพัฒนาระบบได้ดีขึ้น',
     chHeart:'ชอบมาก', chClap:'ทำได้ดี', chRocket:'ประหยัดเวลา',
     chThanks:'ขอบคุณ', chCoffee:'เลี้ยงกาแฟ',
-    chOnce:'ส่ง Reaction ได้วันละครั้งต่อประเภทนะฮะ',
+    chOnce:'ส่งรีแอ็กชันแต่ละแบบได้วันละครั้ง',
     chAlready:'วันนี้กดปุ่มนี้ไปแล้ว ไว้พรุ่งนี้มากดใหม่ได้',
 
     fbTitle:'ข้อเสนอแนะ',
-    fbSub:'อยากให้เพิ่มหรือปรับปรุงอะไร เสนอมาได้เลยครับ',
+    fbSub:'อยากให้เพิ่มหรือปรับปรุงอะไร บอกเราได้ที่นี่',
     fbKind:'หัวข้อ',
     fbIdea:'เสนอฟีเจอร์ใหม่', fbImprove:'เสนอการปรับปรุง', fbBug:'แจ้งปัญหาการใช้งาน', fbPraise:'ชอบตรงนี้', fbOther:'ความคิดเห็นทั่วไป',
     fbBody:'ข้อความ', fbPh:'พิมพ์ข้อความของคุณที่นี่...',
     fbNamed:'ระบุชื่อผู้ส่ง',
     fbNamedSub:'สามารถส่งข้อความโดยไม่ระบุชื่อได้',
     fbSend:'ส่งข้อความ', fbNeed:'ยังไม่ได้พิมพ์อะไรเลย',
-    fbSent:'ขอบคุณสำหรับข้อเสนอแนะครับ',
+    fbSent:'ขอบคุณสำหรับข้อเสนอแนะ',
     fbRead:'อ่านข้อความแจ้งปัญหา/ข้อเสนอแนะ', fbAnon:'ไม่ระบุชื่อ',
     fbNone:'ยังไม่มีใครส่งข้อความเข้ามา', fbNoneBody:'ข้อความจากหน้าเกี่ยวกับ ' + APP_NAME + ' จะมาโผล่ที่นี่',
 
@@ -3142,16 +3142,16 @@ const T = {
     msgEdit:'แก้ข้อความ', msgHead:'หัวเรื่อง', msgBody:'เนื้อความ',
     msgVars:'ตัวแปรที่ใช้ได้', msgVarsHint:'แตะเพื่อแทรก, ระบบเติมค่าจริงให้ตอนส่ง, บรรทัดที่ตัวแปรไม่มีค่าจะหายไปทั้งบรรทัด',
     msgUrg:'ความสำคัญ',
-    msgUrgN:'ปกติ, ส่งไลน์อย่างเดียว',
-    msgUrgH:'สำคัญ, ส่งไลน์และอีเมล',
+    msgUrgN:'ปกติ, ส่ง LINE อย่างเดียว',
+    msgUrgH:'สำคัญ, ส่ง LINE และอีเมล',
     msgUrgE:'ฉุกเฉิน, ส่งแม้โควตาใกล้หมด',
     msgTurnOff:'ปิดข้อความนี้',
-    msgTurnOffSub:'ระบบจะข้ามไปเงียบๆ ไม่ส่งทั้งไลน์และอีเมล ใช้ตอนอยากประหยัดโควตา',
-    msgPreview:'เห็นในไลน์แบบนี้',
+    msgTurnOffSub:'ระบบจะข้ามไปเงียบๆ ไม่ส่งทั้ง LINE และอีเมล ใช้ตอนอยากประหยัดโควตา',
+    msgPreview:'เห็นใน LINE แบบนี้',
     msgPreviewHint:'',
     msgTest:'ทดสอบส่งหาตัวเอง',
-    msgTestSent:'ส่งแล้ว เปิดไลน์ดูได้เลย',
-    msgTestNoLine:'ยังไม่ได้ตั้งค่า LINE_TOKEN หรือบัญชีนี้ไม่ได้ผูกไลน์ไว้',
+    msgTestSent:'ส่งแล้ว เปิด LINE ดูได้เลย',
+    msgTestNoLine:'ยังไม่ได้ตั้งค่า LINE_TOKEN หรือบัญชีนี้ไม่ได้ผูก LINE ไว้',
     msgReset:'กลับเป็นข้อความเริ่มต้น', msgResetOk:'กลับเป็นค่าเริ่มต้นแล้ว',
     msgEdited:'แก้แล้ว', msgOff:'ปิดอยู่',
     msgBadVars:v => 'มีตัวแปรที่ระบบไม่รู้จัก: ' + v + '\n\nตัวแปรพวกนี้จะกลายเป็นช่องว่างตอนส่งจริง และบรรทัดที่มีมันจะหายไปทั้งบรรทัด\n\nยืนยันจะบันทึกแบบนี้ไหม',
@@ -3395,11 +3395,11 @@ const T = {
     drqStPending:'รอรับเรื่อง', drqStClaimed:'กำลังตรวจสอบ', drqStDone:'ออกรหัสแล้ว',
     drqNeedPick:'เลือกคนขับก่อน', drqNeedVerify:'ติ๊กยืนยันตัวตนก่อนส่งรหัส',
     drqWhy:'รหัสจะถูกส่งไปที่ LINE ของคนที่กดขอเท่านั้น ใช้ได้ครั้งเดียว อายุ 24 ชม.',
-    smsCard:'SMS สำรอง (สำหรับคนไม่มีไลน์/อีเมล)', smsOn:'เปิดใช้งาน', smsOff:'ยังปิดอยู่',
-    smsUsed:'ใช้ไปเดือนนี้ {u}/{l} ข้อความ', smsGap:'มี {n} คนที่ไม่มีไลน์และอีเมล (ในนี้ {m} คนไม่มีเบอร์มือถือที่ใช้ได้)',
+    smsCard:'SMS สำรอง (สำหรับคนไม่มี LINE/อีเมล)', smsOn:'เปิดใช้งาน', smsOff:'ยังปิดอยู่',
+    smsUsed:'ใช้ไปเดือนนี้ {u}/{l} ข้อความ', smsGap:'มี {n} คนที่ไม่มี LINE และอีเมล (ในนี้ {m} คนไม่มีเบอร์มือถือที่ใช้ได้)',
     smsHowTo:'ต้องมีบัญชีผู้ให้บริการ SMS และตั้งค่าคีย์โดยผู้ดูแลระบบก่อน (ไม่ตั้ง = ไม่ส่งและไม่มีค่าใช้จ่าย) ส่งเฉพาะเหตุระดับฉุกเฉิน ไม่ส่งตอนซ้อม',
-    smsContact:'เบอร์ให้โทรกลับ', smsSentToast:'ส่ง SMS ให้ {n} คนที่ไม่มีไลน์/อีเมลแล้ว', smsCapWarn:'SMS ถึงเพดานเดือนนี้ เหลือ {n} คนที่ส่งไม่ได้ ให้โทรตาม',
-    phSafe:'ฉันโทรคุยแล้ว: เขาปลอดภัย', phHelp:'ฉันโทรคุยแล้ว: เขาต้องการความช่วยเหลือ', eStNone:'ยังไม่ตอบ', eStNoneS:'รอการตอบรับ', eStHelp:'ขอความช่วยเหลือ', eStHelping:'กำลังไปช่วย', eStHelped:'ช่วยแล้ว', eStSafe:'ปลอดภัย', eCall:'โทรหา', eAfter:'โทรคุยแล้ว? บันทึกผลที่ได้', eLocL:'ตำแหน่ง', eNoteL:'ข้อความจากผู้ขอ', eLogH:'ความคืบหน้า', eProgress:'บันทึกความคืบหน้า', eSheetDone:'ปิดเรื่อง', eActsQ:'ตอนนี้ทำอะไรไปแล้ว (เลือกได้หลายข้อ)', eMsgL:'ข้อความถึง {n} (ไม่บังคับ)', eMsgPh:'เช่น เพื่อนร่วมงานกำลังไปหาที่ชั้น 3, รถพยาบาลจะถึงในประมาณ 10 นาที', eSendNote:'สิ่งที่เลือกและข้อความจะส่งให้ผู้ขอทั้งในแอปและไลน์ และบันทึกไว้ให้ผู้ดูแลคนอื่นเห็น', eSubTake:'รับเรื่องและแจ้งผู้ขอ', eSubProg:'ส่งความคืบหน้า', eSubDone:'ปิดเรื่องและแจ้งผู้ขอ', eMyLog:'ความคืบหน้าจากผู้รับเรื่อง', phBy:'☎ บันทึกโดย {n} หลังโทรคุย', phByAny:'☎ บันทึกหลังโทรคุย',
+    smsContact:'เบอร์ให้โทรกลับ', smsSentToast:'ส่ง SMS ให้ {n} คนที่ไม่มี LINE/อีเมลแล้ว', smsCapWarn:'SMS ถึงเพดานเดือนนี้ เหลือ {n} คนที่ส่งไม่ได้ ให้โทรตาม',
+    phSafe:'ฉันโทรคุยแล้ว: เขาปลอดภัย', phHelp:'ฉันโทรคุยแล้ว: เขาต้องการความช่วยเหลือ', eStNone:'ยังไม่ตอบ', eStNoneS:'รอการตอบรับ', eStHelp:'ขอความช่วยเหลือ', eStHelping:'กำลังไปช่วย', eStHelped:'ช่วยแล้ว', eStSafe:'ปลอดภัย', eCall:'โทรหา', eAfter:'โทรคุยแล้ว? บันทึกผลที่ได้', eLocL:'ตำแหน่ง', eNoteL:'ข้อความจากผู้ขอ', eLogH:'ความคืบหน้า', eProgress:'บันทึกความคืบหน้า', eSheetDone:'ปิดเรื่อง', eActsQ:'ตอนนี้ทำอะไรไปแล้ว (เลือกได้หลายข้อ)', eMsgL:'ข้อความถึง {n} (ไม่บังคับ)', eMsgPh:'เช่น เพื่อนร่วมงานกำลังไปหาที่ชั้น 3, รถพยาบาลจะถึงในประมาณ 10 นาที', eSendNote:'สิ่งที่เลือกและข้อความจะส่งให้ผู้ขอทั้งในแอปและ LINE และบันทึกไว้ให้ผู้ดูแลคนอื่นเห็น', eSubTake:'รับเรื่องและแจ้งผู้ขอ', eSubProg:'ส่งความคืบหน้า', eSubDone:'ปิดเรื่องและแจ้งผู้ขอ', eMyLog:'ความคืบหน้าจากผู้รับเรื่อง', phBy:'☎ บันทึกโดย {n} หลังโทรคุย', phByAny:'☎ บันทึกหลังโทรคุย',
     phDone:'บันทึกแล้ว', phTaken:'เจ้าตัวตอบเองแล้ว',
     emgKind:'ประเภทเหตุ', emgKfire:'ไฟไหม้', emgKquake:'แผ่นดินไหว', emgKflood:'น้ำท่วม', emgKsecurity:'ความปลอดภัย',
     emgKmedical:'การแพทย์', emgKweather:'สภาพอากาศ', emgKother:'อื่นๆ',
@@ -3408,19 +3408,19 @@ const T = {
     emgLvWatch:'เฝ้าระวัง', emgLvWatchSub:'ขอให้ยืนยันสถานะ เตือนซ้ำครั้งเดียวที่ 15 นาที',
     emgLvEmergency:'ฉุกเฉิน', emgLvEmergencySub:'ต้องยืนยันทันที เตือนซ้ำที่ 5 และ 15 นาที และแจ้งหัวหน้าทีม',
     emgEnHead:'ฉบับภาษาอังกฤษ (ส่งไปพร้อมข้อความไทย)', emgTitleEn:'หัวข้อ (อังกฤษ)', emgBodyEn:'รายละเอียด (อังกฤษ)',
-    emgNoLineWarn:'มี {n} คนที่ไม่มีไลน์ ข้อความไลน์ถึงไม่ได้, ดูรายชื่อที่กระดานเพื่อโทรตาม', emgNoLine:'ไม่มีไลน์, โทรตาม',
+    emgNoLineWarn:'มี {n} คนที่ไม่มี LINE ข้อความ LINE ถึงไม่ได้, ดูรายชื่อที่กระดานเพื่อโทรตาม', emgNoLine:'ไม่มี LINE, โทรตาม',
     repTitle:'ประวัติเหตุฉุกเฉิน', repEmpty:'ยังไม่เคยมีการประกาศเหตุ', repEmptyBody:'เมื่อมีเหตุหรือการซ้อมที่ประกาศผ่านหน้า "ฉุกเฉิน" ผลจะสรุปไว้ที่นี่ แตะรายการเพื่อดูว่าใครตอบแล้ว ใครยังไม่ตอบ และใครขอความช่วยเหลือ',
     repOpen:'ดูรายงาน', repAnswered:'ตอบแล้ว', repOpenNow:'กำลังเปิดอยู่', repDrillTag:'ซ้อม',
     repDuration:'ใช้เวลา', repFirst:'ตอบคนแรกภายใน', repMedian:'ค่ากลางเวลาตอบ', rep5:'ตอบภายใน 5 นาที', rep15:'ตอบภายใน 15 นาที',
     repSec:'วินาที', repMinU:'นาที',
     repHelp:'การขอความช่วยเหลือ', repHelpN:'ขอความช่วยเหลือ', repHelpStart:'เริ่มมีคนไปช่วย (ค่ากลาง)', repHelpDone:'ช่วยเสร็จ (ค่ากลาง)',
     repUnresolved:'ยังไม่ปิดเรื่อง', repWithLoc:'แนบตำแหน่ง', repWithPhoto:'แนบรูป', repWithAudio:'แนบเสียง',
-    repNever:'คนที่ไม่เคยตอบ', repNoLine:'ในนี้ไม่มีไลน์ {n} คน', repNoLineTag:'ไม่มีไลน์',
+    repNever:'คนที่ไม่เคยตอบ', repNoLine:'ในนี้ไม่มี LINE {n} คน', repNoLineTag:'ไม่มี LINE',
     repTeams:'อัตราตอบรายทีม (ต่ำสุดก่อน)', repInsights:'สิ่งที่ควรทำต่อ', repReminders:'เตือนซ้ำอัตโนมัติ',
     repPrint:'พิมพ์ / บันทึก PDF', repCopy:'คัดลอกสรุป', repCopied:'คัดลอกสรุปแล้ว', repBack:'กลับไปประวัติ',
     repNamesOnlyResp:'รายชื่อคนที่ไม่ตอบเห็นได้เฉพาะทีมตอบสนอง', repHistoryBtn:'ประวัติเหตุฉุกเฉิน',
     insLowRate:'อัตราตอบ {v}% ต่ำกว่าเป้า 90%, ตรวจรายชื่อคนที่ไม่ตอบและช่องทางติดต่อ',
-    insNoLine:'คนที่ไม่ตอบ {v} คนไม่มีไลน์, ชวนให้ผูกไลน์หรือเก็บอีเมลสำรอง',
+    insNoLine:'คนที่ไม่ตอบ {v} คนไม่มี LINE, ชวนให้ผูก LINE หรือเก็บอีเมลสำรอง',
     insSlow:'ค่ากลางเวลาตอบ {v} นาที (ช้ากว่า 10 นาที), ลองซ้อมและย้ำวิธีตอบ',
     insWeakTeam:'ทีม {v} ตอบเพียง {n}%, ควรคุยกับหัวหน้าทีม',
     insNoLead:'มี {v} ทีมที่มีสมาชิกตั้งแต่ 4 คนแต่ยังไม่มีหัวหน้าทีม',
@@ -3456,7 +3456,7 @@ const T = {
     emgDrill:'นี่คือการซ้อม (ไม่ใช่เหตุจริง)',
     emgDrillWhy:'ทุกคนยังได้รับแจ้งและกดตอบได้เหมือนจริง แต่ข้อความจะมีป้าย "ซ้อม" ชัดเจน และแยกจากสถิติเหตุจริง',
     emgDrillTag:'ซ้อม, ไม่ใช่เหตุจริง', emgRealActive:'ตอนนี้มีเหตุจริงอยู่ ซ้อมซ้อนไม่ได้ ปิดเหตุจริงก่อน',
-    emgRemind:'เตือนคนที่ยังไม่ตอบ ({n} คน)', emgRemindAsk:'ส่งไลน์เตือนคนที่ยังไม่ตอบ {n} คนตอนนี้เลยไหม?',
+    emgRemind:'เตือนคนที่ยังไม่ตอบ ({n} คน)', emgRemindAsk:'ส่ง LINE เตือนคนที่ยังไม่ตอบ {n} คนตอนนี้เลยไหม?',
     emgRemindDone:'ส่งเตือนแล้ว {n} คน',
     sosOpt:'ไม่ต้องกรอกอะไรก็กดส่งได้ ใส่เท่าที่สะดวก, ตำแหน่ง รูป หรือเสียงช่วยให้ทีมไปหาได้เร็วขึ้น',
     sosGeo:'แชร์ตำแหน่งของฉัน', sosGeoBusy:'กำลังหาตำแหน่ง…',
@@ -3608,7 +3608,7 @@ const T = {
     dirCall:'โทร', dirMail:'ส่งอีเมล', dirCopy:'คัดลอกเบอร์', dirCopied:'คัดลอกแล้ว',
     isuNew:'แจ้งเรื่อง / สอบถาม', isuMine:'เรื่องที่ฉันแจ้ง', isuQueue:'เรื่องที่ต้องจัดการ',
     isuCat:'เรื่องอะไร', isuDetail:'รายละเอียด',
-    isuDetailPh:'เล่าให้ละเอียดหน่อยว่าเกิดอะไรขึ้น',
+    isuDetailPh:'อธิบายสิ่งที่เกิดขึ้น เช่น ที่ไหน เมื่อไร กระทบงานอย่างไร',
     isuWhere:'อยู่ตรงไหน', isuWherePh:'เช่น ห้องประชุม Frank Kenan',
     isuUrg:'ความเร่งด่วน', isuNormal:'ปกติ', isuUrgent:'เร่งด่วน',
     isuUrgentSub:'กระทบการทำงานทันที หรือไม่ปลอดภัย',
@@ -3641,11 +3641,11 @@ const T = {
     nwKeepFile:'แสดงไฟล์นี้ในประกาศ', nwReview:'ตรวจและอนุมัติ',
     nwAttach:'ไฟล์แนบ', nwAttachFail:'อัปโหลดไม่สำเร็จ, ดูไฟล์ในอีเมลต้นฉบับ', nwFileFail:'เปิดไฟล์ไม่ได้ ลองใหม่อีกครั้ง',
     nwPush:'แจ้งพนักงานเมื่อเผยแพร่ (ไม่บังคับ)',
-    nwPushLine:'ส่งไลน์ถึงทุกคน ({n} คน, โควตาเดือนนี้ใช้ไป {u}/{q})', nwPushLineNo:'ส่งไลน์ถึงทุกคน',
+    nwPushLine:'ส่ง LINE ถึงทุกคน ({n} คน, โควตาเดือนนี้ใช้ไป {u}/{q})', nwPushLineNo:'ส่ง LINE ถึงทุกคน',
     nwPushMail:'ส่งอีเมลถึงทุกคน ({n} คน)', nwPushMailNo:'ส่งอีเมลถึงทุกคน',
     nwPushMailHint:'',
-    nwPushLineWarn:'โควตาไลน์ไม่พอ (ต้องใช้ {need} เหลือ {room}) ระบบจะไม่ส่งไลน์ให้ใครเลย ประกาศยังเผยแพร่ในแอป',
-    nwPushedTo:'ส่งไลน์ {l} คน, อีเมล {e} คน',
+    nwPushLineWarn:'โควตา LINE ไม่พอ (ต้องใช้ {need} เหลือ {room}) ระบบจะไม่ส่ง LINE ให้ใครเลย ประกาศยังเผยแพร่ในแอป',
+    nwPushedTo:'ส่ง LINE {l} คน, อีเมล {e} คน',
     nwPublish:'เผยแพร่', nwPublished:'เผยแพร่แล้ว', nwDiscard:'ลบฉบับร่าง', nwDiscarded:'ลบฉบับร่างแล้ว',
     nwDiscardAsk:'ลบฉบับร่างนี้? อีเมลฉบับนี้จะไม่ถูกนำเข้ามาอีก',
     admWriteOwn:'หรือพิมพ์เอง',
@@ -3685,7 +3685,7 @@ const T = {
     otpExpired:'รหัสหมดอายุแล้ว กรุณาขอรหัสใหม่',
     emailTaken:'อีเมลนี้ถูกใช้ลงทะเบียนแล้ว',
     otpHint:'ถ้าไม่เห็นอีเมล ลองดูในโฟลเดอร์ Junk หรือ Spam',
-    regOk:'ลงทะเบียนสำเร็จ ยินดีต้อนรับครับ',
+    regOk:'ลงทะเบียนสำเร็จ ยินดีต้อนรับ',
 
     consentTitle:'การคุ้มครองข้อมูลส่วนบุคคล', consentTitleEn:'Personal Data Protection',
     consentAgree:'ข้าพเจ้าได้อ่านและรับทราบการเก็บและใช้ข้อมูลตามที่ระบุข้างต้น',
@@ -4800,6 +4800,18 @@ const DEMO_DRIVER = DEMO && /[?&]demo=driver/.test(location.search);
  *  ทางที่เลือก: แปลตอนอ่านออกจาก MOCK ชั้นเดียว ซึ่งมีจุดเดียวคือใน api()
  * ══════════════════════════════════════════════════════════════════ */
 const DEMO_EN = {
+  /* v116: วลีที่เคยถูกแปลทีละคำจนไทยปนอังกฤษ (เช่น "ประชุมProject") จับคู่ทั้งวลี */
+  'รออนุมัติ: 🚗 รับวิทยากรจากสนามบินดอนเมือง':'Awaiting your approval: 🚗 Pick up the speaker at Don Mueang Airport',
+  'ประชุมโครงการ WING':'WING project meeting', 'ลงพื้นที่เยี่ยมโครงการ จ.นครปฐม':'Project site visit, Nakhon Pathom',
+  'เครื่องบันทึกเสียง Zoom H5':'Zoom H5 audio recorder', 'แท็บเล็ต Samsung Galaxy Tab S9':'Samsung Galaxy Tab S9 tablet',
+  'คอมพิวเตอร์':'Computer', 'แท็บเล็ต':'Tablet', 'แอร์ห้องประชุมเล็กไม่เย็น':'The small meeting room air-con is not cooling',
+  'รถผู้บริหาร':'executive car', 'ประกาศทั่วไป':'General announcement', 'ปฏิทินวันหยุด 2027':'2027 holiday calendar',
+  'ดูไฟล์แนบ หรือกรอกแบบฟอร์มที่':'See the attachment or fill in the form at', 'ปิดสำนักงานช่วงปีใหม่ 2025':'Office closed over New Year 2025',
+  'สำนักงานปิด 31 ธ.ค. 2024 – 1 ม.ค. 2025':'The office is closed 31 Dec 2024 – 1 Jan 2025', 'ทีม HR':'HR team',
+  'ขอลาวันศุกร์นี้ 1 วัน พาแม่ไปหาหมอ':'Requesting leave this Friday (1 day) for a family medical appointment',
+  'กดจองห้องแล้วหมุนค้าง ต้องปิดแอปแล้วเปิดใหม่ (ตัวอย่าง)':'Booking a room keeps loading; I have to close and reopen the app (sample)',
+  'ทดสอบประกาศ (นำออกแล้ว)':'Test announcement (removed)', 'ประกาศนี้ถูกนำออก ผู้ดูแลนำกลับมาแสดงได้':'This announcement was removed. An admin can restore it.',
+  'ห้องปิดซ่อมแอร์':'Room closed for air-con repair', 'ปิดสำนักงานวันหยุดยาว':'Office closed for the long weekend',
   /* ข้อความตัวอย่างที่เพิ่มรอบ redesign, จับคู่ทั้งก้อนก่อนการแทนทีละคำ ไม่ให้ชื่อสั้นๆ ไปแทนกลางคำ */
   'ปรับเวลาทำความสะอาดห้องประชุม':'Meeting room cleaning time has changed',
   'แม่บ้านจะทำความสะอาดห้องประชุมช่วงเช้าก่อน 08:30 น. หากต้องใช้ห้องเช้ามาก กรุณาแจ้งล่วงหน้า':'Housekeeping will clean the meeting rooms in the morning, before 08:30. If you need a room very early, please let us know in advance.',
@@ -5066,7 +5078,7 @@ function demoBanner(){
     : 'โหมดพรีวิว, ข้อมูลตัวอย่าง' + (DEMO_DRIVER ? ', มุมคนขับ' : '');
 }
 /* patch53b: เดโมดูได้ 4 มุม ตามสิทธิ์จริงในแอป (สลับที่แถบเหลือง) */
-const DEMO_ROLES53 = [['super', 'ผู้ดูแลระบบ (เห็นทุกเมนู)', 'Super admin (all menus)'], ['ga', 'แอดมิน GA', 'GA admin'],
+const DEMO_ROLES53 = [['super', 'ผู้ดูแลระบบ (เห็นทุกเมนู)', 'Super admin (all menus)'], ['ga', 'ผู้ดูแล GA', 'GA admin'],
                       ['exec', 'ผู้บริหาร', 'Executive'], ['staff', 'พนักงานทั่วไป', 'Staff']];
 function demoRole53(){
   if(!DEMO || DEMO_DRIVER) return '';
@@ -7221,7 +7233,7 @@ const ERR52 = {
   AUTH_REQUIRED:['หมดเวลาใช้งาน กำลังพาเข้าสู่ระบบใหม่', 'Your session expired. Signing you in again.'],
   AUTH_EXPIRED:['หมดเวลาใช้งาน กำลังพาเข้าสู่ระบบใหม่', 'Your session expired. Signing you in again.'],
   RELOGIN:['หมดเวลาใช้งาน ลองปิดแล้วเปิดแอปใหม่', 'Your session expired. Please reopen the app.'],
-  NOT_ACTIVE:['บัญชียังไม่เปิดใช้งาน รอผู้ดูแลอนุมัติก่อนนะครับ', 'Your account is not active yet. Please wait for approval.'],
+  NOT_ACTIVE:['บัญชียังไม่เปิดใช้งาน กรุณารอผู้ดูแลอนุมัติ', 'Your account is not active yet. Please wait for approval.'],
   NOT_FOUND:['ไม่พบรายการนี้ อาจถูกลบหรือเปลี่ยนไปแล้ว ลองรีเฟรชหน้า', 'This item was not found. It may have been removed. Please refresh.'],
   MISSING:['ข้อมูลยังไม่ครบ ตรวจช่องที่ต้องกรอกอีกครั้ง', 'Some required information is missing. Please check the form.'],
   NO_TITLE:['กรุณาใส่หัวข้อ', 'Please enter a title.'],
@@ -8343,9 +8355,9 @@ function __drvHelp(){
   }else if(K.in_at && !K.out_at){
     now = 'จบงานวันนี้แล้ว วางกุญแจไว้ที่เดิมที่ออฟฟิศ ถ่ายรูปกุญแจตรงที่วาง แล้วกด "เลิกงาน คืนกุญแจ"';
   }else if(K.out_at){
-    now = 'คืนกุญแจเรียบร้อยแล้ว วันนี้เสร็จครับ ขอบคุณที่ดูแลทุกเที่ยว';
+    now = 'คืนกุญแจแล้ว งานวันนี้เสร็จเรียบร้อย ขอบคุณที่ดูแลทุกเที่ยว';
   }else{
-    now = 'ตอนนี้ยังไม่มีงาน ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที';
+    now = 'ตอนนี้ยังไม่มีงาน ถ้ามีงานใหม่ ระบบจะส่ง LINE บอกทันที';
   }
   s.push('<b>ตอนนี้: ' + now + '</b>');
 
@@ -8368,7 +8380,7 @@ function __drvHelp(){
   s.push('แผนที่ไม่ขึ้น: กดปุ่มแผนที่อีกครั้ง หรือคัดลอกชื่อสถานที่ไปค้นในแอปแผนที่ที่ใช้ประจำ');
   s.push('ไปงานไม่ได้: กด "ขอยกเลิกงานนี้" แล้วเลือกเหตุผล ผู้ดูแลจะตัดสินและแจ้งกลับ ระหว่างนั้นรถยังอยู่กับคุณ');
   s.push('รถเสีย มีเหตุระหว่างทาง หรืออยากลา: กดปุ่มด้านล่างเพื่อแจ้งผู้ดูแล แนบรูปได้');
-  return { t:'ให้ผมช่วยครับ', s, btns:[{ l:'แจ้งเรื่อง / รถมีปัญหา', go:'driver-report' }] };
+  return { t:'ต้องการความช่วยเหลือ', s, btns:[{ l:'แจ้งเรื่อง / รถมีปัญหา', go:'driver-report' }] };
 }
 function __helpOpen(name){
   var h = __HELP[name] || __HELP_DEF; if(!h) return;
@@ -12831,10 +12843,15 @@ function shortcutWire(open){
 }
 
 /* เวอร์ชันของหน้าเว็บ + บันทึกการอัปเดต (เพิ่มรายการใหม่ไว้บนสุดทุกครั้งที่ปล่อยรุ่นใหม่ และเปลี่ยน APP_VER) */
-const APP_VER = '2027.01.19';
-const APP_BUILD = 116;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
+const APP_VER = '2027.01.20';
+const APP_BUILD = 117;                             // ลำดับการอัปเดต (เลข PR) เพิ่มทีละ 1 ทุกครั้งที่อัปเดต
 const APP_TAG = () => `v${APP_BUILD}-${APP_VER}`;
 const CHANGELOG = [
+  { v:'2027.01.20', th:'ปรับภาษาในแอปให้เป็นทางการและสม่ำเสมอ', en:'Clearer, more consistent wording', items:[
+    ['ข้อความของระบบใช้ภาษากลาง ไม่ลงท้าย "ครับ" (หน้าเกี่ยวกับและข้อความจากผู้พัฒนายังเป็นเสียงของผู้เขียน)', 'System messages use a neutral voice; the About page and developer notes keep the author\'s voice'],
+    ['ใช้คำเดียวกันทั้งแอป: "LINE" แทน "ไลน์", "เชื่อมต่อไม่ได้" แทน "ต่อเน็ตไม่ได้", "ผู้ดูแล" แทน "แอดมิน"', 'One term per idea across the app: LINE, connection errors, admin'],
+    ['ช่องรายละเอียดเรื่องแจ้ง บอกว่าควรเล่าอะไร', 'The issue details box says what to include'],
+    ['โหมดเดโมภาษาอังกฤษ ไม่มีคำไทยปนอังกฤษในชื่อรายการตัวอย่าง', 'Demo English mode no longer mixes Thai and English in sample names']] },
   { v:'2027.01.19', th:'แก้หน้าเลือกวิธียืมอุปกรณ์', en:'Fixed the equipment choice screen', items:[
     ['ลูกศรในปุ่มตัวเลือกกลับมาขนาดปกติ อ่านข้อความได้เต็ม', 'The arrow on each option is back to normal size, so the text reads in full']] },
   { v:'2027.01.18', th:'โหมดเดโมตรงกับของจริง', en:'Demo mode matches the live app', items:[
@@ -14695,14 +14712,14 @@ async function fbQuick(page){
       const r = await apiRetry('sendFeedback', { body, kind, named:$('#fqN').checked, page:page || '', photo:photo || '' }, 'POST');
       if(r?.ok === false) throw 0;
       closeSheet();
-      toast(kind === 'bug' ? (th ? 'ส่งถึงทีม GA แล้ว ขอบคุณครับ' : 'Sent to the GA team. Thank you!') : t('fbSent'), 'ok');
+      toast(kind === 'bug' ? (th ? 'ส่งถึงทีม GA แล้ว ขอบคุณ' : 'Sent to the GA team. Thank you!') : t('fbSent'), 'ok');
     }catch(e){ toast(t('netErr'), 'bad'); b.disabled = false; }
   };
 }
 async function cancelWithNote(action, id, extra){
   let note = '';
   if(S.isOfficer || S.isAdmin){
-    const v = window.prompt(S.lang === 'th' ? 'เหตุผลที่ยกเลิก (ไม่บังคับ)\nถ้าเป็นการจองของคนอื่น ระบบจะแจ้งผู้จองทางไลน์พร้อมเหตุผลนี้'
+    const v = window.prompt(S.lang === 'th' ? 'เหตุผลที่ยกเลิก (ไม่บังคับ)\nถ้าเป็นการจองของคนอื่น ระบบจะแจ้งผู้จองทาง LINE พร้อมเหตุผลนี้'
                                             : 'Reason (optional)\nIf this is someone else’s booking, they get a LINE message with this reason.', '');
     if(v === null) return null;
     note = v.trim().slice(0, 200);
@@ -14979,8 +14996,8 @@ ROUTES['admin-stats'] = async () => {
       h = tiles(T, [[th ? 'ผู้ใช้ที่เปิดใช้งาน' : 'Active users', o.active_users], [th ? 'ใช้งานในช่วงนี้' : 'Used in period', o.used_in_range],
         [th ? 'ใช้งาน % ของทั้งหมด' : '% who used it', o.active_users ? Math.round(o.used_in_range / o.active_users * 100) : 0, '%'], [th ? 'ผู้ใช้ใหม่' : 'New users', o.new_users],
         [th ? 'รออนุมัติ' : 'Waiting approval', o.pending_users], [th ? 'ปิดบัญชีแล้ว' : 'Deactivated', o.inactive_users],
-        [th ? 'ไลน์ที่ส่งสำเร็จ' : 'LINE messages sent', o.line_sent], [th ? 'ไลน์ที่ส่งไม่สำเร็จ' : 'LINE failed', o.line_failed]])
-        + why(th ? `โควตาไลน์ฟรี ${o.line_quota} ข้อความต่อเดือน ดูยอดเดือนนี้ได้ที่หน้าผู้ดูแล` : `Free LINE quota is ${o.line_quota} messages a month. See this month on the admin page.`)
+        [th ? 'LINE ที่ส่งสำเร็จ' : 'LINE messages sent', o.line_sent], [th ? 'LINE ที่ส่งไม่สำเร็จ' : 'LINE failed', o.line_failed]])
+        + why(th ? `โควตา LINE ฟรี ${o.line_quota} ข้อความต่อเดือน ดูยอดเดือนนี้ได้ที่หน้าผู้ดูแล` : `Free LINE quota is ${o.line_quota} messages a month. See this month on the admin page.`)
         + bars(T, th ? 'ใช้บริการอะไรบ้าง' : 'What people used', o.by_feature) + bars(T, th ? 'ผู้ใช้ตามสำนักงาน' : 'Users by office', o.by_office);
     } else if(tb === 'car'){ const c = x.car;
       h = tiles(T, [[th ? 'เที่ยวรถ' : 'Trips', c.trips], [th ? 'ระยะทาง' : 'Distance', c.km, ' km'], ['CO₂', c.co2_kg, ' kg'], [th ? 'อัตราการใช้รถ' : 'Car use', c.util_pct, '%'],
@@ -15047,7 +15064,7 @@ ROUTES['admin-stats'] = async () => {
       a.download = `kenan-one-stats-${P.tab}-${rg.from}_${rg.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
     }catch(e){}
     try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'ok'); }
-    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นในไลน์ ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
+    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
   };
   load();
 };
@@ -15205,8 +15222,8 @@ ROUTES['admin-stats'] = async () => {
       h = tiles(T, [[th ? 'ผู้ใช้ที่เปิดใช้งาน' : 'Active users', o.active_users, '', ppl], [th ? 'ใช้งานในช่วงนี้' : 'Used in period', o.used_in_range, '', ppl],
         [th ? 'ใช้งาน % ของทั้งหมด' : '% who used it', o.active_users ? Math.round(o.used_in_range / o.active_users * 100) : 0, '%', ppl], [th ? 'ผู้ใช้ใหม่' : 'New users', o.new_users, '', ppl],
         [th ? 'รายการทั้งหมดในช่วงนี้' : 'Items in period', svc.length, '', reg(th ? 'รายการทั้งหมดในช่วงนี้' : 'Items in period', and(inR, r => !['unmet', 'news'].includes(r.y)))],
-        [th ? 'ไลน์ที่ส่งสำเร็จ' : 'LINE messages sent', o.line_sent, '', reg('LINE', null, 'line')], [th ? 'ไลน์ที่ส่งไม่สำเร็จ' : 'LINE failed', o.line_failed, '', reg('LINE', null, 'line')]])
-        + `<div class="st54-meter">${meter(th ? `ใช้โควตาไลน์ฟรี (${o.line_quota} ข้อความ/เดือน)` : `Free LINE quota used (${o.line_quota}/month)`, o.line_quota ? Math.round(o.line_sent / o.line_quota * 100) : 0)}</div>`
+        [th ? 'LINE ที่ส่งสำเร็จ' : 'LINE messages sent', o.line_sent, '', reg('LINE', null, 'line')], [th ? 'LINE ที่ส่งไม่สำเร็จ' : 'LINE failed', o.line_failed, '', reg('LINE', null, 'line')]])
+        + `<div class="st54-meter">${meter(th ? `ใช้โควตา LINE ฟรี (${o.line_quota} ข้อความ/เดือน)` : `Free LINE quota used (${o.line_quota}/month)`, o.line_quota ? Math.round(o.line_sent / o.line_quota * 100) : 0)}</div>`
         + trend(th ? 'มีการใช้งานกี่รายการในแต่ละวัน' : 'Items per day', svc)
         + heat(th ? 'คนใช้งานช่วงไหนมากที่สุด (วัน × ชั่วโมง)' : 'When people use it most (day × hour)', svc)
         + bars(T, th ? 'ใช้บริการอะไรบ้าง' : 'What people used', o.by_feature, '', k => and(inR, r => (FT[k] || []).includes(r.y)))
@@ -15302,7 +15319,7 @@ ROUTES['admin-stats'] = async () => {
   const drill = i => {
     const d = DR[i]; if(!d) return;
     if(d.extra === 'people' || d.extra === 'line' || !d.pred){
-      const msg = d.extra === 'line' ? (th ? 'ตัวเลขไลน์นับจากบันทึกการส่งข้อความ ไม่มีรายการให้ดูในหน้านี้ ดูยอดรายเดือนได้ที่หน้าผู้ดูแล' : 'LINE numbers come from the send log. See the monthly total on the admin page.')
+      const msg = d.extra === 'line' ? (th ? 'ตัวเลข LINE นับจากบันทึกการส่งข้อความ ไม่มีรายการให้ดูในหน้านี้ ดูยอดรายเดือนได้ที่หน้าผู้ดูแล' : 'LINE numbers come from the send log. See the monthly total on the admin page.')
         : d.extra === 'people' ? PEOPLE : (th ? 'ตัวเลขนี้เป็นยอดสรุปจากเซิร์ฟเวอร์ ไม่มีรายการแยกให้ดู' : 'This is a server total with no item list.');
       sheet(`<h3>${esc(d.title)}</h3><div class="note info" style="display:block">${esc(msg)}</div>
         ${d.extra === 'people' && S.isAdmin ? `<button class="btn" id="drP" type="button" style="margin-top:12px">${esc(th ? 'ไปหน้าจัดการผู้ใช้' : 'Open Manage users')}</button>` : ''}
@@ -15366,7 +15383,7 @@ ROUTES['admin-stats'] = async () => {
       a.download = `kenan-one-stats-${P.tab}-${rg.from}_${rg.to}.csv`; document.body.appendChild(a); a.click(); a.remove();
     }catch(e){}
     try{ await navigator.clipboard.writeText(csv); toast(th ? 'ดาวน์โหลดแล้ว และคัดลอกไว้ให้ด้วย (วางใน Excel ได้)' : 'Downloaded, and copied too (paste into Excel)', 'ok'); }
-    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นในไลน์ ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
+    catch(e){ toast(th ? 'ดาวน์โหลดแล้ว ถ้าไม่ขึ้นใน LINE ให้เปิดแอปในเบราว์เซอร์' : 'Downloaded. If nothing appears in LINE, open the app in a browser.', 'ok'); }
   };
   load();
 };
@@ -16924,7 +16941,7 @@ ROUTES['room-qr'] = async ({ tag } = {}) => {
     try{
       const x = await apiRetry('checkInRoom', { record_id:mineSoon.record_id }, 'POST');
       if(x?.ok === false) throw x;
-      toast(th ? 'เช็กอินแล้ว ขอบคุณครับ' : 'Checked in, thank you', 'ok'); go('room-qr', { tag }, true);
+      toast(th ? 'เช็กอินแล้ว ขอบคุณ' : 'Checked in, thank you', 'ok'); go('room-qr', { tag }, true);
     }catch(e){ toast(th ? 'เช็กอินไม่ได้ (ต้องเป็นผู้จอง และอยู่ในช่วงเวลาจอง)' : 'Cannot check in (booker only, during the booked time)', 'bad'); $('#rqIn').disabled = false; }
   };
 };
@@ -21185,7 +21202,7 @@ ROUTES['driver-portal'] = async () => {
   const myVeh = (S.drvVeh || []).map(v => v.name + (v.plate ? ', ' + v.plate : '')).join(', ');
 
   $x('#main').innerHTML = `<div class="view drv">
-    <div class="dgreet">สวัสดีครับ ${esc(name ? 'พี่' + name : '')}</div>
+    <div class="dgreet">สวัสดี ${esc(name ? 'พี่' + name : '')}</div>
     ${myVeh && !next ? `<div class="dveh">${IC.car}<span>${esc(myVeh)}</span></div>` : ''}
     ${justDone ? `<div class="dundo"><span>กลับถึงออฟฟิศ ${esc(hhmm(justDone.finished_at))} (${esc(justDone.title || '-')})</span>
       <button data-undo="${esc(justDone.record_id)}">กดผิด? ย้อนกลับ</button></div>` : ''}
@@ -21194,7 +21211,7 @@ ROUTES['driver-portal'] = async () => {
     ${drvKeyCard()}
     ${next ? `<h3 class="dsec">${next.status === 'in_use' ? 'กำลังเดินทาง' : 'งานถัดไป'}</h3>${drvHero(next)}`
            : `<div class="dnone">${IC.car}<b>วันนี้ไม่มีงานที่ต้องออกรถ</b>
-              <span>ถ้ามีงานใหม่ ระบบจะส่งไลน์บอกทันที</span></div>`}
+              <span>ถ้ามีงานใหม่ ระบบจะส่ง LINE บอกทันที</span></div>`}
 
     ${rest.length ? `<h3 class="dsec">งานถัดไปอีก ${rest.length} งาน</h3>
       <div class="dlist">${rest.map((j, ix) => `
@@ -21235,7 +21252,7 @@ ROUTES['driver-portal'] = async () => {
       const r = await apiRetry('driverJobAct', { record_id:b.dataset.undo, act:'undo' }, 'POST');
       if(r?.ok === false) throw 0;
       toast('ย้อนกลับแล้ว งานกลับไปเป็นกำลังเดินทาง', 'ok'); go('driver-portal', {}, true);
-    }catch(e){ toast('ย้อนไม่ได้ (เกิน 30 นาทีหรือต่อเน็ตไม่ได้) แจ้งผู้ดูแลได้ครับ', 'bad'); b.disabled = false; }
+    }catch(e){ toast('ย้อนไม่ได้ (เกิน 30 นาที หรือเชื่อมต่อไม่ได้) แจ้งผู้ดูแล', 'bad'); b.disabled = false; }
   });
 
   /* งานอื่นในรายการ กดแล้วเลื่อนขึ้นมาเป็นงานหลักชั่วคราว
@@ -21274,7 +21291,7 @@ ROUTES['driver-portal'] = async () => {
   function unbookedSheet(){
     const fleet = (S.drvFleet && S.drvFleet.length ? S.drvFleet : (S.drvVeh || []));
     const mine = (S.drvVeh || [])[0]?.resource_id || '';
-    if(!fleet.length){ toast('ยังไม่มีรถในระบบ แจ้งผู้ดูแลได้ครับ', 'bad'); return; }
+    if(!fleet.length){ toast('ยังไม่มีรถในระบบ แจ้งผู้ดูแล', 'bad'); return; }
     sheet(`<h3>ออกรถงานที่ไม่ได้จองไว้</h3>
       <p class="sub">ใช้ตอนต้องออกรถทั้งที่ไม่มีงานในแอป ระบบจะบันทึกเป็นงานที่กำลังเดินทาง กลับมาแล้วกด "กลับถึงออฟฟิศ" ตามปกติครับ</p>
       <div class="field"><label>รถคันไหน</label>
@@ -21293,8 +21310,8 @@ ROUTES['driver-portal'] = async () => {
     $('#ucx').onclick = closeSheet;
     $('#usv').onclick = async () => {
       const who = $('#uwo').value.trim(), dest = $('#uds').value.trim();
-      if(!who){ toast('ใส่ชื่อคนที่สั่งงานด้วยครับ', 'bad'); $('#uwo').focus(); return; }
-      if(!dest){ toast('ใส่ปลายทางด้วยครับ', 'bad'); $('#uds').focus(); return; }
+      if(!who){ toast('ใส่ชื่อผู้สั่งงาน', 'bad'); $('#uwo').focus(); return; }
+      if(!dest){ toast('ใส่ปลายทาง', 'bad'); $('#uds').focus(); return; }
       const g = $('#usv'); g.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', { act:'unbooked', resource_id:$('#uv').value,
@@ -21302,8 +21319,8 @@ ROUTES['driver-portal'] = async () => {
         if(r?.ok === false) throw r;
         closeSheet(); toast('บันทึกว่าออกเดินทางแล้ว', 'ok'); go('driver-portal', {}, true);
       }catch(e){
-        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อนครับ'
-            : e?.error === 'NO_VEHICLE' ? 'ไม่พบรถคันนี้ เลือกใหม่อีกครั้งครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อน'
+            : e?.error === 'NO_VEHICLE' ? 'ไม่พบรถคันนี้ เลือกใหม่อีกครั้ง' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad');
         g.disabled = false;
       }
     };
@@ -21348,7 +21365,7 @@ ROUTES['driver-portal'] = async () => {
         const r = await apiRetry('driverJobAct', { act:'keyin' }, 'POST');
         if(r?.ok === false) throw 0;
         toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
     document.querySelectorAll('[data-map]').forEach(a => a.onclick = e => { e.preventDefault(); openExternal(a.href); });
     document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => cancelSheet(b.dataset.cancel));
@@ -21358,7 +21375,7 @@ ROUTES['driver-portal'] = async () => {
         await apiRetry('driverJobAct',
           { record_id:b.dataset.sj, act:'unstop', stop_index:b.dataset.unstop }, 'POST');
         toast('ย้อนแล้ว จุดนี้ยังไม่ถึง', 'ok'); closeSheet(); go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
     /* patch47: ข้ามจุด (ผู้โดยสารยกเลิก/ไปไม่ได้) ต้องใส่เหตุผล คนขับแก้เส้นทางเองไม่ได้ */
     document.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => {
@@ -21370,12 +21387,12 @@ ROUTES['driver-portal'] = async () => {
       $('#skX').onclick = closeSheet;
       $('#skY').onclick = async () => {
         const n = $('#skN').value.trim();
-        if(n.length < 2){ toast('ใส่เหตุผลสั้นๆ ก่อนครับ', 'bad'); $('#skN').focus(); return; }
+        if(n.length < 2){ toast('ใส่เหตุผลสั้นๆ ก่อน', 'bad'); $('#skN').focus(); return; }
         $('#skY').disabled = true;
         try{
           await apiRetry('driverJobAct', { record_id:b.dataset.sj, act:'stop', stop_index:b.dataset.skip, note:'ข้าม: ' + n.slice(0, 120) }, 'POST');
           closeSheet(); toast('บันทึกแล้ว', 'ok'); go('driver-portal', {}, true);
-        }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#skY').disabled = false; }
+        }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#skY').disabled = false; }
       };
     });
     document.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => {
@@ -21384,7 +21401,7 @@ ROUTES['driver-portal'] = async () => {
         await apiRetry('driverJobAct',
           { record_id:b.dataset.sj, act:'stop', stop_index:b.dataset.stop }, 'POST');
         toast('บันทึกแล้ว', 'ok'); closeSheet(); go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); b.disabled = false; }
     });
   }
 
@@ -21407,13 +21424,13 @@ ROUTES['driver-portal'] = async () => {
     wirePhoto('kip', ph);
     $('#kicx').onclick = closeSheet;
     $('#kigo').onclick = async () => {
-      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
+      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อน', 'bad'); return; }
       const g = $('#kigo'); g.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', { act:'keyin', photo:ph.v.full }, 'POST');
         if(r?.ok === false) throw r;
         closeSheet(); toast('เช็กอินแล้ว บันทึกเวลารับกุญแจ', 'ok'); go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
     };
   }
 
@@ -21429,14 +21446,14 @@ ROUTES['driver-portal'] = async () => {
     wirePhoto('kop', ph);
     $('#kocx').onclick = closeSheet;
     $('#kogo').onclick = async () => {
-      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
+      if(!ph.v){ toast('ต้องถ่ายรูปกุญแจก่อน', 'bad'); return; }
       const g = $('#kogo'); g.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', { act:'keyout', photo:ph.v.full }, 'POST');
         if(r?.ok === false) throw r;
         closeSheet(); toast('คืนกุญแจแล้ว บันทึกเวลาเรียบร้อย', 'ok'); go('driver-portal', {}, true);
       }catch(e){
-        toast(e?.error === 'FINISH_FIRST' ? 'ยังมีงานที่กำลังเดินทางอยู่ กดกลับถึงออฟฟิศให้จบก่อนครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        toast(e?.error === 'FINISH_FIRST' ? 'ยังมีงานที่กำลังเดินทางอยู่ กดกลับถึงออฟฟิศให้จบก่อน' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad');
         g.disabled = false;
       }
     };
@@ -21456,14 +21473,14 @@ ROUTES['driver-portal'] = async () => {
     $('#kaX').onclick = closeSheet;
     $('#kaY').onclick = async () => {
       const note = $('#kaN') ? $('#kaN').value.trim() : '';
-      if(a === 'forgot' && !ph.v){ toast('ต้องถ่ายรูปกุญแจก่อนครับ', 'bad'); return; }
-      if(a === 'worked' && note.length < 2){ toast('ใส่สั้นๆ ว่างานอะไรก่อนครับ', 'bad'); $('#kaN').focus(); return; }
+      if(a === 'forgot' && !ph.v){ toast('ต้องถ่ายรูปกุญแจก่อน', 'bad'); return; }
+      if(a === 'worked' && note.length < 2){ toast('ใส่สั้นๆ ว่าเป็นงานอะไร', 'bad'); $('#kaN').focus(); return; }
       const g = $('#kaY'); g.disabled = true;
       try{
         const r = await apiRetry('driverJobAct', Object.assign({ act:'keyask', answer:a, note }, a === 'forgot' ? { photo:ph.v.full } : {}), 'POST');
         if(r?.ok === false) throw r;
-        closeSheet(); toast('ขอบคุณครับ บันทึกแล้ว', 'ok'); go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
+        closeSheet(); toast('บันทึกแล้ว ขอบคุณ', 'ok'); go('driver-portal', {}, true);
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); g.disabled = false; }
     };
   }
 
@@ -21472,7 +21489,7 @@ ROUTES['driver-portal'] = async () => {
     sheet(`<h3>${out ? 'เริ่มออกเดินทาง' : 'กลับถึงออฟฟิศแล้ว'}</h3>
       <div class="field"><label>${out ? 'เลขไมล์ตอนออก' : 'เลขไมล์ตอนกลับ'}</label>
         <input id="od" inputmode="numeric" class="dbig" placeholder="เช่น 128450"></div>
-      <div class="fhint">ไม่ทันดูก็ข้ามได้ครับ กดยืนยันได้เลย</div>
+      <div class="fhint">ถ้าไม่ได้ดู ข้ามได้ กดยืนยันได้เลย</div>
       <button class="btn primary dbtn ${out ? 'go' : 'ret'}" id="okd">${
         out ? 'ยืนยัน ออกเดินทาง' : 'ยืนยัน ถึงแล้ว'}</button>
       <button class="btn ghost" id="cxd">ยกเลิก</button>`);
@@ -21486,8 +21503,8 @@ ROUTES['driver-portal'] = async () => {
         closeSheet(); toast(out ? 'บันทึกว่าออกเดินทางแล้ว' : 'บันทึกว่ากลับถึงแล้ว', 'ok');
         go('driver-portal', {}, true);
       }catch(e){
-        if(e?.error === 'NOT_ACTIVE'){ closeSheet(); toast('งานนี้ถูกยกเลิกหรือจบไปแล้ว กดออกเดินทางไม่ได้ครับ', 'bad'); go('driver-portal', {}, true); return; }   // patch52c
-        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อนครับ' : 'ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad');
+        if(e?.error === 'NOT_ACTIVE'){ closeSheet(); toast('งานนี้ถูกยกเลิกหรือจบไปแล้ว กดออกเดินทางไม่ได้', 'bad'); go('driver-portal', {}, true); return; }   // patch52c
+        toast(e?.error === 'FINISH_FIRST' ? 'ต้องกดกลับถึงงานก่อนหน้าให้จบก่อน' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad');
         $('#okd').disabled = false;
       }
     };
@@ -21498,7 +21515,7 @@ ROUTES['driver-portal'] = async () => {
      หรือยังต้องหาคนขับใหม่ ซึ่งสองอย่างนี้แยกจากข้อความอิสระไม่ได้ */
   function cancelSheet(rec){
     sheet(`<h3>ขอยกเลิกงานนี้</h3>
-      <p class="sub">เลือกเหตุผลด้วยครับ ระบบจะส่งคำขอให้ผู้ดูแล งานจะถูกยกเลิกเมื่อผู้ดูแลยืนยันเท่านั้น</p>
+      <p class="sub">เลือกเหตุผล ระบบจะส่งคำขอให้ผู้ดูแล งานจะถูกยกเลิกเมื่อผู้ดูแลยืนยันเท่านั้น</p>
       <div class="dopts" id="dcr">${DRV_CANCEL_REASONS.map((x, i) => `
         <button class="dopt ${i === 0 ? 'on' : ''}" data-k="${esc(x.k)}">${esc(x.th)}</button>`).join('')}</div>
       <div class="field" style="margin-top:14px"><label>อยากบอกอะไรเพิ่ม (ไม่ใส่ก็ได้)</label>
@@ -21520,7 +21537,7 @@ ROUTES['driver-portal'] = async () => {
         closeSheet();
         toast('ส่งคำขอแล้ว รอผู้ดูแลยืนยัน งานนี้ยังเป็นของคุณจนกว่าจะยืนยัน', 'ok');
         go('driver-portal', {}, true);
-      }catch(e){ toast('ต่อเน็ตไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#dcgo').disabled = false; }
+      }catch(e){ toast('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง', 'bad'); $('#dcgo').disabled = false; }
     };
   }
 };
@@ -21880,7 +21897,7 @@ ROUTES['admin-drvrep'] = async (params = {}) => {
     const nt = document.querySelector(`#dr [data-nt="${CSS.escape(b.dataset.cl)}"]`);
     try{ const r = await apiRetry('driverReportClose', { report_id:b.dataset.cl, outcome:b.dataset.oc || 'done', note:nt ? nt.value.trim() : '' }, 'POST');
          if(r?.ok === false) throw 0;
-         toast(t('admDrvRepClosed') + (r?.notified ? (S.lang === 'th' ? ' แจ้งคนขับทางไลน์แล้ว' : ', driver notified on LINE') : ''),'ok'); go('admin-drvrep', {}, true); }
+         toast(t('admDrvRepClosed') + (r?.notified ? (S.lang === 'th' ? ' แจ้งคนขับทาง LINE แล้ว' : ', driver notified on LINE') : ''),'ok'); go('admin-drvrep', {}, true); }
     catch(e){ toast(t('netErr'),'bad'); b.disabled = false; }
   });
 };
@@ -23655,14 +23672,14 @@ function hol52Admin(r){
     fs.insertAdjacentHTML('beforebegin', `<div class="section-title" style="margin-top:16px">${esc(th ? 'ทดลองใช้ (ปิดไว้ก่อน)' : 'Try-out switches (off by default)')}</div>
       <div class="rows" style="margin-bottom:12px"><label class="row" style="cursor:pointer">
         <div class="body"><div class="t">${esc(th ? 'ปล่อยห้องอัตโนมัติเมื่อไม่มีคนเช็กอิน' : 'Auto-release rooms nobody checks in to')}</div>
-          <div class="s" style="white-space:normal">${esc(th ? 'ห้องประชุมที่เริ่มไปแล้ว 20 นาทีแต่ยังไม่มีใครสแกน QR เช็กอิน ระบบจะยกเลิกให้คนอื่นจองต่อ และแจ้งผู้จองทางไลน์ (ไม่รวม Zoom) เปิดเมื่อพนักงานคุ้นกับการเช็กอินแล้ว' : 'If nobody scans the QR code within 20 minutes of the start, the room is released for others and the booker gets a LINE message (Zoom excluded). Turn on once staff are used to checking in.')}</div></div>
+          <div class="s" style="white-space:normal">${esc(th ? 'ห้องประชุมที่เริ่มไปแล้ว 20 นาทีแต่ยังไม่มีใครสแกน QR เช็กอิน ระบบจะยกเลิกให้คนอื่นจองต่อ และแจ้งผู้จองทาง LINE (ไม่รวม Zoom) เปิดเมื่อพนักงานคุ้นกับการเช็กอินแล้ว' : 'If nobody scans the QR code within 20 minutes of the start, the room is released for others and the booker gets a LINE message (Zoom excluded). Turn on once staff are used to checking in.')}</div></div>
         <span class="switch" style="margin:0"><input type="checkbox" data-on52="room_noshow" ${(r.on || []).includes('room_noshow') ? 'checked' : ''}></span>
       </label></div>`);
   }
   fs.insertAdjacentHTML('afterend', `<div class="card" style="margin-top:18px" id="hol52A">
       <div style="font-weight:700;margin-bottom:4px">${esc(th ? 'วันหยุดองค์กร' : 'Organisation holidays')}</div>
       <div class="s" style="font-size:12px;color:var(--ink-3);margin-bottom:8px">${esc(th ? 'วันหยุดปี 2027 มีในระบบแล้ว เพิ่มวันหยุดพิเศษได้ที่นี่ บรรทัดละวัน รูปแบบ ปี-เดือน-วัน|ชื่อ เช่น 2027-03-01|วันหยุดพิเศษ' : '2027 holidays are built in. Add extra days here, one per line as YYYY-MM-DD|name, e.g. 2027-03-01|Company day')}</div>
-      <textarea id="hol52T" rows="4" style="width:100%;resize:vertical" placeholder="2027-03-01|วันหยุดพิเศษ"></textarea>
+      <textarea id="hol52T" rows="4" style="width:100%;resize:vertical" placeholder="${th ? '2027-03-01|วันหยุดพิเศษ' : '2027-03-01|Special holiday'}"></textarea>
       <button class="btn ghost" id="hol52S" style="margin-top:8px">${esc(th ? 'บันทึกวันหยุดเพิ่มเติม' : 'Save extra holidays')}</button>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">${esc(th ? 'ดูวันหยุดทั้งหมด' : 'See all holidays')}</summary><div id="hol52L" style="font-size:12px;line-height:1.6;margin-top:6px"></div></details>
     </div>`);
@@ -23751,7 +23768,7 @@ function secAsk55(v, yes, no){
   sheet(`<h3>🔒 ${esc(th ? 'รถผู้บริหาร' : 'Executive car')}: ${esc(v.name_th || v.name || '')}</h3>
     <p class="sub" style="font-size:16px;color:var(--ink-1);font-weight:700">${esc(th ? `คุณได้รับการยืนยันจากเลขา (${who}) แล้วใช่หรือไม่` : `Has the secretary (${who}) already confirmed this with you?`)}</p>
     <div class="note info" style="margin-bottom:12px">${IC.info}<div>${esc(th
-      ? `รถคันนี้สแตนด์บายให้ผู้บริหาร กดจองแล้วระบบจะส่งคำขอให้ ${who} กดอนุมัติในแอป และแจ้งทางไลน์ การจองจะยืนยันเมื่อเลขาอนุมัติแล้วเท่านั้น`
+      ? `รถคันนี้สแตนด์บายให้ผู้บริหาร กดจองแล้วระบบจะส่งคำขอให้ ${who} กดอนุมัติในแอป และแจ้งทาง LINE การจองจะยืนยันเมื่อเลขาอนุมัติแล้วเท่านั้น`
       : `This car stands by for executives. Your booking goes to ${who} to approve in the app (also sent by LINE). It is confirmed only after approval.`)}</div></div>
     <button class="btn primary" id="sq55y" type="button">${esc(th ? 'ใช่ ยืนยันแล้ว จองต่อ' : 'Yes, confirmed. Continue')}</button>
     <button class="btn ghost" id="sq55n" type="button" style="margin-top:8px">${esc(th ? 'ยังไม่ได้ ย้อนกลับ' : 'Not yet, go back')}</button>`);
